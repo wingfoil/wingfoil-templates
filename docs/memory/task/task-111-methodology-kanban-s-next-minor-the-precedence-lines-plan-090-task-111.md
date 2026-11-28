@@ -2,7 +2,7 @@
 id: task-111-methodology-kanban-s-next-minor-the-precedence-lines-plan-090-task-111
 type: task
 title: "methodology/kanban's next minor: the Precedence lines (plan-090 task-111)"
-status: backlog
+status: approved
 pack: "pack-methodology-kanban"
 depends_on: []
 tags: ["packs","kanban"]
@@ -72,7 +72,19 @@ section's "Releases are decided by the Product Owner" names a role, not a mappin
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-111-…`, from `main` at `fb84cae6` (the backlog approval).
+
+- **`directives/definition-of-workflow.md`** (criterion 1): `Precedence: method` after the
+  `# Definition of Workflow` title and a blank line, followed by a blank line; the rest unchanged.
+- **`directives/kanban.md`** (criterion 1): `Precedence: method` after the `# Kanban` title, in
+  the same place; the rest unchanged.
+- **`README.md`** (criterion 2): after step 8, before the generated `composition` region, a blank
+  line and **"Updating from 1.0.0."**: the project recomposes `methodology/kanban` and copies the
+  `.wingfoil/` files as in steps 2 and 3, then regenerates the AGENTS.md region and pastes it
+  again: `kanban`'s section is unchanged, but the region is composed from the whole tree, and
+  from 1.1.0's it carries `base` 2.1.0's and `software` 1.1.0's changes (their "Updating from"
+  paragraphs). The directives' `Precedence:` lines reach the project only by that copy; nothing
+  in its elements changes.
 
 ## Execution Notes
 
@@ -84,3 +96,21 @@ section's "Releases are decided by the Product Owner" names a role, not a mappin
 - 2026-11-28: independent review of the body: approve after amendments (1 should-fix, 1 nit), both
   applied: the region regenerated and pasted again, since the composer takes every pack from one
   tree (plan-090 point 3's wording kept); the Product Owner sentence weighed in the Context.
+- 2026-11-28: built (`33cfe0e4`) as the Design says. `npm test` 1537 pass, 0 fail (the count
+  unchanged: no test reads the changed texts); `npm run check:runs` 98 runs, 0 failed
+  (unchanged); `check:packs` 101 files, 0 problems; `index -- --check` 9 files up to date (no
+  generated region moved); `validate` and the `kanban-exit` overlay `tolerance applied: none`;
+  `check:texts -- --base main`, `lint` and `check:schemas` exit 0. No count moved (criterion 5).
+- 2026-11-28: independent build review: approve after amendments (1 minor, 1 nit), both applied
+  (`7822ed1e`): "the whole tree, and from 1.1.0's" became "composed from every pack's section, so
+  with `base` 2.1.0 and `software` 1.1.0", since `kanban`'s `requires` does not force those
+  releases; "Both directives'" names which lines. Criteria 1 and 3 confirmed (2 lines per
+  directive, only the three pack files changed). Wording only, so no re-review.
+- 2026-11-28: privacy check of the branch's diff (`repository-practice` rule 2): no local path, no
+  session mention, no project named outside this repository.
+- 2026-11-28: criterion 6's checks, once, on the frozen commit `0973ceec`: the branch CI
+  `success`, run 46149853710, its jobs `validate (22.12.0, 1)` 17m11s, `(22.12.0, 2)` 5m18s,
+  `(22.21.0, 1)` 10m57s, `(22.21.0, 2)` 4m58s, none over 25 minutes; dl-039's local list on
+  Node.js 22.21.0 from a clean clone after `npm ci` and `npm run build`: its 18 commands exit 0
+  (`npm test` 1537 pass, 0 fail; `validate`, the four overlays `tolerance applied: none`, the
+  golden tree `0.2.2` as on `main`; `check:runs` 98 runs, 0 failed), the tree clean after.
