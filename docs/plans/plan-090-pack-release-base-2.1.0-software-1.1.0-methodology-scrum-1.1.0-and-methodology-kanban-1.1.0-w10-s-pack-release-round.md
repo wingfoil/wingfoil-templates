@@ -330,3 +330,11 @@ list` and `npm run lint` exit 0. Files staged by name.
   (`015b6e96`); dl-039's checks on `015b6e96` (branch CI 46129403471 `success`, longest job 11m22s;
   the local list on 22.21.0 exit 0); `in-review → approved` (`9cf5ab2a`), merged into `main` on the
   approver's OK (`765f408e`).
+- 2026-11-28: task-110 `done` (`main`'s CI on `addd7995` `success`, run 46136218930); its worktree
+  and branch removed. task-111 (`methodology/kanban`) added (`10aa1ccf`), its body reviewed (all
+  applied), accepted into the backlog (`fb84cae6`); Design `in-progress`, built (`33cfe0e4`), the
+  build review's minor and nit applied (`7822ed1e`); dl-039's checks on `0973ceec` (branch CI
+  46149853710 `success`, longest job 17m11s; the local list on 22.21.0 exit 0); `in-review →
+  approved` (`8b28e63a`), merged into `main` on the approver's OK (`6a0f0dd4`).
+- 2026-11-29: task-111 `done` (`main`'s CI on `a20a242f` `success`, run 46305953842); its worktree
+  and branch removed. Steps 3 complete: task-108 … task-111 `done`.
