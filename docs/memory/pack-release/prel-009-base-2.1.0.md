@@ -46,18 +46,22 @@ The fourth version of `base`, its first minor since 2.0.0 (plan-090, task-108):
   entries'"); the paragraph "Updating from 2.0.1".
 
 **Class: `minor`** (plan-090 ruling 2; `pack-semver`: something added, nothing removed or renamed):
-no parameter, default, path, id or state changes, and no field becomes required; a project on
-2.0.1 that does not recompose keeps working. The fixes ride in the minor, their own class moot. No
+no parameter, default, path, id or state changes, and no field becomes required; a project on 2.0.1
+that does not recompose keeps working. The fixes ride in the minor, their own class moot. No
 `requires` (none) and no `formats` change: the fields are frontmatter lines of templates at
 `memory-template` format 1, and `governance-evolution`'s `version` is the workflow's own, not a
-format. Two changes add obligations, weighed against `pack-semver`'s "a requirement made stricter
-(a new gate, a required frontmatter field)", and read as minor: `product-owner` assigned
-`traceability` is a directive given to a role, as a new directive is, and no gate, field or check
-follows from it (where `software` is composed the agent already reads `traceability` as
-`facilitator`; without it only WingFoil's warning goes); the section's precedence rules, including
-the stop and the decision-log on a contradiction, are guidance an agent reads, not a gate or a
-check WingFoil runs, and plan-063 ruling 6 classes them with the `Precedence:` lines, minor. A
-project on 2.0.1 neither changes behaviour nor stops validating until it recomposes.
+format. Two changes add obligations, weighed against `pack-semver`'s "a requirement made stricter (a
+new gate, a required frontmatter field)", and read as minor: `product-owner` assigned `traceability`
+is a directive given to a role, as a new directive is, and no gate, field or check follows from it:
+`base`'s own agent already executes as `facilitator` and `product-owner` (`fragments/dna.yaml`), so
+it already reads `traceability`, and the one observable effect is that WingFoil's `no directives
+assigned to role 'product-owner'` warning (task-099) goes; the section's precedence rules are
+something added that an existing project can ignore (`pack-semver`'s minor), guidance an agent
+reads, and the stop and the decision-log on a contradiction restate spec-001 §10.1's Escalation
+(dl-025 D5), adding no gate (plan-063 ruling 6 classes the `Precedence:` lines alone). After
+recomposing on 2.1.0, no element fails validation and no workflow gains a gate or a required field
+(plan-090's rehearsal: `validate` and `check:runs` on 2.1.0's tree, 0 failed), so the change is not
+in doubt between two classes (`pack-semver`: the higher one when in doubt).
 
 **Updating from 2.0.1** (the README and the CHANGELOG say it): recompose `base`, copy the
 `.wingfoil/` files as in steps 2 and 3, regenerate the AGENTS.md region and paste it again; the
@@ -67,17 +71,17 @@ optional fields only through its copied templates; elements already written are 
 1.0).
 
 `CHANGELOG.md`: the 2.1.0 entry, whose first line, the tag's annotation (`publish:pack` reads that
-line alone), is a whole sentence of 100 characters naming the five changes; the lines after
-it, indented, give each. `pack.yaml`: `version: 2.1.0`.
+line alone), is a whole sentence of 100 characters naming the five changes, the README's patch
+aside; the lines after it, indented, give each. `pack.yaml`: `version: 2.1.0`.
 
 `pack.yaml`'s `formats` (`dna`, `roles`, `memory`, `workflow`, `directive`, `memory-template`, each
 1) and `requires_capabilities: [workflow-engine]` give the range computed from `compat.yaml`:
 `>=0.3.0 <=0.3.2`, the releases that read the format key and provide `workflow-engine`: the range
 `catalog.yaml` lists for 2.0.1 since task-074 recorded WingFoil 0.3.2 (`0501be2b`; 2.0.1 was
-published with `<=0.3.1`), and plan-090's rehearsal's (to be confirmed by the dry run at
-`validate`). The README's "Install and update" keeps spec-002 §2.3's temporary mark: no release in
-`compat.yaml` provides `pack-install` (CB-3); its one version mention ("WingFoil 0.3.0's own
-configuration", in "Sources and adaptations") is a source, not an install step.
+published with `<=0.3.1`), and the range plan-090's rehearsal computed (to be confirmed by the dry
+run at `validate`). The README's "Install and update" keeps spec-002 §2.3's temporary mark: no
+release in `compat.yaml` provides `pack-install` (CB-3); its one version mention ("WingFoil 0.3.0's
+own configuration", in "Sources and adaptations") is a source, not an install step.
 
 At `publish`, `publish:pack` adds 2.1.0 beside 1.0.0, 2.0.0 and 2.0.1 under `base`'s `versions` in
 `catalog.yaml` and regenerates `CATALOG.md` and `catalog-index.json`; CB-6's live check then reads
@@ -106,3 +110,9 @@ and bug-014's notes, the notice to WingFoil UI) are plan-090 point 11's.
   directive, the precedence rules' stop); the CHANGELOG's first line names the `product-owner`
   directive (100 characters); the `reported_by` consequence with `governance/feedback`; the range's
   history; this note.
+- 2026-11-29: re-review of the amendments: approve after amendments; no blocker, no major, two
+  minors and two nits, all applied: the `traceability` argument rests on `base`'s own agent
+  (`facilitator`, `product-owner`), not on `software`; plan-063 ruling 6 cited for the lines alone,
+  the section's rules argued from `pack-semver`'s minor and spec-001 §10.1; the test after
+  recomposing on 2.1.0 in place of one true of every release; the range's and the first line's
+  wording.
