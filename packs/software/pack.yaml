@@ -6,7 +6,7 @@ description: >-
   The software foundation layer: the Memory types, workflows and directive that software projects
   share and other governed projects do not use, above all the life cycle sw-life-cycle with its
   slots and their defaults.
-version: 1.0.0
+version: 1.1.0
 formats:
   dna: 1
   roles: 1
