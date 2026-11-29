@@ -116,3 +116,5 @@ On `task/task-111-…`, from `main` at `fb84cae6` (the backlog approval).
   golden tree `0.2.2` as on `main`; `check:runs` 98 runs, 0 failed), the tree clean after.
 - 2026-11-28: approved by the approver (`8b28e63a`); merged `--no-ff` into `main` at `6a0f0dd4` on
   the approver's OK; `main` pushed by the approver, its CI read before `done`.
+- 2026-11-29: `main` pushed by the approver; its CI on `a20a242f` `success` (run 46305953842, its
+  four `validate` jobs) and Pages `success` (run 46305953833).
