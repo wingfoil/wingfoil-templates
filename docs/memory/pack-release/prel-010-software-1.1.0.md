@@ -56,9 +56,9 @@ it, indented, give each. `pack.yaml`: `version: 1.1.0`.
 
 `pack.yaml`'s `formats` (`dna`, `roles`, `memory`, `workflow`, `directive`, `memory-template`, each
 1) and `requires_capabilities: [workflow-engine]` give the range computed from `compat.yaml`:
-`>=0.3.0 <=0.3.2`, the range `catalog.yaml` lists for 1.0.0 since task-074 recorded WingFoil
-0.3.2 (`0501be2b`; 1.0.0 was published with `<=0.3.1`), and plan-090's rehearsal's (to be
-confirmed by the dry run at `validate`). The README's "Install and update" keeps spec-002 §2.3's temporary mark: no
+`>=0.3.0 <=0.3.2`, the range `catalog.yaml` lists for 1.0.0 since task-074 recorded WingFoil 0.3.2
+(`0501be2b`; 1.0.0 was published with `<=0.3.1`), and plan-090's rehearsal's (to be confirmed by the
+dry run at `validate`). The README's "Install and update" keeps spec-002 §2.3's temporary mark: no
 release in `compat.yaml` provides `pack-install` (CB-3); its version mentions ("as of 0.3.0", in
 "Sources and adaptations") are sources, not install steps.
 
