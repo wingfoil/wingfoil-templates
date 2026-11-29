@@ -338,3 +338,18 @@ list` and `npm run lint` exit 0. Files staged by name.
   approved` (`8b28e63a`), merged into `main` on the approver's OK (`6a0f0dd4`).
 - 2026-11-29: task-111 `done` (`main`'s CI on `a20a242f` `success`, run 46305953842); its worktree
   and branch removed. Steps 3 complete: task-108 … task-111 `done`.
+- 2026-11-29: Steps 4, the rehearsal (point 8), in a scratch clone of `main` at `a20a242f` with no
+  remote, Node.js 22.21.0, a fictional local identity (every commit and tag in it carries it),
+  nothing pushed. `npm ci` and `npm run build` exit 0; a simulated `prepare` commit (the four
+  `pack.yaml` versions, `base` 2.1.0 and the others 1.1.0, and a one-sentence CHANGELOG entry
+  each); then `npm run publish:pack -- --pack <id> --report <path>` for `base`, `software`,
+  `methodology/scrum` and `methodology/kanban` in order: each exit 0, its publication matrix 32
+  runs, 0 failed, `tolerance applied: none`, the range `>=0.3.0 <=0.3.2`, an annotated tag and a
+  catalog commit (`catalog.yaml`, `catalog-index.json`, `CATALOG.md`); `base@2.1.0` at the
+  `prepare` commit, each later tag at the previous pack's catalog commit (point 10). `git tag -n99`
+  reads each annotation's whole first line (point 6's purpose). On the result: `npm test` 1537
+  pass, 0 fail; `check:schemas` 10 files; `check:packs` 101 files, 0 problems; `index -- --check`
+  9 files up to date; `validate` 32 runs, 0 failed, `tolerance applied: none`; `check:runs` 98
+  runs, 0 failed; the tree clean. No failure, so no tooling task; the clone deleted. The digests
+  cover the simulated CHANGELOG entries, so `validate`'s dry runs, not these, are the comparison
+  base for `publish`.
