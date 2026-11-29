@@ -353,3 +353,10 @@ list` and `npm run lint` exit 0. Files staged by name.
   runs, 0 failed; the tree clean. No failure, so no tooling task; the clone deleted. The digests
   cover the simulated CHANGELOG entries, so `validate`'s dry runs, not these, are the comparison
   base for `publish`.
+- 2026-11-29: Steps 5, `prepare`: prel-009 (`base` 2.1.0), prel-010 (`software` 1.1.0), prel-011
+  (`methodology/scrum` 1.1.0) and prel-012 (`methodology/kanban` 1.1.0) added in order, each with
+  `pack.yaml`'s `version`, its CHANGELOG entry (a first line within 100 characters that
+  `check:packs` accepts) and its Changes; the range `>=0.3.0 <=0.3.2` for the four. prel-009's
+  review (one major: the class of `product-owner`'s directive and of the precedence rules argued)
+  and re-review, then prel-010 … prel-012's review, all approve after amendments, all applied
+  (each element's Execution Notes); submitted `draft → validating` (`510a5b0a` … `e0647c68`).
