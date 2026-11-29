@@ -24,7 +24,11 @@ The fourth version of `base`, its first minor since 2.0.0 (plan-090, task-108):
 - **The optional template fields** (minor, "something added"; plan-074 point 6, plan-090 point 5):
   `decision-log` gains `contributor`, `credit` and `reported_by`, `task` `reported_by`, each
   optional (not in `frontmatter.required`), copied from WingFoil 0.3.2's `init` templates;
-  `reported_by` lists feedback ids or feedback note paths, provenance only.
+  `reported_by` lists feedback ids or feedback note paths, provenance only. With
+  `governance/feedback`, a decision-log or a task routed from 2.1.0 on cites the feedback item in
+  its `reported_by` field instead of its body, as that pack's rule says for a template that has the
+  field (the README's "Updating from 2.0.1"): the outcome plan-074 point 6 expected, the field
+  optional, nothing failing without it.
 - **`product-owner` assigned `traceability`** (minor; task-108's option (a), ruled at its backlog
   gate, `401efd3d`): `roles.yaml` gives the role of `decision-log-ingest` › `capture` a directive,
   so `base` composed without `software` no longer reports `no directives assigned to role
@@ -46,7 +50,14 @@ no parameter, default, path, id or state changes, and no field becomes required;
 2.0.1 that does not recompose keeps working. The fixes ride in the minor, their own class moot. No
 `requires` (none) and no `formats` change: the fields are frontmatter lines of templates at
 `memory-template` format 1, and `governance-evolution`'s `version` is the workflow's own, not a
-format.
+format. Two changes add obligations, weighed against `pack-semver`'s "a requirement made stricter
+(a new gate, a required frontmatter field)", and read as minor: `product-owner` assigned
+`traceability` is a directive given to a role, as a new directive is, and no gate, field or check
+follows from it (where `software` is composed the agent already reads `traceability` as
+`facilitator`; without it only WingFoil's warning goes); the section's precedence rules, including
+the stop and the decision-log on a contradiction, are guidance an agent reads, not a gate or a
+check WingFoil runs, and plan-063 ruling 6 classes them with the `Precedence:` lines, minor. A
+project on 2.0.1 neither changes behaviour nor stops validating until it recomposes.
 
 **Updating from 2.0.1** (the README and the CHANGELOG say it): recompose `base`, copy the
 `.wingfoil/` files as in steps 2 and 3, regenerate the AGENTS.md region and paste it again; the
@@ -56,13 +67,14 @@ optional fields only through its copied templates; elements already written are 
 1.0).
 
 `CHANGELOG.md`: the 2.1.0 entry, whose first line, the tag's annotation (`publish:pack` reads that
-line alone), is a whole sentence of 99 characters naming the four kinds of change; the lines after
+line alone), is a whole sentence of 100 characters naming the five changes; the lines after
 it, indented, give each. `pack.yaml`: `version: 2.1.0`.
 
 `pack.yaml`'s `formats` (`dna`, `roles`, `memory`, `workflow`, `directive`, `memory-template`, each
 1) and `requires_capabilities: [workflow-engine]` give the range computed from `compat.yaml`:
-`>=0.3.0 <=0.3.2`, the releases that read the format key and provide `workflow-engine`, as for
-2.0.1's last publication check and plan-090's rehearsal (to be confirmed by the dry run at
+`>=0.3.0 <=0.3.2`, the releases that read the format key and provide `workflow-engine`: the range
+`catalog.yaml` lists for 2.0.1 since task-074 recorded WingFoil 0.3.2 (`0501be2b`; 2.0.1 was
+published with `<=0.3.1`), and plan-090's rehearsal's (to be confirmed by the dry run at
 `validate`). The README's "Install and update" keeps spec-002 §2.3's temporary mark: no release in
 `compat.yaml` provides `pack-install` (CB-3); its one version mention ("WingFoil 0.3.0's own
 configuration", in "Sources and adaptations") is a source, not an install step.
@@ -85,3 +97,12 @@ and bug-014's notes, the notice to WingFoil UI) are plan-090 point 11's.
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-11-29: `prepare` (plan-090 Steps 5): added by `memory add` (`fe4548fa`); the frontmatter's
+  fields filled, the Changes written, `pack.yaml`'s `version` and the CHANGELOG entry set, the
+  README's "Install and update" checked against `compat.yaml` (`7518105b`); `check:packs` 101
+  files, 0 problems, the CHANGELOG check among them.
+- 2026-11-29: independent review (dl-017): approve after amendments; no blocker, one major, two
+  minors, two nits, all applied: the class of the two added obligations argued (`product-owner`'s
+  directive, the precedence rules' stop); the CHANGELOG's first line names the `product-owner`
+  directive (100 characters); the `reported_by` consequence with `governance/feedback`; the range's
+  history; this note.

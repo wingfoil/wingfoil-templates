@@ -1,4 +1,4 @@
-- 2.1.0 (minor): the precedence of directives, optional template fields, bug-011 and bug-014 fixed.
+- 2.1.0 (minor): directive precedence, optional fields, a product-owner directive, bug-011, bug-014.
   The AGENTS.md section states the precedence of directives (spec-001 §10.1: the stricter rule
   wins, then seven classes), and each directive its `Precedence:` line (`security-secrets`
   `security`, the others `foundation`); `product-owner` is assigned `traceability`; `decision-log`
