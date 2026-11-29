@@ -81,7 +81,11 @@ aside; the lines after it, indented, give each. `pack.yaml`: `version: 2.1.0`.
 published with `<=0.3.1`), and the range plan-090's rehearsal computed (to be confirmed by the dry
 run at `validate`). The README's "Install and update" keeps spec-002 §2.3's temporary mark: no
 release in `compat.yaml` provides `pack-install` (CB-3); its one version mention ("WingFoil 0.3.0's
-own configuration", in "Sources and adaptations") is a source, not an install step.
+own configuration", in "Sources and adaptations") is a source, not an install step. The optional
+fields' source, WingFoil 0.3.2's `init` templates, is recorded here, in the CHANGELOG and in
+task-108, not in the README's "Sources and adaptations", which names the sources of what the pack
+adapts (states, gates, phases), not of a field list copied as it is: `prepare` checks only "Install
+and update", the other sections being the pack task's (left so deliberately).
 
 At `publish`, `publish:pack` adds 2.1.0 beside 1.0.0, 2.0.0 and 2.0.1 under `base`'s `versions` in
 `catalog.yaml` and regenerates `CATALOG.md` and `catalog-index.json`; CB-6's live check then reads
@@ -116,3 +120,5 @@ and bug-014's notes, the notice to WingFoil UI) are plan-090 point 11's.
   the section's rules argued from `pack-semver`'s minor and spec-001 §10.1; the test after
   recomposing on 2.1.0 in place of one true of every release; the range's and the first line's
   wording.
+- 2026-11-29: prel-010's review found the same gap here (the fields' source not in the README's
+  "Sources and adaptations"): stated as recorded here, deliberately.

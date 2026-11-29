@@ -51,8 +51,9 @@ changed, but a task or a release whose `sprint` names a Sprint that does not exi
 once. 1.0.0 stays tagged and listed, frozen (`pack-semver`: one living line before WingFoil 1.0).
 
 `CHANGELOG.md`: the 1.1.0 entry under the `# Changelog` heading, whose first line, the tag's
-annotation, is a whole sentence of 83 characters naming the three kinds of change; the lines after
-it, indented, give each. `pack.yaml`: `version: 1.1.0`.
+annotation, is a whole sentence of 97 characters naming its four items (the lines, the two fixes,
+the `sprint` workflow's version); the lines after it, indented, give each. `pack.yaml`: `version:
+1.1.0`.
 
 `pack.yaml`'s `formats` (`roles`, `memory`, `workflow`, `directive`, `memory-template`, each 1) and
 `requires_capabilities: [workflow-engine]` give the range computed from `compat.yaml`: `>=0.3.0
@@ -85,4 +86,8 @@ UI) are plan-090 point 11's.
   fields filled, the Changes written, `pack.yaml`'s `version` and the CHANGELOG entry set, the
   README's "Install and update" checked against `compat.yaml` (`f4d7e6e6`); `check:packs` 101 files,
   0 problems, the CHANGELOG check among them. prel-009's review finding that applies here (the class
-  of the stated obligations) applied before this element's own review.
+  of the stated obligations) applied before this element's own review (`7544ec29`).
+- 2026-11-29: independent review (dl-017), with prel-010's and prel-012's: approve after
+  amendments; no blocker, no major, one minor and one nit, both applied: the commit of prel-009's
+  findings; the CHANGELOG's first line names the `sprint` workflow (97 characters), its items
+  counted as four.

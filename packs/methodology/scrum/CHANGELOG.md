@@ -1,6 +1,6 @@
 # Changelog
 
-- 1.1.0 (minor): the Precedence lines, bug-013 and bug-015 fixed, sprint version 2.
+- 1.1.0 (minor): the Precedence lines, bug-013 and bug-015 fixed, `sprint` workflow at version 2.
   `definition-of-done` and `scrum` read `Precedence: method`; the AGENTS.md section's Roles and
   the `scrum` directive's Accountabilities give the role mapping as the default, the project's own
   being the roles its workflows' phases name and `dna.yaml` › `team` gives (bug-013); a new

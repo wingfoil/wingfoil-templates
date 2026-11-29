@@ -25,10 +25,12 @@ No bug of the round names `kanban`, and its AGENTS.md section, workflows and fra
 unchanged: under `packs/methodology/kanban/` only the two directives, `README.md`, `CHANGELOG.md`
 and `pack.yaml`'s `version` change.
 
-**Class: `minor`** (plan-090 ruling 2; plan-063 ruling 6, as `pack-authoring` words it): nothing is
-removed, renamed or made stricter; the lines add no gate, field or check; a project on 1.0.0 neither
-changes behaviour nor stops validating until it recomposes. `requires: [base@^2, software@^1]`
-unchanged (2.1.0 and 1.1.0 inside them), and no `formats` change.
+**Class: `minor`** (plan-090 ruling 2; plan-063 ruling 6, as `pack-authoring` words it: "classed
+minor", which sets the class; read against `pack-semver`'s list alone, a `Precedence:` line could
+pass for wording, a patch, and minor is the higher of the two, which `pack-semver` takes when in
+doubt): nothing is removed, renamed or made stricter; the lines add no gate, field or check; a
+project on 1.0.0 neither changes behaviour nor stops validating until it recomposes. `requires:
+[base@^2, software@^1]` unchanged (2.1.0 and 1.1.0 inside them), and no `formats` change.
 
 **Updating from 1.0.0** (the README and the CHANGELOG say it): recompose `methodology/kanban`, copy
 the `.wingfoil/` files as in steps 2 and 3, regenerate the AGENTS.md region and paste it again:
@@ -70,5 +72,8 @@ note, the notice to WingFoil UI) are plan-090 point 11's.
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-11-29: `prepare` (plan-090 Steps 5): added by `memory add` (`be531b21`); the frontmatter's
   fields filled, the Changes written, `pack.yaml`'s `version` and the CHANGELOG entry set, the
-  README's "Install and update" checked against `compat.yaml`; `check:packs` 101 files, 0 problems,
-  the CHANGELOG check among them.
+  README's "Install and update" checked against `compat.yaml` (`5e3a7a32`); `check:packs` 101 files,
+  0 problems, the CHANGELOG check among them.
+- 2026-11-29: independent review (dl-017), with prel-010's and prel-011's: approve after
+  amendments; no blocker, no major, one minor and one nit, both applied: the prepare commit cited;
+  the class rests on `pack-authoring`'s "classed minor", the higher class when in doubt.
