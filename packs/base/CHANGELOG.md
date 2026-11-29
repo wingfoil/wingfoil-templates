@@ -1,3 +1,12 @@
+- 2.1.0 (minor): the precedence of directives, optional template fields, bug-011 and bug-014 fixed.
+  The AGENTS.md section states the precedence of directives (spec-001 §10.1: the stricter rule
+  wins, then seven classes), and each directive its `Precedence:` line (`security-secrets`
+  `security`, the others `foundation`); `product-owner` is assigned `traceability`; `decision-log`
+  gains the optional fields `contributor`, `credit` and `reported_by`, and `task` `reported_by`, as
+  WingFoil 0.3.2's templates; `security-secrets` names the three places where WingFoil needs an
+  email (bug-011); `governance-evolution` › `apply` (version 3) and the section leave the generated
+  AGENTS.md region to the composer (bug-014); "Install and update" step 3 re-adds only what the
+  project wrote itself. Updating from 2.0.1: recompose, copy the files and paste the region again.
 - 2.0.1 (patch): README: adoption steps and a note on iterated retrospectives (bug-007, bug-008).
   "Install and update" step 3 re-includes only the `custom/` workflows the project wrote itself, and
   step 4 removes, with their `include` entries, the workflows `init` writes under
