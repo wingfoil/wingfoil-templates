@@ -7,7 +7,7 @@ description: >-
   Kanban after the Kanban Guide, May 2025: a continuous flow of work items pulled within WIP limits,
   carried by releases the Product Owner decides, each release ending with its retrospective, as the
   delivery of software's life cycle.
-version: 1.0.0
+version: 1.1.0
 formats:
   roles: 1
   memory: 1
