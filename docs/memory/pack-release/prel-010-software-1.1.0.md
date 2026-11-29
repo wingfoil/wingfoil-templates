@@ -23,7 +23,10 @@ The second version of `software`, its first minor (plan-090, task-109):
   header; each field optional (not in `frontmatter.required`), copied from WingFoil 0.3.2's `init`
   templates, without 0.3.2's `id: ""` and `status:` lines (plan-090 point 5, the `kanban` charter's
   open point 3 left Open); `reported_by` lists feedback ids or feedback note paths, provenance
-  only.
+  only. With `governance/feedback`, a `bug` routed from 1.1.0 on cites the feedback item in its
+  `reported_by` field instead of its body, as that pack's rule says for a template that has the
+  field (the README's "Updating from 1.0.0"): the outcome plan-074 point 6 expected, the field
+  optional, nothing failing without it.
 - **bug-012** (fixed in the minor): the AGENTS.md section no longer hard-codes the agent's roles
   and the `bug` gates: the agent "acts in the roles `dna.yaml` › `team.agents` gives it", and a
   `bug` moves through the gates `memory.yaml` declares for it, only by the approver's `approve`.
@@ -42,7 +45,14 @@ The second version of `software`, its first minor (plan-090, task-109):
 no workflow, parameter, default, path, id or state changes, and no field becomes required; a project
 on 1.0.0 that does not recompose keeps working. The fix rides in the minor. `requires: [base@^2]`
 unchanged (2.1.0 inside it), and no `formats` change: the fields are frontmatter lines and a body
-section of templates at `memory-template` format 1.
+section of templates at `memory-template` format 1. Two changes state obligations, weighed against
+`pack-semver`'s "a requirement made stricter (a new gate, a required frontmatter field)", and read
+as minor: the release approvals add no gate, they state where the approvals the workflows already
+declare (`release-submit` › `approve-release`, `release-publishing` › `publish`) take the approver's
+OK, in the section and the README (`release` itself has no gate in 1.0.0 or 1.1.0); bug-012's
+wording names the same roles and gates by reference instead of by value. Neither is a gate, a field
+or a check WingFoil runs; a project on 1.0.0 neither changes behaviour nor stops validating until it
+recomposes.
 
 **Updating from 1.0.0** (the README and the CHANGELOG say it): recompose `software`, copy the
 `.wingfoil/` files as in steps 2 and 3, regenerate the AGENTS.md region and paste it again; the
@@ -81,3 +91,9 @@ charter's note, bug-012's note, dl-041's erratum, the notice to WingFoil UI) are
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-11-29: `prepare` (plan-090 Steps 5): added by `memory add` (`1857b0a7`); the frontmatter's
+  fields filled, the Changes written, `pack.yaml`'s `version` and the CHANGELOG entry set, the
+  README's "Install and update" checked against `compat.yaml` (`bfbb5af8`, reflowed `346268a0`);
+  `check:packs` 101 files, 0 problems, the CHANGELOG check among them. prel-009's review findings
+  that apply here (the class of the stated obligations, the `reported_by` consequence) applied
+  before this element's own review.

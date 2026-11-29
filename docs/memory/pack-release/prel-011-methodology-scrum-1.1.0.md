@@ -37,7 +37,12 @@ The second version of `methodology/scrum`, its first minor (plan-090, task-110):
 no phase, step, role, parameter, default, path, id or state changes; `sprint`'s `version` moves
 from 1 to 2 with its descriptions only, and a Sprint started on 1.0.0's files keeps its next step
 (task-110's check). `requires: [base@^2, software@^1]` unchanged (2.1.0 and 1.1.0 inside them), and
-no `formats` change.
+no `formats` change. Two changes state obligations, weighed against `pack-semver`'s "a requirement
+made stricter (a new gate, a required frontmatter field)", and read as minor: bug-015's check of
+the `sprint` field is guidance in the directive and in two phases' descriptions, not a gate, a
+field or a check WingFoil runs (WingFoil's behaviour is unchanged); bug-013's mapping as a default
+loosens nothing and adds no role. A project on 1.0.0 neither changes behaviour nor stops validating
+until it recomposes.
 
 **Updating from 1.0.0** (the README and the CHANGELOG say it): recompose `methodology/scrum`, copy
 the `.wingfoil/` files as in steps 2 and 3, regenerate the AGENTS.md region and paste it again; the
@@ -76,3 +81,8 @@ UI) are plan-090 point 11's.
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-11-29: `prepare` (plan-090 Steps 5): added by `memory add` (`c473385c`); the frontmatter's
+  fields filled, the Changes written, `pack.yaml`'s `version` and the CHANGELOG entry set, the
+  README's "Install and update" checked against `compat.yaml` (`f4d7e6e6`); `check:packs` 101 files,
+  0 problems, the CHANGELOG check among them. prel-009's review finding that applies here (the class
+  of the stated obligations) applied before this element's own review.
