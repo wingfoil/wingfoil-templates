@@ -274,12 +274,13 @@ Also, at `validate` (plan-090 Steps 6, point 9):
 - Catalog commit: `9adcd4d0be33469fad2c162f556a890da9610d28` (`methodology/kanban`'s new version in
   `catalog.yaml`, `CATALOG.md`, `catalog-index.json`), by `npm run publish:pack -- --pack
   methodology/kanban --report <path outside the repository>` (Node.js 22.21.0, after `npm ci` and
-  `npm run build`).
+  `npm run build`). The entry reads the commit `c71d2903`, `status: active`, `pack_format: 1`,
+  `requires_capabilities: [workflow-engine]`.
 - The report (dl-044 P1), read by the agent: the publication matrix 32 runs, 0 failed, tolerance
   none; 16 compositions, each composed twice, byte-identical; the tag, the catalog commit, the
-  digest and the range below, the digest and the range checked against the Validation's dry run: no
-  difference (the tag's commit and the catalog commit differ from the dry run's, as the Validation
-  says).
+  digest and the range below, as the report gives them; the digest and the range checked against the
+  Validation's dry run: no difference (the tag's commit and the catalog commit differ from the dry
+  run's, as the Validation says).
 - Digest: `sha256:317f2ac0798e990e34a8ce84803b2eb7a62458d35bc139ae966400342b47a544` (as the dry
   run).
 - WingFoil range: `>=0.3.0 <=0.3.2` (as the dry run).
@@ -325,3 +326,6 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   `main`'s CI on `38a3fb08`, run 46453778316, `success`. `publish`: run by the approver, the report
   read, the digest and the range as the dry run's, the CI on the tag and on `main` and Pages read,
   CB-6's live check passed; the Publication written.
+- 2026-11-30: independent review of the Publication (dl-017), with the other three of plan-090:
+  approve; no blocker, no major, no minor, two nits, applied: the catalog entry's values; the report
+  bullet's wording.

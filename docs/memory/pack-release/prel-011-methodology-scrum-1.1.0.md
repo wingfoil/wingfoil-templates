@@ -281,17 +281,18 @@ Also, at `validate` (plan-090 Steps 6, point 9):
 - Tag: `methodology/scrum@1.1.0` (annotated, object `fbe3c0d4`), at
   `02e54be1b7f5abfce07985ca99a3afc91184dfe0` (`software@1.1.0`'s catalog commit; `main`'s CI on it,
   run 46464810782, `success`). Annotation: the tag's name, then the CHANGELOG entry's whole first
-  line `- 1.1.0 (minor): the Precedence lines, bug-013 and bug-015 fixed, `sprint` workflow at
-  version 2.`.
+  line `` - 1.1.0 (minor): the Precedence lines, bug-013 and bug-015 fixed, `sprint` workflow at
+  version 2. ``.
 - Catalog commit: `c71d2903496e8bdbd434409b52fbb31b03c5668f` (`methodology/scrum`'s new version in
   `catalog.yaml`, `CATALOG.md`, `catalog-index.json`), by `npm run publish:pack -- --pack
   methodology/scrum --report <path outside the repository>` (Node.js 22.21.0, after `npm ci` and
-  `npm run build`).
+  `npm run build`). The entry reads the commit `02e54be1`, `status: active`, `pack_format: 1`,
+  `requires_capabilities: [workflow-engine]`.
 - The report (dl-044 P1), read by the agent: the publication matrix 32 runs, 0 failed, tolerance
   none; 16 compositions, each composed twice, byte-identical; the tag, the catalog commit, the
-  digest and the range below, the digest and the range checked against the Validation's dry run: no
-  difference (the tag's commit and the catalog commit differ from the dry run's, as the Validation
-  says).
+  digest and the range below, as the report gives them; the digest and the range checked against the
+  Validation's dry run: no difference (the tag's commit and the catalog commit differ from the dry
+  run's, as the Validation says).
 - Digest: `sha256:da91e8894ab890cff5f5a030f7e9a715c360d579fa238b13abda91a97bc2c58e` (as the dry
   run).
 - WingFoil range: `>=0.3.0 <=0.3.2` (as the dry run).
@@ -339,3 +340,7 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   `main`'s CI on `38a3fb08`, run 46453778316, `success`. `publish`: run by the approver, the report
   read, the digest and the range as the dry run's, the CI on the tag and on `main` and Pages read,
   CB-6's live check passed; the Publication written.
+- 2026-11-30: independent review of the Publication (dl-017), with the other three of plan-090:
+  approve after amendments; no blocker, no major, one minor and two nits, all applied: the
+  annotation quoted in double backticks (it holds a code span); the catalog entry's values; the
+  report bullet's wording.
