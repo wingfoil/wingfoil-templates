@@ -244,31 +244,33 @@ The evidence above is leg 1's (Node.js 22.21.0) of the `check:release` run below
 
 Also, at `validate` (plan-090 Steps 6, point 9):
 - `npm run check:release -- --pack base --report <a file outside the repository> --node <Node.js
-  22.21.0's bin> --node <Node.js 22.12.0's bin>` from the submitted head `7e244ce4` (the four
-  pack-releases' last submit and plan-090's Steps 5 note, `main` as pushed): exit 0, its report's
-  last line `check:release: pass`. Each leg a clean clone of that head, the WingFoil matrix cache
-  copied in, each command exit 0 on both: `npm ci`, `npm run build`, `npm test` 1537 of 1537,
+  22.21.0's bin> --node <Node.js 22.12.0's bin>` from the submitted head `7e244ce4` (plan-090's
+  Steps 5 note, after the four submits `510a5b0a` … `e0647c68`; `main` as pushed): exit 0, its
+  report's last line `check:release: pass`. Each leg a clean clone of that head, the WingFoil matrix
+  cache copied in, each command exit 0 on both: `npm ci`, `npm run build`, `npm test` 1537 of 1537,
   `lint`, `check:pins`, `check:schemas` (10 files), `check:packs` (101 files, 0 problems; the
-  CHANGELOG check and the README rules among them, CB-1's evidence), `index -- --check` (9 files,
-  0 not up to date), `validate` (32 runs, 0 failed), the golden step (26 runs, 0 failed, the 0.2.2
-  tolerance of its own, dl-009), the four overlays (`software-exit`, `scrum-exit`, `kanban-exit`
-  40 runs each, `feedback-exit` 48, each 0 failed, tolerance none), `workflow list` (16
-  workflows), `check:runs` (98 runs, 0 failed), `npm audit --omit=dev` and `npm audit` in the four
-  matrix folders `src/matrix/wingfoil-*/` (0 vulnerabilities); `git status --short` 0 lines after
-  each leg. Leg 1 also ran the evidence above. No failed run, so no earlier report to keep beside
-  it.
+  CHANGELOG check and the README rules among them, CB-1's evidence), `index -- --check` (9 files, 0
+  not up to date), `validate` (32 runs, 0 failed), the golden step (26 runs, 0 failed, the 0.2.2
+  tolerance of its own, dl-009), the four overlays (`software-exit`, `scrum-exit`, `kanban-exit` 40
+  runs each, `feedback-exit` 48, each 0 failed, tolerance none), `workflow list` (16 workflows),
+  `check:runs` (98 runs, 0 failed), `npm audit --omit=dev` and `npm audit` in the four matrix
+  folders `src/matrix/wingfoil-*/` (0 vulnerabilities); `git status --short` 0 lines after each leg.
+  Leg 1 also ran the evidence above. No failed run, so no earlier report to keep beside it.
 - The matrix: every preset and documented combination holds `base` (`software` requires
   `base@^2`, and every other example composes `base` or `software`), so the 16 compositions above
   are `base`'s, each composed twice, byte-identical, and run on 0.3.0 and 0.3.2, the oldest and
-  newest releases `compat.yaml` lists in the range: 32 runs, 0 failed. The two lines `[+software]:
-  skipped, no methodology` are the coverage legs that add `software` to a composition holding no
-  methodology, which the format forbids (spec-001 §3; `src/resolve.ts` › `forbiddenBy`), skipped,
-  not failed, as in prel-008.
+  newest releases `compat.yaml` lists in the range: 32 runs, 0 failed. `base` has no conditional
+  part. The two lines `[+software]: skipped, no methodology` are the coverage legs derived from
+  `governance/feedback`'s conditional entry `with: software@^1`, which `feedback/defaults` and
+  `wingfoil-dogfood/defaults` hold without a methodology: `software` requires one, so the format
+  forbids that request and the leg is skipped, not failed, as in prel-008 (spec-001 §3 and §15;
+  `src/resolve.ts` › `forbiddenBy`).
 - `check:runs` on 0.3.0 and 0.3.2 (dl-032 E3, `pack-compatibility`), 98 runs, 0 failed; `base`'s
   own, `tests/fixtures/runs/base.yaml`, 20 runs, each `pass`: on each of the three README examples
   `decision-log-ingest`, `retrospective-periodic` and `governance-evolution` (each of `base`'s
-  mains), and on `core-records` `base-task-template` (task-108: a task added with the optional
-  `reported_by` field, `core-records`' `task_path` having no `{release}` token).
+  mains), and on `core-records` `base-task-template` (task-108: a task added from the template that
+  now carries the optional `reported_by` field, `core-records`' `task_path` having no `{release}`
+  token).
 - The adoption runs (dl-032 E3): `base`'s README carries install steps ("Install and update"), and
   each adoption fixture's composition holds `base`: 28 runs, each `pass`, once per `init` template
   (`adopt:Scrum`, `adopt:Kanban`) on 0.3.0 and 0.3.2, on `scrum`'s two examples
@@ -277,17 +279,21 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   `with-software` (`adoption-wingfoil-dogfood.yaml`).
 - The dry run, in its own clean clone of `7e244ce4` on Node.js 22.21.0: `npm run publish:pack --
   --pack base --dry-run` exit 0; the tag `base@2.1.0` at `7e244ce4`, the catalog commit it would
-  make `cf9fcc6b`, the range `>=0.3.0 <=0.3.2` (as Changes computed), the digest
-  `sha256:1ef4cf7b6c1f90cb1b59528e09c50702e69d693c3afd9f55cd085b578390d372`: the comparison base
-  for `publish` (plan-090 point 10; the rehearsal's digests covered simulated CHANGELOG entries).
-  The tag goes on the approval's commit, where `publish:pack` validates again; the digest covers
-  the pack's files, which no later commit of this round changes.
+  make `cf9fcc6b` (both from the report); from the dry run's own output (the report keeps only the
+  tag and the catalog commit, task-107), the range `>=0.3.0 <=0.3.2` (as Changes computed) and the
+  digest `sha256:1ef4cf7b6c1f90cb1b59528e09c50702e69d693c3afd9f55cd085b578390d372`: the comparison
+  base for `publish` (plan-090 point 10; the rehearsal's digests covered simulated CHANGELOG
+  entries). The tag goes on the approval's commit, where `publish:pack` validates again, so the
+  catalog commit there differs; only the digest and the range are compared, the digest covering
+  the files under `packs/base/` (`src/digest.ts` › `packDigest`), which no later commit of this
+  round changes.
 - No run by hand: `pack-release-cycle` 10 asks for none, nor does plan-090.
 - CB-3: the README's "Install and update" against `compat.yaml`, as Changes says: the temporary
   mark kept, no release provides `pack-install`.
 - `main`'s CI on `7e244ce4`, run 46375560006: `success` (`validate (22.12.0, 1)` 17 min 30 s,
   `(22.12.0, 2)` 7 min 31 s, `(22.21.0, 1)` 15 min 18 s, `(22.21.0, 2)` 5 min 22 s, the step
-  "Texts, the lines this push adds to main" `success`); Pages, run 46375559952, `success`.
+  "Texts, the lines this push adds to main" `success`; no job over 25 minutes, plan-090 point 12);
+  Pages, run 46375559952, `success`.
 - No private projects' check (plan-090 point 9): the row stays Open.
 - The privacy check of this element and of the pack's files: no local path, no private
   repository, no private project, no intermediary session.
@@ -316,3 +322,10 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   wording.
 - 2026-11-29: prel-010's review found the same gap here (the fields' source not in the README's
   "Sources and adaptations"): stated as recorded here, deliberately.
+- 2026-11-30: `validate` (plan-090 Steps 6, point 9): the evidence on `7e244ce4`, recorded above;
+  `check:release` passed on its first run, `main`'s CI on that head read.
+- 2026-11-30: independent review of the Validation (dl-017): approve after amendments; no blocker,
+  no major, three minors and three nits, all applied: this note and the review's record; the
+  digest's and the range's source (the dry run's output, not the report); `base` has no
+  conditional part, the `[+software]` legs' source; the head's wording; the `reported_by` run's
+  wording; no CI job over 25 minutes, the catalog commit differing at `publish`.
