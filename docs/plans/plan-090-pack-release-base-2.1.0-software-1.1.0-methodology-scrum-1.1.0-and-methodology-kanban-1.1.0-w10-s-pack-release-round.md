@@ -360,3 +360,13 @@ list` and `npm run lint` exit 0. Files staged by name.
   review (one major: the class of `product-owner`'s directive and of the precedence rules argued)
   and re-review, then prel-010 … prel-012's review, all approve after amendments, all applied
   (each element's Execution Notes); submitted `draft → validating` (`510a5b0a` … `e0647c68`).
+- 2026-11-30: Steps 6, `validate` (point 9): `main`'s CI on `7e244ce4` read (run 46375560006
+  `success`, no job over 25 minutes; Pages 46375559952 `success`); `npm run check:release` for the
+  four packs from that head, each exit 0 on Node.js 22.21.0 and 22.12.0, on its first run (`base`'s
+  from the checkout, the other three with `--tree` on a clone of `main` at that head, so that `main`
+  could take prel-009's records meanwhile); the dry runs' digests and the range `>=0.3.0 <=0.3.2`
+  recorded in each Validation as the comparison base for `publish`. prel-009's review (approve after
+  amendments, three minors and three nits) and prel-010 … prel-012's (prel-010 approve after
+  amendments, one major: `bug-ingest` started by `route-bug`, a record's error; prel-011 and
+  prel-012 approve, nits), all applied (each element's Execution Notes); submitted `validating →
+  releasing` (`d9d1ff9e`, `14c770d9`, `e06f7f50`, `77b31904`).
