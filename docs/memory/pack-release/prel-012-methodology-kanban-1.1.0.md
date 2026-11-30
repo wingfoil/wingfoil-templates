@@ -2,7 +2,7 @@
 id: prel-012-methodology-kanban-1.1.0
 type: pack-release
 title: "methodology/kanban 1.1.0"
-status: validating
+status: releasing
 pack: "pack-methodology-kanban"            # the pack element id (pack-<axis>-<name>)
 version: "1.1.0"         # the semver being published
 bump: "minor"            # major | minor | patch (pack-semver directive)
