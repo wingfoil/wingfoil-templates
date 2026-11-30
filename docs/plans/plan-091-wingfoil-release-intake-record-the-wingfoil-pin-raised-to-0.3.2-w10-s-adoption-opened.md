@@ -20,7 +20,7 @@ pushed by the approver; its CI is read first by this plan (Execution Notes).
 **No release is missing.** npm lists WingFoil 0.2.1, 0.2.2, 0.3.0, 0.3.1 and 0.3.2, the latest
 published on 2026-11-02 (GitHub release `v0.3.2`, "Latest"); `compat.yaml` records 0.3.0, 0.3.1
 and 0.3.2 (plan-042, plan-051, plan-060); `intake.yml`'s scheduled runs are green every day (the
-last read, 46279400558 on 2026-11-29). The compatibility matrix installs each release from
+last read, 46493958556 on 2026-11-30). The compatibility matrix installs each release from
 `src/matrix/wingfoil-<version>/`, never the governance pin (W-12), so every pack is already
 validated on 0.3.0 and 0.3.2 (plan-090's `validate`). This intake takes in no new release: its
 subject is the governance pin, `package.json`'s `wingfoil` `0.2.2`, raised to 0.3.2.
@@ -39,13 +39,20 @@ inbox synced at every bump of the pin; **Last sync:** none in `docs/wingfoil-fee
   two; `wingfoil-release-intake` › `record`, two; `retrospective` › phases[0]; `pack-release-cycle`
   › `prepare`); two `E_WORKFLOW_ELEMENT_MISMATCH`, an include of `pack-release-cycle` (element
   `pack-release`) from a phase that neither iterates over `pack-release` nor runs in a workflow
-  bound to it (`pack-release` › `release`; `pack-cycle` › phases[3]). The row "The engine way of
-  working" names these 8 as the adoption's first step.
+  bound to it (`pack-release` › `release`; `pack-cycle` › `first-release`). The row "The engine
+  way of working" names these 8 as the adoption's first step.
 - Warnings: six `W_WORKFLOW_UNBOUND_TOKEN` (prose `checks` tokens and `frontmatter.required` in
   `bug-ingest`, `pack-cycle`, `pack-release-cycle`), four `W_PHASE_PRODUCES_OWNER_IMPLICIT`
   (`templates-inception`, `pack-cycle`, `retrospective`, `pack-release-cycle`: a `produces` in a
   phase that `memory.add`s, without `{ type, path }`), one `W_PHASE_ACTION_UNTARGETED`
   (`retrospective` › phases[3], `memory.approve`).
+
+With the errors fixed on a scratch copy (both fixes of point 4 (a) tried), 0.3.2 checks further
+and reports 18 warnings: the 11 above, a fifth `W_PHASE_PRODUCES_OWNER_IMPLICIT` (the former glob
+of `pack-release-cycle` › `prepare`) and six `W_PHASE_EXIT_STATE_UNDETERMINED` (`kanban-delivery`
+and `tooling-delivery` › phases[3] and [4]: `memory.submit` from `pending`, a `gates` state whose
+forward edge needs `approve`; `retrospective` › phases[3]; `pack-release-cycle` ›
+`approve-publication`). 0.2.2 and 0.3.2 both exit 0 on either fix.
 
 With the pin at 0.3.2 and these errors, the check after every commit under `.wingfoil/`,
 `docs/memory/` or `docs/plans/` (`workflow list` exits 0) fails: the fix lands with the bump or
@@ -54,7 +61,19 @@ before it.
 **What else depends on the pin:** `package.json` and `package-lock.json` (`check:pins`, adr-002);
 `src/wingfoil-builtins.ts`, the copy of the pinned 0.2.2's built-in directive ids (W-11, "re-check
 it at every pin bump"); comments and tests naming the pinned 0.2.2 where they mean the pin and not
-the matrix's 0.2.2 release; the main checkout's `node_modules`, installed again after the merge.
+the matrix's 0.2.2 release; `.wingfoil/dna.yaml`'s stack entry "WingFoil CLI" (`version:
+"0.2.2"`); `repository-practice` 1.3's *Checked against* `wingfoil@0.2.2`;
+`wingfoil-release-intake`'s sentence "On the 0.2.2 pin 'starts' means …"; `pack-ingest`'s "the
+pinned WingFoil has no skip"; the product brief's "pinned exact (0.2.2 today)"; the main
+checkout's `node_modules`, installed again after the merge. CI never runs `workflow list` on this
+repository's own `.wingfoil/`: only the local check after each commit does.
+
+**The engine already sees runs.** On the scratch copy, 0.3.2's `workflow status` reads every plan
+not `done` whose frontmatter names a `workflow` as an open run: this plan (`record` current,
+"missing: produces"), plan-010 and plan-079 (`decision-log-ingest`), and dl-007 and dl-049 as
+"human needed"; `workflow next` routes `record`'s `tech-lead` to the approver, its only holder in
+`dna.yaml` (the adoption's row "`software`'s `tech-lead` needs a holder"). 0.3.2 also has
+`workflow finalize` and `workflow adopt`.
 
 **The register's Open rows this plan touches** (`docs/owed-items.md`):
 - trigger "the pin bump": "Recheck W-01 … W-14 and the open notes against 0.3.x (F-003, F-005,
@@ -63,7 +82,9 @@ the matrix's 0.2.2 release; the main checkout's `node_modules`, installed again 
 - trigger "the first sync": "F-019's facts from bug-010 for WingFoil"; "Check 0.3.1's
   `COLLABORATION.md` inbox text" (owner the approver);
 - trigger "the next dependency update": "`check:pins` covering `overrides` in `package.json`"
-  (bug-009, task-071): the pin bump is a dependency update;
+  and "The `minimatch` override removed once `eslint`, `@eslint/config-array` and
+  `typescript-eslint` accept `minimatch` 11" (both bug-009, task-071; owner the approver): the pin
+  bump is a dependency update;
 - trigger W10 or the adoption: "W10: presets, `governance/wingfoil-dogfood`, this repository's
   adoption, its pin, the first inbox sync" (plan-052 ruling 7); "The engine way of working, adopted
   with this repository's adoption" (its first step, the 8 errors);
@@ -73,8 +94,8 @@ the matrix's 0.2.2 release; the main checkout's `node_modules`, installed again 
 
 **Not in this plan** (point 2): the adoption itself (the packs this repository takes, the engine
 way of working, the rows triggered by "the adoption"), dl-049's `rule`, the pull-request packs, the
-periodic retrospective, and the sequencer's W10 state (its row's trigger, the next sequencer
-update, at the latest W10's close).
+periodic retrospective, the sequencer's W10 state (its row's trigger, the next sequencer update,
+at the latest W10's close), and the rows G7, G8, G9 and G11 (trigger W10).
 
 ## Proposed outline (ruled by the approver before `submit`)
 
@@ -83,12 +104,20 @@ Each point with a recommendation.
 1. **The host: `wingfoil-release-intake` › `record`, its subject the pin.** Recommended: this plan
    runs the intake's phases for a pin bump to a release already recorded: `record` (the pin, its
    lockfile, the configuration 0.3.2 reads, the built-in ids, `wingfoil-cli`'s recheck, the inbox
-   sync), `recheck`, `plan-migrations` and `retrospective-start` (points 7 … 9), one plan for the
-   four as plan-060 was. The workflow states it in the same change that fixes its globs (point 4,
-   `wingfoil-release-intake` 7 → 8): `record` names the pin-bump path (no `compat.yaml` row, no
-   matrix folder, no catalog recompute: the pin and its lockfile, W-11, `wingfoil-cli` rules 5 and
-   7), and its header names the pin bump among its starts. *Alternative:* no workflow change, the
-   deviation recorded in this plan's notes.
+   sync), then `recheck`, `plan-migrations` and `retrospective-start` (points 7 … 9).
+   - **Which plans** (the approver's choice): the `plan` type's rule of 2026-11-23 (plan-081 row 5,
+     `memory.yaml`) says "a later phase gets its own plan"; plan-060, which hosted the four phases,
+     predates it. Recommended: (a) one plan for the four, as a recorded exception, the three later
+     phases having no work of their own (points 7 … 9 are readings); (b) a short plan for
+     `recheck` … `retrospective-start` after this one.
+   - **The workflow's text** (the approver's choice, made by this ruling and not by a
+     decision-log, as v6 and v7 were, dl-040 and dl-042): recommended, the change rides on point 4's
+     bump (`wingfoil-release-intake` 7 → 8, needed for its globs): `record` names the pin-bump path
+     (no `compat.yaml` row, no matrix folder, no catalog recompute: the pin and its lockfile, W-11,
+     `wingfoil-cli` rules 5 and 7), its header names the pin bump among its starts, and
+     `retrospective-start`'s sentence "On the 0.2.2 pin …" is reworded for 0.3.2. *Alternative:*
+     only the globs and that sentence changed, the pin-bump path left to the adoption's
+     decision-log and this run recorded as a deviation.
 2. **The adoption after this plan** (for orientation; each plan ruled on its own outline).
    Recommended order:
    - plan-091, this intake;
@@ -105,43 +134,68 @@ Each point with a recommendation.
 
    *Alternative:* plan-091 as one plan for the whole adoption (several workflows in one plan,
    against `plan`'s "a later phase gets its own plan").
-3. **This intake run by hand.** Recommended: the engine cannot host the run that installs it (the
-   pin is 0.2.2 until point 4 merges, and 0.2.2 has no engine); the intake is run by hand to its
-   close, as plan-060, and its plan records that the first engine run is the adoption's to choose
-   (the row "The engine way of working" names `wingfoil-release-intake` among the first). After
-   the bump, `workflow status` is read once on `main` and its output recorded, as the adoption's
-   baseline. *Alternative:* after the merge, `workflow start wingfoil-release-intake` for the
-   remaining phases (it starts at `record`, already done; without `workflow transfer` the mapping
-   is by hand).
+3. **This intake run by hand.** Recommended: the pin is 0.2.2 until point 4 merges; after the
+   merge the engine reads this plan as an open run of `wingfoil-release-intake` whose `record`
+   evidence (`compat.yaml`, the matrix folder, the catalog) a pin bump cannot meet, and routes
+   `record` to the approver as its only `tech-lead`. The intake is run by hand to its close, as
+   plan-060 (claude as `record`'s tech-lead, as there), and its notes record that reading; the
+   first engine run is the adoption's to choose (the row "The engine way of working" names
+   `wingfoil-release-intake` among the first). After the merge, `workflow status` is read once on
+   `main` and recorded as the adoption's baseline, with plan-010, plan-079, dl-007 and dl-049 as
+   expected entries. *Alternative:* `workflow finalize` or `workflow adopt` on this plan after the
+   merge (not `workflow start`, which would create a second plan).
 4. **One tooling task, task-112** (`tooling-delivery` 5, developer, `pack: ""`), added with
    `memory add` on `main`, built on `task/task-112-<slug>` from `main`, red first where a test
    applies (dl-018), merged with `--no-ff` on the approver's OK. Its commits, in order:
    - **(a) the configuration that 0.3.2 reads**, green on 0.2.2 and on 0.3.2 before the pin moves:
      the six globs replaced by patterns 0.3.2 accepts (`[A-Za-z0-9._/{}-]`, a `{token}` where a
      part varies), the Design checking that 0.2.2 accepts them too; the two element mismatches
-     fixed, the Design comparing `pack-release` bound to `element: pack-release` with the include
-     kept, against the include replaced by a pointer in the description (`pack-cycle` and
-     `pack-release` stay hand-run, the row "The engine way of working"), and recommending the one
-     both releases accept with no change of behaviour; each changed workflow's `version:` bumped
+     fixed, the Design naming both fixes per workflow (`pack-release`: bound to `element:
+     pack-release`, or the include replaced by a pointer in the description; `pack-cycle`, a `sub`
+     bound to `pack`: `iterate_over: pack-release` on `first-release`, or the pointer), what each
+     means for a later engine run (an `iterate_over` without a selection may iterate every
+     pack-release, and W-09: `where:` is not evaluated on 0.2.2), and recommending the pointer for
+     `pack-cycle` unless the Design shows the iteration selected (`pack-cycle` and `pack-release`
+     stay hand-run, the row "The engine way of working"); each changed workflow's `version:` bumped
      (`sw-life-cycle` 6 → 7, `wingfoil-release-intake` 7 → 8 with point 1's text, `retrospective`
      5 → 6, `pack-release-cycle` 10 → 11, `pack-release` 1 → 2, `pack-cycle` 8 → 9 as the
-     Design needs them); the 11 warnings listed in the task with their cause, kept as the
-     known-noise list the adoption takes over (typed `produces` arrived in 0.3.0, so the
-     `{ type, path }` form is not offered while 0.2.2 is the pin);
-   - **(b) the pin:** `wingfoil` `0.2.2` → `0.3.2` in `package.json`, the lockfile regenerated
-     from the existing one (`npm install`, only `wingfoil` and its dependencies changing), `npm run
-     check:pins` and `npm audit` (0 vulnerabilities) recorded;
-   - **(c) `check:pins` reading `overrides`** (the row of bug-009 and task-071, triggered by this
-     dependency update): `overrides` entries pinned exactly, and the lockfile resolving
-     `minimatch` to `11.0.3`; red first. *Alternative:* the row re-triggered to the next
-     dependency update;
+     Design needs them); the warnings counted again once the errors are fixed (18 on the scratch
+     copy), each listed in the task with its cause and classed in the Design: noise for the
+     known-noise list the adoption takes over, a workflow fix, or a feedback note (`wingfoil-cli`
+     rule 3); the approver rules any that changes a delivery workflow (the six
+     `W_PHASE_EXIT_STATE_UNDETERMINED` touch `kanban-delivery` and `tooling-delivery`). Typed
+     `produces` (`{ type, path }`) arrived in 0.3.0: not offered at commit (a), which 0.2.2 must
+     read; after (b) it is one of the classes' fixes;
+   - **(b) the pin:** `npm install --save-exact wingfoil@0.3.2` in the task's worktree; the
+     lockfile's diff read: an entry outside `wingfoil`'s subtree that changes goes to the approver;
+     where the subtree differs from `src/matrix/wingfoil-0.3.2/package-lock.json` (0.3.2 brings
+     `@modelcontextprotocol/sdk ^1.32.0`), recorded; `npm run check:pins` and the full `npm audit`
+     (0 vulnerabilities) recorded, CI's `npm audit --omit=dev` not covering a devDependency;
+   - **(c) the two `minimatch` rows** (bug-009, task-071, triggered by this dependency update):
+     whether `eslint`, `@eslint/config-array` and `typescript-eslint` now accept `minimatch` 11,
+     read and recorded; if they do, the override removed (the approver's ruling) and the
+     `check:pins` row's need reduced; otherwise `check:pins` reads `overrides` (entries pinned
+     exactly, the lockfile resolving each to its version), red first, and the override's row
+     re-triggered to the next dependency update. *Alternative:* both rows re-triggered;
    - **(d) the built-in ids:** `src/wingfoil-builtins.ts` read again from 0.3.2's `init` in a
-     scratch repository with a fictional local identity (W-11), its header naming 0.3.2;
+     scratch repository with a fictional local identity (W-11), its header naming 0.3.2 (the
+     matrix's copy of 0.3.2's built-in directives holds the same six ids as 0.2.2's, so likely a
+     header change only);
    - **(e) the words:** comments and tests that name the pinned 0.2.2 meaning the pin, reworded;
-     those meaning the matrix's 0.2.2 release (W-01, `format_key: false`) kept.
+     those meaning the matrix's 0.2.2 release (W-01, `format_key: false`) kept; `dna.yaml`'s
+     stack version; `pack-ingest`'s "no skip" checked on 0.3.2 and reworded with a bump if no
+     longer true; the product brief's "0.2.2 today" amended in place with its doc-versioning bump,
+     or an Open row (the approver's choice).
+
+   The task is built in its own worktree (`npm ci` there): the main checkout stays on 0.2.2 until
+   the merge, so commits on `main` meanwhile are checked by 0.2.2. `check:release` counts the
+   workflows of `workflow list`'s JSON: 0.3.2 lists fewer than 0.2.2 (10 against 16 on the
+   scratch copy), noted for the next pack-release's Validation.
 
    Its Acceptance: `npm run -s wingfoil -- workflow list` exits 0 on the branch with the 0.3.2 pin
-   (warnings only, the 11 listed); the same on 0.2.2 at commit (a); `npm test`, `npm run lint`,
+   (warnings only, each listed in the task with its cause); the same on 0.2.2 at commit (a), both
+   run locally (CI does not run it; whether task-112 adds a CI step is the approver's choice,
+   recommended not, the local check being the rule); `npm test`, `npm run lint`,
    `check:pins`, `check:schemas`, `check:packs`, `index -- --check` and `check:runs` pass; the
    branch CI green on both Node.js versions. *Alternative:* two tasks, the configuration (a) and
    the pin (b … e).
@@ -149,12 +203,19 @@ Each point with a recommendation.
    each of W-01 … W-14 re-checked on the 0.3.2 pin, with the command and its output in this plan's
    notes, and kept, reworded or removed; the table titled "Known behaviours (0.3.2)"; *Checked
    against* `wingfoil@0.3.2`; a behaviour met during task-112 and not listed gets an entry and, if a
-   WingFoil defect or gap, a note (rule 3). F-003, F-005, F-012 and F-017 keep their status unless
-   the sync (point 6) changes it (rule 6). An independent review of the directive's diff (dl-017).
+   WingFoil defect or gap, a note (rule 3). F-003, F-005, F-012 and F-017 each reproduced, or not,
+   on 0.3.2, with the command and its output in the notes; their status untouched (rule 6), the
+   result offered to the sync (point 6). `repository-practice`'s *Checked against* moved to
+   `wingfoil@0.3.2` in the same commit, with its version bump. An independent review of the
+   diff (dl-017).
 6. **The first inbox sync** (rule 7), on `main` after point 5: what WingFoil published about this
    repository's notes (source key `svc-018`), read from its public repository at `v0.3.2` and at
    its `main`'s head, each note's `status` and `answered_by` set only from it (rule 6), **Last
-   sync** recorded with the date and the two WingFoil commits read; F-019 extended with the facts
+   sync** recorded with the date and the two WingFoil commits read. Whether `main`'s head, not yet
+   released, counts as "what WingFoil published" is the approver's ruling; recommended yes, for
+   what WingFoil's Memory records there as decided, a status taken from `main` naming its commit.
+   dl-029 T4 ("reconsidered at W10, with the first sync and the pin move"): left to the adoption's
+   decision-log, said in this plan's notes. Also: F-019 extended with the facts
    of the row "F-019's facts from bug-010" (built-in directive files, not only ids; per release;
    only from `init`); 0.3.1's `COLLABORATION.md` inbox text checked against the README's Rules (its
    row, the approver's: the agent's reading in the notes, the approver's ruling recorded). An
@@ -165,28 +226,34 @@ Each point with a recommendation.
    CI is cited for the tooling under the new pin.
 8. **`plan-migrations`: empty.** No format or capability is new: `compat.yaml`'s 0.3.2 row is
    unchanged and no pack's range moves.
-9. **`retrospective-start`: none started.** Recommended: dl-029's exception applies: a periodic
-   retrospective (2026-11-04, dl-038) has closed since 0.3.2's release (2026-11-02), the release
-   this intake takes in; W10's order puts the periodic retrospective after the adoption. The plan
-   records WingFoil's next release planning date as announced or reported by the approver, or "not
-   known" (the approver is asked at this outline).
+9. **`retrospective-start`: none started.** Recommended, by the approver's ruling: 0.3.2, the
+   pin's target, is taken as "the release this intake takes in" (no new release is); dl-029's
+   exception then applies: a periodic retrospective (2026-11-04, dl-038) has closed since 0.3.2's
+   release (2026-11-02); the fallback, the patch case ruled by the approver. W10's order puts the
+   periodic retrospective after the adoption. The plan records WingFoil's next release planning
+   date as announced or reported by the approver, or "not known" (the approver is asked at this
+   outline).
 10. **The register** (in the close's commit unless said otherwise). Recommended:
     - "Recheck W-01 … W-14": Closed by point 5, the open notes' part by point 6;
     - "F-019's facts" and "Check 0.3.1's `COLLABORATION.md`": Closed by point 6;
-    - "`check:pins` covering `overrides`": Closed by task-112 (point 4 (c));
+    - the two `minimatch` rows: as point 4 (c) finds (Closed, or re-triggered);
     - "`pack-cycle` v6 or v7 checked on the engine": re-triggered to the adoption (`pack-cycle`
       stays hand-run until `workflow transfer` and the include, the row "The engine way of
       working");
     - "`scrum` charter open point 2": the approver's ruling; recommended re-triggered to the
       periodic retrospective after the adoption (no engine run of `scrum` happens here);
-    - "The engine way of working": its first step (the 8 errors) recorded done, the row kept Open;
+    - "The engine way of working": its first step (the 8 errors) recorded done, a rewording of the
+      row made by the approver's ruling (as dl-044 P1 and dl-053 P1 reworded it), kept Open;
     - "W10: presets, …, its pin, the first inbox sync": its Source extended with plan-091, kept
       Open until the adoption closes;
-    - the `intake.yml` rows and the sequencer's row: kept, untouched.
+    - the sequencer's row: extended with plan-091 › close (the pin raised and the first sync done),
+      its trigger kept;
+    - the `intake.yml` rows: kept, untouched.
 11. **Checks** (dl-039). Recommended: task-112's body and build reviewed independently (dl-017),
     its amendments applied; once on its frozen commit, its branch CI and the local list on Node.js
-    22.21.0 and 22.12.0; after the merge, `npm ci` in the main checkout (the new pin), then
-    `workflow list` and `lint` on `main`; a job over 25 minutes goes to the approver.
+    22.21.0 and 22.12.0; after the merge, before any other commit on `main`, `npm ci` and `npm run
+    build` in the main checkout (the new pin), then `workflow list` and `lint`; a job over 25
+    minutes goes to the approver.
 12. **The pushes** (plan-088 point 8). Recommended: every push of `main` the approver's: at this
     plan's `submit`, after task-112's merge and close, after points 5 and 6, and at the close, its
     run read by the next plan. The agent pushes task-112's branch.
