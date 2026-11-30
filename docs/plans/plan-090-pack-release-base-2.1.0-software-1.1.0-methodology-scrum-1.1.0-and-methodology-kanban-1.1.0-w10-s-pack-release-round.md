@@ -387,15 +387,25 @@ list` and `npm run lint` exit 0. Files staged by name.
   `publish` after the tag), the miss on prel-007 and prel-008 and the row "The governance packs'
   directives' `Precedence:` line" (point 4) (`f974f978`). The notice to WingFoil UI drafted, its
   text approved by the approver ("ok il testo, inviala tu"), sent by the agent on 2026-11-30 outside
-  the repository; no reply asked.
-- 2026-11-30: the close (Steps 9). The register (`docs/owed-items.md`): 14 rows to Closed, settled
+  the repository, a deviation from the Handoff (which gives the sending to the approver), delegated
+  by the approver; no reply asked.
+- 2026-11-30: the close (Steps 9). The register (`docs/owed-items.md`): 15 rows to Closed, settled
   by this plan: bug-011 … bug-015's fixes, the four packs' `Precedence:` lines, the CHANGELOG's
   first line checked (task-107), the Memory templates' optional fields, the notice to WingFoil UI,
   "`base` composed without `software`" (task-108's option (a)), `check:release`'s counts' lines
-  (task-107); the row on `pack-semver`'s rule for fixes and changed defaults kept Open, its trigger
-  reworded (ruling 2); one row added (point 4). No tech-spec amended (dl-020): the round changed
-  packs and their tooling, not this repository's architecture. The rehearsal and the four
-  `check:release` runs found no defect, so no tooling task. The next plan: plan-091, this
-  repository's adoption of the released packs and its WingFoil pin upgrade (W10), its
-  `wingfoil-release-intake` first; next free: plan-091, task-112, bug-017, dl-055, prel-013, F-053,
-  spec-004.
+  (task-107), README step 3 "own entries" (ruling 3: task-108, task-109, task-110); the row on
+  `pack-semver`'s rule for fixes and changed defaults kept Open, its trigger reworded (ruling 2);
+  one row added (point 4); the sequencer's row extended with this round, its trigger kept.
+  task-107's branch, like task-108 … task-111's, removed locally and on origin. No tech-spec amended
+  (dl-020): the round changed packs and their tooling, not this repository's architecture. The
+  rehearsal and the four `check:release` runs found no defect, so no tooling task. The next plan:
+  plan-091, this repository's adoption of the released packs and its WingFoil pin upgrade (W10), its
+  `wingfoil-release-intake` first; `main` pushed by the approver at the close, its CI read by
+  plan-091. Next free: plan-091, task-112, bug-017, dl-055, prel-013, F-053, spec-004.
+- 2026-11-30: independent review of the close (dl-017, `e8814265`): approve after amendments; no
+  blocker, one major (the row README step 3 "own entries", settled by ruling 3's tasks, left Open:
+  moved to Closed), four minors (the closing push; the charters' `latest` read from
+  `catalog-index.json`; `base`'s and `software`'s charter notes naming the template fields and
+  `product-owner`'s directive; dl-041's erratum on G1's later part) and four nits (the sequencer's
+  row; the notice's sending named a deviation from the Handoff; task-107's branch; the auto-memory's
+  ids, outside the repository), all applied in the commit that records this note. `active → done`.
