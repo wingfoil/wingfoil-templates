@@ -257,10 +257,11 @@ Also, at `validate` (plan-090 Steps 6, point 9):
 - `check:runs` on 0.3.0 and 0.3.2 (dl-032 E3, `pack-compatibility`), 98 runs, 0 failed; `software`'s
   own, `tests/fixtures/runs/software.yaml`, 8 runs, each `pass`: on each of its two README examples
   `sw-life-cycle` started, and `software-templates`, `adr-ingest` started with an `adr`, a `bug` and
-  a `tech-spec` added from the templates that now carry the optional fields (task-109).
-  `bug-ingest`, `software`'s third `main`, is reached by `tests/fixtures/runs/feedback.yaml`'s
-  `feedback-bug-route` (`bug-ingest` started, a `bug` added at its `capture`), 4 runs on
-  `feedback`'s `added-outcome` and `with-software`, both composing `software`, each `pass`.
+  a `tech-spec` added from the templates that now carry the optional fields (task-109; `release`'s
+  fields not run: the runner's `add` sets no `version`, task-109 point 7). `bug-ingest`,
+  `software`'s third `main`, is started by `tests/fixtures/runs/feedback.yaml`'s `route-bug`: in its
+  chain `bug-ingest` is started and a `bug` is added at its `capture`, submitted and approved; 2
+  runs on `feedback`'s `with-software` (0.3.0, 0.3.2), each `pass`.
 - The adoption runs (dl-032 E3): `software`'s README carries install steps ("Install and update"),
   and each adoption fixture's composition holds `software`: 28 runs, each `pass`, once per `init`
   template (`adopt:Scrum`, `adopt:Kanban`) on 0.3.0 and 0.3.2, on `scrum`'s two examples
@@ -277,13 +278,15 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   validates again, so the tag's commit and the catalog commit there differ; only the digest and the
   range are compared, the digest covering the files under `packs/software/` (`src/digest.ts` ›
   `packDigest`), which no later commit of this round changes.
-- No run by hand: `pack-release-cycle` 10 asks for none, nor does plan-090.
+- No run by hand: `pack-release-cycle` 10 asks for none, nor does plan-090; `pack-compatibility`'s
+  run by hand is a charter's or an exit criterion's, and task-109's Acceptance asks for none (its
+  run is `software.yaml`'s `software-templates`, above).
 - CB-3: the README's "Install and update" against `compat.yaml`, as Changes says: the temporary mark
   kept, no release provides `pack-install`.
 - `main`'s CI on `7e244ce4`, run 46375560006: `success` (`validate (22.12.0, 1)` 17 min 30 s,
   `(22.12.0, 2)` 7 min 31 s, `(22.21.0, 1)` 15 min 18 s, `(22.21.0, 2)` 5 min 22 s, the step "Texts,
-  the lines this push adds to main" `success`; no job over 25 minutes, plan-090 point 12); Pages,
-  run 46375559952, `success`.
+  the lines this push adds to main" `success` on the `(…, 1)` jobs, skipped on the `(…, 2)` jobs; no
+  job over 25 minutes, plan-090 point 12); Pages, run 46375559952, `success`.
 - No private projects' check (plan-090 point 9): the row stays Open.
 - The privacy check of this element and of the pack's files: no local path, no private repository,
   no private project, no intermediary session.
@@ -308,3 +311,8 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   commits worded.
 - 2026-11-30: `validate` (plan-090 Steps 6, point 9): the evidence on `7e244ce4`, recorded above;
   `check:release` passed on its first run, `main`'s CI on that head read.
+- 2026-11-30: independent review of the Validation (dl-017), with prel-011's and prel-012's: approve
+  after amendments; no blocker, one major, one minor and three nits, all applied: `bug-ingest` is
+  started by `feedback.yaml`'s `route-bug` (2 runs on `with-software`), not by `feedback-bug-route`;
+  the run by hand's absence argued from `pack-compatibility` and task-109's Acceptance; `release`'s
+  fields not run; the CI's Texts step `success` on the `(…, 1)` jobs only; the directive's wording.

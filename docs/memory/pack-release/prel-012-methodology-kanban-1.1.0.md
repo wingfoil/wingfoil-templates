@@ -249,15 +249,14 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   again, so the tag's commit and the catalog commit there differ; only the digest and the range are
   compared, the digest covering the files under `packs/methodology/kanban/` (`src/digest.ts` ›
   `packDigest`), which no later commit of this round changes.
-- No run by hand: `pack-release-cycle` 10 asks for none, nor does plan-090; `pack-compatibility`
-  records one only when a charter or an exit criterion asks for it, and task-111's Acceptance asks
-  for none.
+- No run by hand: `pack-release-cycle` 10 asks for none, nor does plan-090; `pack-compatibility`'s
+  run by hand is a charter's or an exit criterion's, and task-111's Acceptance asks for none.
 - CB-3: the README's "Install and update" against `compat.yaml`, as Changes says: the temporary mark
   kept, no release provides `pack-install`.
 - `main`'s CI on `7e244ce4`, run 46375560006: `success` (`validate (22.12.0, 1)` 17 min 30 s,
   `(22.12.0, 2)` 7 min 31 s, `(22.21.0, 1)` 15 min 18 s, `(22.21.0, 2)` 5 min 22 s, the step "Texts,
-  the lines this push adds to main" `success`; no job over 25 minutes, plan-090 point 12); Pages,
-  run 46375559952, `success`.
+  the lines this push adds to main" `success` on the `(…, 1)` jobs, skipped on the `(…, 2)` jobs; no
+  job over 25 minutes, plan-090 point 12); Pages, run 46375559952, `success`.
 - No private projects' check (plan-090 point 9): the row stays Open.
 - The privacy check of this element and of the pack's files: no local path, no private repository,
   no private project, no intermediary session.
@@ -278,3 +277,6 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   the class rests on `pack-authoring`'s "classed minor", the higher class when in doubt.
 - 2026-11-30: `validate` (plan-090 Steps 6, point 9): the evidence on `7e244ce4`, recorded above;
   `check:release` passed on its first run, `main`'s CI on that head read.
+- 2026-11-30: independent review of the Validation (dl-017), with prel-010's and prel-011's:
+  approve; no blocker, no major, no minor, two nits, applied: the directive's wording; the CI's
+  Texts step `success` on the `(…, 1)` jobs only.

@@ -291,9 +291,9 @@ Also, at `validate` (plan-090 Steps 6, point 9):
 - CB-3: the README's "Install and update" against `compat.yaml`, as Changes says: the temporary
   mark kept, no release provides `pack-install`.
 - `main`'s CI on `7e244ce4`, run 46375560006: `success` (`validate (22.12.0, 1)` 17 min 30 s,
-  `(22.12.0, 2)` 7 min 31 s, `(22.21.0, 1)` 15 min 18 s, `(22.21.0, 2)` 5 min 22 s, the step
-  "Texts, the lines this push adds to main" `success`; no job over 25 minutes, plan-090 point 12);
-  Pages, run 46375559952, `success`.
+  `(22.12.0, 2)` 7 min 31 s, `(22.21.0, 1)` 15 min 18 s, `(22.21.0, 2)` 5 min 22 s, the step "Texts,
+  the lines this push adds to main" `success` on the `(…, 1)` jobs, skipped on the `(…, 2)` jobs; no
+  job over 25 minutes, plan-090 point 12); Pages, run 46375559952, `success`.
 - No private projects' check (plan-090 point 9): the row stays Open.
 - The privacy check of this element and of the pack's files: no local path, no private
   repository, no private project, no intermediary session.
@@ -329,3 +329,5 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   digest's and the range's source (the dry run's output, not the report); `base` has no
   conditional part, the `[+software]` legs' source; the head's wording; the `reported_by` run's
   wording; no CI job over 25 minutes, the catalog commit differing at `publish`.
+- 2026-11-30: prel-010's review found the CI bullet's Texts step stated `success` for every job:
+  corrected to `success` on the `(…, 1)` jobs, skipped on the `(…, 2)` jobs.
