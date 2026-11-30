@@ -68,6 +68,22 @@ packs:
         requires: []
         conflicts: []
         wingfoil: ">=0.3.0 <=0.3.2"
+      - version: 2.1.0
+        commit: 38a3fb08ed1cae1132daee24fcf2a984d107c09f
+        digest: sha256:1ef4cf7b6c1f90cb1b59528e09c50702e69d693c3afd9f55cd085b578390d372
+        formats:
+          dna: 1
+          roles: 1
+          memory: 1
+          workflow: 1
+          directive: 1
+          memory-template: 1
+        requires_capabilities:
+          - workflow-engine
+        requires: []
+        conflicts: []
+        wingfoil: ">=0.3.0 <=0.3.2"
+        pack_format: 1
   - id: software
     path: packs/software
     catalog: official
