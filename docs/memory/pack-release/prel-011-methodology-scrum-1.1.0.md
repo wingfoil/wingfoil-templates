@@ -2,7 +2,7 @@
 id: prel-011-methodology-scrum-1.1.0
 type: pack-release
 title: "methodology/scrum 1.1.0"
-status: releasing
+status: released
 pack: "pack-methodology-scrum"            # the pack element id (pack-<axis>-<name>)
 version: "1.1.0"         # the semver being published
 bump: "minor"            # major | minor | patch (pack-semver directive)
