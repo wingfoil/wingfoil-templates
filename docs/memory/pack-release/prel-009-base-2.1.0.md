@@ -2,7 +2,7 @@
 id: prel-009-base-2.1.0
 type: pack-release
 title: "base 2.1.0"
-status: validating
+status: releasing
 pack: "pack-foundation-base"            # the pack element id (pack-<axis>-<name>)
 version: "2.1.0"         # the semver being published
 bump: "minor"            # major | minor | patch (pack-semver directive)
