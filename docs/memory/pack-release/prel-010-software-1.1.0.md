@@ -293,7 +293,47 @@ Also, at `validate` (plan-090 Steps 6, point 9):
 
 ## Publication
 
-<!-- The tag (<catalog pack id>@<version>, dl-004), the commit, the catalog.yaml digest. -->
+- Date: 2026-11-30. Line: current. Run by the approver (plan-090 point 10), from the commands the
+  agent handed over, after `approve-publication` (`556752b7`); the agent read the report and the
+  results.
+- Tag: `software@1.1.0` (annotated, object `0cc1b448`), at
+  `ba2f5cff46c0cc58a78528f3f6002f7605873813` (`base@2.1.0`'s catalog commit; `main`'s CI on it, run
+  46458531394, `success`). Annotation: the tag's name, then the CHANGELOG entry's whole first line
+  `- 1.1.0 (minor): the Precedence line, optional template fields, release approvals, bug-012
+  fixed.`.
+- Catalog commit: `02e54be1b7f5abfce07985ca99a3afc91184dfe0` (`software`'s new version in
+  `catalog.yaml`, `CATALOG.md`, `catalog-index.json`), by `npm run publish:pack -- --pack software
+  --report <path outside the repository>` (Node.js 22.21.0, after `npm ci` and `npm run build`).
+- The report (dl-044 P1), read by the agent: the publication matrix 32 runs, 0 failed, tolerance
+  none; 16 compositions, each composed twice, byte-identical; the tag, the catalog commit, the
+  digest and the range below, the digest and the range checked against the Validation's dry run: no
+  difference (the tag's commit and the catalog commit differ from the dry run's, as the Validation
+  says).
+- Digest: `sha256:ba0cea7cc31f6e57193ded34694264b6dd853834072e3080369c760d40886c93` (as the dry
+  run).
+- WingFoil range: `>=0.3.0 <=0.3.2` (as the dry run).
+- Pushed together: `git push --atomic origin software@1.1.0 main` (`main` at `02e54be1`); `git
+  ls-remote` reads the tag on `origin`, peeled to `ba2f5cff`.
+- CI on the tag, run 46464811327 (publication mode, the step "Validate for publication" `success` on
+  the `(…, 1)` jobs, skipped on the `(…, 2)` jobs): `success`, longest job 8 min 21 s. CI on `main`
+  at `02e54be1`, run 46464810782: `success`, longest job 13 min 45 s, the step "Texts, the lines
+  this push adds to main" `success` on the `(…, 1)` jobs. Pages, run 46464810781: `success`. No job
+  over 25 minutes (plan-090 point 12).
+- CB-6, live (spec-002 §6), anonymous, following `llms.txt`'s steps:
+  - `https://wingfoil.github.io/wingfoil-templates/llms.txt`: 200;
+  - `https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/catalog-index.json`: 200;
+    filtered locally to `id: software`, `status: active`, `latest: 1.1.0`, versions `1.0.0` and
+    `1.1.0`, its `wingfoil` `>=0.3.0 <=0.3.2`;
+  - the version's `readme_url` ([README.md at the tag][tag-readme]): 200, the title `# Software`;
+  - the version's `manifest_url` ([pack.yaml at the tag][tag-manifest]): 200, `format: 1`, `version:
+    1.1.0`;
+  - `https://wingfoil.github.io/wingfoil-templates/catalog-index.json`: 200, `status: active`,
+    `latest: 1.1.0`, the same range and URLs.
+- The records after the tag (the charter's note, the bugs' notes, the notice to WingFoil UI) are
+  plan-090 point 11's.
+
+[tag-readme]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/software@1.1.0/packs/software/README.md
+[tag-manifest]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/software@1.1.0/packs/software/pack.yaml
 
 ## Execution Notes
 
@@ -316,3 +356,7 @@ Also, at `validate` (plan-090 Steps 6, point 9):
   started by `feedback.yaml`'s `route-bug` (2 runs on `with-software`), not by `feedback-bug-route`;
   the run by hand's absence argued from `pack-compatibility` and task-109's Acceptance; `release`'s
   fields not run; the CI's Texts step `success` on the `(…, 1)` jobs only; the directive's wording.
+- 2026-11-30: `approve-publication`: approved by the approver (`releasing → released`, `556752b7`);
+  `main`'s CI on `38a3fb08`, run 46453778316, `success`. `publish`: run by the approver, the report
+  read, the digest and the range as the dry run's, the CI on the tag and on `main` and Pages read,
+  CB-6's live check passed; the Publication written.

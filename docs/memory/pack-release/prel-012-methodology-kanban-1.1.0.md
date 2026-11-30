@@ -263,7 +263,48 @@ Also, at `validate` (plan-090 Steps 6, point 9):
 
 ## Publication
 
-<!-- The tag (<catalog pack id>@<version>, dl-004), the commit, the catalog.yaml digest. -->
+- Date: 2026-11-30. Line: current. Run by the approver (plan-090 point 10), from the commands the
+  agent handed over, after `approve-publication` (`38a3fb08`); the agent read the report and the
+  results.
+- Tag: `methodology/kanban@1.1.0` (annotated, object `18f64489`), at
+  `c71d2903496e8bdbd434409b52fbb31b03c5668f` (`methodology/scrum@1.1.0`'s catalog commit; `main`'s
+  CI on it, run 46469197948, `success`). Annotation: the tag's name, then the CHANGELOG entry's
+  whole first line `- 1.1.0 (minor): the Precedence lines of the directives definition-of-workflow
+  and kanban.`.
+- Catalog commit: `9adcd4d0be33469fad2c162f556a890da9610d28` (`methodology/kanban`'s new version in
+  `catalog.yaml`, `CATALOG.md`, `catalog-index.json`), by `npm run publish:pack -- --pack
+  methodology/kanban --report <path outside the repository>` (Node.js 22.21.0, after `npm ci` and
+  `npm run build`).
+- The report (dl-044 P1), read by the agent: the publication matrix 32 runs, 0 failed, tolerance
+  none; 16 compositions, each composed twice, byte-identical; the tag, the catalog commit, the
+  digest and the range below, the digest and the range checked against the Validation's dry run: no
+  difference (the tag's commit and the catalog commit differ from the dry run's, as the Validation
+  says).
+- Digest: `sha256:317f2ac0798e990e34a8ce84803b2eb7a62458d35bc139ae966400342b47a544` (as the dry
+  run).
+- WingFoil range: `>=0.3.0 <=0.3.2` (as the dry run).
+- Pushed together: `git push --atomic origin methodology/kanban@1.1.0 main` (`main` at `9adcd4d0`);
+  `git ls-remote` reads the tag on `origin`, peeled to `c71d2903`.
+- CI on the tag, run 46478627562 (publication mode, the step "Validate for publication" `success` on
+  the `(…, 1)` jobs, skipped on the `(…, 2)` jobs): `success`, longest job 8 min 22 s. CI on `main`
+  at `9adcd4d0`, run 46478627423: `success`, longest job 13 min 44 s, the step "Texts, the lines
+  this push adds to main" `success` on the `(…, 1)` jobs. Pages, run 46478627340: `success`. No job
+  over 25 minutes (plan-090 point 12).
+- CB-6, live (spec-002 §6), anonymous, following `llms.txt`'s steps:
+  - `https://wingfoil.github.io/wingfoil-templates/llms.txt`: 200;
+  - `https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/catalog-index.json`: 200;
+    filtered locally to `id: methodology/kanban`, `status: active`, `latest: 1.1.0`, versions
+    `1.0.0` and `1.1.0`, its `wingfoil` `>=0.3.0 <=0.3.2`;
+  - the version's `readme_url` ([README.md at the tag][tag-readme]): 200, the title `# Kanban`;
+  - the version's `manifest_url` ([pack.yaml at the tag][tag-manifest]): 200, `format: 1`, `version:
+    1.1.0`;
+  - `https://wingfoil.github.io/wingfoil-templates/catalog-index.json`: 200, `status: active`,
+    `latest: 1.1.0`, the same range and URLs.
+- The records after the tag (the charter's note, the bugs' notes, the notice to WingFoil UI) are
+  plan-090 point 11's.
+
+[tag-readme]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/methodology/kanban@1.1.0/packs/methodology/kanban/README.md
+[tag-manifest]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/methodology/kanban@1.1.0/packs/methodology/kanban/pack.yaml
 
 ## Execution Notes
 
@@ -280,3 +321,7 @@ Also, at `validate` (plan-090 Steps 6, point 9):
 - 2026-11-30: independent review of the Validation (dl-017), with prel-010's and prel-011's:
   approve; no blocker, no major, no minor, two nits, applied: the directive's wording; the CI's
   Texts step `success` on the `(…, 1)` jobs only.
+- 2026-11-30: `approve-publication`: approved by the approver (`releasing → released`, `38a3fb08`);
+  `main`'s CI on `38a3fb08`, run 46453778316, `success`. `publish`: run by the approver, the report
+  read, the digest and the range as the dry run's, the CI on the tag and on `main` and Pages read,
+  CB-6's live check passed; the Publication written.
