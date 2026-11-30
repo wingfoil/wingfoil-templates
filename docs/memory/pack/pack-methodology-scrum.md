@@ -307,3 +307,8 @@ For the approver's acceptance:
   `methodology/scrum` 1.0.0 by hand, asks no change of `scrum` for it. The body stays as approved;
   the register's row moves to Closed with this note. The feedback's other points are bug-013 and
   bug-015 for this pack.
+- 2026-11-30, plan-090: 1.1.0 published (prel-011, minor; task-110, merged at `765f408e`): the
+  `Precedence:` lines, bug-013 and bug-015 fixed; the tag `methodology/scrum@1.1.0` at `02e54be1`,
+  the catalog commit `c71d2903`, the range `>=0.3.0 <=0.3.2`; `catalog.yaml` lists `1.0.0` and
+  `1.1.0`, `latest: 1.1.0`; CB-6's live check passed (prel-011 › Publication). The body stays as
+  approved.

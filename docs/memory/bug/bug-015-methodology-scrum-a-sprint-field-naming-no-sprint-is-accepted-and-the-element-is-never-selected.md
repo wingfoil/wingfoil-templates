@@ -61,3 +61,6 @@ selected), while `release.sprint` is a reference with no exception.
 - 2026-11-05: triaged by the approver (`pending → approved`), `minor`; its fix is the row "bug-015's
   fix" of `docs/owed-items.md`, owner approver, trigger the next release of its pack (plan-064
   ruling 6).
+- 2026-11-30: fixed in `methodology/scrum` 1.1.0 (task-110, merged into `main` at `765f408e`),
+  published at the tag `methodology/scrum@1.1.0` (prel-011, the catalog commit `c71d2903`,
+  plan-090). The row "bug-015's fix" of `docs/owed-items.md` moves to Closed at plan-090's close.

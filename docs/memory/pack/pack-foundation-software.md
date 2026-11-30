@@ -290,3 +290,8 @@ For the approver's acceptance:
   `>=0.3.0 <=0.3.2` (`catalog.yaml`); the recheck passes on 0.3.0 and 0.3.2. Its `adr`, `bug`,
   `release` and `tech-spec` templates lack the optional fields 0.3.2's `init` adds (a row of
   `docs/owed-items.md`).
+- 2026-11-30, plan-090: 1.1.0 published (prel-010, minor; task-109, merged at `f5172ad0`): the
+  `Precedence:` lines, bug-012 fixed, dl-041 G1's wording in the section and the README; the tag
+  `software@1.1.0` at `ba2f5cff`, the catalog commit `02e54be1`, the range `>=0.3.0 <=0.3.2`;
+  `catalog.yaml` lists `1.0.0` and `1.1.0`, `latest: 1.1.0`; CB-6's live check passed (prel-010 ›
+  Publication). The body stays as approved.

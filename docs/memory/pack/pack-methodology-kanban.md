@@ -331,3 +331,7 @@ For the approver's acceptance:
   register. The body stays as approved.
 - 2026-11-04, plan-060: WingFoil 0.3.2 recorded (task-074); the computed range of 1.0.0 is
   `>=0.3.0 <=0.3.2` (`catalog.yaml`); the recheck passes on 0.3.0 and 0.3.2.
+- 2026-11-30, plan-090: 1.1.0 published (prel-012, minor; task-111, merged at `6a0f0dd4`): the
+  `Precedence:` lines; the tag `methodology/kanban@1.1.0` at `c71d2903`, the catalog commit
+  `9adcd4d0`, the range `>=0.3.0 <=0.3.2`; `catalog.yaml` lists `1.0.0` and `1.1.0`, `latest:
+  1.1.0`; CB-6's live check passed (prel-012 › Publication). The body stays as approved.

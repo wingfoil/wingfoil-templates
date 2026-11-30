@@ -50,3 +50,6 @@ pack added or removed), regenerated (pasted by hand until WingFoil exports AGENT
 - 2026-11-05: triaged by the approver (`pending → approved`), `minor`; its fix is the row "bug-014's
   fix" of `docs/owed-items.md`, owner approver, trigger the next release of its pack (plan-064
   ruling 6).
+- 2026-11-30: fixed in `base` 2.1.0 (task-108, merged into `main` at `0be6a781`), published at the
+  tag `base@2.1.0` (prel-009, the catalog commit `ba2f5cff`, plan-090). The row "bug-014's fix" of
+  `docs/owed-items.md` moves to Closed at plan-090's close.

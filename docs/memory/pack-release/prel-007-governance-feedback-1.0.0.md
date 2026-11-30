@@ -285,3 +285,9 @@ Also, at `validate` (plan-077 step 5, point 5):
   the tag, the catalog commit, the three runs and CB-6's live check read by claude, recorded
   above. The publication matrix's own output was printed in the approver's shell, not seen by
   claude: its success is read from the command's catalog commit and the tag's CI.
+- 2026-11-30, plan-090 point 4: a miss recorded. `pack-authoring` asks review to check the
+  `Precedence:` line for every pack version prepared after 2026-11-05 (plan-063 ruling 6); this
+  version was, and its directives `feedback` and `feedback-bug-route` carry no `Precedence:` line,
+  which neither this element's review nor the authoring task's found. Nothing published changes; the
+  fix is the row "The governance packs' directives' `Precedence:` line" of `docs/owed-items.md`, at
+  `governance/feedback`'s next release.

@@ -282,3 +282,8 @@ For the approver's acceptance:
   (`catalog.yaml`). The recheck: 2.0.1 (`main`) and 2.0.0 pass the matrix and `check:runs` on 0.3.0
   and 0.3.2; 1.0.0 still meets bug-005 and bug-006 on 0.3.2. `base`'s `decision-log` template lacks
   the optional fields 0.3.2's `init` adds (a row of `docs/owed-items.md`).
+- 2026-11-30, plan-090: 2.1.0 published (prel-009, minor; task-108, merged at `0be6a781`): the
+  `Precedence:` lines, bug-011 and bug-014 fixed; the tag `base@2.1.0` at `38a3fb08`, the catalog
+  commit `ba2f5cff`, the range `>=0.3.0 <=0.3.2`; `catalog.yaml` lists `1.0.0`, `2.0.0`, `2.0.1` and
+  `2.1.0`, `latest: 2.1.0`; CB-6's live check passed (prel-009 › Publication). The body stays as
+  approved.

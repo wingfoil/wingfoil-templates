@@ -343,3 +343,9 @@ a cached release whose stamp differs from its committed lockfile is reinstalled
   approver; the report, the tag, the catalog commit, the three runs and CB-6's live check read by
   claude, recorded above. The first `push --atomic` did not reach the remote (the remote's `main`
   and tags unchanged when read); the approver ran it again and it did.
+- 2026-11-30, plan-090 point 4: a miss recorded. `pack-authoring` asks review to check the
+  `Precedence:` line for every pack version prepared after 2026-11-05 (plan-063 ruling 6); this
+  version was, and its directives `wingfoil-channel` and `wingfoil-cli` carry no `Precedence:` line,
+  which neither this element's review nor the authoring task's found. Nothing published changes; the
+  fix is the row "The governance packs' directives' `Precedence:` line" of `docs/owed-items.md`, at
+  `governance/wingfoil-dogfood`'s next release.

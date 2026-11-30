@@ -61,3 +61,6 @@ default (spec-001 §8), so that a project's choice reaches the region.
 - 2026-11-05: triaged by the approver (`pending → approved`), `minor`; its fix is the row "bug-012's
   fix" of `docs/owed-items.md`, owner approver, trigger the next release of its pack (plan-064
   ruling 6).
+- 2026-11-30: fixed in `software` 1.1.0 (task-109, merged into `main` at `f5172ad0`), published at
+  the tag `software@1.1.0` (prel-010, the catalog commit `02e54be1`, plan-090). The row "bug-012's
+  fix" of `docs/owed-items.md` moves to Closed at plan-090's close.

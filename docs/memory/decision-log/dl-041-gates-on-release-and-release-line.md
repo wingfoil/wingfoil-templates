@@ -109,3 +109,8 @@ The points below are **proposed**; they become rulings when the approver approve
   rows of `docs/owed-items.md`: G1's wording with bug-012's fix (its row), G1's later part (trigger
   a WingFoil release binding gates to their phase, F-044), G3 in `pack-semver` (trigger the first
   release that moves a `requires` range).
+- 2026-11-30: erratum to G1 (plan-090 point 11; the approver's ruling at task-109's build review,
+  `bae2105d`): the approver's OK at `publish` comes after the tag, before the publication, as
+  `release-publishing` orders its phases, not "before the tag" as G1 reads; `software` 1.1.0's
+  AGENTS.md section and README state it so (prel-010). The rest of G1 stands; the body stays as
+  approved.
