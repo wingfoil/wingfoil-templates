@@ -345,7 +345,7 @@
       "status": "active",
       "axis": "methodology",
       "slot": null,
-      "latest": "1.0.0",
+      "latest": "1.1.0",
       "versions": [
         {
           "version": "1.0.0",
@@ -368,6 +368,28 @@
           "pack_format": 1,
           "readme_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/methodology/kanban@1.0.0/packs/methodology/kanban/README.md",
           "manifest_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/methodology/kanban@1.0.0/packs/methodology/kanban/pack.yaml"
+        },
+        {
+          "version": "1.1.0",
+          "tag": "methodology/kanban@1.1.0",
+          "wingfoil": ">=0.3.0 <=0.3.2",
+          "formats": {
+            "directive": 1,
+            "memory": 1,
+            "roles": 1,
+            "workflow": 1
+          },
+          "requires_capabilities": [
+            "workflow-engine"
+          ],
+          "requires": [
+            "base@^2",
+            "software@^1"
+          ],
+          "conflicts": [],
+          "pack_format": 1,
+          "readme_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/methodology/kanban@1.1.0/packs/methodology/kanban/README.md",
+          "manifest_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/methodology/kanban@1.1.0/packs/methodology/kanban/pack.yaml"
         }
       ],
       "title": "Kanban",

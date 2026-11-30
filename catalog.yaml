@@ -180,6 +180,22 @@ packs:
           - software@^1
         conflicts: []
         wingfoil: ">=0.3.0 <=0.3.2"
+      - version: 1.1.0
+        commit: c71d2903496e8bdbd434409b52fbb31b03c5668f
+        digest: sha256:317f2ac0798e990e34a8ce84803b2eb7a62458d35bc139ae966400342b47a544
+        formats:
+          roles: 1
+          memory: 1
+          workflow: 1
+          directive: 1
+        requires_capabilities:
+          - workflow-engine
+        requires:
+          - base@^2
+          - software@^1
+        conflicts: []
+        wingfoil: ">=0.3.0 <=0.3.2"
+        pack_format: 1
   - id: governance/feedback
     path: packs/governance/feedback
     catalog: official
