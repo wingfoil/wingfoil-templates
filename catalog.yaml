@@ -105,6 +105,23 @@ packs:
           - base@^2
         conflicts: []
         wingfoil: ">=0.3.0 <=0.3.2"
+      - version: 1.1.0
+        commit: ba2f5cff46c0cc58a78528f3f6002f7605873813
+        digest: sha256:ba0cea7cc31f6e57193ded34694264b6dd853834072e3080369c760d40886c93
+        formats:
+          dna: 1
+          roles: 1
+          memory: 1
+          workflow: 1
+          directive: 1
+          memory-template: 1
+        requires_capabilities:
+          - workflow-engine
+        requires:
+          - base@^2
+        conflicts: []
+        wingfoil: ">=0.3.0 <=0.3.2"
+        pack_format: 1
   - id: methodology/scrum
     path: packs/methodology/scrum
     catalog: official
