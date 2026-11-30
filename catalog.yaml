@@ -143,6 +143,23 @@ packs:
           - software@^1
         conflicts: []
         wingfoil: ">=0.3.0 <=0.3.2"
+      - version: 1.1.0
+        commit: 02e54be1b7f5abfce07985ca99a3afc91184dfe0
+        digest: sha256:da91e8894ab890cff5f5a030f7e9a715c360d579fa238b13abda91a97bc2c58e
+        formats:
+          roles: 1
+          memory: 1
+          workflow: 1
+          directive: 1
+          memory-template: 1
+        requires_capabilities:
+          - workflow-engine
+        requires:
+          - base@^2
+          - software@^1
+        conflicts: []
+        wingfoil: ">=0.3.0 <=0.3.2"
+        pack_format: 1
   - id: methodology/kanban
     path: packs/methodology/kanban
     catalog: official
