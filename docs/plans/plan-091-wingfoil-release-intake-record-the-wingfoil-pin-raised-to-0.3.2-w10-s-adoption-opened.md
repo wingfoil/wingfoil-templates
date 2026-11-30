@@ -51,8 +51,8 @@ With the errors fixed on a scratch copy (both fixes of point 4 (a) tried), 0.3.2
 and reports 18 warnings: the 11 above, a fifth `W_PHASE_PRODUCES_OWNER_IMPLICIT` (the former glob
 of `pack-release-cycle` › `prepare`) and six `W_PHASE_EXIT_STATE_UNDETERMINED` (`kanban-delivery`
 and `tooling-delivery` › phases[3], `memory.submit` from `pending` (a `gates` state whose forward
-edge needs `approve`), and phases[4], its starting state undetermined; `retrospective` › phases[3]; `pack-release-cycle` ›
-`approve-publication`). 0.2.2 and 0.3.2 both exit 0 on either fix.
+edge needs `approve`), and phases[4], its starting state undetermined; `retrospective` ›
+phases[3]; `pack-release-cycle` › `approve-publication`). 0.2.2 and 0.3.2 both exit 0 on either fix.
 
 With the pin at 0.3.2 and these errors, the check after every commit under `.wingfoil/`,
 `docs/memory/` or `docs/plans/` (`workflow list` exits 0) fails: the fix lands with the bump or
@@ -176,9 +176,10 @@ Each point with a recommendation.
      read and recorded; if they do: the override removed (the approver's ruling), the lockfile
      regenerated, its `minimatch` changes expected and recorded; the override's row Closed by
      task-112, and the `check:pins` row either Closed (`overrides` read anyway, red first) or
-     re-triggered to the next override added (the approver's choice); otherwise `check:pins` reads `overrides` (entries pinned
-     exactly, the lockfile resolving each to its version), red first, and the override's row
-     re-triggered to the next dependency update. *Alternative:* both rows re-triggered;
+     re-triggered to the next override added (the approver's choice); otherwise `check:pins` reads
+     `overrides` (entries pinned exactly, the lockfile resolving each to its version), red first,
+     and the override's row re-triggered to the next dependency update. *Alternative:* both rows
+     re-triggered;
    - **(d) the built-in ids:** `src/wingfoil-builtins.ts` read again from 0.3.2's `init` in a
      scratch repository with a fictional local identity (W-11), its header naming 0.3.2 (the
      matrix's copy of 0.3.2's built-in directives holds the same six ids as 0.2.2's, so likely a
