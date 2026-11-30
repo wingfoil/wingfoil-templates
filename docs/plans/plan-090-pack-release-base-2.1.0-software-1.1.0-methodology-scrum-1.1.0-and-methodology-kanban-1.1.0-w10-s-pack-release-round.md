@@ -370,3 +370,32 @@ list` and `npm run lint` exit 0. Files staged by name.
   amendments, one major: `bug-ingest` started by `route-bug`, a record's error; prel-011 and
   prel-012 approve, nits), all applied (each element's Execution Notes); submitted `validating →
   releasing` (`d9d1ff9e`, `14c770d9`, `e06f7f50`, `77b31904`).
+- 2026-11-30: Steps 7, `approve-publication` and `publish` (point 10): the approver approved
+  prel-009 … prel-012 (`releasing → released`, `5fd1cbf5`, `556752b7`, `97a0bf9a`, `38a3fb08`) and
+  pushed `main` once; `main`'s CI on `38a3fb08`, run 46453778316, `success` (longest job 11 min 46
+  s), Pages 46453778268 `success`. Then, one pack at a time, the approver ran `publish:pack
+  --report` and the atomic push of its tag and `main`: `base@2.1.0` at `38a3fb08` (catalog commit
+  `ba2f5cff`), `software@1.1.0` at `ba2f5cff` (`02e54be1`), `methodology/scrum@1.1.0` at `02e54be1`
+  (`c71d2903`), `methodology/kanban@1.1.0` at `c71d2903` (`9adcd4d0`); after each push the agent
+  read the tag with `git ls-remote`, the report (digest and range as the dry run's), the CI on the
+  tag (publication mode), on `main` and Pages (each `success`, no job over 25 minutes), and CB-6
+  live, before handing over the next pack's commands. The four Publications written (`2612a9f0`),
+  reviewed (prel-011 approve after amendments, one minor: the annotation quoted in double backticks;
+  the others approve, nits), all applied (`92e77b6d`).
+- 2026-11-30: Steps 8, the records (point 11): an Execution Note on each of the four charters and on
+  bug-011 … bug-015 (fixed in, published at), dl-041's note recording G1's erratum (the OK at
+  `publish` after the tag), the miss on prel-007 and prel-008 and the row "The governance packs'
+  directives' `Precedence:` line" (point 4) (`f974f978`). The notice to WingFoil UI drafted, its
+  text approved by the approver ("ok il testo, inviala tu"), sent by the agent on 2026-11-30 outside
+  the repository; no reply asked.
+- 2026-11-30: the close (Steps 9). The register (`docs/owed-items.md`): 14 rows to Closed, settled
+  by this plan: bug-011 … bug-015's fixes, the four packs' `Precedence:` lines, the CHANGELOG's
+  first line checked (task-107), the Memory templates' optional fields, the notice to WingFoil UI,
+  "`base` composed without `software`" (task-108's option (a)), `check:release`'s counts' lines
+  (task-107); the row on `pack-semver`'s rule for fixes and changed defaults kept Open, its trigger
+  reworded (ruling 2); one row added (point 4). No tech-spec amended (dl-020): the round changed
+  packs and their tooling, not this repository's architecture. The rehearsal and the four
+  `check:release` runs found no defect, so no tooling task. The next plan: plan-091, this
+  repository's adoption of the released packs and its WingFoil pin upgrade (W10), its
+  `wingfoil-release-intake` first; next free: plan-091, task-112, bug-017, dl-055, prel-013, F-053,
+  spec-004.
