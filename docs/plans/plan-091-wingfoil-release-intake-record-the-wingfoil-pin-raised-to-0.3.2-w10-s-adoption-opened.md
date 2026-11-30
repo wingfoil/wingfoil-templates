@@ -50,8 +50,8 @@ inbox synced at every bump of the pin; **Last sync:** none in `docs/wingfoil-fee
 With the errors fixed on a scratch copy (both fixes of point 4 (a) tried), 0.3.2 checks further
 and reports 18 warnings: the 11 above, a fifth `W_PHASE_PRODUCES_OWNER_IMPLICIT` (the former glob
 of `pack-release-cycle` › `prepare`) and six `W_PHASE_EXIT_STATE_UNDETERMINED` (`kanban-delivery`
-and `tooling-delivery` › phases[3] and [4]: `memory.submit` from `pending`, a `gates` state whose
-forward edge needs `approve`; `retrospective` › phases[3]; `pack-release-cycle` ›
+and `tooling-delivery` › phases[3], `memory.submit` from `pending` (a `gates` state whose forward
+edge needs `approve`), and phases[4], its starting state undetermined; `retrospective` › phases[3]; `pack-release-cycle` ›
 `approve-publication`). 0.2.2 and 0.3.2 both exit 0 on either fix.
 
 With the pin at 0.3.2 and these errors, the check after every commit under `.wingfoil/`,
@@ -108,10 +108,10 @@ Each point with a recommendation.
    - **Which plans** (the approver's choice): the `plan` type's rule of 2026-11-23 (plan-081 row 5,
      `memory.yaml`) says "a later phase gets its own plan"; plan-060, which hosted the four phases,
      predates it. Recommended: (a) one plan for the four, as a recorded exception, the three later
-     phases having no work of their own (points 7 … 9 are readings); (b) a short plan for
-     `recheck` … `retrospective-start` after this one.
-   - **The workflow's text** (the approver's choice, made by this ruling and not by a
-     decision-log, as v6 and v7 were, dl-040 and dl-042): recommended, the change rides on point 4's
+     phases having no work of their own (points 7 … 9 are readings). *Alternative:* (b) a short
+     plan for `recheck` … `retrospective-start` after this one.
+   - **The workflow's text** (the approver's choice, made by this ruling, where v6 and v7 came from
+     decision-logs, dl-040 and dl-042): recommended, the change rides on point 4's
      bump (`wingfoil-release-intake` 7 → 8, needed for its globs): `record` names the pin-bump path
      (no `compat.yaml` row, no matrix folder, no catalog recompute: the pin and its lockfile, W-11,
      `wingfoil-cli` rules 5 and 7), its header names the pin bump among its starts, and
@@ -173,8 +173,10 @@ Each point with a recommendation.
      (0 vulnerabilities) recorded, CI's `npm audit --omit=dev` not covering a devDependency;
    - **(c) the two `minimatch` rows** (bug-009, task-071, triggered by this dependency update):
      whether `eslint`, `@eslint/config-array` and `typescript-eslint` now accept `minimatch` 11,
-     read and recorded; if they do, the override removed (the approver's ruling) and the
-     `check:pins` row's need reduced; otherwise `check:pins` reads `overrides` (entries pinned
+     read and recorded; if they do: the override removed (the approver's ruling), the lockfile
+     regenerated, its `minimatch` changes expected and recorded; the override's row Closed by
+     task-112, and the `check:pins` row either Closed (`overrides` read anyway, red first) or
+     re-triggered to the next override added (the approver's choice); otherwise `check:pins` reads `overrides` (entries pinned
      exactly, the lockfile resolving each to its version), red first, and the override's row
      re-triggered to the next dependency update. *Alternative:* both rows re-triggered;
    - **(d) the built-in ids:** `src/wingfoil-builtins.ts` read again from 0.3.2's `init` in a
@@ -269,9 +271,10 @@ lint` exit 0. Files staged by name.
    approver, then submitted (`draft → active`), `main` pushed by the approver.
 2. **task-112** (tooling, point 4), through `tooling-delivery` 5 to `done`.
 3. **`wingfoil-cli` 1.7** (point 5) and **the inbox sync** (point 6), each reviewed.
-4. **`recheck`, `plan-migrations`, `retrospective-start`** (points 7 … 9), recorded in the notes.
+4. **`recheck`, `plan-migrations`, `retrospective-start`** (points 7 … 9), recorded in the notes
+   (under point 1 (b): in the next plan, named at the close).
 5. **Close:** the account per tech-spec (dl-020); the register (point 10); `active → done`; the
-   next plan named (point 2).
+   next plan named (point 1 (b)'s plan, or point 2's next).
 
 ## Handoff
 
@@ -282,12 +285,29 @@ lint` exit 0. Files staged by name.
 - **Reviewers (subagents):** this plan; task-112's body and build; point 5's and point 6's diffs;
   the close. Each record: verdict, count per severity, what was applied, or not and why (dl-017
   R3); a re-review when an amendment changes behaviour, scope or a decision.
-- **The approver:** rules the outline (and the planning date, point 9; the rows of point 10 that
-  are the approver's); approves task-112's gates; gives the merge OK; pushes `main`.
+- **The approver:** rules the outline, including point 1's two choices, point 4's CI step and
+  point 6's reading of `main`; while the plan runs, the rulings point 4 (a), (b), (c) and (e) hand
+  over; the planning date (point 9); point 10's rows that are the approver's. Approves task-112's
+  gates; gives the merge OK; pushes `main`.
 - **Done when:** the pin is `0.3.2` on `main` with `workflow list` exiting 0; `wingfoil-cli` 1.7
-  checked against 0.3.2; **Last sync** recorded; the register's rows as ruled; the next plan named.
+  checked against 0.3.2; **Last sync** recorded; points 7 … 9 recorded (or, under point 1 (b),
+  handed to the next plan); the register's rows as ruled; the next plan named.
 
 ## Execution Notes
+
+- 2026-11-30: `main`'s runs on `636a8a58` (plan-090's close) read: CI 46492320165 `success`, its
+  four jobs between 7 min 12 s and 16 min 55 s, none over 25 minutes; Pages 46492320189 `success`.
+- 2026-11-30: independent review of this plan (dl-017, `0ae9bfa9`): approve after amendments; no
+  blocker, six major (the 18 warnings once the errors are fixed; the second `minimatch` row; one
+  plan for four phases against the `plan` type's rule; the engine reading this plan as a run, and
+  `finalize`/`adopt` as the alternative; other mentions of the 0.2.2 pin; both element fixes per
+  workflow), seven minor (CI not running `workflow list`, the worktree and the order after the
+  merge; the lockfile; F-003, F-005, F-012, F-017 reproduced; the release taken in; the register's
+  dispositions; dl-029 T4 and `main`'s head; the workflow text by ruling) and three nits, all
+  applied (`dc279411`). Re-review (scope and decisions changed): approve after amendments; all 16
+  resolved; no blocker or major, three minor (Steps and Handoff under point 1 (b); the approver's
+  rulings during the run named in the Handoff; point 4 (c)'s removal case) and two nits, all
+  applied in the commit that records this note, wording only.
 
 <!-- Filled while the plan runs: deviations, blockers, decisions taken, WingFoil friction
      (also recorded in docs/wingfoil-feedback/). At wave close: per tech-spec, the errata and
