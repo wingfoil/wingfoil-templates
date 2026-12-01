@@ -51,10 +51,11 @@ daily detection, dl-042).
    repository has no release planning; it leaves the pin bump only.
 3. Every `wingfoil-release-intake` run (a new release recorded, or a pin bump), in its `record`:
    dl-029's Option 4, taken in `record` rather than at the close. A minor's answers, published
-   after its tag, then reach this repository at the next tag, a whole cycle late.
+   after its tag, then reach this repository at the next tag, up to a whole cycle late.
 4. **Option 3, and each WingFoil minor's retrospective record when it is published** on WingFoil's
-   `main` (plan-093 point 5's recommendation), found by the approver or by a detection added to
-   `intake.yml` (an owed tooling row); that sync reads the record's commit.
+   `main` (plan-093 point 5's recommendation), found by a detection added to `intake.yml` (an owed
+   tooling row), and until it exists by the approver, by chance as in Option 1 (the interim
+   cost); that sync reads the record's commit.
 
 **Q2, who sets `duplicate`:**
 1. The sync only (rule 6 as written), from what WingFoil published.
@@ -65,10 +66,12 @@ daily detection, dl-042).
 
 **Q3, what the sync reads:**
 1. Everything at WingFoil's `main`.
-2. **plan-091 ruling 6 made the rule:** each `status` from the release tag the intake takes in
-   (pinned or only recorded), or from the retrospective record's commit (Q1, Option 4);
+2. **plan-091 ruling 6, extended, made the rule:** each `status` from the release tag the intake
+   takes in (pinned or only recorded), or from the retrospective record's commit (Q1, Option 4);
    `answered_by` from WingFoil's `main` at the sync, a note settled after the tag still getting the
-   element that settles it, its `status` staying the tag's; **Last sync** names both commits.
+   element that settles it; the sync reads the newer of the last retrospective record's commit and
+   the tag, and never moves a status back past one an earlier sync set (a patch tagged on
+   `release/X.Y` may lack a record `main` holds); **Last sync** names both commits.
 
 **Q4, G9, how a note opens and is numbered:**
 1. As today: `New note (task-…)` or `(prel-…)`, numbers contiguous.
@@ -83,10 +86,11 @@ point 5), after Q4's change.
 
 The points below are **proposed**; they become rulings when the approver approves this element.
 
-- **N1 — Q1, Option 4.** The inbox syncs at every `wingfoil-release-intake` run, in `record`, for
-  a new release as for a pin bump, and at each WingFoil minor's retrospective record when it is
-  published; rule 7 says so; dl-029 T4 is settled by this point (its Option 4 taken, in
-  `record`), recorded in a note on dl-029.
+- **N1 — Q1, Option 4.** The inbox syncs at every `wingfoil-release-intake` run, in `record`, for a
+  new release as for a pin bump, and at each WingFoil minor's retrospective record when it is
+  published, beside rule 7's points (WingFoil's release planning and every pin bump), which stay;
+  rule 7 says so; dl-029 T4 is settled by this point (its Option 4 taken, in `record`), recorded in
+  a note on dl-029.
 - **N2 — Q2, Option 2.** This repository may set `duplicate` itself, the note's body naming the
   note it repeats, and the sync leaves it; rule 6 lists `needs-info`, `captured`, `resolved` and
   `declined` as the sync's, "never by judgement"; the README's Rules: "This repository writes
@@ -98,13 +102,16 @@ The points below are **proposed**; they become rulings when the approver approve
 - **N5 — Q5.** The owed notes written by a content-only notes task of the dl actions plan, after
   N4's change.
 - **N6 — Applied after approval** by plan-093's dl actions plan (plan-093 point 6):
-  - N1 … N3 written where dl-055 Q6 settles: under its Option 1 (the custom `wingfoil-cli`
-    removed for `governance/wingfoil-dogfood`'s 1.0.0, whose text this plan cannot change), in a
-    custom directive of its own id, `inbox-sync`, which states that it overrides that pack's
-    rules 6 and 7 and `wingfoil-channel`'s status line until the pack's next release carries
-    them; under its Option 2, in the custom `wingfoil-cli`; the inbox README's Rules aligned;
+  - where they are written depends on dl-055 Q6. Under its Option 1 (the custom `wingfoil-cli`
+    removed for `governance/wingfoil-dogfood`'s 1.0.0, whose text this plan cannot change), a
+    custom directive of its own id may only add or tighten (spec-001 §10.1, dl-025 D1): the
+    custom directive `inbox-sync` carries N1's added sync points and N3; N2 loosens the pack's
+    rule 6 and `wingfoil-channel`'s "set only by the sync", so it waits for that pack's next
+    release, and until then this repository sets no `duplicate`. Under its Option 2, N1 … N3 in
+    the custom `wingfoil-cli`. The inbox README's Rules aligned with what applies;
   - `wingfoil-release-intake` 8 → 9: `record` syncs for a new release too, the inbox in its
-    `produces`; an owed tooling row for `intake.yml` detecting a new `retro-*` record (N1);
+    `produces`; an owed tooling row for `intake.yml` detecting a new `retro-*` record (N1), owner
+    claude, trigger WingFoil's next minor release;
   - a tooling task, red first (N4): `assertOpenings` (`tests/support/inbox.ts`), `feedback:note`'s
     `--from` (its `FROM` pattern and message in `src/feedback-note.ts`, its usage in
     `src/feedback-note-cli.ts`) and the opening line `src/feedback-inbox.ts` writes accept `plan-`
@@ -130,3 +137,10 @@ The points below are **proposed**; they become rulings when the approver approve
   point 5 ruled; the existing directives' row extended; the rows closed by the applying commits)
   and two nits (W-16's 14 warnings; task-112), all applied in the commit that records this note.
   A re-review follows.
+- 2026-12-01: re-review (dl-017, `61bd34c6`): approve after amendments; the first review's
+  findings resolved; two major (`inbox-sync` cannot loosen the pack's rules, spec-001 §10.1: it now
+  carries only N1's added points and N3, rule 7's points kept, N2 waiting for the pack's next
+  release under dl-055 Q6 Option 1; a status moving back after a patch's tag: the newer of the
+  record's commit and the tag read, no status moved back, ruling 6 "extended"), one minor
+  (Option 4's interim cost, the tooling row's trigger) and one nit ("up to" a cycle), applied in
+  the commit that records this note. A second re-review follows (decisions changed).
