@@ -1,9 +1,13 @@
-# Startable entry point to publish a new version of an already active pack.
+# Startable entry point to publish a new version of an already active pack. Its one phase runs
+# pack-release-cycle by hand, without an include: WingFoil 0.3.2 binds an include to the sub's
+# element, and the pack-release is created inside the run, by pack-release-cycle › prepare, so a
+# main bound to it could not be started (task-112, the approver's ruling of 2026-12-01).
 name: pack-release
 kind: main
 description: "Publish a new version of an active pack"
-version: 1
+version: 2
 phases:
   - name: release
-    description: "One pack version, end to end."
-    include: pack-release-cycle
+    description: >-
+      One pack version, end to end: one pack-release-cycle run, by hand, on the pack-release its
+      prepare phase adds.

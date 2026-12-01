@@ -10,7 +10,7 @@
 name: sw-life-cycle
 kind: main
 description: "The end-to-end life cycle of the WingFoil-Templates repository"
-version: 6
+version: 7
 phases:
   - name: inception
     description: >-
@@ -34,8 +34,9 @@ phases:
       - 'memory.add(type: tech-spec)'
       - memory.submit
     produces:
-      - "docs/memory/tech-spec/spec-001-*.md"
-      - "schema/*.schema.json"
+      # Path patterns, a {token} where a part varies: WingFoil 0.3.2 refuses globs (task-112).
+      - "docs/memory/tech-spec/spec-001-{slug}.md"
+      - "schema/{name}.schema.json"
     approval: { by_role: approver }
     fallback: { step: specification }
   - name: tooling

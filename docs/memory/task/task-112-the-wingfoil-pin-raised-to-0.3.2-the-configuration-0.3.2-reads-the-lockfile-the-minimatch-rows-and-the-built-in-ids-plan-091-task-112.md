@@ -2,7 +2,7 @@
 id: task-112-the-wingfoil-pin-raised-to-0.3.2-the-configuration-0.3.2-reads-the-lockfile-the-minimatch-rows-and-the-built-in-ids-plan-091-task-112
 type: task
 title: "The WingFoil pin raised to 0.3.2: the configuration 0.3.2 reads, the lockfile, the minimatch rows and the built-in ids (plan-091 task-112)"
-status: in-progress
+status: approved
 pack: ""            # tooling task (tooling-delivery v5), plan-091 task-112
 depends_on: []
 tags: ["tooling","wingfoil","pin","W10"]
@@ -197,14 +197,35 @@ by the pinned CLI's `workflow list` and `npm run lint`:
    | `retrospective` › phases[0] | `docs/retrospectives/*-friction-inventory.md` | `docs/retrospectives/{date}-{scope}-friction-inventory.md` |
    | `pack-release-cycle` › `prepare` | `packs/**/CHANGELOG.md` | `packs/{pack_path}/CHANGELOG.md` |
 
-   The element fixes as ruled at the backlog gate (`pack-release` `element: pack-release`;
+   The element fixes as ruled at the backlog gate (`pack-release` `element: pack-release`,
+   superseded by the approver's ruling of 2026-12-01 in the Execution Notes: a pointer in both;
    `pack-cycle` › `first-release` a pointer, its `include` removed), the headers reworded, the six
    bumps, `wingfoil-release-intake` 8's text. Check: commit, then `workflow list` on the pinned
    0.2.2 (`npm run -s wingfoil`) and on 0.3.2 (the main checkout's matrix CLI), both exit 0, their
    diagnostics recorded; `workflow status` on 0.3.2 recorded beside plan-091's baseline.
 2. **The warnings** (criterion 2): 0.3.2's warnings after (a) listed here, under this item, each
    with its cause and class, before (b′); those that change `kanban-delivery` or
-   `tooling-delivery` handed to the approver first.
+   `tooling-delivery` handed to the approver first. After (a) (`bfc50242`), 0.3.2 lists 18:
+
+   | # | Code | Where | Cause | Class |
+   |---|---|---|---|---|
+   | 1 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `templates-inception` › phases[6] | `docs/memory/decision-log/{id}.md` untyped in a phase that `memory.add`s | fix (b′): `{ type: decision-log, path }`, `templates-inception` bumped |
+   | 2 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-cycle` › `charter` | `docs/memory/pack/{id}.md` untyped | fix (b′): `{ type: pack, path }` |
+   | 3 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `retrospective` › phases[2] | `docs/memory/decision-log/{id}.md` untyped | fix (b′): `{ type: decision-log, path }` |
+   | 4 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-release-cycle` › `prepare` | `docs/memory/pack-release/{id}.md` untyped | fix (b′): `{ type: pack-release, path }` |
+   | 5 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-release-cycle` › `prepare` | `packs/{pack_path}/CHANGELOG.md`, a file no `memory.add` creates | noise: 0.3.2 takes as owner only a type the phase creates (`pack-release`), which has no `pack_path` for the token (`pack` refused, `E_PHASE_PRODUCES_OWNER_NOT_CREATED`) |
+   | 6 | `W_WORKFLOW_UNBOUND_TOKEN` | `bug-ingest` › phases[0] post | `frontmatter.required: […]`, no built-in binding | noise (a check read by the reviewer; `bindings.yaml` is the adoption's) |
+   | 7 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-cycle` › `charter` post | as 6 | noise |
+   | 8, 9 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-cycle` › `activate` pre[0], pre[1] | prose checks (the tag on origin; `catalog.yaml` lists it) | noise |
+   | 10 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-release-cycle` › `prepare` post | as 6 | noise |
+   | 11 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-release-cycle` › `validate` post | a prose check (the Validation section) | noise |
+   | 12 | `W_PHASE_ACTION_UNTARGETED` | `retrospective` › phases[3] | `memory.approve` of the decision-log added in phases[2], not seen as its target | noise; feedback-note candidate (point 5) |
+   | 13 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `retrospective` › phases[3] | the same `memory.approve` applied to the bound `pack` (`active`) | noise; as 12 |
+   | 14 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `pack-release-cycle` › `approve-publication` | `memory.approve` from `validating`: the engine does not count `validate`'s submit | noise; feedback-note candidate |
+   | 15, 16 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `kanban-delivery` › `review`, `deliver` | `memory.submit` from `pending`: the engine's state walk does not reach `in-progress` through `plan`'s approval and `design`'s submit; then undetermined | noise; feedback-note candidate; no change (the approver's, criterion 2) |
+   | 17, 18 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `tooling-delivery` › `review`, `deliver` | as 15, 16 (the same loop, bug-001) | as 15, 16 |
+
+   No fix touches `kanban-delivery` or `tooling-delivery`, so nothing goes to the approver here.
 3. **(b) the pin** (criterion 3): `npm install --save-exact wingfoil@0.3.2` (npm 11.6.2 on Node.js
    22.21.0, recorded); the lockfile's diff read against the expected (the `wingfoil` subtree and
    the nine `"peer"` flags); `check:pins`, the full `npm audit`; then `workflow list` on the new
@@ -252,6 +273,92 @@ by the pinned CLI's `workflow list` and `npm run lint`:
   `"peer"` flags only, the subtree's differences unchanged, the audit at 0); two optional nits,
   applied in the commit that records this note: the backlog gate's rulings listed at the head of the
   Acceptance, (b′) named among them; criterion 1's header clause moved before its alternative.
+
+- 2026-12-01: (a), `bfc50242` (criterion 1): the six patterns and the element fixes as ruled, the
+  headers, `wingfoil-release-intake` 8's pin-bump path, `description:` and retrospective sentence;
+  bumps `sw-life-cycle` 7, `wingfoil-release-intake` 8, `retrospective` 6, `pack-release-cycle` 11,
+  `pack-release` 2, `pack-cycle` 9. `workflow list` on the pinned 0.2.2 exit 0, no diagnostic; on
+  0.3.2 (the main checkout's matrix CLI, after the commit) exit 0, 10 workflows, 18 warnings, no
+  error (Design item 2). 0.3.2's `workflow status`: plan-091, plan-079 and plan-010 open, dl-007 and
+  dl-049 "human needed", as plan-091's baseline.
+- 2026-12-01: (b), `577dfddc` (criterion 3): `npm install --save-exact wingfoil@0.3.2` with npm
+  11.6.2 on Node.js 22.21.0, exit 0; the lockfile's diff is the root's `devDependencies` line and
+  `node_modules/wingfoil` (0.2.2 → 0.3.2: `version`, `resolved`, `integrity`, `dependencies`),
+  nothing else: no other entry, and no `"peer"` flag dropped with this npm, so nothing went to the
+  approver. Against `src/matrix/wingfoil-0.3.2/package-lock.json`, the root resolves
+  `@hono/node-server` 2.1.8 (matrix 2.1.6), the sdk 1.32.1 (1.32.2), `content-disposition` 1.1.0
+  (2.0.1), `encodeurl` 2.0.0 (2.0.1), `express` 5.2.1 (5.3.0), `express-rate-limit` 8.7.0 (8.7.3),
+  `hono` 4.13.18 (4.13.16), `ip-address` 10.7.4 (10.7.5), `jose` 6.2.12 (6.2.15), `on-finished`
+  2.4.1 (2.4.2), `qs` 6.16.1 (6.17.1), and has no nested `express/node_modules/content-type`. `npm
+  run check:pins` exit 0; the full `npm audit`: 0 vulnerabilities; `npm run -s wingfoil --
+  --version`: 0.3.2; `workflow list` on the new pin exit 0.
+- 2026-12-01: (b′), `758dc308` (criterion 2): typed `produces` for Design item 2's rows 1 … 4
+  (`templates-inception` 3 → 4; the others already bumped in (a)); row 5 kept untyped (noise: `{
+  type: pack, … }` refused with `E_PHASE_PRODUCES_OWNER_NOT_CREATED`, and `pack-release` has no
+  `pack_path`). 0.3.2's `workflow list` exit 0, 14 warnings: six `W_WORKFLOW_UNBOUND_TOKEN`, six
+  `W_PHASE_EXIT_STATE_UNDETERMINED`, one `W_PHASE_ACTION_UNTARGETED`, one
+  `W_PHASE_PRODUCES_OWNER_IMPLICIT`, each classed noise in Design item 2; the feedback-note
+  candidates (rows 12 … 18) go to plan-091 point 5.
+- 2026-12-01: (c), red (criterion 7): `npm run build && node --test dist/tests/check-pins.test.js`:
+  71 tests, 66 pass, 5 fail (the five new rejections; the guard passes). Then `checkOverrides`
+  (`4c3a34eb`): 71 pass, 0 fail; one test's expectation corrected before the commit (its pattern put
+  the path before the version, while the message reads "has 10.2.5 at node_modules/minimatch"). `npm
+  run check:pins` exit 0 on the branch. The register: the `check:pins` row Closed by this task, the
+  override's row re-triggered as criterion 4 says (plan-091 ruling 4).
+- 2026-12-01: (d), `9a9ddfb5` (criterion 5): 0.3.2's `init --template Kanban` in a scratch
+  repository with a fictional local identity writes `.wingfoil/directives/built-in/` with
+  `architecture`, `code-quality`, `code-review`, `documentation`, `security` and `testing`, the same
+  six as `src/wingfoil-builtins.ts`: its header only; no test changes.
+- 2026-12-01: (e), `cf93cb64` (criterion 6): `dna.yaml`'s stack `0.3.2`; the product brief 1.3
+  (2026-12-01) with its amendment line; `pack-ingest` 2: 0.3.2 has no verb that skips a phase, but
+  the engine deduces `optional:` phases since 0.3.0, so the sentence is reworded and declaring
+  `vision` optional is left to the adoption (a behaviour change, not this task's). No comment in
+  `src/` or `tests/` means the pin besides `src/wingfoil-builtins.ts`'s.
+- 2026-12-01: a W-entry candidate for plan-091 point 5: 0.2.2's `workflow list` reads the working
+  tree, 0.3.2's the committed tree (`HEAD`), so the check after a commit now reads only what is
+  committed.
+
+- 2026-12-01: before the review, on `cf93cb64`, Node.js 22.21.0: `npm test` exit 0 (1543 tests, 0
+  failed, 17 min); `npm run lint`, `check:pins`, `check:texts -- --base main` and the pinned
+  `workflow list` exit 0.
+
+- 2026-12-01: independent build review (dl-017, `53fa6f1a`): approve after amendments; no blocker;
+  one major: `pack-release` bound to `element: pack-release` (criterion 1's ruling) cannot be
+  started by 0.3.2's engine on a new pack-release (`workflow start pack-release` needs `--element
+  pack-release:<id>` of an existing element, while `pack-release-cycle` › `prepare` creates it), a
+  consequence plan-091 point 4 (a) asked the Design to state; `pack-release` stays hand-run (the row
+  "The engine way of working"), so behaviour today is unchanged; handed to the approver (dl-019):
+  keep the binding, or the pointer in both; offered to plan-091 point 5 and to the adoption. Two
+  minor, applied in the commit that records this note: the `minimatch` row no longer overstates what
+  `check:pins` catches; the product brief defers to `wingfoil-cli` instead of restating 0.2.2's
+  limits. Three nits, applied: `checkOverrides`' comment names the forms it does not support; four
+  test lines wrapped; `wingfoil-release-intake` 8's `recheck` names the pin bump. 0.2.2 no longer
+  reads HEAD (typed `produces`, from (b′)), as expected after the pin. A re-review follows the
+  approver's ruling if it changes behaviour.
+
+- 2026-12-01: the approver's ruling on the build review's major (dl-019): "Puntatore in entrambi".
+  `pack-release` 2 loses `element: pack-release` and its include: its one phase points to one
+  `pack-release-cycle` run by hand, as `pack-cycle` › `first-release` does; `pack-release-cycle`'s
+  header says so. The Acceptance text stays as approved (criterion 1's recommendation), this ruling
+  recorded here. A re-review follows (a change of behaviour).
+
+- 2026-12-01: re-review of the build (dl-017, `3adf7d62`): approve; the six findings resolved;
+  0.3.2's `workflow list` at HEAD exit 0, the same 14 warnings, none on `pack-release.yaml`;
+  `workflow start pack-release --dry-run` works without `--element`. Two nits: Design item 1 marked
+  superseded, applied in the commit that records this note; the row "The engine way of working"
+  still naming the include errors, left to plan-091's close (point 10), outside this task's register
+  scope.
+
+- 2026-12-01: dl-039's checks (criterion 9) on the frozen commit `6b28612b`: branch CI 46642763105
+  `success`, `validate (22.12.0, 1)` 17 min 39 s, `(22.12.0, 2)` 6 min 26 s, `(22.21.0, 1)` 16 min
+  51 s, `(22.21.0, 2)` 5 min 21 s, none over 25 minutes. From a clean worktree on that commit (`git
+  clean -xfd`), Node.js 22.21.0, after `npm ci` and `npm run build` (each exit 0): `npm run
+  validate:publication` exit 0 (32 runs, 0 failed, tolerance none); the golden tree in publication
+  mode exit 0 (26 runs, 0 failed); `npm run -s wingfoil -- workflow list` exit 0 on Node.js 22.21.0
+  and on 22.12.0, the pinned CLI reporting 0.3.2. This note is documentation only: no new run.
+- 2026-12-01: privacy check of the branch's diff (`repository-practice` rule 2, criterion 10): no
+  local path, no scratch or temporary path, no mention of sessions or transcripts, no coordination,
+  promotion or market project named.
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
