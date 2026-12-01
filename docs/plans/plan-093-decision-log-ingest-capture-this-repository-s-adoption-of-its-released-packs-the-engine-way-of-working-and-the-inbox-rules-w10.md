@@ -266,14 +266,24 @@ check:texts` (rule 5); after every commit under `.wingfoil/`, `docs/memory/` or 
 - 2026-12-01: the rulings (`rule`): the approver approved dl-055 (`069b219c`, "A1 … A10 as
   proposed, the three flagged deviations included"), dl-056 (`762ace08`, "E1 … E12 as proposed")
   and dl-057 (`49be7474`, "N1 … N6 as proposed"); each records it in its Execution Notes.
-- 2026-12-01: the close (Steps 4). The register (`docs/owed-items.md`): one row added, "dl-055,
-  dl-056 and dl-057's actions" (owner claude, trigger plan-094); the rows this plan took
-  re-triggered to that plan, their Source extended with the settling point: the owed notes (dl-057
-  N5), the `COLLABORATION.md` differences (N1 … N3), "The engine way of working" (dl-056), G8
-  (dl-056 E8), G9 (dl-057 N4); the rows triggered by "the adoption" kept, each settled by dl-055 A10
-  when it is applied; the sequencer's W10 state and `scrum`'s open point 2 left as Context says. No
-  tech-spec amended (dl-020): no wave closes here. Done when met: the decision-logs ruled, their
-  rulings recorded, the register as ruled, the next plan named: plan-094, the dl actions plan
-  applying dl-055 … dl-057 (point 6), hand-run, its tasks through `tooling-delivery` and
-  `tooling-change`. `active → done` follows by `memory submit`; `main` pushed by the approver, its
-  run read by plan-094. Next free: plan-094, task-114, bug-018, dl-058, prel-013, F-053, spec-004.
+- 2026-12-01: the close (Steps 4). The register (`docs/owed-items.md`): three rows added, "dl-055,
+  dl-056 and dl-057's actions" (owner claude, trigger plan-094), dl-056 E7's measures (the periodic
+  retrospective after the adoption) and `intake.yml`'s detection of a retrospective record (dl-057
+  N1, WingFoil's next minor release); the governance packs' directives row extended with
+  `governance/wingfoil-dogfood`'s rules 6 and 7 and `wingfoil-channel` (dl-057 N6). Re-triggered to
+  plan-094, their Source extended with the settling point and their owner now claude: the owed
+  notes (dl-057 N5), the `COLLABORATION.md` differences (N1 … N3), "The engine way of working"
+  (dl-056), G8 (dl-056 E8) and G9 (dl-057 N4). Kept, each settled when dl-055 A10 is applied: the
+  rows triggered by "the adoption", and G7 and G11 (trigger W10); "W10: presets, …" until W10
+  closes; the sequencer's W10 state and `scrum`'s open point 2 as Context says. No tech-spec
+  amended (dl-020): no wave closes here. Done when met: the decision-logs ruled, their rulings
+  recorded, the register as ruled, the next plan named: plan-094, the dl actions plan applying
+  dl-055 … dl-057 (point 6), hand-run, its tasks through `tooling-delivery` and `tooling-change`.
+  `active → done` follows by `memory submit`; `main` pushed by the approver, its run read by
+  plan-094. Next free: plan-094, task-114, bug-018, dl-058, prel-013, F-053, spec-004.
+- 2026-12-01: independent review of the close (dl-017, `a2adc668`): approve after amendments; no
+  blocker; one major (three rows the decision-logs defer beyond plan-094 not written: now the
+  measures row, the detection row and the directives row's extension), four minor (the actions
+  row now pointing to A10, E12 and N6's lists; G7, G11 and "W10: presets" named as kept;
+  dl-055's quote of the reason exact; G8's and G9's owner claude) and two nits (the owners'
+  change said; `inbox-sync` under Q6 Option 1), applied in the commit that records this note.
