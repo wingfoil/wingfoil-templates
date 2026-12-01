@@ -197,7 +197,8 @@ by the pinned CLI's `workflow list` and `npm run lint`:
    | `retrospective` › phases[0] | `docs/retrospectives/*-friction-inventory.md` | `docs/retrospectives/{date}-{scope}-friction-inventory.md` |
    | `pack-release-cycle` › `prepare` | `packs/**/CHANGELOG.md` | `packs/{pack_path}/CHANGELOG.md` |
 
-   The element fixes as ruled at the backlog gate (`pack-release` `element: pack-release`;
+   The element fixes as ruled at the backlog gate (`pack-release` `element: pack-release`,
+   superseded by the approver's ruling of 2026-12-01 in the Execution Notes: a pointer in both;
    `pack-cycle` › `first-release` a pointer, its `include` removed), the headers reworded, the six
    bumps, `wingfoil-release-intake` 8's text. Check: commit, then `workflow list` on the pinned
    0.2.2 (`npm run -s wingfoil`) and on 0.3.2 (the main checkout's matrix CLI), both exit 0, their
@@ -340,6 +341,13 @@ by the pinned CLI's `workflow list` and `npm run lint`:
   `pack-release-cycle` run by hand, as `pack-cycle` › `first-release` does; `pack-release-cycle`'s
   header says so. The Acceptance text stays as approved (criterion 1's recommendation), this ruling
   recorded here. A re-review follows (a change of behaviour).
+
+- 2026-12-01: re-review of the build (dl-017, `3adf7d62`): approve; the six findings resolved;
+  0.3.2's `workflow list` at HEAD exit 0, the same 14 warnings, none on `pack-release.yaml`;
+  `workflow start pack-release --dry-run` works without `--element`. Two nits: Design item 1 marked
+  superseded, applied in the commit that records this note; the row "The engine way of working"
+  still naming the include errors, left to plan-091's close (point 10), outside this task's register
+  scope.
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
