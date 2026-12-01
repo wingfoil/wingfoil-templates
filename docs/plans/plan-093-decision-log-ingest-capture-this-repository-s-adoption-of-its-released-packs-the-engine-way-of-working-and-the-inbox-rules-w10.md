@@ -250,3 +250,16 @@ check:texts` (rule 5); after every commit under `.wingfoil/`, `docs/memory/` or 
   resolve its findings as it proposed them.
 - 2026-12-01: correction found by dl-055's review: the decision-logs `pending` at `41be3f32` are
   dl-007 and dl-049, not dl-048 and dl-050 (Context corrected).
+- 2026-12-01: `main` pushed by the approver at `be049db3` (this plan's `submit`): CI 46722194817
+  `success`, `validate (22.12.0, 1)` 17 min 58 s, `(22.12.0, 2)` 8 min 22 s, `(22.21.0, 1)` 11 min
+  15 s, `(22.21.0, 2)` 5 min 32 s, none over 25 minutes; Pages 46722195029 `success`.
+- 2026-12-01: Steps 2, the decision-logs: dl-055, dl-056 and dl-057 added, their bodies committed
+  and submitted (`draft → pending`), each reviewed independently (dl-017) and amended while
+  `pending`; the records in their Execution Notes. dl-055: review approve after amendments (6
+  major, 10 minor, 4 nit), re-review approve after amendments (2 minor, 2 nit), applied; three
+  deviations from point 3's recommendations flagged in it for the approver's `rule` (Q4 the
+  packs' `decision-log` machine taken; Q5 the agent keeping `product-owner` for captures; Q9
+  `pack-author` kept in the custom loop). dl-056: review approve after amendments (4 major, 5
+  minor, 2 nit), re-review approve (2 minor, 1 nit), applied. dl-057: review approve after
+  amendments (1 blocker, 2 major, 7 minor, 2 nit), re-review approve after amendments (2 major,
+  1 minor, 1 nit), second re-review approve (1 minor, 1 nit), applied.
