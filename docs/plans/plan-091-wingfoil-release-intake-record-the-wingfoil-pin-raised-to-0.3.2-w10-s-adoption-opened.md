@@ -2,7 +2,7 @@
 id: plan-091-wingfoil-release-intake-record-the-wingfoil-pin-raised-to-0.3.2-w10-s-adoption-opened
 type: plan
 title: "wingfoil-release-intake record: the WingFoil pin raised to 0.3.2, W10's adoption opened"
-status: draft
+status: active
 workflow: "wingfoil-release-intake"
 phase: "record"
 tags: ["wingfoil","intake","pin","W10"]
