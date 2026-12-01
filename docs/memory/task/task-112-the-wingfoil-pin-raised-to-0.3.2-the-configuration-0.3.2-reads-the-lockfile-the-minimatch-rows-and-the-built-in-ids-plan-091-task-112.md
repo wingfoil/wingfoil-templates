@@ -349,6 +349,17 @@ by the pinned CLI's `workflow list` and `npm run lint`:
   still naming the include errors, left to plan-091's close (point 10), outside this task's register
   scope.
 
+- 2026-12-01: dl-039's checks (criterion 9) on the frozen commit `6b28612b`: branch CI 46642763105
+  `success`, `validate (22.12.0, 1)` 17 min 39 s, `(22.12.0, 2)` 6 min 26 s, `(22.21.0, 1)` 16 min
+  51 s, `(22.21.0, 2)` 5 min 21 s, none over 25 minutes. From a clean worktree on that commit (`git
+  clean -xfd`), Node.js 22.21.0, after `npm ci` and `npm run build` (each exit 0): `npm run
+  validate:publication` exit 0 (32 runs, 0 failed, tolerance none); the golden tree in publication
+  mode exit 0 (26 runs, 0 failed); `npm run -s wingfoil -- workflow list` exit 0 on Node.js 22.21.0
+  and on 22.12.0, the pinned CLI reporting 0.3.2. This note is documentation only: no new run.
+- 2026-12-01: privacy check of the branch's diff (`repository-practice` rule 2, criterion 10): no
+  local path, no scratch or temporary path, no mention of sessions or transcripts, no coordination,
+  promotion or market project named.
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
