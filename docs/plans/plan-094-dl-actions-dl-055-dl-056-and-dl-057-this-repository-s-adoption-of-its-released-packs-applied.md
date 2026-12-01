@@ -62,8 +62,10 @@ Each point with a recommendation.
    as task-106. Recommended: `npm run check:composition`, reading a committed record
    `composition.yaml` at the repository's root (the packs, their versions and parameters, among
    them `wip_in_progress: 2` and `wip_in_review: 2`, and this repository's additions and overrides,
-   each with the decision that allows it); it composes from each pack's recorded tag (`git archive
-   <pack>@<version>` into a temporary tree, a missing tag a clear failure), not from the working
+   each with the decision that allows it); it composes from each pack's recorded tag (each pack's
+   directory extracted from its tag, `git archive <pack>@<version> packs/<path>`, into one
+   temporary tree under `HEAD`'s `catalog.yaml`, the Design settling whether `compose` checks the
+   catalog's digests against them; a missing tag a clear failure), not from the working
    tree's `packs/`, so a pack moving past its release does not fail it; and compares: `built-in/`
    (directives, workflows, `memory/templates/built-in/`) equal to the composition plus the
    recorded additions; the four YAML files compared as parsed keys (comments and the files'
@@ -79,8 +81,8 @@ Each point with a recommendation.
    - (a) `composition.yaml` and the composition copied into `.wingfoil/`, the six shared
      workflows' custom files removed, `sw-life-cycle` renamed `templates-life-cycle`, the additions
      and overrides merged (the six built-ins, `pack`, `pack-release`, `pack-author` and
-     `tech-lead`'s bindings, the agent's `executes_as` (`base`'s roles plus `pack-author`,
-     `developer`, `reviewer`, `architect`, `qa`), the DNA's members, modules and stacks, `plan`
+     `tech-lead`'s bindings, the agent's `executes_as` as composed (`base`'s and `software`'s
+     roles) plus `pack-author`, a recorded addition, the DNA's members, modules and stacks, `plan`
      without `waiting`, `bug`'s `severity` required), `feedback_path` and the composed templates
      at their defaults, this repository's own templates kept in `custom/` where they differ;
      the hand-edit entry dl-055 A6 asks for (the YAML merge, F-007; the migration's states,
@@ -184,3 +186,7 @@ lint` exit 0. Files staged by name.
   entry in (a); task-117's workflow and exception; where each task is added; the check's Design
   scope) and three nits (the rows written at plan-093's close; task-116's start; the `rule`
   phase), all applied in the commit that records this note. A re-review follows.
+- 2026-12-01: re-review (dl-017, `3add6d2f`): approve; the 12 findings resolved; one minor (the
+  tags' extraction: each pack's directory from its own tag into one tree under `HEAD`'s catalog)
+  and one nit (the agent's `executes_as` as composed plus `pack-author`), applied in the commit
+  that records this note; no further re-review (no decision changed).
