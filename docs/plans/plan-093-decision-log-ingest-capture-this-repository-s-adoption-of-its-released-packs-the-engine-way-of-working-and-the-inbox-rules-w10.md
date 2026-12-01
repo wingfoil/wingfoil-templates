@@ -184,6 +184,17 @@ Each point with a recommendation.
    approver's: at this plan's `submit`, after the decision-logs are `pending` and reviewed, and at
    the close, its run read by the next plan.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-01, in chat, on the outline as reviewed and re-reviewed
+(`5fbd3c15`): "come raccomandi". Points 1 … 8 stand as recommended:
+1. **Point 1:** this capture run by hand.
+2. **Point 2:** (a) three decision-logs: dl-055, the adoption; dl-056, the engine way of working;
+   dl-057, the inbox after the first sync.
+3. **Points 3 … 5:** each decision-log's questions and the proposals recommended for its capture,
+   ruled again at each decision-log's `rule`.
+4. **Points 6 … 8:** the order after, the reviews, the checks and the pushes as listed.
+
 ## Steps
 
 On `main`. Before every commit, the privacy check (`repository-practice` rule 2) and `npm run
