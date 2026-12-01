@@ -212,7 +212,7 @@ by the pinned CLI's `workflow list` and `npm run lint`:
    | 2 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-cycle` › `charter` | `docs/memory/pack/{id}.md` untyped | fix (b′): `{ type: pack, path }` |
    | 3 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `retrospective` › phases[2] | `docs/memory/decision-log/{id}.md` untyped | fix (b′): `{ type: decision-log, path }` |
    | 4 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-release-cycle` › `prepare` | `docs/memory/pack-release/{id}.md` untyped | fix (b′): `{ type: pack-release, path }` |
-   | 5 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-release-cycle` › `prepare` | `packs/{pack_path}/CHANGELOG.md`, a file no `memory.add` creates | fix (b′) if a typed form fits (the pack-release's `pack`), else noise |
+   | 5 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-release-cycle` › `prepare` | `packs/{pack_path}/CHANGELOG.md`, a file no `memory.add` creates | noise: 0.3.2 takes as owner only a type the phase creates (`pack-release`), which has no `pack_path` for the token (`pack` refused, `E_PHASE_PRODUCES_OWNER_NOT_CREATED`) |
    | 6 | `W_WORKFLOW_UNBOUND_TOKEN` | `bug-ingest` › phases[0] post | `frontmatter.required: […]`, no built-in binding | noise (a check read by the reviewer; `bindings.yaml` is the adoption's) |
    | 7 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-cycle` › `charter` post | as 6 | noise |
    | 8, 9 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-cycle` › `activate` pre[0], pre[1] | prose checks (the tag on origin; `catalog.yaml` lists it) | noise |

@@ -32,7 +32,8 @@ phases:
       - memory.approve           # proposed → accepted (approver)
     approval: { by_role: approver }
     produces:
-      - "docs/memory/pack/{id}.md"
+      # Typed: the element the phase adds owns the file (WingFoil dl-104 D3, task-112).
+      - { type: pack, path: "docs/memory/pack/{id}.md" }
     checks:
       post: ["frontmatter.required: [title, axis, pack_path]"]
   - name: design

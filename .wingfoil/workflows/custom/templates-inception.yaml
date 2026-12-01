@@ -5,7 +5,7 @@
 name: templates-inception
 kind: sub
 description: "Lean Inception for the templates repository, closed by the pack-model rulings"
-version: 3
+version: 4
 phases:
   - name: brief
     description: "Product brief from the approver's answers: purpose, consumers, constraints, dependencies on WingFoil."
@@ -51,4 +51,5 @@ phases:
       - 'memory.add(type: decision-log)'
       - memory.submit            # draft → pending
     produces:
-      - "docs/memory/decision-log/{id}.md"
+      # Typed: the element the phase adds owns the file (WingFoil dl-104 D3, task-112).
+      - { type: decision-log, path: "docs/memory/decision-log/{id}.md" }

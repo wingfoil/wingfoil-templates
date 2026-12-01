@@ -20,7 +20,8 @@ phases:
       - 'memory.add(type: pack-release)'
       - memory.submit            # draft → validating
     produces:
-      - "docs/memory/pack-release/{id}.md"
+      # Typed: the element the phase adds owns the file (WingFoil dl-104 D3, task-112).
+      - { type: pack-release, path: "docs/memory/pack-release/{id}.md" }
       # Path patterns, a {token} where a part varies: WingFoil 0.3.2 refuses globs (task-112).
       - "packs/{pack_path}/CHANGELOG.md"
     checks:

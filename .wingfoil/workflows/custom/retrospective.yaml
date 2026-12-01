@@ -37,7 +37,8 @@ phases:
       - 'memory.add(type: decision-log, title: "Retrospective <scope> <YYYY-MM-DD>")'
       - memory.submit            # draft → pending
     produces:
-      - "docs/memory/decision-log/{id}.md"
+      # Typed: the element the phase adds owns the file (WingFoil dl-104 D3, task-112).
+      - { type: decision-log, path: "docs/memory/decision-log/{id}.md" }
   - name: approve
     description: "The approver rules the retrospective (pending → approved), so its actions are committed."
     role: product-owner
