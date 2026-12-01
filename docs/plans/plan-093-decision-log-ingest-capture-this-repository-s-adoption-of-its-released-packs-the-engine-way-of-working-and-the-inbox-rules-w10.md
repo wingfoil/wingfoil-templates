@@ -263,3 +263,17 @@ check:texts` (rule 5); after every commit under `.wingfoil/`, `docs/memory/` or 
   minor, 2 nit), re-review approve (2 minor, 1 nit), applied. dl-057: review approve after
   amendments (1 blocker, 2 major, 7 minor, 2 nit), re-review approve after amendments (2 major,
   1 minor, 1 nit), second re-review approve (1 minor, 1 nit), applied.
+- 2026-12-01: the rulings (`rule`): the approver approved dl-055 (`069b219c`, "A1 … A10 as
+  proposed, the three flagged deviations included"), dl-056 (`762ace08`, "E1 … E12 as proposed")
+  and dl-057 (`49be7474`, "N1 … N6 as proposed"); each records it in its Execution Notes.
+- 2026-12-01: the close (Steps 4). The register (`docs/owed-items.md`): one row added, "dl-055,
+  dl-056 and dl-057's actions" (owner claude, trigger plan-094); the rows this plan took
+  re-triggered to that plan, their Source extended with the settling point: the owed notes (dl-057
+  N5), the `COLLABORATION.md` differences (N1 … N3), "The engine way of working" (dl-056), G8
+  (dl-056 E8), G9 (dl-057 N4); the rows triggered by "the adoption" kept, each settled by dl-055 A10
+  when it is applied; the sequencer's W10 state and `scrum`'s open point 2 left as Context says. No
+  tech-spec amended (dl-020): no wave closes here. Done when met: the decision-logs ruled, their
+  rulings recorded, the register as ruled, the next plan named: plan-094, the dl actions plan
+  applying dl-055 … dl-057 (point 6), hand-run, its tasks through `tooling-delivery` and
+  `tooling-change`. `active → done` follows by `memory submit`; `main` pushed by the approver, its
+  run read by plan-094. Next free: plan-094, task-114, bug-018, dl-058, prel-013, F-053, spec-004.

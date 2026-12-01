@@ -223,3 +223,6 @@ The points below are **proposed**; they become rulings when the approver approve
   `decision-log-ingest` dropped; `wip_in_review`'s room said), applied as the review wrote them in
   the commit that records this note; no further re-review. Risk noted for the dl actions plan:
   `plan` without `waiting` checked against `workflow end` at the first engine run.
+- 2026-12-01: approved by the approver (`069b219c`, "A1 … A10, the three flagged deviations included
+  as proposed"); its actions applied by plan-093's dl actions plan (plan-093 point 6), the
+  register's row "dl-055, dl-056 and dl-057's actions".

@@ -150,3 +150,6 @@ The points below are **proposed**; they become rulings when the approver approve
   dl-055 Q6 Option 1, now in N2) and one nit ("newer" by commit date; "back" read as an older
   commit), applied in the commit that records this note; no further re-review (no decision
   changed).
+- 2026-12-01: approved by the approver (`49be7474`, "N1 … N6 as proposed"); its actions applied by
+  plan-093's dl actions plan (plan-093 point 6), the register's row "dl-055, dl-056 and
+  dl-057's actions".

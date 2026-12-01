@@ -142,3 +142,6 @@ The points below are **proposed**; they become rulings when the approver approve
   (SA-2's CI read on the frozen commit; E11 marked as a reading of the row) and one nit (the row's
   wording not quoted), applied in the commit that records this note; no further re-review (no
   decision changed).
+- 2026-12-01: approved by the approver (`762ace08`, "E1 … E12 as proposed"); its actions applied by
+  plan-093's dl actions plan (plan-093 point 6), the register's row "dl-055, dl-056 and
+  dl-057's actions".
