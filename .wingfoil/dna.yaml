@@ -58,7 +58,7 @@ stacks:
       version: "2020-12"
     - name: WingFoil CLI
       category: tool
-      version: "0.2.2"
+      version: "0.3.2"
       notes: "manages this repository (package.json devDependency, pinned exact) and validates composed packs"
     - name: Node.js
       category: runtime

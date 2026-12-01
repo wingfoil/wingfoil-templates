@@ -9,7 +9,7 @@
 name: pack-ingest
 kind: main
 description: "From a request for new packs to their pack-cycle charters."
-version: 1
+version: 2
 phases:
   - name: capture
     description: >-
@@ -40,7 +40,9 @@ phases:
       docs/01_vision/07_sequencer.md, with their doc-versioning bumps; an independent review of the
       amendment, its record (dl-017 R3) the verdict, the count per severity, the fixing commit and
       what was applied, or not and why, before the approver's OK. Skipped when every accepted pack
-      already has its row, said in the plan (the pinned WingFoil has no skip).
+      already has its row, said in the plan: WingFoil has no verb that skips a phase, and declaring
+      this one optional, which the engine deduces since 0.3.0, is left to this repository's
+      adoption (task-112).
     role: product-owner
     approval: { by_role: approver }
     produces:

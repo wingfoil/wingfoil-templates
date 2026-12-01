@@ -1,7 +1,7 @@
 # Product Brief — WingFoil-Templates
 
-**Version:** 1.2
-**Date:** 2026-10-15
+**Version:** 1.3
+**Date:** 2026-12-01
 **Status:** Approved
 **Source:** the approver's answers (Roberto Pompermaier), 2026-10-06; the design discussion of
 2026-10-01..05; the first attempt on `archive/draft-2026-10-05` (unapproved drafts, source material
@@ -123,8 +123,9 @@ The sequencer (`07_sequencer.md`) sets the order and the first publishable set.
   the WingFoil range is computed (notes D6).
 - **WingFoil-side changes go through WingFoil's own process.** They are notes in
   `docs/wingfoil-feedback/`, never direct edits (notes D5).
-- **Pinned CLI.** The repository is managed by WingFoil, with the CLI pinned exact (0.2.2 today). Its
-  known limits apply: `--set` fills only id tokens, and no verb leaves a `waiting` state.
+- **Pinned CLI.** The repository is managed by WingFoil, with the CLI pinned exact (0.3.2 today).
+  Its known limits apply (the directive `wingfoil-cli`): `--set` fills only id tokens, and no verb
+  leaves a `waiting` state.
 - **Public repository.** It is public at `https://github.com/wingfoil/wingfoil-templates`, under the
   MIT licence. The approver's contact stays in `dna.yaml` (approver, 2026-10-06).
 
@@ -181,3 +182,5 @@ Answers of the approver, 2026-10-06:
 - §6 MVP horizon (WingFoil v0.4);
 - §7 public repository, MIT licence, contact kept, constraints complete;
 - §8 the download signal added.
+
+Amendment 1.3 (2026-12-01, plan-091, task-112): §7 the pinned CLI raised from 0.2.2 to 0.3.2.
