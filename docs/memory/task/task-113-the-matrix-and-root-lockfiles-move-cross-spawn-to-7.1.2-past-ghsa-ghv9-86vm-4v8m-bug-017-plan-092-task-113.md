@@ -3,18 +3,66 @@ id: task-113-the-matrix-and-root-lockfiles-move-cross-spawn-to-7.1.2-past-ghsa-g
 type: task
 title: "The matrix and root lockfiles move cross-spawn to 7.1.2, past GHSA-ghv9-86vm-4v8m (bug-017, plan-092 task-113)"
 status: draft
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery v5), plan-092 task-113
 depends_on: []
 tags: ["tooling","ci","dependencies"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-092's only task (points 1 … 5, the approver's OK of 2026-12-01), fixing bug-017 (`major`,
+approved at `a31dfbba`): the CI's "Audit every matrix release's lockfile" fails on every push since
+the advisory GHSA-ghv9-86vm-4v8m on `cross-spawn` (7.0.0 … 7.0.6, critical) was published on
+2026-12-01 (first red run 46605455571 on `28bddaf6`, again 46608754188 on `907370f7`; the last
+green 46492320165 on `636a8a58`). task-112 (plan-091) waits for it.
+
+What exists (`main` at plan-092's `submit`, `7cf7755a`):
+- `src/matrix/wingfoil-0.2.2/package-lock.json`, `-0.3.0`, `-0.3.1` and `-0.3.2`: `cross-spawn`
+  7.0.6, a runtime dependency of the pinned `wingfoil` through `@modelcontextprotocol/sdk`
+  (`^7.0.5`); `npm audit` exits 1 in each ("1 critical severity vulnerability").
+- The root `package-lock.json`: `cross-spawn` 7.0.6, `dev`, through `eslint` (`^7.0.6`) and
+  `wingfoil@0.2.2`'s sdk (`^7.0.5`): `npm audit --omit=dev` passes, the whole-tree audit warns
+  (dl-035 A1).
+- On copies of the five lockfiles, `npm audit fix --package-lock-only` with npm 11.6.2 on Node.js
+  22.21.0 (`/usr/local/bin`) changes three lines in each (`version`, `resolved`, `integrity`),
+  7.0.6 → 7.1.2, nothing else; npm 10.9.x (Node.js 22's own) and npm 11.19.1 also drop nine
+  `"peer": true` flags from the root lockfile (bug-017 › Reproduction; plan-092's review).
+- The CI's matrix cache is keyed by `hashFiles('src/matrix/wingfoil-*/package-lock.json')`
+  (`ci.yml`), so a changed matrix lockfile installs its release afresh.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+The change is a lockfile only, with no code and no test: dl-018 R1's test does not apply, since a
+test asserting a transitive version would duplicate `npm audit`, which needs the network (the
+`testing` directive keeps tests offline), and would go stale at the next advisory; `check:pins`
+covers the pins only (as task-091). The red and green are `npm audit`'s exit codes, recorded with
+the command and its summary line; the Design's red steps are those runs.
+
+1. **Red** (recorded): on the branch before the fix, `npm audit` in `src/matrix/wingfoil-0.2.2`,
+   `-0.3.0`, `-0.3.1`, `-0.3.2` and in the root exit 1 ("1 critical severity vulnerability"); the
+   CI's first red run, 46605455571, cited.
+2. **The fix** (plan-092 point 1): `npm -v` reads `11.6.2` first (`/usr/local/bin` first in
+   `PATH`, Node.js 22.21.0); `npm audit fix --package-lock-only` in the four matrix folders and the
+   root; the fix commit's diff is the five `package-lock.json` files, three lines each, moving only
+   the `cross-spawn` entry to 7.1.2 (expected, not required: a later 7.x that `audit fix` picks is
+   recorded), the root's `peer` and `dev` flags kept; every `package.json`, the pinned `wingfoil`
+   versions, `.wingfoil/dna.yaml` and the root `overrides` unchanged. If `audit fix` moves anything
+   else, it goes to the approver (dl-019) before any other approach.
+3. **adr-003's review, for the moved package** (point 3): `npm audit` exits 0 in the root and in
+   every `src/matrix/wingfoil-*/`; in the root, after `npm ci`, `npm audit signatures` verifies
+   (its count recorded); 7.1.2's licence, read from the lockfile, unchanged (MIT); its publisher
+   and publication date read from the registry and recorded. `npm run check:pins` passes.
+4. **Checks on the frozen commit** (point 4, dl-039): the branch CI green, every job's duration
+   recorded (R3, G12); from a clean worktree on Node.js 22.21.0, after `npm ci` and `npm run
+   build`: `npm run validate:publication`, the golden tree in publication mode (`npm run
+   validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`) and
+   `npm run -s wingfoil -- workflow list`, each exit 0.
+5. **Delivery and after the merge** (point 5): the branch `task/task-113-cross-spawn-lockfiles`
+   from `main`, in a worktree of its own; the privacy check of the diff recorded; on the approver's
+   OK the merge `--no-ff` into `main`; before any other commit and before the push, `npm ci` in the
+   main checkout, then `workflow list` and `lint` exit 0; the approver pushes `main`; `main`'s CI
+   green, its run id and every job's duration recorded in bug-017's and plan-092's notes; then the
+   close commit and `approved → done`.
 
 ## Design
 
