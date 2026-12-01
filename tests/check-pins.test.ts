@@ -95,6 +95,64 @@ describe('checkPins', () => {
   });
 });
 
+describe('checkPins: overrides (bug-009, task-071; task-112)', () => {
+  const withOverride = (spec: unknown): Record<string, unknown> => ({
+    devDependencies: { eslint: '10.12.0' },
+    overrides: { minimatch: spec },
+  });
+  const lockWith = (entries: Record<string, string>): unknown => ({
+    lockfileVersion: 3,
+    packages: {
+      '': {},
+      'node_modules/eslint': { version: '10.12.0' },
+      ...Object.fromEntries(Object.entries(entries).map(([key, version]) => [key, { version }])),
+    },
+  });
+
+  it('accepts an exact override that every lockfile entry of the package resolves to', () => {
+    const lock = lockWith({
+      'node_modules/minimatch': '11.0.3',
+      'node_modules/eslint/node_modules/minimatch': '11.0.3',
+    });
+    assert.deepEqual(checkPins(withOverride('11.0.3'), lock), []);
+  });
+
+  it('rejects an override that is not an exact version', () => {
+    const problems = checkPins(withOverride('^11.0.3'), lockWith({ 'node_modules/minimatch': '11.0.3' }));
+    assert.equal(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0] ?? '', /^overrides\.minimatch: .*not an exact version/);
+  });
+
+  it('rejects a nested override object as not supported', () => {
+    const problems = checkPins(withOverride({ '.': '11.0.3' }),
+      lockWith({ 'node_modules/minimatch': '11.0.3' }));
+    assert.equal(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0] ?? '', /^overrides\.minimatch: .*not supported/);
+  });
+
+  it('rejects a top-level lockfile entry at another version', () => {
+    const problems = checkPins(withOverride('11.0.3'), lockWith({ 'node_modules/minimatch': '10.2.5' }));
+    assert.equal(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0] ?? '', /^overrides\.minimatch: .*10\.2\.5 at node_modules\/minimatch,/);
+  });
+
+  it('rejects a nested lockfile entry at another version', () => {
+    const lock = lockWith({
+      'node_modules/minimatch': '11.0.3',
+      'node_modules/eslint/node_modules/minimatch': '10.2.5',
+    });
+    const problems = checkPins(withOverride('11.0.3'), lock);
+    assert.equal(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0] ?? '', /^overrides\.minimatch: .*node_modules\/eslint\/node_modules\/minimatch/);
+  });
+
+  it('rejects an override with no lockfile entry (it pins nothing)', () => {
+    const problems = checkPins(withOverride('11.0.3'), lockWith({}));
+    assert.equal(problems.length, 1, problems.join('\n'));
+    assert.match(problems[0] ?? '', /^overrides\.minimatch: .*no package-lock\.json entry/);
+  });
+});
+
 describe('runCheckPins', () => {
   function withDir(files: Record<string, string>, body: (dir: string) => void): void {
     const dir = mkdtempSync(join(tmpdir(), 'check-pins-'));

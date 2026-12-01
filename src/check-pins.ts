@@ -1,7 +1,9 @@
 // Exact-pin check (adr-002, determinism directive): every dependency in package.json is pinned to
-// an exact version, and package-lock.json resolves it to that same version. The same holds for
-// each release of the compatibility matrix, `src/matrix/wingfoil-<version>/` (task-011), whose
-// only dependency is wingfoil at the version its folder names.
+// an exact version, and package-lock.json resolves it to that same version; every `overrides` entry
+// likewise (task-112). The same holds for each release of the compatibility matrix,
+// `src/matrix/wingfoil-<version>/` (task-011), whose only dependency is wingfoil at the version its
+// folder names.
+
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -53,9 +55,45 @@ function checkLocked(field: string, name: string, pin: Pin, lockfile: unknown): 
   return undefined;
 }
 
+/**
+ * `overrides` (bug-009, task-071): each entry an exact version, and every lockfile entry of that
+ * package, top-level or nested, resolving to it. A nested override object is not supported, and an
+ * override with no lockfile entry pins nothing.
+ */
+function checkOverrides(manifest: unknown, lockfile: unknown): string[] {
+  const overrides = isRecord(manifest) ? manifest['overrides'] : undefined;
+  if (!isRecord(overrides)) return [];
+  const packages = isRecord(lockfile) && isRecord(lockfile['packages']) ? lockfile['packages'] : {};
+  const problems: string[] = [];
+  for (const [name, spec] of Object.entries(overrides)) {
+    if (typeof spec !== 'string') {
+      problems.push(`overrides.${name}: a nested override object is not supported`);
+      continue;
+    }
+    if (!EXACT_VERSION.test(spec)) {
+      problems.push(`overrides.${name}: ${JSON.stringify(spec)} is not an exact version`);
+      continue;
+    }
+    const keys = Object.keys(packages)
+      .filter((key) => key === `node_modules/${name}` || key.endsWith(`/node_modules/${name}`));
+    if (keys.length === 0) {
+      problems.push(`overrides.${name}: no package-lock.json entry resolves it`);
+    }
+    for (const key of keys) {
+      const entry = packages[key];
+      const version = isRecord(entry) ? entry['version'] : undefined;
+      if (version !== spec) {
+        problems.push(`overrides.${name}: package-lock.json has ${String(version)} at ${key}, `
+          + `overrides pins ${spec}`);
+      }
+    }
+  }
+  return problems;
+}
+
 /** Every problem found, sorted so that the output does not depend on key order. */
 export function checkPins(manifest: unknown, lockfile: unknown): string[] {
-  const problems: string[] = [];
+  const problems: string[] = [...checkOverrides(manifest, lockfile)];
   for (const field of DEPENDENCY_FIELDS) {
     const deps = isRecord(manifest) ? manifest[field] : undefined;
     if (!isRecord(deps)) continue;
