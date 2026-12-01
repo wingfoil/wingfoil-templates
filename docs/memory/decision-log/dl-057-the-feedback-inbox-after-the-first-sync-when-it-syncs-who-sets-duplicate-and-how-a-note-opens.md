@@ -69,9 +69,10 @@ daily detection, dl-042).
 2. **plan-091 ruling 6, extended, made the rule:** each `status` from the release tag the intake
    takes in (pinned or only recorded), or from the retrospective record's commit (Q1, Option 4);
    `answered_by` from WingFoil's `main` at the sync, a note settled after the tag still getting the
-   element that settles it; the sync reads the newer of the last retrospective record's commit and
-   the tag, and never moves a status back past one an earlier sync set (a patch tagged on
-   `release/X.Y` may lack a record `main` holds); **Last sync** names both commits.
+   element that settles it; the sync reads the newer, by commit date, of the last retrospective
+   record's commit and the tag, and never sets a status read from an older commit than the last
+   sync's (a patch tagged on `release/X.Y` may lack a record `main` holds); **Last sync** names both
+   commits.
 
 **Q4, G9, how a note opens and is numbered:**
 1. As today: `New note (task-…)` or `(prel-…)`, numbers contiguous.
@@ -91,7 +92,8 @@ The points below are **proposed**; they become rulings when the approver approve
   published, beside rule 7's points (WingFoil's release planning and every pin bump), which stay;
   rule 7 says so; dl-029 T4 is settled by this point (its Option 4 taken, in `record`), recorded in
   a note on dl-029.
-- **N2 — Q2, Option 2.** This repository may set `duplicate` itself, the note's body naming the
+- **N2 — Q2, Option 2.** This repository may set `duplicate` itself (under dl-055 Q6 Option 1, once
+  `governance/wingfoil-dogfood`'s next release carries it, N6), the note's body naming the
   note it repeats, and the sync leaves it; rule 6 lists `needs-info`, `captured`, `resolved` and
   `declined` as the sync's, "never by judgement"; the README's Rules: "This repository writes
   `open`, and `duplicate`".
@@ -144,3 +146,7 @@ The points below are **proposed**; they become rulings when the approver approve
   record's commit and the tag read, no status moved back, ruling 6 "extended"), one minor
   (Option 4's interim cost, the tooling row's trigger) and one nit ("up to" a cycle), applied in
   the commit that records this note. A second re-review follows (decisions changed).
+- 2026-12-01: second re-review (dl-017, `84671c58`): approve; one minor (N2's condition under
+  dl-055 Q6 Option 1, now in N2) and one nit ("newer" by commit date; "back" read as an older
+  commit), applied in the commit that records this note; no further re-review (no decision
+  changed).
