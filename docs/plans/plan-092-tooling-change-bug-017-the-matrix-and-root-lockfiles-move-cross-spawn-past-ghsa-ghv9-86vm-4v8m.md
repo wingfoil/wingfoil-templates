@@ -107,9 +107,9 @@ rows due at "the next dependency update" stay with task-112, as plan-072 ruled.
   release's lockfile" only, bug-017's subject, as expected; Pages 46608754045 `success`.
 - 2026-12-01: Steps 2, task-113: body reviewed (approve after amendments, wording only), `pending →
   backlog` by the approver (`90c37879`); red, fix (`19acb230`), green and adr-003's review in its
-  notes; build review approve (one nit, applied); branch CI 46616141129 `success` and dl-039's
-  local list on the frozen `4ec7d637`; `in-review → approved` by the approver (`e73edc5b`); merged
+  notes; build review approve (one nit, applied); branch CI 46616141129 `success` and dl-039's local
+  list on the frozen `4ec7d637`; `in-review → approved` by the approver (`e73edc5b`); merged
   `--no-ff` at `5336d433` on the approver's OK, `npm ci`, `workflow list` and `lint` on `main`
-  before the push; `main` pushed by the approver; its CI 46619989992 `success`, `validate (22.12.0, 1)` 11 min 26 s, `(22.12.0, 2)` 5 min 37 s,
-  `(22.21.0, 1)` 18 min 36 s, `(22.21.0, 2)` 5 min 28 s, none over 25 minutes; Pages 46619990059
-  `success`. task-113 `approved → done`.
+  before the push; `main` pushed by the approver; its CI 46619989992 `success`, `validate (22.12.0,
+  1)` 11 min 26 s, `(22.12.0, 2)` 5 min 37 s, `(22.21.0, 1)` 18 min 36 s, `(22.21.0, 2)` 5 min 28 s,
+  none over 25 minutes; Pages 46619990059 `success`. task-113 `approved → done`.
