@@ -178,6 +178,9 @@ lint` exit 0. Files staged by name.
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-01: `main`'s runs on `e052648d` (plan-093's `active → done`) read: CI 46727714557
+  `success`, `validate (22.12.0, 1)` 13 min 18 s, `(22.12.0, 2)` 7 min 17 s, `(22.21.0, 1)` 19 min
+  8 s, `(22.21.0, 2)` 5 min 30 s, none over 25 minutes; Pages 46727714591 `success`.
 - 2026-12-01: independent review of this plan (dl-017, `7d734cce`): approve after amendments; no
   blocker; two major (the check composing the working tree, now each pack's recorded tag; the
   migration's order and review, now the script first as (a0), reviewed with its dry run, and the
