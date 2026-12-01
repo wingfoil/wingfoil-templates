@@ -120,7 +120,7 @@ decision-logs (`approved → ready`, `pending → in-discussion`; dl-055 … dl-
 does it on 0.3.2, W-18, F-036; an agent's commit would write states no `memory approve` produced,
 `wingfoil-cli` rule 2); (2) every machine kept, with Q3 (2). **A deviation from plan-093 point 3**,
 which recommended keeping the `decision-log` machine: `base`'s `retrospective` approves `where:
-status [in-discussion]`, and its `decision-log-ingest`'s `approve` moves to `ready`; 0.3.2's
+status [in-discussion]`; 0.3.2's
 `workflow list` exits 0 with the custom machine, so the mismatch would show only at run time. So the
 machine and the workflows go together. `plan`'s `waiting: [active]` dropped, a recorded override,
 until a verb closes a plan that is not a run (W-07, F-033); `bug`'s `severity` kept required, a
@@ -135,10 +135,16 @@ repository's own kept in `custom/` where they differ.
 **Q5, roles:** `pack-author` and `tech-lead`'s bindings recorded additions; `tech-lead` and
 `product-owner` held by the approver; `qa` held by the agent; the agent keeps `base`'s
 `executes_as` (`facilitator`, `product-owner`), so it runs `base`'s `decision-log-ingest` ›
-`capture` and `governance-evolution` › `propose` (`product-owner` phases), as dl-056 Q3 needs,
-while every approval stays the `approver` role's (`approval_authority: false`); a phase of the
-packs that gives `product-owner` a decision rather than a capture is moved to the approver by a
-recorded override, the capture checking each; the `rule` phase becomes `approve`. **A deviation
+`capture` (a `product-owner` phase) and `governance-evolution` › `propose` (`facilitator`), as
+dl-056 Q3 needs, while every approval stays the `approver` role's (`approval_authority: false`).
+The packs' `product-owner` phases are four: `decision-log-ingest` › `capture` (a capture),
+`software`'s `inception` › `frame` (approved by the approver), `end-of-life` › `announce` (a
+decision-log the approver rules) and `methodology/kanban`'s `delivery` › `plan-release`, the only
+one that decides (it adds a release and moves it with two `submit`s, no gate), in a workflow
+composed unused and never started (A10), so no override is needed. The kept custom workflows'
+`product-owner` phases keep their approver gates; the three without one (`pack-ingest` ›
+`hand-off`, `wingfoil-release-intake` › `plan-migrations`, `templates-inception` › `sequencer`)
+hold no decision. The `rule` phase becomes `approve`. **A deviation
 from plan-093 point 3**, which recommended the agent without `product-owner`: that would make
 every non-governance capture the approver's.
 
@@ -165,13 +171,14 @@ waiting on G7 re-triggered to each pack's next cycle;
 **Q9, the kanban limits:** (1) **`wip_in_progress: 2` and `wip_in_review: 2` for the whole
 repository, and the per-pack rule (1 and 1) kept by hand in `kanban-delivery`**; `kanban`'s open
 point 2 accepted as designed (a task moves to `in-progress` on `main`, and to `in-review` on its
-branch, so `wip_in_review` counts the task branches WingFoil sees: 2 leaves room for one), both
-values recorded parameters; `pack-delivery` keeps selecting `accepted` packs (a charter's `draft`
-pack is not delivered); the custom `kanban-delivery` and `tooling-delivery` kept with `pack-author`,
-the composed `work-item` unused. **A deviation from plan-093 point 3**, which recommended mapping
-`pack-author` as `methodology/kanban`'s charter maps it (to `developer` under `work-item`): the
-per-pack rule needs the custom loop, so the mapping row closes with no mapping. (2) the composed
-defaults (2 and 1), the per-pack rule dropped, `work-item` used.
+branch, so `wip_in_review` counts the task branches WingFoil sees: 2 lets one task wait in review on
+its branch while another is accepted on `main`), both values recorded parameters; `pack-delivery`
+keeps selecting `accepted` packs (a charter's `draft` pack is not delivered); the custom
+`kanban-delivery` and `tooling-delivery` kept with `pack-author`, the composed `work-item` unused.
+**A deviation from plan-093 point 3**, which recommended mapping `pack-author` as
+`methodology/kanban`'s charter maps it (to `developer` under `work-item`): the per-pack rule needs
+the custom loop, so the mapping row closes with no mapping. (2) the composed defaults (2 and 1), the
+per-pack rule dropped, `work-item` used.
 
 ## Decision
 
@@ -209,3 +216,10 @@ The points below are **proposed**; they become rulings when the approver approve
   entry; G7's rulings and its four rows; `in-review` on the branch; the periodic timing; the
   parameters) and four nits (the commits read; A5; `feedback_path`; the tech-specs), all applied in
   the commit that records this note. A re-review follows.
+- 2026-12-01: re-review (dl-017, `ed9bc3bc`): approve after amendments; the 20 findings resolved;
+  two minor (Q5's phases: `propose` is `facilitator`'s, the packs' four `product-owner` phases
+  named, `plan-release` the only deciding one in an unused workflow, no override; the custom
+  workflows' `product-owner` phases keeping their gates) and two nits (Q4's clause on
+  `decision-log-ingest` dropped; `wip_in_review`'s room said), applied as the review wrote them in
+  the commit that records this note; no further re-review. Risk noted for the dl actions plan:
+  `plan` without `waiting` checked against `workflow end` at the first engine run.
