@@ -425,3 +425,6 @@ lint` exit 0. Files staged by name.
   widened to every read of `HEAD`; W-16 naming `approve-publication`) and two nits (code comments
   citing W-01, left: still true of 0.2.2; 0.2.2 no longer reading `.wingfoil/`, said in the
   directive), applied in the commit that records this note. A re-review follows (entries changed).
+- 2026-12-01: re-review of point 5 (dl-017, `89b2822a`): approve; the seven findings resolved; one
+  nit (W-15's WingFoil element also task-311, `directive remove` reading `HEAD`), applied in the
+  commit that records this note.
