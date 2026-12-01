@@ -112,6 +112,17 @@ A lockfile-only change (Acceptance's preamble): the red steps are `npm audit`'s 
 - 2026-12-01: independent build review (dl-017, `1e67794a`): approve; no blocker, major or minor;
   one nit (7.1.x's age, beside adr-003's facts), applied in the commit that records this note.
 
+- 2026-12-01: dl-039's checks (criterion 4) on the frozen commit `4ec7d637`: branch CI 46616141129
+  `success`, `validate (22.12.0, 1)` 11 min 9 s, `(22.12.0, 2)` 8 min 30 s, `(22.21.0, 1)` 11 min
+  20 s, `(22.21.0, 2)` 5 min 22 s, none over 25 minutes; the matrix audit step green on the moved
+  lockfiles. From a clean worktree on that commit (`git clean -xfd`), Node.js 22.21.0, after `npm
+  ci` and `npm run build` (each exit 0): `npm run validate:publication` exit 0 (32 runs, 0 failed,
+  tolerance none, 191 s); the golden tree in publication mode exit 0 (26 runs, 0 failed, 133 s);
+  `npm run -s wingfoil -- workflow list` exit 0. This note is documentation only: no new run.
+- 2026-12-01: privacy check of the branch's diff (`repository-practice` rule 2, criterion 5): no
+  local path, no scratch or temporary path, no mention of sessions or transcripts, no
+  coordination, promotion or market project named.
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
