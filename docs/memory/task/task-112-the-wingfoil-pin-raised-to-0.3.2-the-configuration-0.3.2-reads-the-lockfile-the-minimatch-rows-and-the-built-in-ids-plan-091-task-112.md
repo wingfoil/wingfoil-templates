@@ -21,7 +21,7 @@ adoption's first step 0.3.2's `workflow list` on a copy of `.wingfoil/` and its 
 The rows "`check:pins` covering `overrides` in `package.json`" and "The `minimatch` override
 removed once …" (bug-009, task-071) are triggered by the next dependency update, which this is.
 
-**What exists today** (`main` at `28bddaf6`):
+**What exists today** (`main` at `28bddaf6`, amended at plan-092's close for the advisory):
 - **0.3.2 on `.wingfoil/`** (plan-091 › Context, read on a scratch copy committed with a fictional
   identity): `workflow list` exits 1 with 8 errors:
   - six `E_PHASE_PRODUCES_NOT_A_PATH`, a glob where 0.3.2 allows `[A-Za-z0-9._/{}-]`:
@@ -52,10 +52,11 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
   `typescript`, `zod`); within the subtree, the root resolves `express` 5.2.1, `hono` 4.13.18 and
   the sdk 1.32.1, where the matrix's lockfile has 5.3.0, 4.13.16 and 1.32.2.
 - **The advisory of 2026-12-01:** GHSA-ghv9-86vm-4v8m (`cross-spawn` 7.0.0 … 7.0.6, critical),
-  published on 2026-12-01; the root lockfile (through `eslint` and the sdk) and the four matrix
-  lockfiles hold 7.0.6; `main`'s CI on `28bddaf6` failed in "Audit every matrix release's
-  lockfile" (run 46605455571). Its fix (7.1.2) is a precondition of this task's branch CI, handled
-  apart as the approver rules (plan-091's notes).
+  published on 2026-12-01, made `main`'s CI fail in "Audit every matrix release's lockfile" (run
+  46605455571 on `28bddaf6`). Fixed by bug-017's task-113 (plan-092): `cross-spawn` 7.1.2 in the
+  root and the four matrix lockfiles, merged at `5336d433`; `main`'s CI 46619989992 `success`.
+  This task's branch starts from `main` after plan-092's close, where `npm audit` exits 0 in the
+  root and in every matrix folder.
 - **`minimatch`:** `overrides` forces `minimatch` 11.0.3. Under today's pins, `eslint` 10.12.0
   asks `^10.2.5`, its `@eslint/config-array` 0.23.5 `^10.2.4`, and `typescript-eslint` 8.71.1's
   `@typescript-eslint/typescript-estree` `^10.2.2`: none accepts 11. Their latest releases do
@@ -121,7 +122,7 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
    metadata), any other change listed and handed to the approver before the commit; where the
    subtree differs from `src/matrix/wingfoil-0.3.2/package-lock.json`, recorded; `npm run
    check:pins` exits 0; the full `npm audit` reports 0 vulnerabilities (recorded; CI gates the root
-   only with `--omit=dev`), once the advisory of 2026-12-01 is fixed on `main` (Context).
+   only with `--omit=dev`).
 4. **The `minimatch` rows** (commit (c); plan-091 point 4 (c)). Under today's pins `eslint`,
    `@eslint/config-array` and `typescript-eslint` do not accept `minimatch` 11 (Context), so the
    override stays. Recommended: `check:pins` reads `overrides`: each entry an exact version (a
@@ -185,6 +186,11 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
   and the workflow's `description:`). The major, the minors and the nits applied in the commit
   that records this note; the blocker recorded in Context as a precondition, its fix handed to the
   approver (plan-091's notes). A re-review follows the approver's ruling on the blocker.
+
+- 2026-12-01: the blocker of the body's review settled: the advisory fixed on `main` by bug-017's
+  task-113 (plan-092, merged at `5336d433`, `main`'s CI 46619989992 `success`); Context and
+  criterion 3 amended in the commit that records this note (the advisory's bullet, the audit's
+  precondition dropped). A re-review follows (dl-017), before the `backlog` gate.
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
