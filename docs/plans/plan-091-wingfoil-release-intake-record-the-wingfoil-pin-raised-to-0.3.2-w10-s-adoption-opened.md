@@ -485,3 +485,6 @@ lint` exit 0. Files staged by name.
   plan-091", never ruled: asked of the approver), two minors (the close note not saying what
   follows, now said; dl-020 and this record owed before `submit`, this record now written) and
   one nit (the engine row's trigger shortened), applied in the commit that records this note.
+- 2026-12-01: the approver's rulings at the close ("Confermo entrambe"): the owed notes' row
+  (W-16, W-17, F-018's answer, F-042's line) goes to the adoption's decision-log, its trigger set
+  so and its Source extended with this close; dl-020: no tech-spec amended, nothing to fold back.
