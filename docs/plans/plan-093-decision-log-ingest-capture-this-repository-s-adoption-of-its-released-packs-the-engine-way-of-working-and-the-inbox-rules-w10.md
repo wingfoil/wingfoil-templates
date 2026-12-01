@@ -2,7 +2,7 @@
 id: plan-093-decision-log-ingest-capture-this-repository-s-adoption-of-its-released-packs-the-engine-way-of-working-and-the-inbox-rules-w10
 type: plan
 title: "decision-log-ingest capture: this repository's adoption of its released packs, the engine way of working and the inbox rules (W10)"
-status: draft
+status: active
 workflow: "decision-log-ingest"
 phase: "capture"
 tags: ["decision-log","adoption","W10"]
