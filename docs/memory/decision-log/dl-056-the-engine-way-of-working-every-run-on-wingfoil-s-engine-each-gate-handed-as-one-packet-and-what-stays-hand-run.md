@@ -10,19 +10,22 @@ tags: ["process","engine","W10"]
 
 Captured under plan-093 (point 4, the approver's ruling of 2026-12-01). The register's row "The
 engine way of working" holds the approver's decisions of 2026-11-16, given for this repository's
-adoption and kept Open until it (dl-044 P1, dl-053 P1 and plan-091 ruling 9 reworded it). Its
-first step is done: the pin is 0.3.2 and `workflow list` exits 0 (plan-091, task-112). Its other
-parts are rules no directive holds yet:
+adoption and kept Open until this repository's adoption decision-log (dl-044 P1, dl-053 P1 and
+plan-091 ruling 9 reworded it). Its first step is done: the pin is 0.3.2 and `workflow list` exits 0
+(plan-091, task-112). Its other parts are rules no directive holds yet:
 - every run tracked by WingFoil's engine, no phase or state kept by hand, `docs/owed-items.md`
   kept (dl-031 R6);
-- one stage per plan, the plan written first; dl-017's reviewer as the checker before every gate;
+- one stage per plan, the plan written first (the row's "one session per stage that writes its
+  plan first", read as plans); dl-017's reviewer as the checker before every gate;
 - every gate handed to the approver as one packet (step, ask, recommendation, evidence, standing
   rule, command); a stage-close log in the plan with done, waiting and open gates, naming no
   session or tool (`repository-practice` rules 1, 2);
 - the agent credited by `Co-Authored-By`, its email in `dna.yaml` `team.agents` through a
   decision-log, the author question reopened after WingFoil v0.4 rules it; an agent never runs
   `publish:pack`, a pack's activation or a command whose commit or tag carries the approver's
-  identity (the approver runs `publish:pack --report`, pushes a pack-release's approval commit);
+  identity (the approver runs `publish:pack --report` and the agent reads the report into the
+  pack-release's Publication; the approver pushes a pack-release's approval commit and the agent
+  reads `main`'s CI on it);
 - standing approvals only as commands the approver runs in the approver's own shell, on a rule
   id in a directive (candidates: a task's `in-review` on dl-039's evidence, a pack-release's
   `releasing`; an intake report stays the approver's);
@@ -32,11 +35,17 @@ parts are rules no directive holds yet:
   transfer` and the include is fixed; measures scripted from git; `workflow status` read with a
   known-noise list.
 
-What 0.3.2 gives: `workflow status`, `next`, `start`, `finalize` and `adopt`; `dna add team.agents`
-with an `--entry-email`; `workflow list`'s 14 warnings on this repository's configuration, known
-noise (W-16), 11 on the adopted composition (dl-055). What it does not: `workflow transfer`; a
-`workflow start` that fills a numbered plan's workflow and phase (F-038, bug-491); a start of a
-main bound to an element its run creates (W-17). `dna.yaml` lists the agent `claude` with no email.
+What 0.3.2 gives: `workflow status`, `next`, `start`, `finalize` and `adopt` (its `--apply` the
+approver's); `dna update team.agents.claude --entry-email` (`dna add` refuses an existing entry; the
+update bumps `dna.yaml`'s version); `workflow list`'s 14 warnings on this repository's
+configuration, known noise (W-16), 11 on the adopted composition (dl-055). What it does not:
+`workflow transfer`; a `workflow start` that fills a numbered plan's workflow and phase (F-038,
+bug-491); a start of a main bound to an element its run creates (W-17); any way to tell the agent
+from the approver: every commit on `main`, the agent's and the CLI's own `wf(…)` commits included,
+carries the approver's git identity, and `workflow status` routes approvals to it, so "never runs
+approve" and "no command whose commit or tag carries the approver's identity" hold by discipline.
+`workflow status` also lists plan-010 and plan-079 as open runs ("missing: produces"). `dna.yaml`
+lists the agent `claude` with no email.
 
 Also left to this element: **G8** (dl-028 D1): dl-017 R2 (when a build fix is re-reviewed) says
 nothing of documents and configuration; the practice since has been a re-review when an amendment
@@ -59,24 +68,30 @@ add` and its fields edited, then read by `workflow status` like a started one; (
 at once, which 0.3.2 cannot run (no `workflow transfer`, W-17).
 
 **Q4, the hand-run mapping:** `pack-cycle`, `pack-release` and the renamed life cycle's
-`pack-delivery` (dl-055 Q3) stay hand-run; recommended, each hand-run plan records in its
-stage-close log the phase it is in, the evidence of each `produces` and the gate it waits on, so
-the engine's later adoption of the run (`workflow adopt`) has the facts.
+`pack-delivery` (dl-055 Q3) stay hand-run; (1) **each hand-run plan records in its stage-close log
+the phase it is in, the evidence of each `produces` and the gate it waits on**, so the engine's
+later adoption of the run (`workflow adopt`, its `--apply` the approver's) has the facts; (2) no
+mapping, the runs adopted later from git alone.
 
 **Q5, standing approvals:** (1) **two rules, each the approver's command run in the approver's own
 shell, the agent's packet citing the rule:** SA-1, a task `in-review → approved` when dl-039's
 evidence is green and its build review approves with no open finding; SA-2, a pack-release
-`validating → releasing` when `check:release` passes on the frozen commit and its `validate`
-review approves; an intake report and every publication stay case by case; (2) none yet.
+`releasing → released` (`pack-release-cycle` › `approve-publication`, the machine's only gate; the
+row's "a pack-release's `releasing`" read so) when `check:release` passes on the frozen commit,
+its `validate` review approves and `main`'s CI is green there, while `publish:pack --report`, the
+approval commit's push and the tags stay case by case; an intake report stays case by case;
+(2) SA-1 only.
 
 **Q6, the agent in `dna.yaml`:** (1) **`team.agents`' `claude` given `email:
-noreply@anthropic.com`** (the address of its `Co-Authored-By`), through `dna add` or the composed
-DNA's hand merge (dl-055 Q2), `approval_authority: false` kept; (2) unchanged until WingFoil v0.4.
+noreply@anthropic.com`** (the address of its `Co-Authored-By`), through `dna update` (which bumps
+`dna.yaml`'s version, merged with dl-055's DNA) or the composed DNA's hand merge (dl-055 Q2),
+`approval_authority: false` kept; (2) unchanged until WingFoil v0.4.
 
-**Q7, the known-noise list and the measures:** (1) **the list in `engine-practice`** (the
-warnings' text, each with its reason; a new warning is a finding, W-16), and the measures (each
-element's time in each state, each gate's wait) scripted from git for the periodic retrospective
-after the adoption, an owed row; (2) both now, in the dl actions plan.
+**Q7, the known-noise list and the measures:** (1) **the list in `engine-practice`** (the warnings'
+text, each with its reason, and the open runs `workflow status` lists for plans closed or held by
+hand, such as plan-010 and plan-079; a new one is a finding, W-16), and the measures (each element's
+time in each state, each gate's wait) scripted from git for the periodic retrospective after the
+adoption, an owed row; (2) both now, in the dl actions plan.
 
 **Q8, G8:** (1) **dl-017 R2 extended:** an amended document or configuration is re-reviewed when
 an amendment changes a decision, a rule, a scope, a workflow's behaviour or a check; wording, line
@@ -99,11 +114,26 @@ The points below are **proposed**; they become rulings when the approver approve
   not and why), written today in the custom workflows' phase descriptions, which the packs'
   workflows replacing them (dl-055) do not carry: stated once in `engine-practice` for every
   review before a gate.
-- **E11 — Applied after approval** by plan-093's dl actions plan: `engine-practice` 1.0 written (E1
-  … E5, E7's list, E8, E10); the agent's email (E6) with dl-055's DNA; dl-017's note on E8; the row
+- **E11 — Whose identity:** "a command whose commit or tag carries the approver's identity" means
+  a `memory approve` or `memory reject`, a tag, a publication or an activation, and a push of
+  `main`; WingFoil 0.3.2 does not enforce it (every commit carries the approver's git identity)
+  until the author question is reopened after v0.4; stated in `engine-practice`.
+- **E12 — Applied after approval** by plan-093's dl actions plan: `engine-practice` 1.0 written (E1
+  … E5, E7's list, E8, E10, E11); SA-1 cited in `tooling-delivery` › `review`, SA-2 in
+  `pack-release-cycle` › `approve-publication`; W-16's handling in the known behaviours repointed to
+  `engine-practice`'s list; the agent's email (E6) with dl-055's DNA; dl-017's note on E8; the row
   "The engine way of working" closed by that plan, a row added for E7's measures (owner claude,
-  trigger the periodic retrospective after the adoption); the `pack-cycle` row re-triggered (E9).
+  trigger the periodic retrospective after the adoption); the G8 row closed (E8); the `pack-cycle`
+  row re-triggered (E9).
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-01: independent review (dl-017, `bafc5eae`): approve after
+  amendments; no blocker; four major (`dna update`, not `dna add`; SA-2 naming no gate, now
+  `releasing → released` with the publication's steps case by case, SA-1 only the alternative;
+  the G8 row not closed, now closed by E12; the identities not separated, now E11), five minor
+  (the row's two reading duties restated; Q4's alternative; `workflow adopt --apply` the
+  approver's; plan-010 and plan-079 in the known-noise list; SA ids cited in their phases and
+  W-16's handling repointed) and two nits (the row's wording on stages; "until it"), all applied
+  in the commit that records this note. A re-review follows (decisions changed).
