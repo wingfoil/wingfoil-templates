@@ -360,6 +360,13 @@ by the pinned CLI's `workflow list` and `npm run lint`:
   local path, no scratch or temporary path, no mention of sessions or transcripts, no coordination,
   promotion or market project named.
 
+- 2026-12-01: delivery (criterion 10): approved by the approver (`05e83a02`); merged `--no-ff` into
+  `main` on the approver's OK (`8644924a`); before any other commit and before the push, in the main
+  checkout, `npm ci`, `npm run build`, `workflow list`, `lint` and `check:pins` exit 0, the pinned
+  CLI reporting 0.3.2; `main` pushed by the approver; its CI 46650999548 `success`, `validate
+  (22.12.0, 1)` 10 min 55 s, `(22.12.0, 2)` 8 min 27 s, `(22.21.0, 1)` 14 min 55 s, `(22.21.0, 2)` 5
+  min 14 s, none over 25 minutes; Pages 46650999740 `success`. `approved → done`.
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as

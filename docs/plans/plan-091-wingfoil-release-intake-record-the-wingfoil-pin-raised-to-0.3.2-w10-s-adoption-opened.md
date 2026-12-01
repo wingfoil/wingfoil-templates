@@ -358,3 +358,19 @@ lint` exit 0. Files staged by name.
   amended; accepted into the backlog by the approver (`e19bcd62`), the rulings as recommended; its
   Design and `backlog → in-progress` on `main` (`d56b7c18`), its build on
   `task/task-112-wingfoil-pin-0.3.2`.
+- 2026-12-01: Steps 2, task-112 (point 4): built on `task/task-112-wingfoil-pin-0.3.2`, commits (a)
+  `bfc50242`, (b) `577dfddc`, (b′) `758dc308`, (c) `4c3a34eb`, (d) `9a9ddfb5`, (e) `cf93cb64`; build
+  review approve after amendments, its major ruled by the approver ("Puntatore in entrambi":
+  `pack-release` 2 runs `pack-release-cycle` by hand, no element and no include, `3adf7d62`);
+  re-review approve; branch CI 46642763105 and dl-039's local list green on `6b28612b`; `in-review →
+  approved` by the approver (`05e83a02`); merged `--no-ff` at `8644924a`; `npm ci`, build, `workflow
+  list`, `lint` and `check:pins` in the main checkout before the push; `main` pushed by the
+  approver, its CI 46650999548 `success`, `validate (22.12.0, 1)` 10 min 55 s, `(22.12.0, 2)` 8 min
+  27 s, `(22.21.0, 1)` 14 min 55 s, `(22.21.0, 2)` 5 min 14 s, none over 25 minutes; Pages
+  46650999740 `success`. task-112 `approved → done`. The pin is 0.3.2 on `main`.
+- 2026-12-01: point 3's baseline, `npm run -s wingfoil -- workflow status` on `main` at `8644924a`
+  (0.3.2): three open runs, this plan (`wingfoil-release-intake`, `record` current, "missing:
+  produces, record", routed to the tech-lead, the approver in `dna.yaml`), plan-079 and plan-010
+  (`decision-log-ingest`, `capture` current); two "human needed": dl-007 and dl-049 (pending
+  decision-logs no open run carries); 14 diagnostics, the warnings task-112 classed as noise. All
+  expected (point 3).
