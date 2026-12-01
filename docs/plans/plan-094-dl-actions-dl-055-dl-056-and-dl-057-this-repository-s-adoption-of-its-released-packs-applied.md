@@ -17,7 +17,9 @@ dl-055 A10 (the composition check, the composition and the custom files, the sta
 `AGENTS.md`, the rows), dl-056 E12 (`engine-practice` 1.0, the agent's email, the standing
 approvals cited, the rows) and dl-057 N6 (`inbox-sync`, `wingfoil-release-intake` 9, the notes'
 openings, the notes task, the rows). Hand-run, as plan-089: the last dl actions plan in this
-shape, `base`'s `governance-evolution` taking the next governance change (dl-055 Q3). `main` at
+shape, `base`'s `governance-evolution` taking the next governance change (dl-055 Q3); its
+`phase: "rule"` as plan-089's, the phase `base` names `approve` after the adoption (0.3.2 does not
+warn). `main` at
 `e052648d` (plan-093's `active → done`), pushed by the approver; its CI is read first by this plan.
 
 **What the decision-logs fix** (their texts rule; this list is for orientation):
@@ -34,7 +36,8 @@ shape, `base`'s `governance-evolution` taking the next governance change (dl-055
   `schema-notes`, the known behaviours into `docs/wingfoil-known-behaviours.md`;
 - `engine-practice` 1.0 (dl-056 E1 … E5, E7's known-noise list, E8, E10, E11, and dl-055 A3's
   inventory name and periodic timing); `inbox-sync` (dl-057 N1, N3); `wingfoil-release-intake` 9;
-- 54 decision-logs, 17 bugs and 4 ADRs moved to the packs' states by commits the approver authors
+- 57 decision-logs (55 `approved`, dl-055 … dl-057 among them, and 2 `pending`), 17 bugs and 4
+  ADRs moved to the packs' states by commits the approver authors
   from a script the agent writes (dl-055 A4);
 - the notes' openings `plan-…` and `dl-…` (dl-057 N4) and the owed notes (N5).
 
@@ -54,50 +57,79 @@ Each point with a recommendation.
    as task-106 under plan-089); at the close, on the approver's OK, one `--no-ff` merge into `main`,
    pushed by the approver, so `main` never holds a half-adopted configuration. *Alternative:* each
    task merged into `main` on its own, `main` half-adopted between merges.
-2. **task-114, the composition check** (`tooling-delivery` 5, `pack: ""`, red first; dl-055 A2).
-   Recommended: `npm run check:composition`, reading a committed record `composition.yaml` at the
-   repository's root (the packs, their versions and parameters, this repository's additions and
-   overrides, each with the decision that allows it), composing into a temporary directory and
-   comparing: `built-in/` equal to the composition plus the recorded additions; the four YAML files
-   equal to the composed keys plus the recorded additions and overrides; a difference named by file
-   and key, exit 1. It runs in `npm test` on this repository's own record, so CI covers it with no
-   new step. Its Design settles the record's format, how an override names a key, and its tests.
-3. **task-115, the adoption applied** (`tooling-delivery` 5, `pack: ""`, after task-114's merge).
-   Recommended: one task, its commits (a) … (f): (a) `composition.yaml` and the composition copied
-   into `.wingfoil/`, the six shared workflows' custom files removed, `sw-life-cycle` renamed
-   `templates-life-cycle`, the additions and overrides merged, `npm run check:composition` passing;
-   (b) the directives: the five custom files removed, `repository-practice` 1.5 with the moved
-   rules, `schema-notes`, `docs/wingfoil-known-behaviours.md` (*Checked against* `wingfoil@0.3.2`),
-   the lint's, `tests/wingfoil-feedback.test.ts`'s and the inbox README's paths; (c)
-   `engine-practice` 1.0 and `inbox-sync`, bound to every role; (d) the workflows this repository
-   keeps: `wingfoil-release-intake` 9, SA-1 cited in `tooling-delivery` › `review` and SA-2 in
-   `pack-release-cycle` › `approve-publication`, the comments naming `sw-life-cycle` and `pending →
-   approved`; (e) the agent's email (`dna update`, dl-056 E6) and `AGENTS.md` with the composed
-   region; (f) the migration script (point 4). `workflow list` exits 0 with only the warnings
-   `engine-practice` lists, the full suite green. *Alternative:* one task per part, each merged
-   into this plan's branch.
-4. **The state migration** (dl-055 A4). Recommended: a script in task-115 (`npm run
+2. **task-114, the composition check** (`tooling-delivery` 5, `pack: ""`, red first; dl-055 A2),
+   added with `memory add` on this plan's branch, a departure from `deliver` recorded in its notes,
+   as task-106. Recommended: `npm run check:composition`, reading a committed record
+   `composition.yaml` at the repository's root (the packs, their versions and parameters, among
+   them `wip_in_progress: 2` and `wip_in_review: 2`, and this repository's additions and overrides,
+   each with the decision that allows it); it composes from each pack's recorded tag (`git archive
+   <pack>@<version>` into a temporary tree, a missing tag a clear failure), not from the working
+   tree's `packs/`, so a pack moving past its release does not fail it; and compares: `built-in/`
+   (directives, workflows, `memory/templates/built-in/`) equal to the composition plus the
+   recorded additions; the four YAML files compared as parsed keys (comments and the files'
+   `version:` aside) equal to the composed keys plus the recorded additions and overrides;
+   `AGENTS.md`'s region equal to the composed one; a difference named by file and key, exit 1. It
+   runs in `npm test` on this repository's own record (a composition takes under a second), so CI
+   covers it with no new step. Its Design settles the record's format, how an override names a
+   key, and its tests.
+3. **task-115, the adoption applied** (`tooling-delivery` 5, `pack: ""`, after task-114's merge,
+   added on this plan's branch as task-114). Recommended: one task, its commits in this order:
+   - (a0) the migration script and its tests (point 4), its dry run's output in the task's notes,
+     the build reviewed up to (a0) before any `--apply`;
+   - (a) `composition.yaml` and the composition copied into `.wingfoil/`, the six shared
+     workflows' custom files removed, `sw-life-cycle` renamed `templates-life-cycle`, the additions
+     and overrides merged (the six built-ins, `pack`, `pack-release`, `pack-author` and
+     `tech-lead`'s bindings, the agent's `executes_as` (`base`'s roles plus `pack-author`,
+     `developer`, `reviewer`, `architect`, `qa`), the DNA's members, modules and stacks, `plan`
+     without `waiting`, `bug`'s `severity` required), `feedback_path` and the composed templates
+     at their defaults, this repository's own templates kept in `custom/` where they differ;
+     the hand-edit entry dl-055 A6 asks for (the YAML merge, F-007; the migration's states,
+     F-036) added to the custom `wingfoil-cli`'s known behaviours in the same commit, so
+     `wingfoil-cli` rule 2 holds; `npm run check:composition` passing;
+   - the approver's three commits (`--apply` per type), right after (a), so the machines and the
+     elements change together (dl-055 Q4) and no later commit is measured on invalid states;
+   - (b) the directives: the five custom files removed, `repository-practice` 1.5 with the moved
+     rules, `schema-notes`, `docs/wingfoil-known-behaviours.md` (*Checked against*
+     `wingfoil@0.3.2`, W-16's handling pointing to `engine-practice`'s list), the lint's and
+     `tests/wingfoil-feedback.test.ts`'s paths, the inbox README's paths and Rules (dl-057 N6, N2
+     not applied: it waits for `governance/wingfoil-dogfood`'s next release);
+   - (c) `engine-practice` 1.0 (dl-056 E1 … E5, E7's list measured on this branch with
+     `templates-life-cycle`, the unused workflows listed and never started, E8, E10, E11; dl-055
+     A3's inventory name and periodic timing) and `inbox-sync` (dl-057 N1, N3), bound to every
+     role;
+   - (d) the workflows this repository keeps: `wingfoil-release-intake` 9, SA-1 cited in
+     `tooling-delivery` › `review` and SA-2 in `pack-release-cycle` › `approve-publication`, the
+     comments naming `sw-life-cycle` and `pending → approved`;
+   - (e) the agent's email (`dna update`, dl-056 E6) and `AGENTS.md` with the composed region.
+   `composition.yaml` is updated in every commit that touches the four YAML files, so the check
+   passes at each commit; `workflow list` exits 0 with only the warnings `engine-practice` lists;
+   the done tasks keep no `release` (0.3.2 reports none missing, dl-055 Q4); the full suite green.
+   *Alternative:* one task per part, each merged into this plan's branch.
+4. **The state migration** (dl-055 A4). Recommended: the script of (a0) (`npm run
    migrate:states`), dry run by default, `--apply` writing the files, with unit tests: the map
    (decision-log `approved → ready`, `pending → in-discussion`; ADR `approved → accepted`; bug by a
    list), an unknown state refused, nothing else in a file changed. The 17 bugs' target states
    listed in task-115's Design (`closed` for a bug its task fixed, citing the task; `triaged` or
    `planned` otherwise), ruled by the approver at its backlog gate. The approver runs `--apply` on
-   task-115's branch and commits each type (three commits, the approver's identity); then the build
-   review, the CI and the local list run on that head.
-5. **task-116, the notes' openings** (`tooling-delivery` 5, `pack: ""`, red first; dl-057 N4).
-   Recommended: `assertOpenings`, `feedback:note`'s `--from` (its pattern, message and usage) and
-   the opening `src/feedback-inbox.ts` writes accept `plan-` and `dl-` ids, a test in
-   `tests/feedback-note.test.ts`; independent of task-115, built after it (the WIP limits).
-6. **task-117, the owed notes** (content-only, after task-116's merge; dl-057 N5). Recommended:
-   F-053 (W-16) and F-054 (W-17) as the next free numbers, F-018's answer, F-042's line, each
-   opening `New note (task-117)`; the ledger; its review.
+   task-115's branch after (a) and commits each type (three commits, the approver's identity).
+5. **task-116, the notes' openings** (`tooling-delivery` 5, `pack: ""`, red first; dl-057 N4),
+   added on this plan's branch. Recommended: `assertOpenings`, `feedback:note`'s `--from` (its
+   pattern, message and usage) and the opening `src/feedback-inbox.ts` writes accept `plan-` and
+   `dl-` ids, a test in `tests/feedback-note.test.ts`; started once task-115 is `in-review` (one
+   tooling task in progress and one in review).
+6. **task-117, the owed notes** (`tooling-delivery` 5, `pack: ""`, content-only, dl-018's
+   exception, after task-116's merge; dl-057 N5). Recommended: F-053 (W-16) and F-054 (W-17) as
+   the next free numbers, F-018's answer, F-042's line, each new note opening `New note
+   (task-117)`; the ledger; its review.
 7. **The register and the notes.** Recommended: each row closed by its answer in the commit that
    applies it, or at the close: G7, G11, the shared names, `tech-lead`'s holder, the plan ids,
    `pack-author`'s mapping, the tasks' `release`, the per-pack WIP rule, `kanban`'s open point 2,
    `pack-delivery`'s selection, "The engine way of working", G8, G9, the `COLLABORATION.md`
    differences, the owed notes, the actions row; the four G7 drift rows and the `pack-cycle` row
-   re-triggered as the decision-logs say; notes on dl-017 (E8), dl-029 (T4, N1) and on dl-055 …
-   dl-057 (applied, the commits).
+   re-triggered, the `kanban` drift row extended with its "WingFoil 0.2.2 pin", as the
+   decision-logs say; the measures row, the `retro-*` detection row and the governance packs'
+   directives row already written at plan-093's close (`d4e13f37`), not again; notes on dl-017
+   (E8), dl-029 (T4, N1) and on dl-055 … dl-057 (applied, the commits).
 8. **Checks** (dl-039). Recommended: for each task, its body and build reviewed independently,
    then once on its frozen commit the branch CI and the local list on Node.js 22.21.0; for this
    plan's branch, its review, then once on its frozen head the branch CI, the local list and the
@@ -144,3 +176,11 @@ lint` exit 0. Files staged by name.
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-01: independent review of this plan (dl-017, `7d734cce`): approve after amendments; no
+  blocker; two major (the check composing the working tree, now each pack's recorded tag; the
+  migration's order and review, now the script first as (a0), reviewed with its dry run, and the
+  approver's commits right after (a)), seven minor (the A10, E12 and N6 items not named, now in
+  points 3 and 7; 57 decision-logs; the record updated with every YAML change; the hand-edit
+  entry in (a); task-117's workflow and exception; where each task is added; the check's Design
+  scope) and three nits (the rows written at plan-093's close; task-116's start; the `rule`
+  phase), all applied in the commit that records this note. A re-review follows.
