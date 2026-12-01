@@ -261,6 +261,33 @@ Each point with a recommendation.
     plan's `submit`, after task-112's merge and close, after points 5 and 6, and at the close, its
     run read by the next plan. The agent pushes task-112's branch.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-01, in chat, on the outline as reviewed and re-reviewed
+(`b1570f22`): "come raccomandi", with one change to point 6, and the planning date. Points 1 … 12
+stand as recommended, except as written here:
+1. **Point 1:** (a) one plan for the four phases, a recorded exception to the `plan` type's rule of
+   2026-11-23; the pin-bump path written into `wingfoil-release-intake` 8 by this ruling.
+2. **Point 2:** the adoption's order as listed, each plan ruled on its own outline.
+3. **Point 3:** this intake run by hand to its close; `workflow status` read after the merge as
+   the adoption's baseline.
+4. **Point 4:** one tooling task, task-112, commits (a) … (e); no CI step for `workflow list`
+   (the local check stays the rule); the rulings (a), (b), (c) and (e) hand over, given during
+   the run.
+5. **Point 5:** `wingfoil-cli` 1.7 and `repository-practice`'s *Checked against*, after the merge.
+6. **Point 6, changed:** WingFoil counts as published at `v0.3.2`, not at its `main`'s head: each
+   note's `status` is set from what WingFoil published at `v0.3.2`; a note settled in WingFoil
+   after `v0.3.2` still gets in `answered_by` the id of the WingFoil element that settles it, its
+   `status` staying what `v0.3.2` published. **Last sync** names `v0.3.2`'s commit, and the
+   WingFoil commit read for the later elements. dl-029 T4 left to the adoption's decision-log.
+7. **Points 7 and 8:** `recheck` by citation; `plan-migrations` empty.
+8. **Point 9:** no retrospective started, 0.3.2 taken as the release this intake takes in;
+   WingFoil's next release planning (v0.4): "not known", reported by the approver.
+9. **Point 10:** the register as listed; the row "`scrum` charter open point 2" re-triggered to
+   the periodic retrospective after the adoption; the row "The engine way of working" reworded by
+   this ruling (its first step done), kept Open.
+10. **Points 11 and 12:** the checks and the pushes as listed.
+
 ## Steps
 
 On `main`, except task-112's build on its own branch (point 4). Before every commit, the privacy
