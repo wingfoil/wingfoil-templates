@@ -78,6 +78,14 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
 
 ## Acceptance
 
+**For the backlog gate** (the approver's rulings, each recommended in its criterion): the two
+element fixes (criterion 1); the lockfile's `"peer": true` flags accepted as npm metadata
+(criterion 3); `check:pins` reading `overrides` and the override's row re-triggered, against the
+lint upgrade (criterion 4); the product brief amended in place to 1.3, against an Open row
+(criterion 6); and the commit (b′) for the warning fixes after the pin (criterion 2), beside plan-091
+ruling 4's (a) … (e). During the run, the approver rules a warning fix that changes a delivery
+workflow (criterion 2) and a lockfile change beyond the flags (criterion 3).
+
 `npm run build` precedes the commands. The work runs in a worktree of its own on
 `task/task-112-…` from `main` (`npm ci` there); the main checkout stays on 0.2.2 until the merge.
 1. **The configuration 0.3.2 reads** (commit (a), before the pin moves; plan-091 point 4 (a)):
@@ -88,10 +96,10 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
      whose element is the one `pack-release-cycle` drives); `pack-cycle` › `first-release`'s
      include replaced by a pointer in its description ("one `pack-release-cycle` run, by hand, on
      the pack's first `pack-release`"), since an `iterate_over: pack-release` with no selection
-     may iterate every pack-release (12 today) and `where:` is not evaluated on 0.2.2 (W-09).
-     *Alternative:* `iterate_over: pack-release` on `first-release`, or the pointer in both;
-     with the pointer, `pack-release-cycle`'s header ("Included by pack-cycle (first release) and
-     by the pack-release main") and `pack-cycle`'s, where needed, reworded;
+     may iterate every pack-release (12 today) and `where:` is not evaluated on 0.2.2 (W-09); with
+     the pointer, `pack-release-cycle`'s header ("Included by pack-cycle (first release) and by the
+     pack-release main") and `pack-cycle`'s, where needed, reworded. *Alternative:* `iterate_over:
+     pack-release` on `first-release`, or the pointer in both;
    - each changed workflow's `version:` bumped, its header or description naming why:
      `sw-life-cycle` 6 → 7, `wingfoil-release-intake` 7 → 8, `retrospective` 5 → 6,
      `pack-release-cycle` 10 → 11, `pack-release` 1 → 2, `pack-cycle` 8 → 9;
@@ -191,6 +199,12 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
   task-113 (plan-092, merged at `5336d433`, `main`'s CI 46619989992 `success`); Context and
   criterion 3 amended in the commit that records this note (the advisory's bullet, the audit's
   precondition dropped). A re-review follows (dl-017), before the `backlog` gate.
+
+- 2026-12-01: re-review of the body (dl-017, `e9ba24fa`): approve; all ten findings resolved; the
+  lockfile facts rechecked on `main` with `cross-spawn` 7.1.2 (npm 10.9.9 and 11.19.1: the nine
+  `"peer"` flags only, the subtree's differences unchanged, the audit at 0); two optional nits,
+  applied in the commit that records this note: the backlog gate's rulings listed at the head of the
+  Acceptance, (b′) named among them; criterion 1's header clause moved before its alternative.
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
