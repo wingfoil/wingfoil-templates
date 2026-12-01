@@ -3,14 +3,22 @@
 # back by the journeys review, dl-005 G8). Its close starts the periodic retrospective (dl-029), with
 # its deadline when WingFoil's release planning has started (dl-040). A patch that intake.yml
 # reports verified takes the artifact it prepared; a guided report, the hand-run phases (dl-042).
+# Also startable when the governance pin (package.json's wingfoil) moves to a release already
+# recorded: the pin-bump path of record (plan-091 ruling 1).
 name: wingfoil-release-intake
 kind: main
-description: "Record a new WingFoil release in compat.yaml, re-check the active packs and start the periodic retrospective (dl-029)"
-version: 7
+description: "Record a new WingFoil release in compat.yaml, or move the governance pin to a recorded one, re-check the active packs and start the periodic retrospective (dl-029)"
+version: 8
 phases:
   - name: record
     description: >-
-      Which path, from intake.yml's report on the release (dl-042 I1). Several missing versions:
+      A pin bump (the governance pin moved to a release compat.yaml already records; plan-091):
+      no compat.yaml row, no matrix folder and no catalog recompute; package.json's wingfoil set to
+      that release with npm install --save-exact, its lockfile's diff read, npm run check:pins and
+      npm audit; the configuration made readable by that release (its workflow list exits 0);
+      src/wingfoil-builtins.ts read again from its init (wingfoil-cli W-11); the wingfoil-cli
+      entries re-checked (rule 5) and the inbox synced (rule 7). Otherwise, a new release:
+      which path, from intake.yml's report on the release (dl-042 I1). Several missing versions:
       one intake per version, in ascending order, intake.yml preparing only the lowest missing one,
       each prepared only after the one before is merged. A verified report (a patch): the intake's
       plan cites the run id of the report it acts on; on a task branch of the intake (as task-059
@@ -43,8 +51,9 @@ phases:
     role: tech-lead
     produces:
       - "compat.yaml"
-      - "src/matrix/wingfoil-*/package.json"
-      - "src/matrix/wingfoil-*/package-lock.json"
+      # Path patterns, a {token} where a part varies: WingFoil 0.3.2 refuses globs (task-112).
+      - "src/matrix/wingfoil-{version}/package.json"
+      - "src/matrix/wingfoil-{version}/package-lock.json"
       - "catalog.yaml"
       - "CATALOG.md"
       - "catalog-index.json"
@@ -84,8 +93,9 @@ phases:
       which restarts the count, and one for which the approver rules the patch case counts as one.
       Even by default the intake's plan records the planning date, the covering retrospective, its
       deadline and the count reached; past either bound, or for a guided report, the approver rules
-      in the intake's plan. On the 0.2.2 pin "starts" means the facilitator adds the retrospective's
-      plan (workflow: retrospective-periodic, workflow and phase filled by editing the draft, W-02).
+      in the intake's plan. On the 0.3.2 pin, until this repository's adoption rules an engine
+      start, "starts" means the facilitator adds the retrospective's plan with memory add
+      (workflow: retrospective-periodic, workflow and phase filled by editing the draft, W-02).
       The intake's plan records the retrospective that covers the window and its deadline: before
       WingFoil's next release planning, or, when the date is not known, within seven days of the
       intake's close, which the approver may tighten in the intake's plan; a retrospective that

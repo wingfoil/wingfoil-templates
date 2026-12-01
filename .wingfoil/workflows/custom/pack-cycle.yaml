@@ -4,7 +4,7 @@
 name: pack-cycle
 kind: sub
 description: "Charter, author and first-release one pack"
-version: 8
+version: 9
 element: pack
 phases:
   - name: charter
@@ -57,8 +57,10 @@ phases:
     where: { pack: "{pack.id}" }
     include: kanban-delivery
   - name: first-release
-    description: "Publish the pack's first version, `1.0.0` or later (spec-001 §4)."
-    include: pack-release-cycle
+    description: >-
+      Publish the pack's first version, `1.0.0` or later (spec-001 §4): one pack-release-cycle
+      run, by hand, on the pack's first pack-release. Not an include: this sub is bound to the
+      pack, and WingFoil 0.3.2 refuses an include of a sub bound to another element (task-112).
   - name: activate
     description: >-
       First version published: the pack becomes active (accepted → active) once its tag

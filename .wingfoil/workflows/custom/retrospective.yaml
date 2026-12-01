@@ -8,7 +8,7 @@
 name: retrospective
 kind: sub
 description: "Learn from the Execution Notes of the period and turn the learnings into decisions"
-version: 5
+version: 6
 phases:
   - name: explore
     description: >-
@@ -19,7 +19,8 @@ phases:
     role: facilitator
     produces:
       # Outside every Memory path, as in WingFoil2 (dl-006 R4).
-      - "docs/retrospectives/*-friction-inventory.md"
+      # Path patterns, a {token} where a part varies: WingFoil 0.3.2 refuses globs (task-112).
+      - "docs/retrospectives/{date}-{scope}-friction-inventory.md"
   - name: additional-points
     description: >-
       The approver reviews the inventory and adds the points to analyse. A checkpoint, no commit.

@@ -1,10 +1,11 @@
-# Publish one version of one pack (sub-workflow). Included by pack-cycle (first release) and by the
-# pack-release main (every later release).
+# Publish one version of one pack (sub-workflow). Included by the pack-release main (every later
+# release); pack-cycle's first-release runs it by hand on the pack's first pack-release, without an
+# include (WingFoil 0.3.2 binds an include to its element, task-112).
 # pack-release machine (memory.yaml): draft → validating → releasing (gate) → released.
 name: pack-release-cycle
 kind: sub
 description: "Classify, validate, approve and publish one pack version"
-version: 10
+version: 11
 element: pack-release
 phases:
   - name: prepare
@@ -20,7 +21,8 @@ phases:
       - memory.submit            # draft → validating
     produces:
       - "docs/memory/pack-release/{id}.md"
-      - "packs/**/CHANGELOG.md"
+      # Path patterns, a {token} where a part varies: WingFoil 0.3.2 refuses globs (task-112).
+      - "packs/{pack_path}/CHANGELOG.md"
     checks:
       post: ["frontmatter.required: [pack, version, bump, wingfoil]"]
   - name: validate
