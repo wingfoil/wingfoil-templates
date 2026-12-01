@@ -451,3 +451,30 @@ lint` exit 0. Files staged by name.
   nit (F-042's owed part not concrete, now its body's line), applied in the commit that records
   this note. It checked the 52 notes, the ledger and the 20 ids against WingFoil's records. No
   re-review: the amendments change no status, scope or decision.
+- 2026-12-01: `main` pushed by the approver at `0a38c8b2` (points 5 and 6): CI 46679964730
+  `success`, `validate (22.12.0, 1)` 14 min 27 s, `(22.12.0, 2)` 8 min 41 s, `(22.21.0, 1)` 14 min
+  44 s, `(22.21.0, 2)` 8 min 20 s, none over 25 minutes; Pages 46679964840 `success`.
+- 2026-12-01: points 7 … 9 (Steps 4), as ruled (rulings 7 and 8). Point 7, `recheck` by citation:
+  `packs/`, `compat.yaml` and the catalog are unchanged since `636a8a58` (plan-090's close); the
+  active packs' matrix on 0.3.2 is in prel-009 … prel-012's `validate` (plan-090) and in prel-007's
+  and prel-008's (plan-077, plan-087); the tooling under the new pin in task-112's branch CI
+  46642763105 and `main`'s CI 46650999548, and the whole suite run again on a clean worktree on
+  `29e1a199` (1543 tests, 0 failed). Nothing run again by hand. Point 8, `plan-migrations`: empty,
+  `compat.yaml`'s 0.3.2 row unchanged, no pack's range moved. Point 9, `retrospective-start`: none
+  started, 0.3.2 taken as the release this intake takes in (dl-029's exception: the periodic
+  retrospective of 2026-11-04 closed after 0.3.2's release of 2026-11-02); WingFoil's next release
+  planning (v0.4): not known, as reported by the approver.
+- 2026-12-01: the close (Steps 5). The register (`docs/owed-items.md`, ruling 9): `pack-cycle`
+  v6 or v7 re-triggered to the adoption; `scrum`'s open point 2 re-triggered to the periodic
+  retrospective after the adoption; "The engine way of working" reworded, its first step done
+  (task-112), kept Open, its trigger the adoption's decision-log; the W10 row's and the
+  sequencer's row's Source extended with this plan, both kept Open; the `intake.yml` rows
+  untouched. Settled earlier by this plan: the `check:pins` overrides row (task-112), the F-019,
+  `COLLABORATION.md` and recheck rows (points 5 and 6); added: the owed notes' row (point 5) and
+  the `COLLABORATION.md` differences row (point 6). No tech-spec amended (dl-020), as proposed to
+  the approver: the plan raised the pin and fixed the configuration 0.3.2 reads, the product
+  brief's §7 amended by task-112 (1.3). Done when met: the pin 0.3.2 on `main`, `workflow list`
+  exiting 0; `wingfoil-cli` 1.7; **Last sync**; points 7 … 9; the register as ruled. The next
+  plan: the adoption's decision-log, through `decision-log-ingest` (point 2), its `capture` its
+  own plan, ruled on its own outline; dl-029 T4 and the `COLLABORATION.md` differences among its
+  inputs. Next free: plan-093, task-114, bug-018, dl-055, prel-013, F-053, spec-004.
