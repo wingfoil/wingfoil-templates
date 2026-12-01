@@ -113,3 +113,11 @@ rows due at "the next dependency update" stay with task-112, as plan-072 ruled.
   before the push; `main` pushed by the approver; its CI 46619989992 `success`, `validate (22.12.0,
   1)` 11 min 26 s, `(22.12.0, 2)` 5 min 37 s, `(22.21.0, 1)` 18 min 36 s, `(22.21.0, 2)` 5 min 28 s,
   none over 25 minutes; Pages 46619990059 `success`. task-113 `approved → done`.
+- 2026-12-01: the close (Steps 3). bug-017's notes name the fix (`19acb230`, merged at `5336d433`)
+  and the branch and `main` runs; bug-017 stays `approved`. dl-020: no tech-spec erratum or ruling
+  in this plan (a lockfile-only move of a transitive dependency; no architecture changed), recorded
+  for the approver's ruling at this close. The register (`docs/owed-items.md`): no row added or
+  settled; the rows due at "the next dependency update" stay with task-112, as ruled. task-113's
+  branch removed locally and on origin, its worktree removed. `intake.yml` ran no `verify` job
+  meanwhile. Next: plan-091 resumes with task-112, its Context amended before its `backlog` gate.
+  Next free: plan-093, task-114, bug-018, dl-055, prel-013, F-053, spec-004.
