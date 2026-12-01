@@ -49,7 +49,7 @@ overlay and refuses a non-empty `--out` (`src/compose-cli.ts`).
   `tooling-delivery` and the directive `pack-authoring` cite it.
 - `base` and `software` mark `decision-log`, `task`, `plan`, `adr`, `bug`, `tech-spec` and `release`
   `amendable: true`: the adoption makes `memory amend` available on them (W-18: none here today).
-- 2 decision-logs are `pending` (dl-048, dl-050) and 113 tasks `done` without the `release` field
+- 2 decision-logs are `pending` (dl-007, dl-049) and 113 tasks `done` without the `release` field
   `methodology/kanban` requires; `.wingfoil/memory/templates/` holds this repository's own
   templates, the composition its `built-in/` ones.
 - Directives: five custom files share a pack directive's id (`determinism`, `doc-versioning`,
@@ -248,3 +248,5 @@ check:texts` (rule 5); after every commit under `.wingfoil/`, `docs/memory/` or 
   Q2's check taking overrides too) and two nits (W10's adoption opened by plan-091; point 4
   reflowed), applied in the commit that records this note. No further re-review: the amendments
   resolve its findings as it proposed them.
+- 2026-12-01: correction found by dl-055's review: the decision-logs `pending` at `41be3f32` are
+  dl-007 and dl-049, not dl-048 and dl-050 (Context corrected).
