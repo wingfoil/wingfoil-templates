@@ -2,7 +2,7 @@
 id: bug-017-npm-audit-fails-on-cross-spawn-7.0.6-ghsa-ghv9-86vm-4v8m-critical-in-the-four-matrix-lockfiles-and-the-root-lockfile
 type: bug
 title: "npm audit fails on cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, critical) in the four matrix lockfiles and the root lockfile"
-status: draft
+status: pending
 severity: "major"        # critical | major | minor
 pack: ""            # tooling
 tags: ["tooling","ci","dependencies"]
