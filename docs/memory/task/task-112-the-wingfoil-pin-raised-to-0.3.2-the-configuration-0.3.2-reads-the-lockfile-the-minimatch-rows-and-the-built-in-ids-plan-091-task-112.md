@@ -79,12 +79,12 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
 ## Acceptance
 
 **For the backlog gate** (the approver's rulings, each recommended in its criterion): the two
-element fixes (criterion 1); the lockfile's `"peer": true` flags accepted as npm metadata
-(criterion 3); `check:pins` reading `overrides` and the override's row re-triggered, against the
-lint upgrade (criterion 4); the product brief amended in place to 1.3, against an Open row
-(criterion 6); and the commit (b′) for the warning fixes after the pin (criterion 2), beside plan-091
-ruling 4's (a) … (e). During the run, the approver rules a warning fix that changes a delivery
-workflow (criterion 2) and a lockfile change beyond the flags (criterion 3).
+element fixes (criterion 1); the lockfile's `"peer": true` flags accepted as npm metadata (criterion
+3); `check:pins` reading `overrides` and the override's row re-triggered, against the lint upgrade
+(criterion 4); the product brief amended in place to 1.3, against an Open row (criterion 6); and the
+commit (b′) for the warning fixes after the pin (criterion 2), beside plan-091 ruling 4's (a) … (e).
+During the run, the approver rules a warning fix that changes a delivery workflow (criterion 2) and
+a lockfile change beyond the flags (criterion 3).
 
 `npm run build` precedes the commands. The work runs in a worktree of its own on
 `task/task-112-…` from `main` (`npm ci` there); the main checkout stays on 0.2.2 until the merge.
