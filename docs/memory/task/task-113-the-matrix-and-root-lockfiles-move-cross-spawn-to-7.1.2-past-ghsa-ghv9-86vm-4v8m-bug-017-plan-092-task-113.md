@@ -43,16 +43,18 @@ the command and its summary line; the Design's red steps are those runs.
    CI's first red run, 46605455571, cited.
 2. **The fix** (plan-092 point 1): `npm -v` reads `11.6.2` first, recorded (`/usr/local/bin`
    first in `PATH`, Node.js 22.21.0); `npm audit fix --package-lock-only` (`--ignore-scripts`
-   allowed) in the four matrix folders and the root; the fix commit's diff is the five `package-lock.json` files, three lines each, moving only
-   the `cross-spawn` entry to 7.1.2 (expected, not required: a later 7.x that `audit fix` picks is
-   recorded), the root's `peer` and `dev` flags kept; every `package.json`, the pinned `wingfoil`
-   versions, `.wingfoil/dna.yaml` and the root `overrides` unchanged. If `audit fix` moves anything
-   else, it goes to the approver (dl-019) before any other approach.
+   allowed) in the four matrix folders and the root; the fix commit's diff is the five
+   `package-lock.json` files, three lines each, moving only the `cross-spawn` entry to 7.1.2
+   (expected, not required: a later 7.x that `audit fix` picks is recorded), the root's `peer` and
+   `dev` flags kept; every `package.json`, the pinned `wingfoil` versions, `.wingfoil/dna.yaml` and
+   the root `overrides` unchanged. If `audit fix` moves anything else, it goes to the approver
+   (dl-019) before any other approach.
 3. **adr-003's review, for the moved package** (point 3): `npm audit` exits 0 in the root and in
    every `src/matrix/wingfoil-*/`; in the root, after `npm ci`, `npm audit signatures` verifies
    (its count recorded); the moved version's (expected 7.1.2) licence, read from the lockfile,
    unchanged (MIT); its publisher, publication date, release class (7.0 → 7.1, a minor) and its
-   dependencies and engines against 7.0.6's, read from the registry and recorded. `npm run check:pins` passes.
+   dependencies and engines against 7.0.6's, read from the registry and recorded. `npm run
+   check:pins` passes.
 4. **Checks on the frozen commit** (point 4, dl-039): the branch CI green, every job's duration
    recorded (R3, G12); from a clean worktree on Node.js 22.21.0, after `npm ci` and `npm run
    build`: `npm run validate:publication`, the golden tree in publication mode (`npm run
