@@ -15,19 +15,23 @@ bug-017 (`major` proposed, tooling): since the advisory GHSA-ghv9-86vm-4v8m on `
 lockfile" step fails on every push, `main` included (first red run 46605455571 on `28bddaf6`, both
 shard-1 jobs), in the lockfiles of WingFoil 0.2.2, 0.3.0, 0.3.1 and 0.3.2; the root lockfile holds
 it too, through `eslint` and `wingfoil@0.2.2`, development dependencies, so its whole-tree audit
-warns (dl-035 R1). No change merges with a green CI until the matrix lockfiles are fixed: plan-091's
+warns (dl-035 A1). No change merges with a green CI until the matrix lockfiles are fixed: plan-091's
 task-112 (the WingFoil pin raised to 0.3.2) waits for it. The approver chose on 2026-12-01 a
 `tooling-change` with one task, as bug-016 was fixed by task-091 (plan-072).
 
 **`main`'s CI before this plan** (dl-038 C3): run 46605455571 on `28bddaf6`, `failure` in the
-matrix audit step only, bug-017's subject; Pages 46605455353 `success` (plan-091's notes).
+matrix audit step only, bug-017's subject; Pages 46605455353 `success` (plan-091's notes). The
+latest run of `main`, 46608754188 on `907370f7` (task-112's body and plan-091's note), is expected
+red on the same step; its conclusion is recorded in the Execution Notes.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
 1. **The fix:** task-113 (`tooling-delivery` 5, `pack: ""`): `npm audit fix --package-lock-only` in
-   `src/matrix/wingfoil-0.2.2`, `-0.3.0`, `-0.3.1`, `-0.3.2` and in the root, with Node.js 22.21.0's
-   npm (11.6.2, which keeps the root's `"peer": true` flags); the diff is the five
-   `package-lock.json` files, moving `cross-spawn` to 7.1.2 and nothing else (anything else `audit
+   `src/matrix/wingfoil-0.2.2`, `-0.3.0`, `-0.3.1`, `-0.3.2` and in the root, with npm 11.6.2 on
+   Node.js 22.21.0 (`/usr/local/bin`, `npm -v` checked first; npm 10.9.x, Node.js 22's own, and
+   npm 11.19.1 both drop nine `"peer": true` flags from the root lockfile); the diff is the five
+   `package-lock.json` files, three lines each (`version`, `resolved`, `integrity`), moving
+   `cross-spawn` to 7.1.2 and nothing else (anything else `audit
    fix` moves goes to the approver, dl-019); every `package.json`, the pinned `wingfoil` versions,
    `.wingfoil/dna.yaml` and the root `overrides` unchanged. Built on `task/task-113-…` from `main`
    in a worktree of its own, merged `--no-ff` on the approver's OK.
@@ -36,7 +40,8 @@ matrix audit step only, bug-017's subject; Pages 46605455353 `success` (plan-091
    is `npm audit`'s exit 1 in the four matrix folders and the root, on the branch before the fix,
    its summary line per folder recorded with the CI's first red run; the green is its exit 0 there.
 3. **adr-003's review of the moved package:** `npm audit signatures` in the root after `npm ci`
-   (its count recorded); 7.1.2's licence read from the lockfile.
+   (its count recorded); 7.1.2's licence read from the lockfile, its publisher and publication date
+   from the registry.
 4. **Checks** (dl-039): the branch CI green, every job's duration recorded (R3, G12); the CI's
    matrix cache is keyed by the matrix lockfiles, so the branch run installs the moved releases
    afresh; dl-039's local list on Node.js 22.21.0 from a clean worktree, after `npm ci` and `npm
@@ -44,20 +49,23 @@ matrix audit step only, bug-017's subject; Pages 46605455353 `success` (plan-091
 5. **After the merge:** before the push, `npm ci` in the main checkout (the root lockfile moved),
    then `workflow list` and `lint`; the approver pushes `main`; `main`'s CI green, its run id and
    every job's duration recorded in bug-017's and this plan's notes (dl-039 R3); plan-091 resumes
-   with task-112, whose branch starts from that `main`.
+   with task-112, its Context amended (the advisory fixed by task-113, `main`'s head) before its
+   `backlog` gate, its branch starting from that `main`.
 
 Not in this plan: any other dependency update; the WingFoil pin (task-112); a change to dl-035's
 rule. The rows of `docs/owed-items.md` due at "the next dependency update" (`check:pins` and
 `overrides`, the `minimatch` override) stay with task-112: a lockfile-only move of a transitive
 dependency, with no `package.json` change, is not that trigger, as plan-072 ruled (for the approver
-at the outline's OK). `intake.yml`'s next scheduled run may fail on the same advisory in its
-`audit-pins` job: a red run that names no missing WingFoil release, recorded in this plan's notes
-if it happens.
+at the outline's OK). `intake.yml` audits the matrix lockfiles only in its `verify` job (a release
+missing from `compat.yaml`, or a rehearsal); its scheduled runs today are detect-only and pass.
+Until task-113 merges, such a run's `audit-pins` fails on this advisory and its report is guided;
+recorded in this plan's notes if it happens.
 
 ## Steps
 
-1. **This plan and bug-017:** independent reviews (dl-017); the approver triages bug-017 and gives
-   the OK on the outline; `submit` (`draft → active`).
+1. **This plan and bug-017:** independent reviews (dl-017), recorded in each element; bug-017
+   `submit` (`draft → pending`); the approver approves bug-017 (its severity, `bug-ingest` ›
+   triage) and gives the OK on the outline; this plan `submit` (`draft → active`).
 2. **task-113** (`tooling-delivery` 5): its body reviewed, `pending → backlog` by the approver, on
    its branch; design, build, build review, checks, `in-review`, the approver's approval and merge
    OK; merged `--no-ff`, `main`'s CI read.
@@ -69,12 +77,20 @@ if it happens.
 
 - **The approver:** bug-017's triage (its severity); the OK on the outline; task-113's `backlog`,
   approval and merge OK; the pushes of `main`.
-- **Alone:** the task's body, design, build, checks and notes; the reviews by an independent
-  reviewer (a subagent with no part in the text). It never runs `memory approve` or `memory
+- **claude (facilitator; developer of task-113):** the task's body, design, build, checks and
+  notes; bug-017's `submit`; the reviews by an independent reviewer (a subagent with no part in the
+  text). It never runs `memory approve` or `memory
   reject`: it gives the approver the commands, with `cd`, `--reason` and the full id. No pull
   request; files staged by name.
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-017's notes name the fix.
 
 ## Execution Notes
-
+- 2026-12-01: independent review of this plan and bug-017 (dl-017, `a93560ec`): plan-092 approve
+  after amendments, no blocker, one major (the npm that keeps the root's `"peer"` flags is 11.6.2
+  installed beside Node.js 22.21.0, not Node.js 22's own 10.9.x), five minor (`intake.yml`'s audit
+  only in `verify`; `main`'s latest run 46608754188 on `907370f7`; bug-017's `submit` in Step 1;
+  task-112's Context amended before its gate; the severity's reasoning, on bug-017) and three nits
+  (dl-035 A1, not R1; the Handoff's subject; 7.1.2's publisher and date); all applied in the
+  commit that records this note. No re-review: the amendments correct facts and wording, with no
+  change of scope or decision.

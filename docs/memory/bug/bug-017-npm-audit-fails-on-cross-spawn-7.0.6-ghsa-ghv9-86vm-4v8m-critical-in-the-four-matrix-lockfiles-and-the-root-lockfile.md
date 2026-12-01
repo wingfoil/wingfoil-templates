@@ -31,12 +31,13 @@ All five lockfiles hold `cross-spawn` 7.0.6. In the matrix lockfiles it is a run
 the pinned `wingfoil` (through `@modelcontextprotocol/sdk`), the real installs the matrix runs,
 which is why dl-035 keeps that gate blocking; in the root, a development one (through `eslint` and
 through `wingfoil@0.2.2`'s sdk): "Audit the root lockfile" (`npm audit --omit=dev`) passes, and
-"Audit the whole root tree, warning only" warns, as dl-035 R1 has it. No change can be merged with
+"Audit the whole root tree, warning only" warns, as dl-035 A1 has it. No change can be merged with
 a green CI until the matrix lockfiles are fixed, `main` included; task-112 (plan-091) waits for it.
 
-The advisory is about Windows (batch files spawned through `cmd.exe`); this repository's CI and
-tooling run on Linux. The severity proposed is `major`, as bug-016's: the CI blocked for every
-change, no defect in what the tooling produces (for the approver's triage).
+The severity proposed is `major`, not `critical` (dl-035 A2, severity from the advisory and the
+path): the advisory is critical, but its path is Windows-only (batch files spawned through
+`cmd.exe`) and this repository's matrix installs run only on Linux CI; the defect blocks every
+change's CI and is in nothing the tooling produces; as bug-016 (for the approver's triage).
 
 ## Expected
 
@@ -51,13 +52,17 @@ On a clean checkout of `main` at `28bddaf6` (any commit, once the advisory is in
 `cd src/matrix/wingfoil-0.3.2 && npm audit` (exit 1; the same in `wingfoil-0.2.2`, `-0.3.0` and
 `-0.3.1`); `npm audit` in the root (exit 1, the warning step's input; `npm audit --omit=dev` exit
 0). On copies of the five folders' `package.json` and `package-lock.json`, `npm audit fix
---package-lock-only` moves `cross-spawn` from 7.0.6 to 7.1.2 and nothing else (with npm 11.6.2,
-Node.js 22.21.0; npm 11.19.1 under Node.js 24 also drops nine `"peer": true` flags from the root
-lockfile, a metadata change only), and `npm audit` then exits 0 in each. 7.1.2 satisfies the
-ranges asking for it (`^7.0.5`, `^7.0.6`). The changed lockfiles change the CI's matrix cache key,
-so the next run installs the releases afresh.
+--package-lock-only` moves `cross-spawn` from 7.0.6 to 7.1.2 and nothing else, three lines per
+lockfile (with npm 11.6.2 on Node.js 22.21.0; npm 10.9.x and npm 11.19.1 also drop nine `"peer":
+true` flags from the root lockfile, a metadata change only), and `npm audit` then exits 0 in each.
+7.1.2 satisfies the ranges asking for it (`^7.0.5`, `^7.0.6`). The changed lockfiles change the CI's
+matrix cache key, so the next run installs the releases afresh.
 
 ## Execution Notes
 
 - 2026-12-01: captured under plan-092 (`tooling-change`), as the approver chose on 2026-12-01
   ("plan-092, bug-017"), found by task-112's body review (plan-091).
+- 2026-12-01: independent review (dl-017, `a93560ec`, with plan-092): approve after amendments;
+  no blocker, one major (npm 10.9.x drops the root's `"peer"` flags too), one minor (the severity's
+  reasoning, dl-035 A2), one nit (dl-035 A1, not R1); all applied in the commit that records this
+  note.
