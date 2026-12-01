@@ -204,7 +204,27 @@ by the pinned CLI's `workflow list` and `npm run lint`:
    diagnostics recorded; `workflow status` on 0.3.2 recorded beside plan-091's baseline.
 2. **The warnings** (criterion 2): 0.3.2's warnings after (a) listed here, under this item, each
    with its cause and class, before (b′); those that change `kanban-delivery` or
-   `tooling-delivery` handed to the approver first.
+   `tooling-delivery` handed to the approver first. After (a) (`bfc50242`), 0.3.2 lists 18:
+
+   | # | Code | Where | Cause | Class |
+   |---|---|---|---|---|
+   | 1 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `templates-inception` › phases[6] | `docs/memory/decision-log/{id}.md` untyped in a phase that `memory.add`s | fix (b′): `{ type: decision-log, path }`, `templates-inception` bumped |
+   | 2 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-cycle` › `charter` | `docs/memory/pack/{id}.md` untyped | fix (b′): `{ type: pack, path }` |
+   | 3 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `retrospective` › phases[2] | `docs/memory/decision-log/{id}.md` untyped | fix (b′): `{ type: decision-log, path }` |
+   | 4 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-release-cycle` › `prepare` | `docs/memory/pack-release/{id}.md` untyped | fix (b′): `{ type: pack-release, path }` |
+   | 5 | `W_PHASE_PRODUCES_OWNER_IMPLICIT` | `pack-release-cycle` › `prepare` | `packs/{pack_path}/CHANGELOG.md`, a file no `memory.add` creates | fix (b′) if a typed form fits (the pack-release's `pack`), else noise |
+   | 6 | `W_WORKFLOW_UNBOUND_TOKEN` | `bug-ingest` › phases[0] post | `frontmatter.required: […]`, no built-in binding | noise (a check read by the reviewer; `bindings.yaml` is the adoption's) |
+   | 7 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-cycle` › `charter` post | as 6 | noise |
+   | 8, 9 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-cycle` › `activate` pre[0], pre[1] | prose checks (the tag on origin; `catalog.yaml` lists it) | noise |
+   | 10 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-release-cycle` › `prepare` post | as 6 | noise |
+   | 11 | `W_WORKFLOW_UNBOUND_TOKEN` | `pack-release-cycle` › `validate` post | a prose check (the Validation section) | noise |
+   | 12 | `W_PHASE_ACTION_UNTARGETED` | `retrospective` › phases[3] | `memory.approve` of the decision-log added in phases[2], not seen as its target | noise; feedback-note candidate (point 5) |
+   | 13 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `retrospective` › phases[3] | the same `memory.approve` applied to the bound `pack` (`active`) | noise; as 12 |
+   | 14 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `pack-release-cycle` › `approve-publication` | `memory.approve` from `validating`: the engine does not count `validate`'s submit | noise; feedback-note candidate |
+   | 15, 16 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `kanban-delivery` › `review`, `deliver` | `memory.submit` from `pending`: the engine's state walk does not reach `in-progress` through `plan`'s approval and `design`'s submit; then undetermined | noise; feedback-note candidate; no change (the approver's, criterion 2) |
+   | 17, 18 | `W_PHASE_EXIT_STATE_UNDETERMINED` | `tooling-delivery` › `review`, `deliver` | as 15, 16 (the same loop, bug-001) | as 15, 16 |
+
+   No fix touches `kanban-delivery` or `tooling-delivery`, so nothing goes to the approver here.
 3. **(b) the pin** (criterion 3): `npm install --save-exact wingfoil@0.3.2` (npm 11.6.2 on Node.js
    22.21.0, recorded); the lockfile's diff read against the expected (the `wingfoil` subtree and
    the nine `"peer"` flags); `check:pins`, the full `npm audit`; then `workflow list` on the new
