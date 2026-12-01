@@ -2,7 +2,7 @@
 id: task-113-the-matrix-and-root-lockfiles-move-cross-spawn-to-7.1.2-past-ghsa-ghv9-86vm-4v8m-bug-017-plan-092-task-113
 type: task
 title: "The matrix and root lockfiles move cross-spawn to 7.1.2, past GHSA-ghv9-86vm-4v8m (bug-017, plan-092 task-113)"
-status: pending
+status: backlog
 pack: ""            # tooling task (tooling-delivery v5), plan-092 task-113
 depends_on: []
 tags: ["tooling","ci","dependencies"]
