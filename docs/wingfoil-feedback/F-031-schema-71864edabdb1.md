@@ -2,9 +2,10 @@
 id: F-031
 title: "The pack schemas changed (sha256:71864edabdb1)"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-138-wingfoil-consumes-templates-configurations-methodologies-and-directives-from-a-remote-versioned-source
 ---
 
 New note (task-031).

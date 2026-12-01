@@ -2,9 +2,10 @@
 id: F-027
 title: "A pinned default set of packs at init, read from this repository's catalog"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-138-wingfoil-consumes-templates-configurations-methodologies-and-directives-from-a-remote-versioned-source
 ---
 
 New note (task-027). From this repository's dl-021 R1 (no bundled packs); supersedes F-001's bundled

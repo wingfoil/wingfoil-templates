@@ -4,7 +4,8 @@ title: "A workflow phase cannot declare the method it follows"
 kind: gap
 status: open
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-227-a-workflow-phase-or-workflow-may-declare-the-method-it-follows-in-an-optional-method-key-and-the-method-s-practices-stay-spelled-out-as-phases-checks-and-produces
 ---
 
 Formerly T16.

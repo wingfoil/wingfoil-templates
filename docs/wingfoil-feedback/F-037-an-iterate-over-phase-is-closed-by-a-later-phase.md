@@ -4,7 +4,8 @@ title: "An iterate_over phase is closed by a later phase, so a candidate added a
 kind: request
 status: open
 wingfoil_version: 0.3.0
-answered_by: []
+answered_by:
+  - dl-218-amend-spec-017-4.7-so-an-iterate-over-phase-can-stay-open-for-later-candidates-and-a-completed-iteration-never-returns-to-the-frontier
 ---
 
 New note (task-052). From this repository's dl-026 D5 (plan-047): a methodology with two repeating

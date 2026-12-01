@@ -2,7 +2,7 @@
 id: F-003
 title: "Pack versioning and the \"advance bundled packs\" release step"
 kind: request
-status: open
+status: declined
 wingfoil_version: 0.2.2-1778-g30f06016
 answered_by: []
 ---

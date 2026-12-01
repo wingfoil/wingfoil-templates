@@ -2,7 +2,7 @@
 id: F-012
 title: "Format key distinct from `version:`"
 kind: request
-status: open
+status: resolved
 wingfoil_version: 0.2.2-1778-g30f06016
 answered_by: []
 ---

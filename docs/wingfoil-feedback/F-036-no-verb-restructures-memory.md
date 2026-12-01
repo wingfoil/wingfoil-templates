@@ -4,7 +4,9 @@ title: "No verb moves, renames or supersedes an element, and nothing lists the e
 kind: request
 status: open
 wingfoil_version: 0.3.0
-answered_by: []
+answered_by:
+  - dl-225-memory.yaml-declares-typed-relations-between-elements-so-a-type-can-require-references-the-traceability-chain-a-relation-can-drive-a-transition-fixes-supersedes-and-a-read-lists-the-elements-that-cite-an-id
+  - dl-226-verbs-that-move-rename-or-retype-an-element-and-import-records-from-another-repository-each-in-one-audited-commit-that-keeps-the-element-s-history-and-approvals
 ---
 
 New note (task-063). At the approver's request: long-lived projects restructure their Memory, and

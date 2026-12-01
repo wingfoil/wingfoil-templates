@@ -2,7 +2,7 @@
 id: F-024
 title: "The illegal-transition error does not say which verb or state is expected"
 kind: gap
-status: open
+status: resolved
 wingfoil_version: 0.2.2
 answered_by: []
 ---

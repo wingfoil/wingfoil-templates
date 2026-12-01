@@ -2,9 +2,10 @@
 id: F-013
 title: "wingfoil migrate and wingfoil capabilities"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2-1778-g30f06016
-answered_by: []
+answered_by:
+  - dl-177-capabilities-query
 ---
 
 Formerly T13.

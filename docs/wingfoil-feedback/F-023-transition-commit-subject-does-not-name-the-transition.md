@@ -2,7 +2,7 @@
 id: F-023
 title: "The commit subject of memory submit does not name the transition"
 kind: request
-status: open
+status: declined
 wingfoil_version: 0.2.2
 answered_by: []
 ---

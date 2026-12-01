@@ -2,7 +2,7 @@
 id: F-008
 title: "No lifecycle stage: moving from demo to production is manual"
 kind: request
-status: open
+status: declined
 wingfoil_version: 0.2.2-1778-g30f06016
 answered_by: []
 ---

@@ -2,7 +2,7 @@
 id: F-018
 title: "where: on iterate_over is declared but nothing evaluates it"
 kind: gap
-status: open
+status: needs-info
 wingfoil_version: 0.2.2
 answered_by: []
 ---

@@ -4,7 +4,8 @@ title: "A composed .wingfoil/ must satisfy WingFoil's own schemas, which nothing
 kind: gap
 status: open
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-228-wingfoil-publishes-the-schemas-of-every-file-it-reads-as-json-schema-generated-from-its-zod-schemas-in-the-npm-package-and-through-a-read-command
 ---
 
 New note (task-007).

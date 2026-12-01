@@ -2,9 +2,10 @@
 id: F-029
 title: "Packs land in the remote asset class, mapped by pack-install and pinned by the lock"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-138-wingfoil-consumes-templates-configurations-methodologies-and-directives-from-a-remote-versioned-source
 ---
 
 New note (task-027). From this repository's dl-021 R3; supersedes F-005's lock request and F-007's

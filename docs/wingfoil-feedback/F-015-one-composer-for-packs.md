@@ -2,9 +2,10 @@
 id: F-015
 title: "One composer for packs, written in WingFoil-Templates and proposed to WingFoil"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-138-wingfoil-consumes-templates-configurations-methodologies-and-directives-from-a-remote-versioned-source
 ---
 
 Formerly T15.

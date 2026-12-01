@@ -4,7 +4,8 @@ title: "No verb closes a plan that is not a workflow instance"
 kind: gap
 status: open
 wingfoil_version: 0.3.0
-answered_by: []
+answered_by:
+  - bug-442-an-approval-step-of-a-sub-workflow-run-by-a-hand-opened-phase-plan-can-be-recorded-only-by-a-hand-commit-no-verb-addresses-the-phase-plan
 ---
 
 New note (task-041). From this repository's plan-045 (ruling H) and dl-023 D1; it continues F-025,

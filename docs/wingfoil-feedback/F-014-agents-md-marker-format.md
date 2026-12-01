@@ -2,9 +2,10 @@
 id: F-014
 title: "The base pack depends on the AGENTS.md marker format of dl-137's tech-spec"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2-1778-g30f06016
-answered_by: []
+answered_by:
+  - dl-137-agents.md-replaces-claude.md-as-the-agent-instruction-file-wingfoil-maintains
 ---
 
 Formerly T14. Cites the pack base 0.1.0 (archive/draft-2026-10-05).

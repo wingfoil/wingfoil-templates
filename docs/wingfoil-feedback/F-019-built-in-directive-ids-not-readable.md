@@ -2,9 +2,10 @@
 id: F-019
 title: "WingFoil's built-in directive ids cannot be read without a project"
 kind: gap
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-177-capabilities-query
 ---
 
 New note (task-006). Relates to F-017, which asks WingFoil to publish the reserved ids.
@@ -33,3 +34,22 @@ has to be re-checked at every pin bump.
 
 WingFoil publishes its built-in directive ids, per release, without a project: in the output of a
 command (for example the `wingfoil capabilities` of F-013), or as data in the npm package.
+
+## Added at the first sync (plan-091)
+
+Facts from this repository's bug-010 (task-074, task-075), observed on WingFoil 0.3.2 from npm.
+The ids are not enough: a tool needs the built-in directive files too. Since 0.3.2,
+`directives list` warns on a binding with no file even without `--role`; 0.3.0 and 0.3.1 warned
+only with `--role`:
+
+```
+$ wingfoil init --template Kanban
+$ git rm -q .wingfoil/directives/built-in/security.md && git commit -qm drop
+$ wingfoil directives list --format json   # warnings: directive 'security' bound to every role
+                                           # (roles.yaml 'global') has no directive file
+```
+
+The same six ids ship on 0.2.2, 0.3.0, 0.3.1 and 0.3.2, but each release has its own content.
+The files come only from `init`, which needs a scratch git repository with a local identity.
+This repository's compatibility matrix seeds each release's files that way. Expected: the files,
+not only the ids, readable per release without a project.

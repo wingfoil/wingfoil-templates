@@ -4,7 +4,8 @@ title: "A phase role that no member holds and no agent executes is accepted, and
 kind: gap
 status: open
 wingfoil_version: 0.3.1
-answered_by: []
+answered_by:
+  - bug-492-workflow-list-reports-nothing-for-a-produces-entry-naming-a-directory-without-a-trailing-slash-which-can-never-be-satisfied-nor-for-a-phase-role-no-member-holds-and-no-agent-executes
 ---
 
 New note (task-064). From this repository's `software` pack (plan-051's recheck, plan-052 ruling

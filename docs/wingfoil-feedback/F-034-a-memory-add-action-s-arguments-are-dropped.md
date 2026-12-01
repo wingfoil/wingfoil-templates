@@ -4,7 +4,8 @@ title: "The command offered for a memory.add action drops every argument but typ
 kind: gap
 status: open
 wingfoil_version: 0.3.0
-answered_by: []
+answered_by:
+  - bug-490-the-command-workflow-next-offers-for-a-memory.add-action-keeps-only-the-type-and-silently-drops-the-action-s-other-arguments
 ---
 
 New note (task-041). From this repository's plan-045 (ruling H) and task-038's ruling S: the `base`

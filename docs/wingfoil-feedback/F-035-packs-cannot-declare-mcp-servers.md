@@ -4,7 +4,8 @@ title: "Packs cannot declare MCP servers for the agents WingFoil launches"
 kind: request
 status: open
 wingfoil_version: 0.3.0
-answered_by: []
+answered_by:
+  - dl-230-a-pack-may-declare-mcp-servers-that-agent-execute-passes-to-the-agent-beside-wingfoil-s-own-enabled-per-role-and-phase-with-environment-variable-names-only-and-logged-with-the-run
 ---
 
 New note (task-063). From this repository's dl-024 (proposed, not yet ruled).

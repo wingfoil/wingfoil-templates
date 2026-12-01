@@ -4,7 +4,8 @@ title: "A workflow phase has one role, so the role cannot depend on the element"
 kind: request
 status: open
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-229-a-workflow-phase-may-select-its-role-from-the-element-it-runs-on-so-one-sub-workflow-serves-elements-built-under-different-roles
 ---
 
 New note (task-026). From the periodic retrospective of 2026-10-12 (plan-025; this repository's

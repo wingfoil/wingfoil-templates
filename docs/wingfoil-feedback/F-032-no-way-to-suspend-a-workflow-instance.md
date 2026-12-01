@@ -4,7 +4,8 @@ title: "No way to suspend a workflow instance and resume it later"
 kind: request
 status: open
 wingfoil_version: 0.3.0
-answered_by: []
+answered_by:
+  - dl-224-a-state-machine-may-declare-a-waiting-side-state-off-its-forward-sequence-entered-with-memory-park-and-left-with-a-resume-verb-so-a-plan-can-be-parked-and-still-close-from-active
 ---
 
 New note (task-041). From this repository's plan-045 (ruling H) and dl-023 D1, which dropped a

@@ -4,7 +4,8 @@ title: "A completed iteration's step returns to the frontier when another elemen
 kind: request
 status: open
 wingfoil_version: 0.3.1
-answered_by: []
+answered_by:
+  - dl-218-amend-spec-017-4.7-so-an-iterate-over-phase-can-stay-open-for-later-candidates-and-a-completed-iteration-never-returns-to-the-frontier
 ---
 
 New note (task-064). From this repository's bug-008, option (iii) (plan-052 ruling 2): a

@@ -2,9 +2,10 @@
 id: F-011
 title: "memory add --set fills only id tokens, so required fields cannot be set at creation"
 kind: defect
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-197-whether-memory-add-fills-declared-frontmatter-fields-at-creation-beyond-the-id-pattern-tokens
 ---
 
 Formerly T11.

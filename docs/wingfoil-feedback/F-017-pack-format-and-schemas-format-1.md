@@ -2,9 +2,10 @@
 id: F-017
 title: "The pack format and its schemas, format 1 (WingFoil-Templates spec-001)"
 kind: request
-status: open
+status: resolved
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-149-every-wingfoil-file-declares-its-format-in-a-format-key-distinct-from-version-an-absent-key-reads-as-format-1-and-the-format-is-bumped-only-on-a-backward-incompatible-change
 ---
 
 Formerly T17.

@@ -428,3 +428,18 @@ lint` exit 0. Files staged by name.
 - 2026-12-01: re-review of point 5 (dl-017, `89b2822a`): approve; the seven findings resolved; one
   nit (W-15's WingFoil element also task-311, `directive remove` reading `HEAD`), applied in the
   commit that records this note.
+- 2026-12-01: point 6, the first inbox sync, as the approver ruled ("come raccomandi", the cases
+  A … I; outline point 6 with its change): read the `v0.3.2` tag (`6de2e13c`) for the statuses and
+  WingFoil's `main` at `c11189fc` for `answered_by`, its `COLLABORATION.md` › The sync procedure
+  applied. Statuses: 17 `captured`, 5 `resolved` (F-010, F-012, F-017, F-022, F-024), 4 `declined`
+  (F-003, F-008, F-023, F-025), 1 `needs-info` (F-018), 25 `open`, 13 of them with an element filed
+  after `v0.3.2` (F-016, F-020, F-026, F-032 … F-041). The cases: A, F-003 and F-008 `declined`,
+  `answered_by` empty, the citations in the README; B, `resolved` once every element shipped in a
+  tag (F-010 bug-144, F-017 dl-149; F-014 stays `captured`); C, F-012, F-022, F-024 `resolved`
+  with no element; D, F-018 `needs-info`, its answer owed; E, F-033 bug-442 (the v0.4 triage names
+  it); F, F-042 `open`, told to WingFoil in the owed notes; G, full element ids; H, both commits
+  under **Last sync**; I, `COLLABORATION.md`'s `duplicate` and sync timing against rules 6 and 7
+  left to the adoption's decision-log (a new Open row), no `duplicate` set. F-019 extended with
+  bug-010's facts. Register: the F-019 row and the row "Check 0.3.1's `COLLABORATION.md` inbox
+  text" (the text is the same on 0.3.1, 0.3.2 and `c11189fc`) moved to Closed; the owed notes' row
+  extended with F-018's answer and F-042.

@@ -2,9 +2,10 @@
 id: F-021
 title: "WingFoil runs only at the root of a git repository"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-198-whether-commands-run-from-a-subdirectory-or-a-project-option-not-only-at-the-git-root
 ---
 
 New note (task-007).

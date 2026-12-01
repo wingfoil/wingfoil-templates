@@ -2,9 +2,10 @@
 id: F-006
 title: "init asks one question; the vision asked for more"
 kind: gap
-status: open
+status: captured
 wingfoil_version: 0.2.2-1778-g30f06016
-answered_by: []
+answered_by:
+  - dl-138-wingfoil-consumes-templates-configurations-methodologies-and-directives-from-a-remote-versioned-source
 ---
 
 Formerly T6.

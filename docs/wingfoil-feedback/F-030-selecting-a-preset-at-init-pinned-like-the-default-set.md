@@ -2,9 +2,10 @@
 id: F-030
 title: "Selecting a preset of this repository's catalog at init, pinned like the default set"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-138-wingfoil-consumes-templates-configurations-methodologies-and-directives-from-a-remote-versioned-source
 ---
 
 New note (task-030). From plan-036 and this repository's dl-021 R1; refines F-006's `--preset`

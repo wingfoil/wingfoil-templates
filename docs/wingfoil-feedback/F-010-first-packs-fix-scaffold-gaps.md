@@ -2,9 +2,10 @@
 id: F-010
 title: "The first packs fix known scaffold gaps"
 kind: request
-status: open
+status: resolved
 wingfoil_version: 0.2.2-1778-g30f06016
-answered_by: []
+answered_by:
+  - bug-144-kanban-template-includes-by-path
 ---
 
 Formerly T10.

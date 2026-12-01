@@ -2,9 +2,10 @@
 id: F-028
 title: "Stage changes as pack updates of the stage overlay, with no stage set verb"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2
-answered_by: []
+answered_by:
+  - dl-178-stage-change-as-a-pack-update
 ---
 
 New note (task-027). From this repository's dl-021 R2; supersedes F-008's `wingfoil stage set`.

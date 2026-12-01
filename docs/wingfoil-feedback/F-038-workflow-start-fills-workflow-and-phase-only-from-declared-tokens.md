@@ -4,7 +4,8 @@ title: "workflow start fills a plan's workflow and phase only from the tokens it
 kind: request
 status: open
 wingfoil_version: 0.3.1
-answered_by: []
+answered_by:
+  - bug-491-workflow-start-fills-the-plan-s-workflow-and-phase-only-when-the-plan-type-s-id-pattern-or-path-declares-them-as-tokens-leaving-a-numbered-plan-in-draft
 ---
 
 New note (task-064). From this repository's bug-005 (plan-049, plan-054's retrospective): a project

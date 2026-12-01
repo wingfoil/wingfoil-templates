@@ -2,7 +2,7 @@
 id: F-025
 title: "No verb leaves a waiting state except deprecate"
 kind: gap
-status: open
+status: declined
 wingfoil_version: 0.2.2
 answered_by: []
 ---

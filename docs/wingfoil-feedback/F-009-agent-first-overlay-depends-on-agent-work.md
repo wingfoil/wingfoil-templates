@@ -2,9 +2,10 @@
 id: F-009
 title: "The agent-first overlay depends on v0.3/v0.4 agent work"
 kind: request
-status: open
+status: captured
 wingfoil_version: 0.2.2-1778-g30f06016
-answered_by: []
+answered_by:
+  - dl-177-capabilities-query
 ---
 
 Formerly T9.

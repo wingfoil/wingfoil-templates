@@ -2,7 +2,7 @@
 id: F-022
 title: "memory submit commits uncommitted edits of the element's body in its own transition commit"
 kind: defect
-status: open
+status: resolved
 wingfoil_version: 0.2.2
 answered_by: []
 ---
