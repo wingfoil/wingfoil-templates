@@ -19,8 +19,9 @@ pushed by the approver; its CI is read first by this plan (Execution Notes).
 
 **What 0.3.2 gives and does not.** 0.3.2 has no `pack-install`, no lock and no upgrade command
 (F-003, F-005, `wingfoil-cli` 1.7); WingFoil's v0.4 planning date is not known (plan-091 ruling
-8). This repository's own `npm run compose` composes packs from its tree into `.wingfoil/`'s
-`built-in/` parts and the four YAML files; it takes no local overlay (`src/compose-cli.ts`).
+8). This repository's own `npm run compose` composes packs from its tree into an empty directory:
+`.wingfoil/`'s `built-in/` parts, the four YAML files and an `AGENTS.region.md`; it takes no local
+overlay and refuses a non-empty `--out` (`src/compose-cli.ts`).
 
 **The inventory** (read on `41be3f32`, a composition tried in a scratch copy, nothing committed):
 - `base` 2.1.0, `software` 1.1.0, `methodology/kanban` 1.1.0, `governance/feedback` 1.0.0 and
@@ -39,13 +40,23 @@ pushed by the approver; its CI is read first by this plan (Execution Notes).
   `closed`; G11) and `task` (`methodology/kanban` requires `release`, WIP limits per repository)
   differ from this repository's types; 52 decision-logs, 17 bugs and 4 ADRs are `approved` today.
 - Roles: `pack-author` is in no pack; `qa` comes with `software`; `tech-lead` and `product-owner`
-  are held by the approver, while `base`'s agent `executes_as` `product-owner`.
+  are held by the approver in `dna.yaml`, while `base`'s agent `executes_as` `product-owner`, the
+  role of `decision-log-ingest` › `rule`.
+- Dependents of the shared names: the custom `pack-cycle` and `retrospective-periodic` include
+  `retrospective`; 12 plans carry `workflow: "sw-life-cycle"`; `pack-ingest`, `tooling-change`,
+  `tooling-delivery` and the directive `pack-authoring` cite it.
+- `base` and `software` mark `decision-log`, `task`, `plan`, `adr`, `bug`, `tech-spec` and `release`
+  `amendable: true`: the adoption makes `memory amend` available on them (W-18: none here today).
+- 2 decision-logs are `pending` (dl-048, dl-050) and 113 tasks `done` without the `release` field
+  `methodology/kanban` requires; `.wingfoil/memory/templates/` holds this repository's own
+  templates, the composition its `built-in/` ones.
 - Directives: five custom files share a pack directive's id (`determinism`, `doc-versioning`,
   `security-secrets`, `traceability`, `wingfoil-cli`); four are custom only (`pack-authoring`,
   `pack-semver`, `pack-compatibility`, `repository-practice`); the six built-ins `init` wrote are
   in no pack; `governance/wingfoil-dogfood` expects `docs/wingfoil-known-behaviours.md`, which
   does not exist (the known behaviours are a section of the custom `wingfoil-cli`).
-- Each pack ships an `agents/section.md`; this repository has no `AGENTS.md` to hold the region.
+- Four of the five packs ship an `agents/section.md` (`governance/wingfoil-dogfood` none); this
+  repository has no `AGENTS.md` to hold the region.
 - The presets hold no governance pack (`governance/wingfoil-dogfood` charter WD-7).
 
 **The register's rows** this plan takes as inputs: those triggered by "the adoption", "W10" or
@@ -53,8 +64,15 @@ pushed by the approver; its CI is read first by this plan (Execution Notes).
 four ingest and retrospective workflows; `tech-lead`'s holder; `pack-cycle` on the engine;
 `kanban`'s open point 2, the per-pack WIP rule and the tasks' `release`; `pack-delivery`'s
 selection; the plan ids; `pack-author`'s mapping; "W10: presets, …"; "The engine way of working";
-the owed notes of W-16, W-17, F-018 and F-042; `COLLABORATION.md`'s differences), and dl-029 T4
-("reconsidered at W10, with the first sync and the pin move").
+the owed notes of W-16, W-17, F-018 and F-042; `COLLABORATION.md`'s differences; `pack-ingest`
+v1's row, triggered by "dl-049's `rule` at the adoption"), and dl-029 T4 ("reconsidered at W10,
+with the first sync and the pin move"). Left, with their triggers: the sequencer's W10 state ("at
+the latest W10's close") and `scrum`'s open point 2 ("the periodic retrospective after the
+adoption").
+
+**No wave opens here** (dl-020): W10 is open (plan-052); plan-091 named no tech-spec to fold back.
+The plan stays in `capture` while its decision-logs wait for `rule`, as plan-080 did (the `plan`
+type: a later phase gets its own plan).
 
 ## Proposed outline (ruled by the approver before `submit`)
 
@@ -74,32 +92,52 @@ Each point with a recommendation.
    - **Q1, which packs:** the five of the inventory (W10's three, and the two governance packs
      this repository wrote for itself and for WingFoil's consumers); not `scrum` (`dna.yaml`'s
      Kanban, one methodology); the presets unchanged (WD-7).
-   - **Q2, how composed:** with `npm run compose` into `.wingfoil/` (the `built-in/` parts and the
-     four YAML files), this repository's own files kept in `custom/` on top, the DNA's members,
-     modules and stacks merged by hand; a tooling task (red first) adds a check that the committed
-     composition equals `compose`'s output for the recorded packs, versions and parameters.
-     *Alternative:* wait for WingFoil's `pack-install` (v0.4, date not known).
+   - **Q2, how composed:** with `npm run compose` into an empty directory, copied into
+     `.wingfoil/` (the `built-in/` parts and the four YAML files), this repository's own files kept
+     in `custom/` and its additions (`pack`, `pack-release`, `pack-author`'s assignments, the DNA's
+     members, modules and stacks) merged by hand into the YAML files; a tooling task (red first)
+     adds a check: `built-in/` equal to `compose`'s output for the recorded packs, versions and
+     parameters, and the YAML files equal to the composed keys plus a recorded list of this
+     repository's keys. *Alternatives:* a tooling task giving `compose` a local overlay (custom
+     fragments), so the whole `.wingfoil/` is reproducible; or wait for WingFoil's `pack-install`
+     (v0.4, date not known).
    - **Q3, the six shared names:** the packs' workflows replace the custom `retrospective`,
      `retrospective-periodic`, `decision-log-ingest`, `bug-ingest` and `adr-ingest`, each pair
      compared in the capture and this repository's differences kept only where needed, under a
      name of its own; the custom `sw-life-cycle` renamed (its slots are not `software`'s), still
-     the main of `templates-inception`, `tooling-delivery` and `pack-cycle`.
+     the main of `templates-inception`, `tooling-delivery` and `pack-cycle`; its dependents
+     (`pack-cycle`'s and `retrospective-periodic`'s include of `retrospective`, `pack-ingest`,
+     `tooling-change`, `tooling-delivery`, `pack-authoring`) updated, the 12 done plans left as
+     history, their `workflow:` naming the workflow they ran.
    - **Q4, Memory:** `pack` and `pack-release` stay custom; `release` and `release-line` composed
      but unused (dl-001: packs are released one by one), and a task's `release` under
-     `methodology/kanban` decided against `release-flow` (the register's row); the plan ids kept
-     `plan-{n}-{slug}` (`plan_id`); G11 by `software`'s `bug`; the elements whose state names
-     change (decision-log, ADR, bug) migrated by one recorded commit per type, no verb doing it on
-     0.3.2 (W-18, F-036).
+     `methodology/kanban` decided against `release-flow` (the register's row), the 113 `done`
+     tasks left as history or given the field; the plan ids kept `plan-{n}-{slug}` (`plan_id`);
+     G11 by `software`'s `bug`; `feedback` and the `feedback-*` workflows used or not, with
+     `feedback_path`, beside `docs/wingfoil-feedback/`; this repository's templates against the
+     composed ones. **The state names** (decision-log `pending`/`approved`, ADR and bug
+     `approved`): recommended, this repository's state machines kept for these types in the hand
+     merge, so no element changes state; *alternative:* the packs' machines, every element
+     migrated (52 + 2 decision-logs, 4 ADRs, 17 bugs) by commits the approver authors, since no
+     verb does it on 0.3.2 (W-18, F-036) and an agent's commit would write states no `memory
+     approve` produced (`wingfoil-cli` rule 2).
    - **Q5, roles:** `pack-author` kept custom, mapped as `methodology/kanban`'s charter maps it;
-     `tech-lead`, `product-owner` and `qa` held as the capture proposes, the approver's gates
-     unchanged.
+     `tech-lead` and `product-owner` stay the approver's (the `tech-lead` row settled by the
+     record); `qa` held by the agent as `software`'s `executes_as` gives it; the agent without
+     `product-owner` (`base`'s `executes_as` narrowed in the hand merge), so `rule` stays the
+     approver's.
    - **Q6, directives:** each custom file sharing a pack's id compared, this repository's real
      differences kept under ids of its own; the six built-ins dropped or kept by the capture's
      comparison; the known behaviours moved to `docs/wingfoil-known-behaviours.md` and rule 8 kept
      under another id, as the dogfood charter says.
-   - **Q7, `AGENTS.md`:** created to hold the composed region (dl-137's markers), or not.
-   - **Q8, G7** (in-place amendment, the `pack` type `amendable`): decided here, the pack type
-     being this repository's; the charter drift rows waiting on G7 follow it.
+   - **Q7, `AGENTS.md`:** created to hold the composed region (WingFoil dl-137's provisional
+     markers), or not.
+   - **Q8, G7** (in-place amendment): the `pack` type `amendable` or not, and, for the types the
+     packs mark `amendable`, `memory amend` against "amended while pending by a hand commit"
+     (with dl-056's gates); the charter drift rows waiting on G7 follow it.
+   - **Q9, `methodology/kanban`'s limits:** the per-pack WIP rule against the whole-repository
+     `limits` (a total limit, or the rule kept by hand), `kanban`'s open point 2 (the refs WingFoil
+     counts), and `pack-delivery`'s selection over `accepted` packs; each register row named.
    - The rows each answer settles named in dl-055; the kanban charter's "WingFoil 0.2.2 pin"
      drift among them.
 4. **dl-056, the engine way of working.** Recommended: the register's row "The engine way of
@@ -108,8 +146,10 @@ Each point with a recommendation.
    the gate packet; the stage-close log naming no session or tool; `dna.yaml` `team.agents` with
    the agent's email, the author question after WingFoil v0.4; the agent never running
    `publish:pack`, an activation or a command carrying the approver's identity; standing
-   approvals only as commands the approver runs, on rule ids in a directive), plus: which runs go
-   on the engine first, and the hand-run mapping of `pack-cycle`, `pack-release` and
+   approvals only as commands the approver runs, on rule ids in a directive), plus: the engine runs
+   first for `bug-ingest`, `decision-log-ingest`, `adr-ingest`, `pack-ingest`,
+   `wingfoil-release-intake` and `retrospective-periodic`, as the row lists them, and the hand-run
+   mapping of `pack-cycle`, `pack-release` and
    `sw-life-cycle` › `pack-delivery` until `workflow transfer` and the include (the `pack-cycle`
    row); `workflow status`'s known-noise list (W-16's warnings); measures scripted from git; G8
    (dl-017 R2 for documents and configuration). Where these rules live: `repository-practice`, or
@@ -130,9 +170,10 @@ Each point with a recommendation.
 7. **Reviews** (dl-017). Recommended: this plan reviewed before `submit`; each decision-log
    reviewed while `pending`, amended, re-reviewed when an amendment changes a decision; each
    record in its Execution Notes and here.
-8. **Checks and pushes.** Recommended: documents only, so after each commit `check:texts`,
-   `workflow list` and `lint`; every push of `main` the approver's: at this plan's `submit`, after
-   the decision-logs are `pending` and reviewed, and at the close, its run read by the next plan.
+8. **Checks and pushes.** Recommended: documents only, so `check:texts` before each commit and, with
+   `--base origin/main`, after it, then `workflow list` and `lint`; every push of `main` the
+   approver's: at this plan's `submit`, after the decision-logs are `pending` and reviewed, and at
+   the close, its run read by the next plan.
 
 ## Steps
 
@@ -164,3 +205,15 @@ check:texts` (rule 5); after every commit under `.wingfoil/`, `docs/memory/` or 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-01: independent review of this plan (dl-017, `91d6ff68`): approve after amendments; no
+  blocker; three major (Q2's check contradicting the hand merge, now `built-in/` exact and the
+  YAML files as composed keys plus this repository's, with `compose`'s local overlay as an
+  alternative; three input rows taken by no point, now Q9; Q4's hand migration of states, now
+  this repository's machines kept as recommended and the approver authoring any migration as the
+  alternative, the pending decision-logs and the 113 done tasks named), eight minor (the agents
+  sections, four of five; `compose` writing to an empty directory; G7's scope over the packs'
+  `amendable` types; Q5's roles recommended; Q3's dependents named; the `feedback` type and the
+  templates in Q4; point 4's engine runs as the row lists them; the two W10 rows left, with their
+  triggers) and three nits (WingFoil's dl-137; `check:texts` before and after; dl-020 and the
+  phase kept in Context), all applied in the commit that records this note. A re-review follows
+  (recommendations changed).
