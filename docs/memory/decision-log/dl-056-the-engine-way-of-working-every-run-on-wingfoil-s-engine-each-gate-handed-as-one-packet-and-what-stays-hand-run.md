@@ -15,8 +15,8 @@ plan-091 ruling 9 reworded it). Its first step is done: the pin is 0.3.2 and `wo
 (plan-091, task-112). Its other parts are rules no directive holds yet:
 - every run tracked by WingFoil's engine, no phase or state kept by hand, `docs/owed-items.md`
   kept (dl-031 R6);
-- one stage per plan, the plan written first (the row's "one session per stage that writes its
-  plan first", read as plans); dl-017's reviewer as the checker before every gate;
+- one stage per plan, the plan written first (the row's wording, read as plans); dl-017's
+  reviewer as the checker before every gate;
 - every gate handed to the approver as one packet (step, ask, recommendation, evidence, standing
   rule, command); a stage-close log in the plan with done, waiting and open gates, naming no
   session or tool (`repository-practice` rules 1, 2);
@@ -77,10 +77,10 @@ mapping, the runs adopted later from git alone.
 shell, the agent's packet citing the rule:** SA-1, a task `in-review → approved` when dl-039's
 evidence is green and its build review approves with no open finding; SA-2, a pack-release
 `releasing → released` (`pack-release-cycle` › `approve-publication`, the machine's only gate; the
-row's "a pack-release's `releasing`" read so) when `check:release` passes on the frozen commit,
-its `validate` review approves and `main`'s CI is green there, while `publish:pack --report`, the
-approval commit's push and the tags stay case by case; an intake report stays case by case;
-(2) SA-1 only.
+row's "a pack-release's `releasing`" read so) when `check:release` passes on the frozen commit, its
+`validate` review approves and `main`'s CI is green on the frozen commit, while `publish:pack
+--report`, the approval commit's push and the tags stay case by case; an intake report stays case by
+case; (2) SA-1 only.
 
 **Q6, the agent in `dna.yaml`:** (1) **`team.agents`' `claude` given `email:
 noreply@anthropic.com`** (the address of its `Co-Authored-By`), through `dna update` (which bumps
@@ -114,10 +114,11 @@ The points below are **proposed**; they become rulings when the approver approve
   not and why), written today in the custom workflows' phase descriptions, which the packs'
   workflows replacing them (dl-055) do not carry: stated once in `engine-practice` for every
   review before a gate.
-- **E11 — Whose identity:** "a command whose commit or tag carries the approver's identity" means
-  a `memory approve` or `memory reject`, a tag, a publication or an activation, and a push of
-  `main`; WingFoil 0.3.2 does not enforce it (every commit carries the approver's git identity)
-  until the author question is reopened after v0.4; stated in `engine-practice`.
+- **E11 — Whose identity** (a reading of the row, ruled with this element): "a command whose commit
+  or tag carries the approver's identity" means a `memory approve` or `memory reject`, a tag, a
+  publication or an activation, and a push of `main`; WingFoil 0.3.2 does not enforce it (every
+  commit carries the approver's git identity) until the author question is reopened after v0.4;
+  stated in `engine-practice`.
 - **E12 — Applied after approval** by plan-093's dl actions plan: `engine-practice` 1.0 written (E1
   … E5, E7's list, E8, E10, E11); SA-1 cited in `tooling-delivery` › `review`, SA-2 in
   `pack-release-cycle` › `approve-publication`; W-16's handling in the known behaviours repointed to
@@ -137,3 +138,7 @@ The points below are **proposed**; they become rulings when the approver approve
   approver's; plan-010 and plan-079 in the known-noise list; SA ids cited in their phases and
   W-16's handling repointed) and two nits (the row's wording on stages; "until it"), all applied
   in the commit that records this note. A re-review follows (decisions changed).
+- 2026-12-01: re-review (dl-017, `1488579b`): approve; the 11 findings resolved; two minor
+  (SA-2's CI read on the frozen commit; E11 marked as a reading of the row) and one nit (the row's
+  wording not quoted), applied in the commit that records this note; no further re-review (no
+  decision changed).
