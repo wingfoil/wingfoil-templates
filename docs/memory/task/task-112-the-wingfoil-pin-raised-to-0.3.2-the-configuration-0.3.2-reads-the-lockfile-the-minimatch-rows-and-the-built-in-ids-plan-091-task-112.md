@@ -180,7 +180,54 @@ a lockfile change beyond the flags (criterion 3).
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+The branch `task/task-112-wingfoil-pin-0.3.2` from `main` at this task's `backlog → in-progress`,
+in a worktree of its own (`npm ci` there). The commits, in order, each followed by `npm run
+check:texts -- --base main`, and, when it touches `.wingfoil/`, `docs/memory/` or `docs/plans/`,
+by the pinned CLI's `workflow list` and `npm run lint`:
+
+1. **(a) the configuration** (criterion 1). The patterns, each naming the same files (in 0.3.2 a
+   token in a directory part matches one or more directories):
+
+   | Workflow, phase | Before | After |
+   |---|---|---|
+   | `sw-life-cycle` › phases[1] | `docs/memory/tech-spec/spec-001-*.md` | `docs/memory/tech-spec/spec-001-{slug}.md` |
+   | `sw-life-cycle` › phases[1] | `schema/*.schema.json` | `schema/{name}.schema.json` |
+   | `wingfoil-release-intake` › `record` | `src/matrix/wingfoil-*/package.json` | `src/matrix/wingfoil-{version}/package.json` |
+   | `wingfoil-release-intake` › `record` | `src/matrix/wingfoil-*/package-lock.json` | `src/matrix/wingfoil-{version}/package-lock.json` |
+   | `retrospective` › phases[0] | `docs/retrospectives/*-friction-inventory.md` | `docs/retrospectives/{date}-{scope}-friction-inventory.md` |
+   | `pack-release-cycle` › `prepare` | `packs/**/CHANGELOG.md` | `packs/{pack_path}/CHANGELOG.md` |
+
+   The element fixes as ruled at the backlog gate (`pack-release` `element: pack-release`;
+   `pack-cycle` › `first-release` a pointer, its `include` removed), the headers reworded, the six
+   bumps, `wingfoil-release-intake` 8's text. Check: commit, then `workflow list` on the pinned
+   0.2.2 (`npm run -s wingfoil`) and on 0.3.2 (the main checkout's matrix CLI), both exit 0, their
+   diagnostics recorded; `workflow status` on 0.3.2 recorded beside plan-091's baseline.
+2. **The warnings** (criterion 2): 0.3.2's warnings after (a) listed here, under this item, each
+   with its cause and class, before (b′); those that change `kanban-delivery` or
+   `tooling-delivery` handed to the approver first.
+3. **(b) the pin** (criterion 3): `npm install --save-exact wingfoil@0.3.2` (npm 11.6.2 on Node.js
+   22.21.0, recorded); the lockfile's diff read against the expected (the `wingfoil` subtree and
+   the nine `"peer"` flags); `check:pins`, the full `npm audit`; then `workflow list` on the new
+   pin (0.3.2).
+4. **(b′) the warning fixes** of item 2's class "a workflow fix", with their bumps.
+5. **(c) `check:pins` reads `overrides`** (criteria 4, 7). Red steps, in
+   `tests/check-pins.test.ts`, before the code: an override with a range (`"^11.0.3"`); a nested
+   override object; a lockfile entry of the overridden package at another version, at
+   `node_modules/<name>` and at a nested `…/node_modules/<name>`; an override with no lockfile
+   entry, reported as a problem (an override that pins nothing is stale). Regression guard: an
+   exact override resolving everywhere passes. The red run's command and failing count recorded.
+   Then `checkOverrides(manifest, lockfile)` in `src/check-pins.ts`, its problems prefixed
+   `overrides.<name>:` and sorted with the others; `npm run check:pins` exits 0 on the branch.
+   The two `minimatch` rows of `docs/owed-items.md` as criterion 4 says, in this commit.
+6. **(d) the built-in ids** (criterion 5): `wingfoil init` of 0.3.2 in a scratch repository with a
+   fictional local identity; its built-in directive files' ids compared with
+   `src/wingfoil-builtins.ts`; the header (and the list, if it differs, with the test naming it).
+7. **(e) the words** (criterion 6): `dna.yaml`; `pack-ingest`'s "no skip" read against 0.3.2
+   (`optional:` phases exist since 0.3.0: whether `vision` can be declared optional instead of the
+   sentence is decided here, a bump to 2 if reworded); the product brief 1.3 with its
+   doc-versioning line; comments meaning the pin.
+8. **Checks** (criteria 8, 9): the build review (dl-017); then the branch pushed, its CI read on the
+   frozen commit, dl-039's local list from a clean worktree; `in-progress → in-review`.
 
 ## Execution Notes
 
