@@ -335,6 +335,12 @@ by the pinned CLI's `workflow list` and `npm run lint`:
   reads HEAD (typed `produces`, from (b′)), as expected after the pin. A re-review follows the
   approver's ruling if it changes behaviour.
 
+- 2026-12-01: the approver's ruling on the build review's major (dl-019): "Puntatore in entrambi".
+  `pack-release` 2 loses `element: pack-release` and its include: its one phase points to one
+  `pack-release-cycle` run by hand, as `pack-cycle` › `first-release` does; `pack-release-cycle`'s
+  header says so. The Acceptance text stays as approved (criterion 1's recommendation), this ruling
+  recorded here. A re-review follows (a change of behaviour).
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as

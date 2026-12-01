@@ -1,6 +1,6 @@
-# Publish one version of one pack (sub-workflow). Included by the pack-release main (every later
-# release); pack-cycle's first-release runs it by hand on the pack's first pack-release, without an
-# include (WingFoil 0.3.2 binds an include to its element, task-112).
+# Publish one version of one pack (sub-workflow). Run by hand, without an include, by pack-cycle's
+# first-release (the pack's first version) and by the pack-release main (every later version):
+# WingFoil 0.3.2 binds an include to its element (task-112).
 # pack-release machine (memory.yaml): draft → validating → releasing (gate) → released.
 name: pack-release-cycle
 kind: sub
