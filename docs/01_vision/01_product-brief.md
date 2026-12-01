@@ -124,8 +124,7 @@ The sequencer (`07_sequencer.md`) sets the order and the first publishable set.
 - **WingFoil-side changes go through WingFoil's own process.** They are notes in
   `docs/wingfoil-feedback/`, never direct edits (notes D5).
 - **Pinned CLI.** The repository is managed by WingFoil, with the CLI pinned exact (0.3.2 today).
-  Its known limits apply (the directive `wingfoil-cli`): `--set` fills only id tokens, and no verb
-  leaves a `waiting` state.
+  The known limits of the directive `wingfoil-cli` apply, rechecked against each pin it names.
 - **Public repository.** It is public at `https://github.com/wingfoil/wingfoil-templates`, under the
   MIT licence. The approver's contact stays in `dna.yaml` (approver, 2026-10-06).
 

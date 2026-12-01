@@ -118,7 +118,8 @@ describe('checkPins: overrides (bug-009, task-071; task-112)', () => {
   });
 
   it('rejects an override that is not an exact version', () => {
-    const problems = checkPins(withOverride('^11.0.3'), lockWith({ 'node_modules/minimatch': '11.0.3' }));
+    const problems = checkPins(withOverride('^11.0.3'),
+      lockWith({ 'node_modules/minimatch': '11.0.3' }));
     assert.equal(problems.length, 1, problems.join('\n'));
     assert.match(problems[0] ?? '', /^overrides\.minimatch: .*not an exact version/);
   });
@@ -131,9 +132,11 @@ describe('checkPins: overrides (bug-009, task-071; task-112)', () => {
   });
 
   it('rejects a top-level lockfile entry at another version', () => {
-    const problems = checkPins(withOverride('11.0.3'), lockWith({ 'node_modules/minimatch': '10.2.5' }));
+    const problems = checkPins(withOverride('11.0.3'),
+      lockWith({ 'node_modules/minimatch': '10.2.5' }));
     assert.equal(problems.length, 1, problems.join('\n'));
-    assert.match(problems[0] ?? '', /^overrides\.minimatch: .*10\.2\.5 at node_modules\/minimatch,/);
+    assert.match(problems[0] ?? '',
+      /^overrides\.minimatch: .*10\.2\.5 at node_modules\/minimatch,/);
   });
 
   it('rejects a nested lockfile entry at another version', () => {
@@ -143,7 +146,8 @@ describe('checkPins: overrides (bug-009, task-071; task-112)', () => {
     });
     const problems = checkPins(withOverride('11.0.3'), lock);
     assert.equal(problems.length, 1, problems.join('\n'));
-    assert.match(problems[0] ?? '', /^overrides\.minimatch: .*node_modules\/eslint\/node_modules\/minimatch/);
+    assert.match(problems[0] ?? '',
+      /^overrides\.minimatch: .*node_modules\/eslint\/node_modules\/minimatch/);
   });
 
   it('rejects an override with no lockfile entry (it pins nothing)', () => {

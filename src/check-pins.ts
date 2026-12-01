@@ -58,7 +58,8 @@ function checkLocked(field: string, name: string, pin: Pin, lockfile: unknown): 
 /**
  * `overrides` (bug-009, task-071): each entry an exact version, and every lockfile entry of that
  * package, top-level or nested, resolving to it. A nested override object is not supported, and an
- * override with no lockfile entry pins nothing.
+ * override with no lockfile entry pins nothing. A `$<dependency>` reference is reported as not an
+ * exact version; a selector key (`name@range`) and an aliased install are not supported.
  */
 function checkOverrides(manifest: unknown, lockfile: unknown): string[] {
   const overrides = isRecord(manifest) ? manifest['overrides'] : undefined;

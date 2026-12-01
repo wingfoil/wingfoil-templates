@@ -321,6 +321,20 @@ by the pinned CLI's `workflow list` and `npm run lint`:
   failed, 17 min); `npm run lint`, `check:pins`, `check:texts -- --base main` and the pinned
   `workflow list` exit 0.
 
+- 2026-12-01: independent build review (dl-017, `53fa6f1a`): approve after amendments; no blocker;
+  one major: `pack-release` bound to `element: pack-release` (criterion 1's ruling) cannot be
+  started by 0.3.2's engine on a new pack-release (`workflow start pack-release` needs `--element
+  pack-release:<id>` of an existing element, while `pack-release-cycle` › `prepare` creates it), a
+  consequence plan-091 point 4 (a) asked the Design to state; `pack-release` stays hand-run (the row
+  "The engine way of working"), so behaviour today is unchanged; handed to the approver (dl-019):
+  keep the binding, or the pointer in both; offered to plan-091 point 5 and to the adoption. Two
+  minor, applied in the commit that records this note: the `minimatch` row no longer overstates what
+  `check:pins` catches; the product brief defers to `wingfoil-cli` instead of restating 0.2.2's
+  limits. Three nits, applied: `checkOverrides`' comment names the forms it does not support; four
+  test lines wrapped; `wingfoil-release-intake` 8's `recheck` names the pin bump. 0.2.2 no longer
+  reads HEAD (typed `produces`, from (b′)), as expected after the pin. A re-review follows the
+  approver's ruling if it changes behaviour.
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
