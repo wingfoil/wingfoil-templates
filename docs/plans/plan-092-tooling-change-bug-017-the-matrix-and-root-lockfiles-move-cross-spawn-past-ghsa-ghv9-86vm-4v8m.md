@@ -2,7 +2,7 @@
 id: plan-092-tooling-change-bug-017-the-matrix-and-root-lockfiles-move-cross-spawn-past-ghsa-ghv9-86vm-4v8m
 type: plan
 title: "tooling-change: bug-017, the matrix and root lockfiles move cross-spawn past GHSA-ghv9-86vm-4v8m"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci","dependencies"]
