@@ -431,15 +431,23 @@ lint` exit 0. Files staged by name.
 - 2026-12-01: point 6, the first inbox sync, as the approver ruled ("come raccomandi", the cases
   A … I; outline point 6 with its change): read the `v0.3.2` tag (`6de2e13c`) for the statuses and
   WingFoil's `main` at `c11189fc` for `answered_by`, its `COLLABORATION.md` › The sync procedure
-  applied. Statuses: 17 `captured`, 5 `resolved` (F-010, F-012, F-017, F-022, F-024), 4 `declined`
-  (F-003, F-008, F-023, F-025), 1 `needs-info` (F-018), 25 `open`, 13 of them with an element filed
+  applied. Statuses: 18 `captured`, 5 `resolved` (F-010, F-012, F-017, F-022, F-024), 4 `declined`
+  (F-003, F-008, F-023, F-025), 1 `needs-info` (F-018), 24 `open`, 13 of them with an element filed
   after `v0.3.2` (F-016, F-020, F-026, F-032 … F-041). The cases: A, F-003 and F-008 `declined`,
   `answered_by` empty, the citations in the README; B, `resolved` once every element shipped in a
   tag (F-010 bug-144, F-017 dl-149; F-014 stays `captured`); C, F-012, F-022, F-024 `resolved`
   with no element; D, F-018 `needs-info`, its answer owed; E, F-033 bug-442 (the v0.4 triage names
-  it); F, F-042 `open`, told to WingFoil in the owed notes; G, full element ids; H, both commits
+  it); F, F-042 `open`, a line for WingFoil owed in its body; G, full element ids; H, both commits
   under **Last sync**; I, `COLLABORATION.md`'s `duplicate` and sync timing against rules 6 and 7
   left to the adoption's decision-log (a new Open row), no `duplicate` set. F-019 extended with
   bug-010's facts. Register: the F-019 row and the row "Check 0.3.1's `COLLABORATION.md` inbox
   text" (the text is the same on 0.3.1, 0.3.2 and `c11189fc`) moved to Closed; the owed notes' row
-  extended with F-018's answer and F-042.
+  extended with F-018's answer and F-042; the row "Recheck W-01 … W-14 and the open notes" moved
+  to Closed (points 5 and 6), ahead of point 10. dl-029 T4 left to the adoption's decision-log
+  (ruling 6).
+- 2026-12-01: independent review of point 6 (dl-017, `29e1a199`, `fe4b4918`): approve after
+  amendments; no blocker or major; three minor (the counts were 17 `captured` and 25 `open`,
+  now 18 and 24; dl-029 T4 not said, now said; the recheck row left in Open, now Closed) and one
+  nit (F-042's owed part not concrete, now its body's line), applied in the commit that records
+  this note. It checked the 52 notes, the ledger and the 20 ids against WingFoil's records. No
+  re-review: the amendments change no status, scope or decision.
