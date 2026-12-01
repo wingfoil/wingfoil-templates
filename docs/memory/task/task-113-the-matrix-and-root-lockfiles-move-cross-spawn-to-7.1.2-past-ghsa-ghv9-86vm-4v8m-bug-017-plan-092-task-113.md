@@ -107,7 +107,10 @@ A lockfile-only change (Acceptance's preamble): the red steps are `npm audit`'s 
   check:pins` exit 0. 7.1.2: licence MIT in the lockfile, as 7.0.6; published on 2026-11-29 by
   `satazor`, the publisher of 7.0.6 (2024-11-18); a minor (7.0 → 7.1); its dependencies (`which`
   `^2.0.1`, `path-key` `^3.1.0`, `shebang-command` `^2.0.0`) and engines (`node >=8`) the same as
-  7.0.6's.
+  7.0.6's. 7.1.x is the first line with the fix and is new (7.1.0 and 7.1.1 on 2026-11-28),
+  accepted with its publisher, dependencies and engines unchanged (adr-003 sets no minimum age).
+- 2026-12-01: independent build review (dl-017, `1e67794a`): approve; no blocker, major or minor;
+  one nit (7.1.x's age, beside adr-003's facts), applied in the commit that records this note.
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
