@@ -66,3 +66,8 @@ matrix cache key, so the next run installs the releases afresh.
   no blocker, one major (npm 10.9.x drops the root's `"peer"` flags too), one minor (the severity's
   reasoning, dl-035 A2), one nit (dl-035 A1, not R1); all applied in the commit that records this
   note.
+- 2026-12-01: fixed by task-113 (plan-092): `cross-spawn` 7.1.2 in the five lockfiles (`19acb230`,
+  merged at `5336d433`); branch CI 46616141129 `success`; `main`'s CI 46619989992 `success`, `validate (22.12.0, 1)` 11 min 26 s, `(22.12.0, 2)` 5 min 37 s,
+  `(22.21.0, 1)` 18 min 36 s, `(22.21.0, 2)` 5 min 28 s, none over 25 minutes; Pages 46619990059
+  `success`. The status stays
+  `approved`, as bug-016's.

@@ -123,6 +123,13 @@ A lockfile-only change (Acceptance's preamble): the red steps are `npm audit`'s 
   local path, no scratch or temporary path, no mention of sessions or transcripts, no
   coordination, promotion or market project named.
 
+- 2026-12-01: delivery (criterion 5): approved by the approver (`e73edc5b`); merged `--no-ff` into
+  `main` on the approver's OK (`5336d433`); before the push, in the main checkout, `npm ci`, `npm run
+  build`, `workflow list` and `lint` exit 0 (`npm ls cross-spawn`: 7.1.2 only); `main` pushed by
+  the approver; its CI on the merge: CI 46619989992 `success`, `validate (22.12.0, 1)` 11 min 26 s, `(22.12.0, 2)` 5 min 37 s,
+  `(22.21.0, 1)` 18 min 36 s, `(22.21.0, 2)` 5 min 28 s, none over 25 minutes; Pages 46619990059
+  `success`. `approved → done`.
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
