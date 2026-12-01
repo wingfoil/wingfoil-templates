@@ -214,6 +214,9 @@ check:texts` (rule 5); after every commit under `.wingfoil/`, `docs/memory/` or 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-01: `main`'s runs on `41be3f32` (plan-091's `active → done`) read: CI 46715568686
+  `success`, `validate (22.12.0, 1)` 14 min 23 s, `(22.12.0, 2)` 8 min 26 s, `(22.21.0, 1)` 17 min
+  12 s, `(22.21.0, 2)` 8 min 18 s, none over 25 minutes; Pages 46715568632 `success`.
 - 2026-12-01: independent review of this plan (dl-017, `91d6ff68`): approve after amendments; no
   blocker; three major (Q2's check contradicting the hand merge, now `built-in/` exact and the
   YAML files as composed keys plus this repository's, with `compose`'s local overlay as an
