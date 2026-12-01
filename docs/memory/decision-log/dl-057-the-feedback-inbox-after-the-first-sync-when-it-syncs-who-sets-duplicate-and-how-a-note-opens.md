@@ -2,7 +2,7 @@
 id: dl-057-the-feedback-inbox-after-the-first-sync-when-it-syncs-who-sets-duplicate-and-how-a-note-opens
 type: decision-log
 title: "The feedback inbox after the first sync: when it syncs, who sets duplicate, and how a note opens"
-status: draft
+status: pending
 tags: ["feedback","wingfoil","W10"]
 ---
 
