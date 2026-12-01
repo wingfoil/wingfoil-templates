@@ -129,3 +129,5 @@ rows due at "the next dependency update" stay with task-112, as plan-072 ruled.
   (`e168b62a`), 46615059121 (`fe74d450`) and 46618468537 (`12136b9c`) red on the matrix audit step
   only, bug-017's subject, as expected; the run of this close's push is left to the next plan
   (dl-038 C3), read in plan-091 before task-112's `backlog` gate.
+- 2026-12-01: dl-020: the approver confirmed in chat ("Confermo, niente") that this plan has nothing
+  to fold back into a tech-spec. `active → done`.
