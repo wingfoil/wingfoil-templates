@@ -273,6 +273,54 @@ by the pinned CLI's `workflow list` and `npm run lint`:
   applied in the commit that records this note: the backlog gate's rulings listed at the head of the
   Acceptance, (b′) named among them; criterion 1's header clause moved before its alternative.
 
+- 2026-12-01: (a), `bfc50242` (criterion 1): the six patterns and the element fixes as ruled, the
+  headers, `wingfoil-release-intake` 8's pin-bump path, `description:` and retrospective sentence;
+  bumps `sw-life-cycle` 7, `wingfoil-release-intake` 8, `retrospective` 6, `pack-release-cycle` 11,
+  `pack-release` 2, `pack-cycle` 9. `workflow list` on the pinned 0.2.2 exit 0, no diagnostic; on
+  0.3.2 (the main checkout's matrix CLI, after the commit) exit 0, 10 workflows, 18 warnings, no
+  error (Design item 2). 0.3.2's `workflow status`: plan-091, plan-079 and plan-010 open, dl-007 and
+  dl-049 "human needed", as plan-091's baseline.
+- 2026-12-01: (b), `577dfddc` (criterion 3): `npm install --save-exact wingfoil@0.3.2` with npm
+  11.6.2 on Node.js 22.21.0, exit 0; the lockfile's diff is the root's `devDependencies` line and
+  `node_modules/wingfoil` (0.2.2 → 0.3.2: `version`, `resolved`, `integrity`, `dependencies`),
+  nothing else: no other entry, and no `"peer"` flag dropped with this npm, so nothing went to the
+  approver. Against `src/matrix/wingfoil-0.3.2/package-lock.json`, the root resolves
+  `@hono/node-server` 2.1.8 (matrix 2.1.6), the sdk 1.32.1 (1.32.2), `content-disposition` 1.1.0
+  (2.0.1), `encodeurl` 2.0.0 (2.0.1), `express` 5.2.1 (5.3.0), `express-rate-limit` 8.7.0 (8.7.3),
+  `hono` 4.13.18 (4.13.16), `ip-address` 10.7.4 (10.7.5), `jose` 6.2.12 (6.2.15), `on-finished`
+  2.4.1 (2.4.2), `qs` 6.16.1 (6.17.1), and has no nested `express/node_modules/content-type`. `npm
+  run check:pins` exit 0; the full `npm audit`: 0 vulnerabilities; `npm run -s wingfoil --
+  --version`: 0.3.2; `workflow list` on the new pin exit 0.
+- 2026-12-01: (b′), `758dc308` (criterion 2): typed `produces` for Design item 2's rows 1 … 4
+  (`templates-inception` 3 → 4; the others already bumped in (a)); row 5 kept untyped (noise: `{
+  type: pack, … }` refused with `E_PHASE_PRODUCES_OWNER_NOT_CREATED`, and `pack-release` has no
+  `pack_path`). 0.3.2's `workflow list` exit 0, 14 warnings: six `W_WORKFLOW_UNBOUND_TOKEN`, six
+  `W_PHASE_EXIT_STATE_UNDETERMINED`, one `W_PHASE_ACTION_UNTARGETED`, one
+  `W_PHASE_PRODUCES_OWNER_IMPLICIT`, each classed noise in Design item 2; the feedback-note
+  candidates (rows 12 … 18) go to plan-091 point 5.
+- 2026-12-01: (c), red (criterion 7): `npm run build && node --test dist/tests/check-pins.test.js`:
+  71 tests, 66 pass, 5 fail (the five new rejections; the guard passes). Then `checkOverrides`
+  (`4c3a34eb`): 71 pass, 0 fail; one test's expectation corrected before the commit (its pattern put
+  the path before the version, while the message reads "has 10.2.5 at node_modules/minimatch"). `npm
+  run check:pins` exit 0 on the branch. The register: the `check:pins` row Closed by this task, the
+  override's row re-triggered as criterion 4 says (plan-091 ruling 4).
+- 2026-12-01: (d), `9a9ddfb5` (criterion 5): 0.3.2's `init --template Kanban` in a scratch
+  repository with a fictional local identity writes `.wingfoil/directives/built-in/` with
+  `architecture`, `code-quality`, `code-review`, `documentation`, `security` and `testing`, the same
+  six as `src/wingfoil-builtins.ts`: its header only; no test changes.
+- 2026-12-01: (e), `cf93cb64` (criterion 6): `dna.yaml`'s stack `0.3.2`; the product brief 1.3
+  (2026-12-01) with its amendment line; `pack-ingest` 2: 0.3.2 has no verb that skips a phase, but
+  the engine deduces `optional:` phases since 0.3.0, so the sentence is reworded and declaring
+  `vision` optional is left to the adoption (a behaviour change, not this task's). No comment in
+  `src/` or `tests/` means the pin besides `src/wingfoil-builtins.ts`'s.
+- 2026-12-01: a W-entry candidate for plan-091 point 5: 0.2.2's `workflow list` reads the working
+  tree, 0.3.2's the committed tree (`HEAD`), so the check after a commit now reads only what is
+  committed.
+
+- 2026-12-01: before the review, on `cf93cb64`, Node.js 22.21.0: `npm test` exit 0 (1543 tests, 0
+  failed, 17 min); `npm run lint`, `check:pins`, `check:texts -- --base main` and the pinned
+  `workflow list` exit 0.
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
