@@ -93,6 +93,22 @@ A lockfile-only change (Acceptance's preamble): the red steps are `npm audit`'s 
   release class and the dependencies for adr-003's note); all applied in the commit that records
   this note. No re-review: wording only, no change of scope.
 
+- 2026-12-01: red (criterion 1), on `task/task-113-cross-spawn-lockfiles` at `12136b9c`, Node.js
+  22.21.0: `npm audit` exit 1, "1 critical severity vulnerability", in `src/matrix/wingfoil-0.2.2`,
+  `-0.3.0`, `-0.3.1`, `-0.3.2` and the root; the CI's first red run 46605455571.
+- 2026-12-01: the fix (criterion 2), `19acb230`: `node -v` 22.21.0, `npm -v` 11.6.2; `npm audit fix
+  --package-lock-only --ignore-scripts` in the five folders, each exit 0; the diff is the five
+  `package-lock.json` files, three lines each (`version`, `resolved`, `integrity`), `cross-spawn`
+  7.0.6 → 7.1.2, 15 insertions and 15 deletions, nothing else; the root's `peer` and `dev` flags
+  kept; no `package.json` changed.
+- 2026-12-01: green and adr-003 (criterion 3): `npm audit` exit 0, "found 0 vulnerabilities", in
+  the five folders; in the root, `npm ci` exit 0, `npm audit signatures`: 190 packages with
+  verified registry signatures, 43 with verified attestations; `npm run build` and `npm run
+  check:pins` exit 0. 7.1.2: licence MIT in the lockfile, as 7.0.6; published on 2026-11-29 by
+  `satazor`, the publisher of 7.0.6 (2024-11-18); a minor (7.0 → 7.1); its dependencies (`which`
+  `^2.0.1`, `path-key` `^3.1.0`, `shebang-command` `^2.0.0`) and engines (`node >=8`) the same as
+  7.0.6's.
+
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
