@@ -374,3 +374,47 @@ lint` exit 0. Files staged by name.
   (`decision-log-ingest`, `capture` current); two "human needed": dl-007 and dl-049 (pending
   decision-logs no open run carries); 14 diagnostics, the warnings task-112 classed as noise. All
   expected (point 3).
+- 2026-12-01: point 5, `wingfoil-cli` 1.7 (`a5db484b`), checked against 0.3.2 (`6de2e13c`) on a
+  scratch export of `main` (`git archive` of `.wingfoil/` and `docs/`, `git init`, a fictional local
+  identity, one commit), each command from its root unless said:
+  - W-01, removed: `format: 1` added to `dna.yaml` and committed: `dna show` and `workflow list`
+    exit 0, no warning.
+  - W-02, kept: `memory add --type plan --title "probe two" --set workflow=probe-wf --set phase=p1`:
+    `error: --set workflow: memory type 'plan' has no token {workflow} in its id_pattern or path`
+    (the same for `phase`), no file written.
+  - W-03, kept: `memory approve <id>` without `--reason`: `error: missing required argument:
+    --reason`.
+  - W-04, kept, reworded: a bug's body and `severity` edited, not committed, then `memory submit`:
+    the edits committed with it, the body reading `Carries content: frontmatter field 'severity',
+    the body`.
+  - W-05, kept: on `main`, `d56b7c18` and `4790ff7e` (0.3.2) both read `wf(task): submit
+    task-112-…`.
+  - W-06, removed: a second `submit` from `pending`: `error: illegal transition pending -> (none)
+    for type 'bug'`, then the reason line (`a gates state — its forward edge requires approve`).
+  - W-07, kept, reworded: `memory --help` lists `park` (along a declared `returns:` edge) and
+    `deprecate`; no other verb leaves a state backwards.
+  - W-08, removed: an `include: no-such-workflow` committed: `E_WORKFLOW_INCLUDE_UNRESOLVED … names
+    no loaded workflow`, exit 1.
+  - W-09, kept, reworded: 0.3.0's CHANGELOG names selections and `iterate_over` in `workflow
+    status`'s deduction; no engine run of this repository's `iterate_over` phases exists to check
+    it.
+  - W-10, kept: `workflow list` from `docs/`: `E_NOT_AT_GIT_ROOT`, exit 1.
+  - W-11, kept, reworded: `init --template Kanban` writes the six built-in directive files in
+    `.wingfoil/directives/built-in/` (task-112 (d)); none is readable without an `init`.
+  - W-12, kept: no change seen; the matrix still runs the real releases.
+  - W-13, kept: `role: [facilitator, reviewer]` committed: `E_VALIDATION … expected string, received
+    array`.
+  - W-14, kept, reworded: with `bug-010` removed and committed, `memory add --type bug` gives
+    `bug-018` (the highest, 017, plus one), not 017; a number held only on another branch cannot be
+    seen.
+  - W-15 … W-17, added from task-112: `HEAD` read by `workflow list` (task-112's review); the 14
+    warnings (task-112's Design item 2); the element of a main created inside its run (task-112's
+    build review).
+  - F-003 and F-005 reproduced: 0.3.2's `init --template Scrum` writes no lock file, and the CLI has
+    no pack or upgrade command (`--help`). F-012: the request delivered (0.3.2's `init` writes
+    `format: 1` in `dna.yaml` and `memory.yaml`; W-01 removed). F-017: its observed warning gone
+    (W-01), the pack format still read by no command (no `pack-install`, `compat.yaml`). Statuses
+    untouched (rule 6); offered to point 6's sync.
+  - Rule 3's notes for W-16's deduction warnings and for W-17: owed (`wingfoil-cli` marks them "owed
+    (plan-091)"); proposed to the approver as a content-only task, as task-077, task-092 and
+    task-101 wrote theirs.
