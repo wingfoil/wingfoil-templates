@@ -69,7 +69,21 @@ the command and its summary line; the Design's red steps are those runs.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+A lockfile-only change (Acceptance's preamble): the red steps are `npm audit`'s runs, no test.
+1. **Red:** on `task/task-113-cross-spawn-lockfiles`, from `main` at this task's `backlog →
+   in-progress`, in a worktree of its own: `npm audit` in `src/matrix/wingfoil-0.2.2`, `-0.3.0`,
+   `-0.3.1`, `-0.3.2` and in the root, each expected exit 1 ("1 critical severity
+   vulnerability"); exit code and summary line recorded per folder (criterion 1).
+2. **Fix:** `export PATH="/usr/local/bin:$PATH"`, `node -v` (22.21.0) and `npm -v` (11.6.2)
+   recorded; in each of the five folders `npm audit fix --package-lock-only --ignore-scripts`;
+   `git diff --stat` and the changed lines read: three per lockfile, `cross-spawn` only, the
+   root's `peer` and `dev` flags kept (criterion 2). One commit, the five lockfiles staged by name.
+3. **Green and adr-003:** `npm audit` exit 0 in the five folders; in the worktree root `npm ci`,
+   `npm audit signatures` (count), `npm run build`, `npm run check:pins`; `npm view cross-spawn@<v>`
+   for the licence, publisher, date, dependencies and engines, against 7.0.6 (criterion 3).
+4. **Checks:** the build review (dl-017); then, on the frozen commit, the push of the branch, its
+   CI read (every job's duration), and dl-039 R1's local list from a clean worktree on Node.js
+   22.21.0 (criterion 4); the notes committed, `in-progress → in-review`.
 
 ## Execution Notes
 
