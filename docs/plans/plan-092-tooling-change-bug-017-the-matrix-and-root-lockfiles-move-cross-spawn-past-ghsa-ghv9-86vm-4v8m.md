@@ -61,6 +61,15 @@ missing from `compat.yaml`, or a rehearsal); its scheduled runs today are detect
 Until task-113 merges, such a run's `audit-pins` fails on this advisory and its report is guided;
 recorded in this plan's notes if it happens.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-01, in chat: "Fatto, procedi", on the outline as reviewed
+(`eee58d9f`), after approving bug-017 as `major` (`a31dfbba`, its `--reason` citing dl-035 A2).
+Points 1 … 5 stand as recommended: task-113 moves `cross-spawn` to 7.1.2 in the five lockfiles,
+with npm 11.6.2 on Node.js 22.21.0, nothing else moved; red and green by `npm audit`; adr-003's
+review; dl-039's checks; after the merge, the checks on `main` before the push, then task-112. The
+rows due at "the next dependency update" stay with task-112, as plan-072 ruled.
+
 ## Steps
 
 1. **This plan and bug-017:** independent reviews (dl-017), recorded in each element; bug-017
@@ -94,3 +103,5 @@ recorded in this plan's notes if it happens.
   (dl-035 A1, not R1; the Handoff's subject; 7.1.2's publisher and date); all applied in the
   commit that records this note. No re-review: the amendments correct facts and wording, with no
   change of scope or decision.
+- 2026-12-01: `main`'s run 46608754188 on `907370f7` read: `failure`, in "Audit every matrix
+  release's lockfile" only, bug-017's subject, as expected; Pages 46608754045 `success`.
