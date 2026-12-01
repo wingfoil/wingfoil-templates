@@ -9,7 +9,7 @@ tags: [custom, governance, privacy, ci, backlog]
 
 # Directive — Repository practice: origin, privacy, main's CI, owed items, line length, corrections
 
-**Version:** 1.3 · **Date:** 2026-11-23 · **Checked against:** `wingfoil@0.2.2`
+**Version:** 1.4 · **Date:** 2026-12-01 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that writes text into this repository or pushes to
 it (dl-030); its rule 4, the register of owed items, to every role that leaves, settles or reads
