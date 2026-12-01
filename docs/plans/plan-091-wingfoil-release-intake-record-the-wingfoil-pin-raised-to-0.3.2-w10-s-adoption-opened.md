@@ -349,3 +349,12 @@ lint` exit 0. Files staged by name.
   sdk); fixed in 7.1.2. Found by task-112's body review; no change merges with a green CI until it
   is fixed, so task-112's backlog gate waits for the approver's ruling on how (bug-016's precedent:
   a `tooling-change` plan with one task, plan-072).
+- 2026-12-01: the advisory's interlude closed: bug-017 (`major`) fixed by plan-092's task-113
+  (`cross-spawn` 7.1.2 in the five lockfiles, merged at `5336d433`, `main`'s CI 46619989992
+  `success`); plan-092 `done` (dl-020: nothing to fold back, the approver). `main`'s run of
+  plan-092's close, read here as dl-038 C3 asks: CI 46628842140 on `6086eaea` `success`, `validate
+  (22.12.0, 1)` 17 min 32 s, `(22.12.0, 2)` 5 min 37 s, `(22.21.0, 1)` 13 min 28 s, `(22.21.0, 2)` 8
+  min 25 s; Pages 46628842117 `success`. task-112's body re-reviewed (approve) after its Context was
+  amended; accepted into the backlog by the approver (`e19bcd62`), the rulings as recommended; its
+  Design and `backlog → in-progress` on `main` (`d56b7c18`), its build on
+  `task/task-112-wingfoil-pin-0.3.2`.
