@@ -342,3 +342,10 @@ lint` exit 0. Files staged by name.
      rulings recorded in the wave, and the element the approver names to fold them back, or the
      ruling that none is needed (dl-020).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-01: `main` pushed by the approver at `28bddaf6` (this plan's `submit`); Pages 46605455353
+  `success`; CI 46605455571 `failure`, both shard-1 jobs, in "Audit every matrix release's
+  lockfile" only: GHSA-ghv9-86vm-4v8m (`cross-spawn` 7.0.0 … 7.0.6, critical), published on
+  2026-12-01, in the four matrix lockfiles and the root's (through `eslint` and WingFoil's MCP
+  sdk); fixed in 7.1.2. Found by task-112's body review; no change merges with a green CI until it
+  is fixed, so task-112's backlog gate waits for the approver's ruling on how (bug-016's precedent:
+  a `tooling-change` plan with one task, plan-072).

@@ -43,8 +43,19 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
 - **The pin:** `package.json` `devDependencies.wingfoil` `0.2.2`, and `package-lock.json`;
   `check:pins` (`src/check-pins.ts`) reads the four dependency fields, not `overrides`. 0.3.2
   depends on `zod`, `js-yaml`, `commander` and `@modelcontextprotocol/sdk ^1.32.0`; the matrix's
-  `src/matrix/wingfoil-0.3.2/package-lock.json` resolves that subtree for the matrix. CI's audit is
-  `npm audit --omit=dev`, which skips a devDependency.
+  `src/matrix/wingfoil-0.3.2/package-lock.json` resolves that subtree for the matrix. CI audits the
+  root with `--omit=dev` (gating) and its whole tree (a warning only, dl-035), and every matrix
+  lockfile in full (gating), so 0.3.2's subtree is already gated through the matrix's lockfile.
+  `npm install --save-exact wingfoil@0.3.2` on a scratch copy (npm 10 and 11) changes no version
+  outside `wingfoil`'s subtree, but drops `"peer": true` from nine entries
+  (`@typescript-eslint/parser`, `acorn`, `eslint`, `express`, `hono`, `keyv`, `picomatch`,
+  `typescript`, `zod`); within the subtree, the root resolves `express` 5.2.1, `hono` 4.13.18 and
+  the sdk 1.32.1, where the matrix's lockfile has 5.3.0, 4.13.16 and 1.32.2.
+- **The advisory of 2026-12-01:** GHSA-ghv9-86vm-4v8m (`cross-spawn` 7.0.0 … 7.0.6, critical),
+  published on 2026-12-01; the root lockfile (through `eslint` and the sdk) and the four matrix
+  lockfiles hold 7.0.6; `main`'s CI on `28bddaf6` failed in "Audit every matrix release's
+  lockfile" (run 46605455571). Its fix (7.1.2) is a precondition of this task's branch CI, handled
+  apart as the approver rules (plan-091's notes).
 - **`minimatch`:** `overrides` forces `minimatch` 11.0.3. Under today's pins, `eslint` 10.12.0
   asks `^10.2.5`, its `@eslint/config-array` 0.23.5 `^10.2.4`, and `typescript-eslint` 8.71.1's
   `@typescript-eslint/typescript-estree` `^10.2.2`: none accepts 11. Their latest releases do
@@ -57,6 +68,10 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
   `pack-ingest` 1's "the pinned WingFoil has no skip"; the product brief 1.2's "pinned exact (0.2.2
   today)"; `src/wingfoil-builtins.ts`'s header. The other `0.2.2` in `src/` and `tests/` name the
   matrix's release or test values (W-01, `format_key: false`, fixtures), not the pin.
+- `check:release` counts the workflows of the pinned CLI's `workflow list` JSON: 10 on 0.3.2
+  against 16 on 0.2.2, a change the next pack-release's Validation notes (plan-091 point 4).
+- 0.2.2's `workflow list` reads the working tree, 0.3.2's the committed tree (`HEAD`): an
+  uncommitted edit is invisible to 0.3.2 (found by this task's review on a scratch worktree).
 - CI never runs `workflow list` on this repository's `.wingfoil/`; the check after every commit
   under `.wingfoil/`, `docs/memory/` or `docs/plans/` runs it locally on the pinned CLI.
 
@@ -74,39 +89,50 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
      the pack's first `pack-release`"), since an `iterate_over: pack-release` with no selection
      may iterate every pack-release (12 today) and `where:` is not evaluated on 0.2.2 (W-09).
      *Alternative:* `iterate_over: pack-release` on `first-release`, or the pointer in both;
+     with the pointer, `pack-release-cycle`'s header ("Included by pack-cycle (first release) and
+     by the pack-release main") and `pack-cycle`'s, where needed, reworded;
    - each changed workflow's `version:` bumped, its header or description naming why:
      `sw-life-cycle` 6 → 7, `wingfoil-release-intake` 7 → 8, `retrospective` 5 → 6,
      `pack-release-cycle` 10 → 11, `pack-release` 1 → 2, `pack-cycle` 8 → 9;
    - `wingfoil-release-intake` 8 (plan-091 ruling 1): `record` names the pin-bump path (a release
      already recorded: no `compat.yaml` row, no matrix folder, no catalog recompute; the pin and its
-     lockfile, W-11, `wingfoil-cli` rules 5 and 7), its header names the pin bump among its
-     starts, and the sentence "On the 0.2.2 pin 'starts' means …" is reworded for 0.3.2 (the
-     facilitator still adds the retrospective's plan by `memory add`, unless the adoption rules an
-     engine start);
-   - `workflow list` exits 0 on 0.2.2 (the pin at this commit) and on 0.3.2 (the matrix's CLI,
-     from the worktree), both outputs' diagnostics recorded.
+     lockfile, W-11, `wingfoil-cli` rules 5 and 7), its header and its `description:` name the pin
+     bump among its starts, and the sentence "On the 0.2.2 pin 'starts' means …" is reworded for
+     0.3.2 (the facilitator still adds the retrospective's plan by `memory add`, unless the adoption
+     rules an engine start);
+   - `workflow list` exits 0 on 0.2.2 (the pin at this commit) and on 0.3.2, run after commit (a),
+     never on uncommitted edits (0.3.2 reads `HEAD`), with the main checkout's matrix CLI
+     (`.cache/wingfoil-matrix/0.3.2/node_modules/wingfoil/dist/cli.js`; a fresh worktree has no
+     `.cache/`); both outputs' diagnostics recorded; the behaviour offered to plan-091 point 5 as a
+     W-entry candidate.
 2. **The warnings** (plan-091 point 4 (a), ruling 4): every warning of 0.3.2's `workflow list` after
    criterion 1 listed in the Design with its cause and a class: noise (kept, for the known-noise
    list the adoption takes over), a workflow fix, or a feedback note (`wingfoil-cli` rule 3). A fix
    that changes `kanban-delivery` or `tooling-delivery` (the six `W_PHASE_EXIT_STATE_UNDETERMINED`
-   name them) goes to the approver before it is made; a fix in another workflow rides on
-   criterion 1's bump. Typed `produces` (`{ type, path }`) is a fix only after commit (b).
+   name them) goes to the approver before it is made. The fixes land in a commit (b′) after the
+   pin (typed `produces`, `{ type, path }`, is read only from 0.3.0): a workflow already bumped in
+   commit (a) is not bumped again; one outside criterion 1's six (`bug-ingest`,
+   `templates-inception`) gets its own bump, listed in the Design. A warning classed as a feedback
+   note is only classed here; its entry and note are written at plan-091 point 5.
 3. **The pin** (commit (b)): `npm install --save-exact wingfoil@0.3.2` in the worktree;
    `package.json` `devDependencies.wingfoil` `0.3.2`; the lockfile's diff read and summarised in
-   the Execution Notes: entries outside `wingfoil`'s subtree unchanged, or each change listed and
-   handed to the approver before the commit; where the subtree differs from
-   `src/matrix/wingfoil-0.3.2/package-lock.json`, recorded; `npm run check:pins` exits 0; the full
-   `npm audit` reports 0 vulnerabilities (recorded; CI covers only `--omit=dev`).
+   the Execution Notes: entries outside `wingfoil`'s subtree unchanged apart from the `"peer":
+   true` flags npm drops (Context; recommended, for the approver's backlog gate, accepted as npm
+   metadata), any other change listed and handed to the approver before the commit; where the
+   subtree differs from `src/matrix/wingfoil-0.3.2/package-lock.json`, recorded; `npm run
+   check:pins` exits 0; the full `npm audit` reports 0 vulnerabilities (recorded; CI gates the root
+   only with `--omit=dev`), once the advisory of 2026-12-01 is fixed on `main` (Context).
 4. **The `minimatch` rows** (commit (c); plan-091 point 4 (c)). Under today's pins `eslint`,
    `@eslint/config-array` and `typescript-eslint` do not accept `minimatch` 11 (Context), so the
    override stays. Recommended: `check:pins` reads `overrides`: each entry an exact version (a
    nested override object reported as not supported), and every lockfile entry of that package
    (`node_modules/<name>` and each nested `…/node_modules/<name>`) resolving to it; problems in
    the same form and order as the existing ones; red first. The override's row re-triggered to
-   "the next update of `eslint` or `typescript-eslint`" (their latest releases accept 11), the
-   `check:pins` row Closed by this task. *Alternative:* `eslint` 10.16.0 and `typescript-eslint`
-   8.74.0 taken in this task, the override removed and both rows Closed (a lint upgrade inside the
-   pin's task).
+   "the next update of `eslint` or `typescript-eslint`: the override removed when both accept 11,
+   otherwise raised to a version every dependent's range accepts" (`eslint` 10.16.0 asks
+   `^11.0.5`, above the override's 11.0.3), the `check:pins` row Closed by this task. *Alternative:*
+   `eslint` 10.16.0 and `typescript-eslint` 8.74.0 taken in this task, the override removed and both
+   rows Closed (a lint upgrade inside the pin's task).
 5. **The built-in ids** (commit (d)): `src/wingfoil-builtins.ts` compared with the ids that 0.3.2's
    `init` writes in a scratch repository with a fictional local identity (W-11): the list changed
    if it differs, its header naming 0.3.2 and how it was read.
@@ -116,13 +142,17 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
    place to 0.3.2 with its doc-versioning bump (1.2 → 1.3, recommended for the approver's backlog
    gate; *alternative:* an Open row); comments that mean the pin reworded. Mentions of the matrix's
    0.2.2 release and test values unchanged.
-7. **Red first** (dl-018): before criterion 4 is built, new tests in `tests/check-pins.test.ts`
-   fail and the red run's command and failing count are recorded: an override with a range; a
-   nested override object; a lockfile entry of the overridden package at another version, top-level
-   and nested. Criteria 1, 3, 5 and 6 change configuration, a dependency and content: checked by
-   their commands (`workflow list` on both releases, `check:pins`, `npm audit`), as the testing
-   directive allows for third-party configuration (`tooling-delivery` › `build`).
-8. **The rest unchanged.** The diff touches only the workflows of criteria 1, 2 and 6,
+7. **Red first** (dl-018): the Design lists the red steps (R3). Before criterion 4 is built, new
+   tests in `tests/check-pins.test.ts` fail and the red run's command and failing count are
+   recorded: an override with a range; a nested override object; a lockfile entry of the
+   overridden package at another version, top-level and nested; and the case of an override with
+   no lockfile entry, decided in the Design. A passing case (an exact override resolving
+   everywhere) is a regression guard, not counted. Criteria 1, 3, 5 and 6 add no code a test
+   covers, so R1 does not apply: they are checked by their commands (`workflow list` on both
+   releases, `check:pins`, `npm audit`); if criterion 5 changes the id list, the Design names the
+   test that covers it.
+8. **The rest unchanged.** The diff touches only the workflows of criteria 1, 2 and 6 (those of
+   criterion 2 listed in the Design),
    `package.json`, `package-lock.json`, `src/check-pins.ts` and its tests,
    `src/wingfoil-builtins.ts`, `.wingfoil/dna.yaml`, the product brief (if so ruled),
    `docs/owed-items.md` (criterion 4's rows), this task and plan-091. No other dependency changes
@@ -134,16 +164,27 @@ removed once …" (bug-009, task-071) are triggered by the next dependency updat
    validate:publication`, the golden tree in publication mode and `npm run -s wingfoil -- workflow
    list` (now 0.3.2), each exit 0; `workflow list` also on 22.12.0.
 10. **Delivery** (`tooling-delivery` v5 `deliver`; plan-091 ruling 10): the privacy check of the
-    diff recorded; on the approver's OK the merge `--no-ff` into `main`, pushed by the approver;
-    then, before any other commit on `main`, `npm ci` and `npm run build` in the main checkout,
-    `workflow list` and `lint` exit 0 there, and `main`'s CI on the merge read (its run id here
-    and in plan-091); then the close commit and `approved → done`.
+    diff recorded; on the approver's OK the merge `--no-ff` into `main`; then, before any other
+    commit and before the push, `npm ci` and `npm run build` in the main checkout, `workflow list`
+    and `lint` exit 0 there; then the approver pushes `main`, and `main`'s CI on the merge is read
+    (its run id here and in plan-091); then the close commit and `approved → done`.
 
 ## Design
 
 <!-- Filled at the start of the work. -->
 
 ## Execution Notes
+
+- 2026-12-01: independent review of the body (dl-017, `ee48850b`): request changes; one blocker
+  (the advisory GHSA-ghv9-86vm-4v8m on `cross-spawn`, published on 2026-12-01: the full audit of
+  the root and of the four matrix lockfiles fails, so criteria 3, 8 and 9 cannot hold until it is
+  fixed on `main`), one major (the warning fixes without a commit, a bump or a scope), six minor
+  (the lockfile's `"peer"` flags; CI's audit described wrongly; 0.3.2 reading `HEAD`; the
+  `minimatch` re-trigger; `pack-release-cycle`'s header under the pointer; the merge pushed before
+  its checks on `main`) and two nits (criterion 7's citation and cases; the `check:release` count
+  and the workflow's `description:`). The major, the minors and the nits applied in the commit
+  that records this note; the blocker recorded in Context as a precondition, its fix handed to the
+  approver (plan-091's notes). A re-review follows the approver's ruling on the blocker.
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, each red run: the
      command and its failing count (dl-018). An Acceptance criterion that cannot hold: why, the
