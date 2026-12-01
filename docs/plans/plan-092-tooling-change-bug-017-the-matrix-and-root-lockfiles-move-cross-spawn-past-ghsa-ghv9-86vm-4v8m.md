@@ -121,3 +121,11 @@ rows due at "the next dependency update" stay with task-112, as plan-072 ruled.
   branch removed locally and on origin, its worktree removed. `intake.yml` ran no `verify` job
   meanwhile. Next: plan-091 resumes with task-112, its Context amended before its `backlog` gate.
   Next free: plan-093, task-114, bug-018, dl-055, prel-013, F-053, spec-004.
+- 2026-12-01: independent review of the close (dl-017, `f1e4b633`): approve after amendments; no
+  blocker or major; one minor (dl-020's ruling to be the approver's, recorded in its own note before
+  `active → done`, as plan-072's) and three nits, all applied in the commit that records this note:
+  the branch tip `e73edc5b` (documentation only after the frozen `4ec7d637`) also ran 46618529884
+  `success`, the superseded 46618341829 on `a31e923a` `cancelled`; `main`'s later runs 46613246823
+  (`e168b62a`), 46615059121 (`fe74d450`) and 46618468537 (`12136b9c`) red on the matrix audit step
+  only, bug-017's subject, as expected; the run of this close's push is left to the next plan
+  (dl-038 C3), read in plan-091 before task-112's `backlog` gate.
