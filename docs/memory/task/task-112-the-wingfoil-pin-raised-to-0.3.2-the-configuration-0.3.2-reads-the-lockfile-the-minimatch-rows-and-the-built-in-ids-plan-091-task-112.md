@@ -2,7 +2,7 @@
 id: task-112-the-wingfoil-pin-raised-to-0.3.2-the-configuration-0.3.2-reads-the-lockfile-the-minimatch-rows-and-the-built-in-ids-plan-091-task-112
 type: task
 title: "The WingFoil pin raised to 0.3.2: the configuration 0.3.2 reads, the lockfile, the minimatch rows and the built-in ids (plan-091 task-112)"
-status: approved
+status: done
 pack: ""            # tooling task (tooling-delivery v5), plan-091 task-112
 depends_on: []
 tags: ["tooling","wingfoil","pin","W10"]
