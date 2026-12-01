@@ -478,3 +478,10 @@ lint` exit 0. Files staged by name.
   plan: the adoption's decision-log, through `decision-log-ingest` (point 2), its `capture` its
   own plan, ruled on its own outline; dl-029 T4 and the `COLLABORATION.md` differences among its
   inputs. Next free: plan-093, task-114, bug-018, dl-055, prel-013, F-053, spec-004.
+  `active → done` follows by `memory submit`; `main` pushed by the approver, its run read by the
+  next plan (point 12).
+- 2026-12-01: independent review of the close (dl-017, `72433dff`): approve after amendments; no
+  blocker; one major (the owed notes' row still triggered by "a content-only notes task under
+  plan-091", never ruled: asked of the approver), two minors (the close note not saying what
+  follows, now said; dl-020 and this record owed before `submit`, this record now written) and
+  one nit (the engine row's trigger shortened), applied in the commit that records this note.
