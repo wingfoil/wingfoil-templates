@@ -405,8 +405,9 @@ lint` exit 0. Files staged by name.
   - W-13, kept: `role: [facilitator, reviewer]` committed: `E_VALIDATION … expected string, received
     array`.
   - W-14, kept, reworded: with `bug-010` removed and committed, `memory add --type bug` gives
-    `bug-018` (the highest, 017, plus one), not 017; a number held only on another branch cannot be
-    seen.
+    `bug-018` (the highest, 017, plus one), not 017; and, found by this point's review, a number
+    committed only on another local branch, a worktree's branch or a remote-tracking branch is seen
+    (0.3.0's task-128, bug-087): what is left is a number on no ref.
   - W-15 … W-17, added from task-112: `HEAD` read by `workflow list` (task-112's review); the 14
     warnings (task-112's Design item 2); the element of a main created inside its run (task-112's
     build review).
@@ -415,6 +416,12 @@ lint` exit 0. Files staged by name.
     `format: 1` in `dna.yaml` and `memory.yaml`; W-01 removed). F-017: its observed warning gone
     (W-01), the pack format still read by no command (no `pack-install`, `compat.yaml`). Statuses
     untouched (rule 6); offered to point 6's sync.
-  - Rule 3's notes for W-16's deduction warnings and for W-17: owed (`wingfoil-cli` marks them "owed
-    (plan-091)"); proposed to the approver as a content-only task, as task-077, task-092 and
-    task-101 wrote theirs.
+  - Rule 3's notes for W-16's deduction warnings and for W-17: owed, in the register's new row
+    (owner the approver), proposed as a content-only task, as task-077, task-092 and task-101 wrote
+    theirs; W-18 added at this point's review (0.3.x's verbs not used yet).
+- 2026-12-01: independent review of point 5 (dl-017, `a5db484b`, `224268c0`): approve after
+  amendments; no blocker; three major (W-14 fixed for other refs, reworded to what is left; the owed
+  notes without a register row, now added; 0.3.x's new verbs not covered, now W-18), two minor (W-15
+  widened to every read of `HEAD`; W-16 naming `approve-publication`) and two nits (code comments
+  citing W-01, left: still true of 0.2.2; 0.2.2 no longer reading `.wingfoil/`, said in the
+  directive), applied in the commit that records this note. A re-review follows (entries changed).
