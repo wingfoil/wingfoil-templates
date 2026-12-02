@@ -378,3 +378,10 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
 - 2026-12-02: the approver confirmed the Design's reading of criterion 1's parenthetical (any
   state of the type's new machine left and counted, `deprecated` refused) and the start of
   (a0)'s build.
+- 2026-12-02: (a0) built. Red: `node --test dist/tests/migrate-states.test.js` against a stub
+  returning `{ code: 99, lines: [] }` and an empty `BUG_TARGETS`, 25 tests, 25 failing; green:
+  25 passing, `lint` 0. The dry run on the branch (`npm run migrate:states`, exit 0): 78 lines,
+  55 decision-logs `approved → ready`, 2 `pending → in-discussion` (dl-007, dl-049), 4 ADRs
+  `approved → accepted`, 17 bugs `approved → closed`; `decision-log: 57 to change, 0 left`,
+  `adr: 4 to change, 0 left`, `bug: 17 to change, 0 left`; no refusal. The build up to (a0)
+  goes to an independent review before any `--apply` (criterion 1).
