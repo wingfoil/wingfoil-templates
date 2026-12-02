@@ -489,3 +489,10 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   alone, kept as the CLI wrote it, the agent's content credited by this note; `AGENTS.md`'s region
   naming `sw-life-cycle` (the heading above it now points to `engine-practice` rule 11). A
   re-review follows (rule 1 changed).
+- 2026-12-02: re-review of the fixes (`47299385`): approve after one minor amendment; the eight
+  findings resolved as recorded, leaving SA-1 out of `kanban-delivery` for the approver judged
+  right (its ruling to go in the gate's packet); one minor (`pack-release-cycle` named by no rule,
+  now in rule 1's list) and two nits (rule 3's mapping extended to the other hand-run workflows,
+  now cited as dl-056 E4, a rule change recorded here under `engine-practice` rule 6; the list
+  read by workflow, now "wherever they are included"), applied; no further re-review (the minor
+  names a workflow the rule already covered by its first sentence).
