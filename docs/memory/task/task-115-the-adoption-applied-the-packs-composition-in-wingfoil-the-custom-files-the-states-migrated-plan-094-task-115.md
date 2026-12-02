@@ -240,18 +240,25 @@ task for D2 and D3.
    `decision-log`, `adr`, `bug`, given once; anything else exit 3.
 2. The tree is the current directory's `git rev-parse --show-toplevel`; `.wingfoil/memory.yaml`
    read and, for each type selected, its `types.<t>.path` (`<dir>/{id}.md`, the only shape
-   accepted: `{id}` once, as the last segment's stem; another shape exit 2 with the type named).
-   The files are the directory's `*.md`, sorted by name; a missing directory holds none.
-3. For each file: the frontmatter (line 1 `---` to the next `---`) holds exactly one top-level
-   `status:` line (`/^status:[ \t]*(["']?)([a-z-]+)\1[ \t]*(#.*)?$/`); none, several, or another
-   shape: a refusal `<path>: no single plain status line`. The value is mapped:
-   - decision-log: `approved → ready`, `pending → in-discussion`; left: `draft`,
-     `in-discussion`, `ready`;
-   - adr: `approved → accepted`; left: `draft`, `pending`, `accepted`, `superseded`;
+   accepted: `{id}` once, as the last segment's stem; another shape is a refusal naming the type,
+   exit 1, a configuration problem rather than I/O). The paths are the same before and after (a)
+   (the composed `memory.yaml` declares `docs/memory/<type>/{id}.md` for the three). The files
+   are the directory's `*.md`, sorted by name; a missing directory holds none.
+3. For each file, its lines split as `splitLines` does, each line's ending kept apart and written
+   back unchanged (CRLF included): the frontmatter (line 1 `---` to the next `---`) holds exactly
+   one top-level `status:` line (`/^status:[ \t]*(["']?)([a-z-]+)\1(?:[ \t]+#.*)?[ \t]*$/`, a
+   comment only after a blank); none, several, or another shape: a refusal `<path>: no single
+   plain status line`. The element's id is the file name's stem; a frontmatter `id` that differs
+   is a refusal. The value is mapped:
+   - decision-log: `approved → ready`, `pending → in-discussion`;
+   - adr: `approved → accepted`;
    - bug: the id's `bug-<n>` prefix looked up in `BUG_TARGETS` (17 entries, each a target and a
-     comment naming its fixer, criterion 2); left: the bug's target, `draft`; a bug not in the
-     list or another state: a refusal.
-   Any other state: a refusal `<path>: <state> has no target in <type>'s machine`.
+     comment naming its fixer, criterion 2); a bug not in the list: a refusal.
+   Left and counted: any state of the type's new machine (the Acceptance's "its target, `draft`,
+   an ADR's `pending`" read as the whole machine, so an ADR's `superseded` too; a bug's states
+   other than its target or `draft`: a refusal). WingFoil's implicit `deprecated` is refused
+   (none on the branch). Any other state: a refusal `<path>: <state> has no target in <type>'s
+   machine`.
 4. Refusals: all of them listed, sorted, then `migrate:states: <n> refusal(s), nothing written`,
    exit 1, before any write, dry run included.
 5. Dry run (no `--apply`): one line `<path>: <from> → <to>` per change, then per type
@@ -263,27 +270,34 @@ task for D2 and D3.
    <n> written`. An I/O error exit 2, naming the path; files written before it stay (the
    approver's `git checkout -- <dir>` restores them, recorded in the CLI's header comment).
 
-**Tests** (`tests/migrate-states.test.ts`): a helper writes a git repository with a
-`.wingfoil/memory.yaml` (three types, paths as this repository's) and elements in given states,
-committed; each case runs `runMigrateStates` on it.
+**Tests** (`tests/migrate-states.test.ts`): `withRepo` (`tests/support/git-repo.ts`) builds a git
+repository with a `.wingfoil/memory.yaml` (three types, paths as this repository's) and elements
+in given states, committed; each case runs `runMigrateStates` on it.
 
 **Red steps** (dl-018), all written first against a stub returning `{ code: 99, lines: [] }`,
 the red run recorded:
-1. usage: an unknown option, `--type` unknown or repeated, a positional;
+1. usage: an unknown option, `--type` unknown or repeated, a positional; the CLI's streams
+   (standard output for exit 0 and 1, standard error for 2 and 3), as `check-texts.test.ts` runs
+   its CLI;
 2. the dry run: the map for each type, elements left and counted, `--type` limiting the output,
    the tree unchanged byte for byte;
 3. the refusals: a state with no target, a bug not in the list, no status line, two, a status
    only in the body, refusals of another type ignored under `--type`, nothing written;
 4. `--apply`: only the status value changes (quotes, a comment, CRLF, a body line `status:`
-   kept), a dirty tree refused, a second run changing nothing;
-5. `memory.yaml`: a path of another shape, a missing directory, a missing file.
-Then `BUG_TARGETS` checked against the branch's 17 bugs by one case reading the repository's own
-`docs/memory/bug/` (every file listed, every entry a file), as the dry run's real input.
+   kept), `--apply --type <t>` writing that type only, a dirty tree refused, a write error exit 2
+   (a read-only element file; skipped when the tests run as root), a second run changing nothing;
+5. `memory.yaml`: a path of another shape, a missing directory, a missing file; a frontmatter
+   `id` differing from the file name.
+Then `BUG_TARGETS` checked against the repository's own `docs/memory/bug/`: every entry has a
+file, and every file of `bug-001` … `bug-017` has an entry; later bugs are not read, so a new bug
+does not break the case.
 
 **(a1) red step:** cases in `tests/check-texts.test.ts`: a long line added in
 `.wingfoil/directives/built-in/x.md` and in `.wingfoil/memory/templates/built-in/x.md` not
 reported, one in `.wingfoil/directives/custom/x.md` reported; a long line inside WingFoil's
 region not reported, one after its end marker reported, an unclosed region running to the end.
+The title of the case "exempts the files under tests/fixtures/ and CATALOG.md at the root, nothing
+else" changes to name the `built-in/` folders, the new paths folded into it.
 
 **The (a) commit**, assembled on the task's branch:
 1. `tests/composition-record.test.ts` first (red: no `composition.yaml`), committed in (a).
@@ -293,14 +307,18 @@ region not reported, one after its end marker reported, an unclosed region runni
    alongside, each `file` addition's `sha256` computed with `sha256sum`.
 3. `AGENTS.md`: a heading and one paragraph, then the composed `AGENTS.region.md` verbatim.
 4. The custom moves and removals of criterion 3, D4's file, D5's `release`, `wingfoil-cli` 1.8.
-5. Checks before committing: `check:composition` 0, the new test green, `workflow list` 0 (its
-   count recorded: 78 `W_MEMORY_INVALID_STATE` expected), `lint` 0, `check:texts` 0 on the staged
-   diff; then the commit and `check:texts -- --base dl/dl-055-dl-057-actions`.
+5. Checks before committing: `check:composition` 0, `npm test` green (the new test, and
+   `tests/wingfoil-feedback.test.ts` reading W-19), `lint` 0, `check:texts` 0 on the staged
+   diff. Then the commit, and after it (W-15: the CLI reads `HEAD`): `workflow list` 0, its count
+   recorded (78 `W_MEMORY_INVALID_STATE` expected), and `check:texts -- --base
+   dl/dl-055-dl-057-actions`; a failure fixed by an amend of the unpushed commit.
 
-**The order** (criterion 1 … 8): (a0) and its review; (a1); (a); the dry run on (a)'s commit
-recorded; the approver's three `--apply` commits; (b); (c); (d); (e) with its `--amend`. Each
-commit runs `check:composition` from (a) on, and `workflow list` and `lint` when it touches
-`docs/memory`, `docs/plans` or `.wingfoil`.
+**The order** (criterion 1 … 8): (a0) and its review; (a1), whose commit also carries
+`repository-practice` 1.4 → 1.5 (rule 5's exemption) and the note on dl-046 (D1, the ruling of
+2026-12-02); (a); the dry run on (a)'s commit recorded; the approver's three `--apply` commits;
+(b); (c); (d); (e) with its `--amend`. Commit, then check: after each commit `check:composition`
+from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs/plans` or
+`.wingfoil`.
 
 ## Execution Notes
 
@@ -332,3 +350,14 @@ commit runs `check:composition` from (a) on, and `workflow list` and `lint` when
 - 2026-12-02: the approver's ruling at the backlog gate, "as recommended": D1 … D5 accepted as
   worded, and the 17 bugs' targets (all `approved → closed`, each with the fixer named in
   criterion 2) confirmed; approved into the backlog (`4e74fa98`).
+- 2026-12-02: independent review of the Design (dl-017, `4e88e194`): approve after amendments; no
+  blocker, two major (`workflow list` run before the commit, against W-15, now after it; the
+  `BUG_TARGETS` case breaking on a new bug, now bounded to `bug-001` … `bug-017`), five minor
+  (CRLF split off before matching; red cases for the CLI's streams, `--apply --type` and a write
+  error; `npm test` in (a)'s checks; (a1)'s directive bump and dl-046 note placed in its commit;
+  the id from the file name, a differing `id` refused) and four nits (a comment only after a
+  blank; "left" read as the whole machine, `deprecated` refused; a path of another shape a
+  refusal, exit 1; `withRepo` and the `check:texts` case title), all applied. The reviewer
+  composed with dl-055's parameters: the three types' paths are unchanged, and every composed
+  line over 100 characters lies under a `built-in/` folder or in the region (19 lines). A
+  re-review follows (the refusals and an exit code changed).
