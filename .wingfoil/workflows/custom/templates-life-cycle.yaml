@@ -6,11 +6,13 @@
 # a new pack enters through pack-ingest, whose ruling and hand-off lead to its charter (dl-048,
 # dl-050). Each pack is then released again and again on its own (pack-release) and retired on its
 # own (pack-deprecation). A retrospective closes each pack's first cycle (pack-cycle), and
-# retrospective-periodic covers the work between packs (dl-006).
-name: sw-life-cycle
+# retrospective-periodic covers the work between packs (dl-006). Named sw-life-cycle up to version
+# 7; renamed at the adoption of the released packs, whose software pack composes a workflow of that
+# name (dl-055, task-115), its phases unchanged.
+name: templates-life-cycle
 kind: main
 description: "The end-to-end life cycle of the WingFoil-Templates repository"
-version: 7
+version: 9
 phases:
   - name: inception
     description: >-
@@ -26,7 +28,7 @@ phases:
     description: >-
       Specify the pack format (pack.yaml, fragments, catalog.yaml, presets, transitions) as a
       tech-spec and its JSON Schemas under schema/. The schemas are the contract with the WingFoil
-      CLI: a change to them is reported to WingFoil (wingfoil-cli directive, rule 8). An independent
+      CLI: a change to them is reported to WingFoil (schema-notes directive, rule 1). An independent
       review, amended while pending (dl-017), its record (dl-017 R3) the verdict, the count per
       severity, the fixing commit and what was applied, or not and why.
     role: architect

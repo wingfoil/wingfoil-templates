@@ -1,4 +1,4 @@
-// The digest of schema/ (task-015, wingfoil-cli rule 8): spec-001 §13 steps 3–6 applied to the
+// The digest of schema/ (task-015, schema-notes rule 1): spec-001 §13 steps 3–6 applied to the
 // files under schema/ in the working tree, paths relative to it: in a git repository the files git
 // tracks, so that an editor's swap file never changes it; elsewhere every regular file. A schema
 // feedback note records it, and the `schema-note` lint rule compares it with the tree's.

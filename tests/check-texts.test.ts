@@ -306,11 +306,30 @@ describe('check:texts, the exemptions (task-102 criterion 2)', () => {
       '<!-- generated:end other -->', long(150), ''].join('\n') }));
   });
 
-  it('exempts the files under tests/fixtures/ and CATALOG.md at the root, nothing else', () => {
+  it('exempts WingFoil\'s generated region, its markers included (task-115 D1)', () => {
+    assertBreaches(added({ 'AGENTS.md': 'x\n' }, { 'AGENTS.md': ['# Agents', '',
+      '<!-- wingfoil:generated:begin -->', long(150), '<!-- wingfoil:generated:end -->',
+      long(101), ''].join('\n') }),
+    [breach('AGENTS.md', 6, 101)]);
+  });
+
+  it('runs an unclosed WingFoil region to the end of the file, closed by its own marker only',
+    () => {
+      assertPasses(added({ 'a.md': 'x\n' }, { 'a.md': ['<!-- wingfoil:generated:begin -->',
+        long(150), '<!-- generated:end x -->', long(150), ''].join('\n') }));
+    });
+
+  it('exempts the files under tests/fixtures/, CATALOG.md at the root and .wingfoil/\'s '
+    + 'built-in/ folders, nothing else', () => {
     assertBreaches(added({ 'a.md': 'x\n' }, { 'tests/fixtures/x/a.md': `${long(150)}\n`,
       'CATALOG.md': `${long(150)}\n`, 'docs/CATALOG.md': `${long(101)}\n`,
-      'tests/fixtures.md': `${long(102)}\n` }),
-    [breach('docs/CATALOG.md', 1, 101), breach('tests/fixtures.md', 1, 102)]);
+      'tests/fixtures.md': `${long(102)}\n`,
+      '.wingfoil/directives/built-in/x.md': `${long(150)}\n`,
+      '.wingfoil/memory/templates/built-in/x.md': `${long(150)}\n`,
+      '.wingfoil/directives/custom/x.md': `${long(103)}\n`,
+      'docs/built-in/x.md': `${long(104)}\n` }),
+    [breach('.wingfoil/directives/custom/x.md', 1, 103), breach('docs/CATALOG.md', 1, 101),
+      breach('docs/built-in/x.md', 1, 104), breach('tests/fixtures.md', 1, 102)]);
   });
 });
 

@@ -2,7 +2,8 @@
 id: task-115-the-adoption-applied-the-packs-composition-in-wingfoil-the-custom-files-the-states-migrated-plan-094-task-115
 type: task
 title: "The adoption applied: the packs' composition in .wingfoil/, the custom files, the states migrated (plan-094 task-115)"
-status: backlog
+status: approved
+release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v5), plan-094 task-115
 depends_on: ["task-114-npm-run-check-composition-the-committed-configuration-checked-against-its-packs-composition-plan-094-task-114"]
 tags: ["tooling","adoption","migration"]
@@ -225,7 +226,107 @@ task for D2 and D3.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Modules.**
+- `src/migrate-states.ts` (new): `runMigrateStates(argv, { cwd? })` returning `{ code, lines }`,
+  as `runCheckComposition`; the map, the bug list, the scan, the edit. Exit codes of criterion 1.
+- `src/migrate-states-cli.ts` (new): prints `lines` on standard output for exit 0 and 1, on
+  standard error for 2 and 3; `migrate:states` in `package.json`'s `scripts`.
+- `src/check-texts.ts` (a1): `inScope` drops a path under a `built-in/` folder of `.wingfoil/`
+  (`/^\.wingfoil\/(?:[^/]+\/)*built-in\//`), and `generatedLines` also reads WingFoil's region
+  (`REGION_BEGIN` … `REGION_END`, imported from `src/output.ts`), a region with no name that
+  closes on its own end marker only; this repository's `MARKER` unchanged.
+
+**The migration** (`npm run migrate:states [-- --apply] [-- --type <t>]`):
+1. Arguments (`parseArgs`, strict, no positionals): `--apply` (boolean), `--type` one of
+   `decision-log`, `adr`, `bug`, given once; anything else exit 3.
+2. The tree is the current directory's `git rev-parse --show-toplevel`; `.wingfoil/memory.yaml`
+   read and, for each type selected, its `types.<t>.path` (`<dir>/{id}.md`, the only shape
+   accepted: `{id}` once, as the last segment's stem; another shape is a refusal naming the type,
+   exit 1, a configuration problem rather than I/O; an unselected type's path is not read under
+   `--type`). A missing or unreadable `memory.yaml` is exit 2. The paths are the same before
+   and after (a) (the composed `memory.yaml` declares `docs/memory/<type>/{id}.md` for the
+   three). The files are the directory's `*.md`, sorted by name; a missing directory holds none.
+3. For each file, read as text and never re-joined: the status value is replaced in the original
+   text at its offset, so every other byte stays (CRLF, a missing final newline). The
+   frontmatter (line 1 `---` to the next `---`) holds exactly one top-level `status:` line
+   (`/^status:[ \t]*(["']?)([a-z-]+)\1(?:[ \t]+#.*)?[ \t]*$/`, a
+   comment only after a blank); none, several, or another shape: a refusal `<path>: no single
+   plain status line`. The element's id is the file name's stem; a frontmatter `id` that differs
+   is a refusal, a missing one accepted (the stem is the id). The value is mapped:
+   - decision-log: `approved → ready`, `pending → in-discussion`;
+   - adr: `approved → accepted`;
+   - bug: the id's `bug-<n>` prefix looked up in `BUG_TARGETS` (17 entries, each a target and a
+     comment naming its fixer, criterion 2); a bug not in the list: a refusal.
+   Left and counted, the same rule for the three types: any state of the type's new machine (the
+   Acceptance's "already in a state of its type's new machine", its parenthetical read as
+   examples, so an ADR's `superseded` and a listed bug's `open` too; an interpretation for the
+   approver, with no effect on the branch: every element is `approved` or `pending`); a bug must
+   still be in `BUG_TARGETS`. WingFoil's implicit `deprecated` is refused
+   (none on the branch). Any other state: a refusal `<path>: <state> has no target in <type>'s
+   machine`.
+4. Refusals: all of them listed, sorted, then `migrate:states: <n> refusal(s), nothing written`,
+   exit 1, before any write, dry run included.
+5. Dry run (no `--apply`): one line `<path>: <from> → <to>` per change, then per type
+   `<type>: <n> to change, <m> left`, exit 0.
+6. `--apply`: `git status --porcelain --untracked-files=normal` empty, else its entries and `the
+   working tree is not clean`, exit 1; then each change written as the dry run lists it: the
+   status line's value replaced in place (its quotes and comment kept), every other byte of the
+   file kept, line endings included; the same lines as the dry run, ending `migrate:states:
+   <n> written`. An I/O error exit 2, naming the path (a file changed since the scan is one);
+   files written before it stay (the approver's `git checkout -- <dir>` restores them, recorded
+   in the CLI's header comment).
+
+**Tests** (`tests/migrate-states.test.ts`): `withRepo` (`tests/support/git-repo.ts`) builds a git
+repository with a `.wingfoil/memory.yaml` (three types, paths as this repository's) and elements
+in given states, committed; each case runs `runMigrateStates` on it.
+
+**Red steps** (dl-018), all written first against a stub returning `{ code: 99, lines: [] }`,
+the red run recorded:
+1. usage: an unknown option, `--type` unknown or repeated, a positional; the CLI's streams
+   (standard output for exit 0 and 1, standard error for 2 and 3), as `check-texts.test.ts` runs
+   its CLI;
+2. the dry run: the map for each type, elements left and counted, `--type` limiting the output,
+   the tree unchanged byte for byte;
+3. the refusals: a state with no target, a bug not in the list, no status line, two, a status
+   only in the body, refusals of another type ignored under `--type`, nothing written;
+4. `--apply`: only the status value changes (quotes, a comment, CRLF, a body line `status:`
+   kept, a file with no final newline), `--apply --type <t>` writing that type only, a dirty
+   tree refused, a write error exit 2 (a read-only element file; skipped when the tests run as
+   root), a second run changing nothing;
+5. `memory.yaml`: a path of another shape (ignored when its type is not selected), a missing
+   directory, a missing `memory.yaml` (exit 2); a frontmatter `id` differing from the file name,
+   a missing one accepted.
+Then `BUG_TARGETS` checked against the repository's own `docs/memory/bug/`: every entry has a
+file, and every file of `bug-001` … `bug-017` has an entry; later bugs are not read, so a new bug
+does not break the case.
+
+**(a1) red step:** cases in `tests/check-texts.test.ts`: a long line added in
+`.wingfoil/directives/built-in/x.md` and in `.wingfoil/memory/templates/built-in/x.md` not
+reported, one in `.wingfoil/directives/custom/x.md` reported; a long line inside WingFoil's
+region not reported, one after its end marker reported, an unclosed region running to the end.
+The title of the case "exempts the files under tests/fixtures/ and CATALOG.md at the root, nothing
+else" changes to name the `built-in/` folders, the new paths folded into it.
+
+**The (a) commit**, assembled on the task's branch:
+1. `tests/composition-record.test.ts` first (red: no `composition.yaml`), committed in (a).
+2. `npm run compose` with dl-055's parameters into a scratch directory outside the tree; its
+   three `built-in/` folders copied into `.wingfoil/`; the four YAML files written by hand from
+   the composed ones plus the additions and overrides (F-007: no merge verb), the record written
+   alongside, each `file` addition's `sha256` computed with `sha256sum`.
+3. `AGENTS.md`: a heading and one paragraph, then the composed `AGENTS.region.md` verbatim.
+4. The custom moves and removals of criterion 3, D4's file, D5's `release`, `wingfoil-cli` 1.8.
+5. Checks before committing: `check:composition` 0, `npm test` green (the new test, and
+   `tests/wingfoil-feedback.test.ts` reading W-19), `lint` 0, `check:texts` 0 on the staged
+   diff. Then the commit, and after it (W-15: the CLI reads `HEAD`): `workflow list` 0, its count
+   recorded (78 `W_MEMORY_INVALID_STATE` expected), and `check:texts -- --base
+   dl/dl-055-dl-057-actions`; a failure fixed by an amend of the unpushed commit.
+
+**The order** (criterion 1 … 8): (a0) and its review; (a1), whose commit also carries
+`repository-practice` 1.4 → 1.5 (rule 5's exemption) and the note on dl-046 (D1, the ruling of
+2026-12-02); (a); the dry run on (a)'s commit recorded; the approver's three `--apply` commits;
+(b); (c); (d); (e) with its `--amend`. Commit, then check: after each commit `check:composition`
+from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs/plans` or
+`.wingfoil`.
 
 ## Execution Notes
 
@@ -257,3 +358,151 @@ task for D2 and D3.
 - 2026-12-02: the approver's ruling at the backlog gate, "as recommended": D1 … D5 accepted as
   worded, and the 17 bugs' targets (all `approved → closed`, each with the fixer named in
   criterion 2) confirmed; approved into the backlog (`4e74fa98`).
+- 2026-12-02: independent review of the Design (dl-017, `4e88e194`): approve after amendments; no
+  blocker, two major (`workflow list` run before the commit, against W-15, now after it; the
+  `BUG_TARGETS` case breaking on a new bug, now bounded to `bug-001` … `bug-017`), five minor
+  (CRLF split off before matching; red cases for the CLI's streams, `--apply --type` and a write
+  error; `npm test` in (a)'s checks; (a1)'s directive bump and dl-046 note placed in its commit;
+  the id from the file name, a differing `id` refused) and four nits (a comment only after a
+  blank; "left" read as the whole machine, `deprecated` refused; a path of another shape a
+  refusal, exit 1; `withRepo` and the `check:texts` case title), all applied. The reviewer
+  composed with dl-055's parameters: the three types' paths are unchanged, and every composed
+  line over 100 characters lies under a `built-in/` folder or in the region (19 lines). A
+  re-review follows (the refusals and an exit code changed).
+- 2026-12-02: re-review of the Design (`a7542fc0`): approve after amendments; the 11 findings
+  resolved as recorded; the new refusals consistent with criterion 1; no major, two minor (the
+  edit described through `splitLines`, which drops line endings, now a replacement at the value's
+  offset with a case for a missing final newline; "left" read broadly for ADRs and literally for
+  bugs, now one rule for the three types, the parenthetical read as examples, an interpretation
+  for the approver with no effect on the branch) and two nits (a missing `id` accepted; an
+  unselected type's path not read, a missing `memory.yaml` exit 2), all applied as worded; no
+  further re-review (wording, and a reading with no effect on the branch).
+- 2026-12-02: the approver confirmed the Design's reading of criterion 1's parenthetical (any
+  state of the type's new machine left and counted, `deprecated` refused) and the start of
+  (a0)'s build.
+- 2026-12-02: (a0) built. Red: `node --test dist/tests/migrate-states.test.js` against a stub
+  returning `{ code: 99, lines: [] }` and an empty `BUG_TARGETS`, 25 tests, 25 failing; green:
+  25 passing, `lint` 0. The dry run on the branch (`npm run migrate:states`, exit 0): 78 lines,
+  55 decision-logs `approved → ready`, 2 `pending → in-discussion` (dl-007, dl-049), 4 ADRs
+  `approved → accepted`, 17 bugs `approved → closed`; `decision-log: 57 to change, 0 left`,
+  `adr: 4 to change, 0 left`, `bug: 17 to change, 0 left`; no refusal. The build up to (a0)
+  goes to an independent review before any `--apply` (criterion 1).
+- 2026-12-02: independent review of (a0)'s build (dl-017, `1380816c`): approve after amendments;
+  `--apply` run on a detached copy of the branch: 78 files, one `status:` line each, as the dry
+  run; no blocker, no major, three minor (bytes not valid UTF-8 turned to U+FFFD on write, now a
+  refusal before any write; the write splicing at the scanned offset blindly, now refused when the
+  value changed since the scan; the bug-list test not checking the fixers, now criterion 2's
+  fixers compared literally) and four nits (a path with `.` or `..` segments, now refused; the
+  usage line, kept as one line as `check:texts` prints it and the Design says; a second `id:`
+  line, now refused; a repeated `--apply` untested, now a usage case), applied but the second
+  nit. 28 tests passing, `lint` 0, the dry run unchanged. A re-review follows (refusals added).
+- 2026-12-02: re-review of (a0)'s fixes (`70df08be`): approve; the findings resolved as recorded,
+  the kept usage line reasonable, the dry run and an `--apply` on a detached copy unchanged (78
+  files, one line each); two nits (the write re-reading the file without the UTF-8 check, now
+  the whole file compared with the text scanned; "changed since the scan" absent from the Design
+  and the header comment, now in both), applied; no further re-review (nits).
+- 2026-12-02: (a1) built. Red: `node --test dist/tests/check-texts.test.js` with the three new
+  cases (WingFoil's region, an unclosed one, the `built-in/` folders in the scope case, its title
+  changed), 46 tests, 3 failing; green: 46 passing, `lint` 0. `repository-practice` 1.4 → 1.5
+  (rule 5) and the note on dl-046 in the same commit.
+- 2026-12-02: (a) assembled. Red: `node --test dist/tests/composition-record.test.js` before the
+  record, 1 test failing (`composition.yaml: missing`). The composition run from the tags' commit
+  (`38a3fb08`) with dl-055's parameters; `composition.yaml` records 30 additions (the six `init`
+  built-ins, the DNA's, `roles.yaml`'s, `types.pack` and `types.pack-release`, the custom
+  includes) and 14 overrides (`waiting` removed, the bug's `required`, the four kept templates,
+  the approver's roles, the seven roles' descriptions). Before the commit: `check:composition`
+  exit 0, `npm test` 1631 passing, `lint` 0. After it (W-15): `workflow list` exit 0, 89
+  warnings: 11 of the workflows (5 `W_WORKFLOW_UNBOUND_TOKEN`, 5 `W_PHASE_EXIT_STATE_UNDETERMINED`,
+  1 `W_PHASE_PRODUCES_OWNER_IMPLICIT`) and 78 `W_MEMORY_INVALID_STATE`, as expected; `check:texts
+  -- --base dl/dl-055-dl-057-actions` exit 0.
+- 2026-12-02: independent review of (a1) and (a) (dl-017, `7a20fbb5`, `ee406c21`): approve after
+  amendments. The reviewer checked criterion 3 item by item, the `built-in/` folders and the
+  region byte for byte against the composition, and on a scratch copy: `migrate:states --apply`
+  then a commit gave 0 `W_MEMORY_INVALID_STATE` and `check:composition` 0; `memory submit` of
+  task-114 and task-115 passed with `release`. No blocker; one major (the rule comments of
+  `memory.yaml` dropped, among them plan-081's ruling on a plan's `phase`, written nowhere else;
+  now restored above their keys), two minor (the DNA's comment on the agents' authority, now
+  restored with the methodology's; `inScope`'s doc comment displaced, now its own and current)
+  and four nits (the YAML headers over 100 characters and the DNA's two long values, now wrapped
+  and folded, the parsed values unchanged; the interim state and the dl-046 note, recorded below;
+  the WingFoil region exempt in any Markdown file, as this repository's markers, no change), all
+  applied; no re-review (comments and wrapping, no value changed).
+- 2026-12-02: two facts of the state between (a) and (b), recorded as the review asked: the
+  custom and the composed `determinism`, `traceability`, `doc-versioning`, `security-secrets` and
+  `wingfoil-cli` share their ids and both apply until (b) removes the custom files; the note on
+  dl-046 lies outside criterion 9's list of `docs/` paths, required by D1 as ruled.
+- 2026-12-02: criterion 4, the approver's three commits (`4b8cdf14` decision-logs, `8ca6fc86`
+  ADRs, `ee608a76` bugs), each `migrate:states -- --apply --type <t>` and `check:composition`
+  exit 0 before its commit: 57, 4 and 17 files, one `status:` line each (78 lines, no other line
+  changed). After them: `workflow list` exit 0 with 11 warnings, 0 `W_MEMORY_INVALID_STATE` (78
+  before); `check:composition` exit 0; the dry run `0 to change` for the three types (57, 4, 17
+  left).
+- 2026-12-02: (b) built. Red: `node --test dist/tests/feedback-note.test.js` with the note's and
+  the lint's citation of `schema-notes` rule 1 asserted, 7 tests, 1 failing; green after the
+  citations changed (`src/check-packs.ts`, `src/feedback-note.ts`, `src/schema-digest.ts`, the
+  test's title, `templates-life-cycle` 8 → 9). The five custom directives removed;
+  `repository-practice` 1.5 → 1.6 (rules 7 and 8); `schema-notes` 1.0 bound in `global`, its
+  member added to `composition.yaml`'s `global` addition, `roles.yaml` version 4 → 5;
+  `docs/wingfoil-known-behaviours.md` holds the 16 rows (W-02 … W-19, ids kept) and the recheck
+  paragraph, W-07, W-16 (its handling now `engine-practice`'s list) and W-18 restated for the
+  adopted configuration; `tests/wingfoil-feedback.test.ts` and the inbox README read the new
+  file, the README's Rules naming the pack's `wingfoil-cli` and `schema-notes` (dl-057 N6, N2 not
+  applied; `inbox-sync` joins them in (c)). Before the commit: `npm test` 1631 passing, `lint`,
+  `check:packs` and `check:composition` 0.
+- 2026-12-02: (c) written. `engine-practice` 1.0 (dl-056 E1 … E5, E7, E8, E10, E11 as rules 1 … 9;
+  dl-055 Q3's inventory name and periodic timing as rule 10; the composed and unused workflows as
+  rule 11) with the known-noise list measured on this branch after (b): `workflow list` 11
+  warnings, `workflow status` plan-010, plan-079 and plan-094 as open runs and dl-007 and dl-049
+  as ungated; `inbox-sync` 1.0 (dl-057 N1, N3, and N2 held). Both bound in `global`, members of
+  `composition.yaml`'s `global` addition, `roles.yaml` version 5 → 6; the inbox README names
+  `inbox-sync`; W-09 and W-18 now point to `engine-practice`. The register's rows these rules
+  cite (E7's measures, the `intake.yml` detection) are plan-094 point 7's.
+- 2026-12-02: (d) applied, each changed workflow's version bumped: `wingfoil-release-intake`
+  8 → 9 (`record` syncs the inbox for a new release as for a pin bump, citing `inbox-sync`; the
+  inbox README in its `produces`; W-11 and the known behaviours read in the new file);
+  `tooling-delivery` 5 → 6 (SA-1 in `review`; the comment on `templates-life-cycle`);
+  `pack-release-cycle` 11 → 12 (SA-2 in `approve-publication`); `pack-ingest` 2 → 3 (the comment;
+  `draft → in-discussion`, `in-discussion → ready`); `tooling-change` 3 → 4 (the comment);
+  `templates-inception` 4 → 5 (`draft → in-discussion`); `pack-cycle` 9 → 10 ("is ready"). SA-1
+  is cited in `tooling-delivery` only, as dl-056 E12 and criterion 7 say; `kanban-delivery`, its
+  pair under W-13, does not cite it: a difference between the two loops for the approver's
+  reading at this task's review. `npm test` 1631 passing before the commit.
+- 2026-12-02: (e) applied: `npm run -s wingfoil -- dna update team.agents.claude --entry-email
+  noreply@anthropic.com` made its own `wf(dna)` commit with `dna.yaml` alone (the email added,
+  `approval_authority: false` kept, the DNA's `version` 12 → 12.1, which the check drops);
+  `check:composition` then exit 1 (`team.agents[claude].email: not composed and not a recorded
+  addition`); the addition recorded (decision dl-056) and amended into that commit, its subject
+  and `WingFoil-Version` trailer kept (`f6c76525`); `check:composition` exit 0 on it, `workflow
+  list` 11 warnings, `lint` 0.
+- 2026-12-02: independent review of (b) … (e) (dl-017, `f9ed431d` … `8a088f91`): approve after
+  amendments. The reviewer ran `check:composition` at each of the four commits (exit 0), `npm
+  test` at the head (1631 passing), matched the known-noise list to `workflow list` and `workflow
+  status` entry by entry, found criterion 9's paths respected and every row carried over. No
+  blocker, no major; four minor: SA-1 absent from `kanban-delivery` (not applied: criterion 7
+  names `tooling-delivery` only, so adding it is the approver's ruling, with the recommendation to
+  add it, the two loops differing only in roles and descriptions under W-13); `engine-practice`
+  rule 1 silent on the other kept workflows (now named as hand-run); the `global` addition's one
+  decision for members ruled by dl-056 and dl-057 (a comment in `composition.yaml` names them, the
+  format holding one entry per key); W-18's behaviour column stale (restated). Four nits: two YAML
+  comment lines over 100 characters (rewrapped); W-07's way out of the kept `waiting` states
+  (`deprecate`, added); the amended `wf(dna)` commit carries the CLI's `WingFoil-Version` trailer
+  alone, kept as the CLI wrote it, the agent's content credited by this note; `AGENTS.md`'s region
+  naming `sw-life-cycle` (the heading above it now points to `engine-practice` rule 11). A
+  re-review follows (rule 1 changed).
+- 2026-12-02: re-review of the fixes (`47299385`): approve after one minor amendment; the eight
+  findings resolved as recorded, leaving SA-1 out of `kanban-delivery` for the approver judged
+  right (its ruling to go in the gate's packet); one minor (`pack-release-cycle` named by no rule,
+  now in rule 1's list) and two nits (rule 3's mapping extended to the other hand-run workflows,
+  now cited as dl-056 E4, a rule change recorded here under `engine-practice` rule 6; the list
+  read by workflow, now "wherever they are included"), applied; no further re-review (the minor
+  names a workflow the rule already covered by its first sentence).
+- 2026-12-02: the approver's ruling on SA-1 in `kanban-delivery` (beyond criterion 7's list):
+  "add it" (dl-019). `kanban-delivery` 7 → 8, its `review` citing SA-1 with `tooling-delivery`'s
+  sentence, so the two loops differ again only in roles and descriptions (W-13).
+- 2026-12-02: dl-039's checks on the frozen commit `403c83dd`, from a clean working tree on Node.js
+  22.21.0 (npm 11.6.2) after `npm ci` and `npm run build`: `npm run validate:publication` (32
+  runs, 0 failed), the golden tree in publication mode (26 runs, 0 failed), `workflow list` exit
+  0 (11 warnings, the known noise), `check:composition` exit 0, `npm test` exit 0 (1631 tests at
+  `878ad203`, no change under `src/` or `tests/` since), the tree clean afterwards; the branch CI
+  run 46920056525 green on `403c83dd` (four jobs, the longest 13m38s). This note is
+  documentation-only and needs no new run (dl-039 R1).

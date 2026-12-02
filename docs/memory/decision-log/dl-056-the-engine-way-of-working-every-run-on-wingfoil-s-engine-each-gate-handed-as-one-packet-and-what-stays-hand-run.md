@@ -2,7 +2,7 @@
 id: dl-056-the-engine-way-of-working-every-run-on-wingfoil-s-engine-each-gate-handed-as-one-packet-and-what-stays-hand-run
 type: decision-log
 title: "The engine way of working: every run on WingFoil's engine, each gate handed as one packet, and what stays hand-run"
-status: approved
+status: ready
 tags: ["process","engine","W10"]
 ---
 

@@ -1,5 +1,5 @@
 # Tooling delivery loop (sub-workflow), one iteration per tooling `task` element (a task whose
-# `pack` is empty). Included by sw-life-cycle › tooling and by tooling-change (dl-005 G7).
+# `pack` is empty). Included by templates-life-cycle › tooling and by tooling-change (dl-005 G7).
 # The same loop as kanban-delivery, which serves pack tasks: same phases, states, gates and WIP
 # limits, with the developer role where kanban-delivery has pack-author (bug-001). The two files
 # differ only in roles and descriptions; a change to one is checked against the other.
@@ -11,7 +11,7 @@
 name: tooling-delivery
 kind: sub
 description: "Tooling delivery loop"
-version: 5
+version: 6
 element: task
 phases:
   - name: plan
@@ -66,7 +66,9 @@ phases:
       A documentation-only commit after the checks (docs/memory, docs/plans) needs no new run, said
       in the notes; while the local checks run, a reviewer runs only targeted tests; a red branch CI
       is a finding of the build, fixed and checked again. Then in-progress → in-review; the approver
-      accepts (→ approved) or sends it back (→ in-progress).
+      accepts (→ approved) or sends it back (→ in-progress). The acceptance may rest on SA-1
+      (`engine-practice` rule 8): when dl-039's evidence is green and the build review approves
+      with no open finding, the packet cites SA-1 and the approver runs the command.
     role: reviewer
     actions:
       - memory.submit            # in-progress → in-review
