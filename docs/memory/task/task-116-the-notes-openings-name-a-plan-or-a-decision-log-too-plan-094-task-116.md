@@ -2,7 +2,7 @@
 id: task-116-the-notes-openings-name-a-plan-or-a-decision-log-too-plan-094-task-116
 type: task
 title: "The notes' openings name a plan or a decision-log too (plan-094 task-116)"
-status: backlog
+status: in-progress
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v6), plan-094 task-116
 depends_on: []
