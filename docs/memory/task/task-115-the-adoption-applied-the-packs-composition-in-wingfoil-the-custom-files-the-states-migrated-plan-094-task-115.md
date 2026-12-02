@@ -431,3 +431,9 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   custom and the composed `determinism`, `traceability`, `doc-versioning`, `security-secrets` and
   `wingfoil-cli` share their ids and both apply until (b) removes the custom files; the note on
   dl-046 lies outside criterion 9's list of `docs/` paths, required by D1 as ruled.
+- 2026-12-02: criterion 4, the approver's three commits (`4b8cdf14` decision-logs, `8ca6fc86`
+  ADRs, `ee608a76` bugs), each `migrate:states -- --apply --type <t>` and `check:composition`
+  exit 0 before its commit: 57, 4 and 17 files, one `status:` line each (78 lines, no other line
+  changed). After them: `workflow list` exit 0 with 11 warnings, 0 `W_MEMORY_INVALID_STATE` (78
+  before); `check:composition` exit 0; the dry run `0 to change` for the three types (57, 4, 17
+  left).
