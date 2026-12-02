@@ -339,3 +339,14 @@ Built green in that order; the README line and the CLI last.
   is asked. Mutations: 8 of 9 killed; the walk's own key sort survives as an equivalent mutation
   (each file's lines are sorted after the walk). No further re-review: the fixes complete
   findings as the reviewer worded them and change no decision (dl-056 E8).
+- 2026-12-02: dl-039's checks on the frozen commit `8a75f543`. Branch CI 46860986060 `success`:
+  `validate (22.12.0, 1)` 13 min 48 s, `(22.12.0, 2)` 7 min 5 s, `(22.21.0, 1)` 13 min 31 s,
+  `(22.21.0, 2)` 4 min 27 s, none over 25 minutes. Local, Node.js 22.21.0 and npm 11.6.2, from a
+  clean working tree after `npm ci` and `npm run build`: `npm run validate:publication` exit 0
+  (`matrix: publication, 32 runs, 0 failed, tolerance applied: none`); the golden tree in
+  publication mode exit 0 (`26 runs, 0 failed`); `npm run -s wingfoil -- workflow list` exit 0;
+  the working tree clean after. Privacy check of the diff from the plan's branch
+  (`repository-practice` rule 2): no local path, no session, no coordination name. The diff
+  touches the files criterion 7 allows (README.md, `package.json`, the two new modules,
+  `src/tag-rules.ts`'s two exports, the new test file, this task); `package-lock.json` unchanged.
+  This note is documentation-only after the checks; no new run.
