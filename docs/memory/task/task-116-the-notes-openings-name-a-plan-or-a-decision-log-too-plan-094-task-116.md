@@ -31,12 +31,14 @@ note is committed). N6 names the files: `assertOpenings` (`tests/support/inbox.t
 - `src/feedback-note-cli.ts`: its header's usage, `--from <task-nnn | prel-nnn>`.
 - `src/feedback-inbox.ts`: `NewNote.from`, documented as `task-<nnn>` or `prel-<nnn>`; `writeNote`
   writes `New note (${note.from}).`, whatever `from` holds.
-- `tests/support/inbox.ts`: `assertOpenings` requires `Formerly T<n>.` or `New note
-  (task|prel-<n>).`, run on the real inbox by `tests/wingfoil-feedback.test.ts` and on test
+- `tests/support/inbox.ts`: `assertOpenings` requires `Formerly T<n>.`, `New note (task-<n>).`
+  or `New note (prel-<n>).`, run on the real inbox by `tests/wingfoil-feedback.test.ts` and on test
   inboxes by `assertInbox`.
 - The inbox's 52 notes open with `Formerly T<n>.` (18) or `New note (task-…).` (34); the inbox
   README's Rules say nothing of the opening; numbering is checked by `assertNumbering`, unchanged
-  here.
+  here. No other file documents or checks the opening (the packs' `wingfoil-cli` and
+  `wingfoil-channel`, `inbox-sync`, `schema-notes`, the known behaviours; `check:packs` reads only
+  a schema note's digest line), so no file the composition writes constrains the change.
 
 ## Acceptance
 
@@ -47,18 +49,19 @@ plan's branch, in a worktree.
    before the code, fail against the branch as it is; the red run (command, failing count)
    recorded in the notes.
 2. **The cases:**
-   - `feedback:note -- --schema --from plan-094` writes a note whose body opens `New note
+   - each in its own test tree after a change to `schema/` (a schema note is written only then),
+     `feedback:note -- --schema --from plan-094` writes a note whose body opens `New note
      (plan-094).`, and `--from dl-057-<slug>` one that opens `New note (dl-057).`; each inbox then
      passes `assertInbox` (so `assertOpenings`);
-   - `--from` with `bug-001`, `plan-94`, `dl-` or `issue-1` exits 3, its message naming the four
-     kinds: `--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is required`;
+   - `--from` with `bug-001`, `plan-94`, `plan-0941`, `dl-` or `issue-1` exits 3, its message
+     naming the four kinds: `--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is required`;
    - `assertOpenings` accepts a note opening `New note (plan-<n>).` or `New note (dl-<n>).` and
      still refuses one opening `New note (bug-001).` (a case on notes the test builds).
 3. **The change:** `FROM` accepts `task`, `prel`, `plan` and `dl` ids of three digits, as today,
    alone or with a slug, and keeps the id only; the message, the doc comments
-   (`src/feedback-note.ts`, `NewNote.from` in `src/feedback-inbox.ts`) and the CLI header's usage
-   name the four kinds; `assertOpenings` accepts the four. Nothing else changes: numbering,
-   `writeNote`'s text, the fields, the ledger row.
+   (`src/feedback-note.ts`, `NewNote.from` in `src/feedback-inbox.ts`, `assertOpenings`'s own)
+   and the CLI header's usage name the four kinds; `assertOpenings` accepts the four. Nothing
+   else changes: numbering, `writeNote`'s text, the fields, the ledger row.
 4. **The inbox:** its 52 notes pass `tests/wingfoil-feedback.test.ts` unchanged; no note is
    added or edited.
 5. **The checks:** `npm test`, `lint` and the CI's checks pass; `check:texts -- --base
@@ -82,3 +85,11 @@ plan's branch, in a worktree.
      approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-02: added with `memory add` on the plan's branch (`b9730554`), as plan-094 point 5 says.
+- 2026-12-02: independent review of the body (dl-017, `9e3e5084`): approve after amendments; the
+  Context's claims checked against the code and the inbox; no blocker, no major; three minor
+  (criterion 2's first case run on one tree, where a second schema note is never written, now
+  each in its own tree after a change to `schema/`; `assertOpenings`'s comment missing from
+  criterion 3, added; `FROM`'s end anchor untested, `plan-0941` added to the refused inputs) and
+  one nit (the current opening's notation, now two forms; the files that do not constrain the
+  change named in Context), all applied; no re-review (the cases made testable, no decision or
+  scope changed, `engine-practice` rule 6).
