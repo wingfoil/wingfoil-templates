@@ -2,7 +2,7 @@
 id: task-116-the-notes-openings-name-a-plan-or-a-decision-log-too-plan-094-task-116
 type: task
 title: "The notes' openings name a plan or a decision-log too (plan-094 task-116)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v6), plan-094 task-116
 depends_on: []
@@ -75,7 +75,32 @@ plan's branch, in a worktree.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**The change** (criterion 3):
+- `src/feedback-note.ts`: `FROM = /^((?:task|prel|plan|dl)-\d{3})(?:-[a-z0-9.-]+)?$/`, its
+  anchors and the id group kept, so `plan-0941` still fails (a digit after the three is neither
+  the end nor `-`); the message `--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is
+  required`; the two doc comments name the four kinds.
+- `src/feedback-note-cli.ts`: the header's usage, `--from <task-nnn | prel-nnn | plan-nnn |
+  dl-nnn>`.
+- `src/feedback-inbox.ts`: `NewNote.from`'s doc comment names the four kinds; `writeNote`
+  unchanged.
+- `tests/support/inbox.ts`: `assertOpenings`'s pattern `New note \((?:task|prel|plan|dl)-\d+\)\.`
+  and its comment ("new ones name the task, pack-release, plan or decision-log").
+
+**Tests** (`tests/feedback-note.test.ts`), written first and run red (dl-018):
+1. a `describe` "the opening names a plan or a decision-log (dl-057 N4)": two cases, each in its
+   own `withTree` after `appendFileSync` on `schema/pack.schema.json`, running `--schema --from
+   plan-094` and `--from dl-057-the-inbox`, then `last(tree).body` matched against `^\nNew note
+   \(plan-094\)\.` and `^\nNew note \(dl-057\)\.`, and `assertInbox(join(tree, INBOX))`;
+2. in the usage case, `bug-001`, `plan-94`, `plan-0941`, `dl-` added to the refused `--from`
+   values, and the message of `--schema --from bug-001` asserted equal to the four kinds' line;
+3. `assertOpenings` on notes the test builds (`{ file, fields, body }` as `notesOf` returns them):
+   accepted for `New note (plan-001).` and `New note (dl-001).`, `assert.throws` for `New note
+   (bug-001).`.
+
+**Order:** the tests committed with the red run recorded; then the change, green; `npm test`,
+`lint`, `check:texts`, `check:composition`; the build review; dl-039's checks on the frozen
+commit.
 
 ## Execution Notes
 
@@ -93,3 +118,21 @@ plan's branch, in a worktree.
   one nit (the current opening's notation, now two forms; the files that do not constrain the
   change named in Context), all applied; no re-review (the cases made testable, no decision or
   scope changed, `engine-practice` rule 6).
+- 2026-12-02: red (dl-018): `node --test dist/tests/feedback-note.test.js` with the Design's
+  cases, 10 tests, 4 failing (the two openings, `assertOpenings` refusing `plan-001`, the usage
+  case's message), against the branch's code.
+- 2026-12-02: green: the change of the Design; `feedback-note` and `wingfoil-feedback` tests 16
+  passing; `npm test` 1634 passing (1631 before, three new cases); `lint` and `check:composition`
+  0. The Design goes to the build review with the build (a small change, one review).
+- 2026-12-02: independent review of the build and the Design (dl-017, `8e369212`): approve; the
+  red step reproduced at `b05bac14` (10 tests, 4 failing), five mutations of `FROM` each caught by
+  a case, the 52 notes passing, criterion 5's files respected; no blocker, major or minor; two
+  nits (`assert.throws` without a matcher, now `assert.AssertionError`; `FROM`'s doc comment
+  layout, now the file's), applied; no re-review (nits).
+- 2026-12-02: dl-039's checks on the frozen commit `f66370dc`, from a clean working tree on Node.js
+  22.21.0 after `npm ci` and `npm run build`: `npm run validate:publication` (32 runs, 0 failed),
+  the golden tree in publication mode (26 runs, 0 failed), `workflow list` exit 0,
+  `check:composition` exit 0, the tree clean afterwards; the suite's count line was not captured
+  there, the suite counted 1634 passing at `8e369212` (`f66370dc` changes one matcher and one
+  comment) and ran green in the branch CI; run 46957851289 green on `f66370dc` (four jobs, the
+  longest 20m46s). This note is documentation-only and needs no new run (dl-039 R1).
