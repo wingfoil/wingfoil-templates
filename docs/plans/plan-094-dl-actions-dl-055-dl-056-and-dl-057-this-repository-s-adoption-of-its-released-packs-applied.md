@@ -206,3 +206,6 @@ lint` exit 0. Files staged by name.
   tags' extraction: each pack's directory from its own tag into one tree under `HEAD`'s catalog)
   and one nit (the agent's `executes_as` as composed plus `pack-author`), applied in the commit
   that records this note; no further re-review (no decision changed).
+- 2026-12-02: the approver asked for a decision-log after plan-094 on a `tester` role common to
+  the approver's projects (the red tests written and committed by an agent before the code); its
+  row in `docs/owed-items.md`, asked by the approver on 2026-12-02 (dl-036 R4).
