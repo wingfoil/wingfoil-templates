@@ -8,7 +8,7 @@
 name: wingfoil-release-intake
 kind: main
 description: "Record a new WingFoil release in compat.yaml, or move the governance pin to a recorded one, re-check the active packs and start the periodic retrospective (dl-029)"
-version: 8
+version: 9
 phases:
   - name: record
     description: >-
@@ -16,8 +16,10 @@ phases:
       no compat.yaml row, no matrix folder and no catalog recompute; package.json's wingfoil set to
       that release with npm install --save-exact, its lockfile's diff read, npm run check:pins and
       npm audit; the configuration made readable by that release (its workflow list exits 0);
-      src/wingfoil-builtins.ts read again from its init (wingfoil-cli W-11); the wingfoil-cli
-      entries re-checked (rule 5) and the inbox synced (rule 7). Otherwise, a new release:
+      src/wingfoil-builtins.ts read again from its init (W-11); the known behaviours in
+      docs/wingfoil-known-behaviours.md re-checked (wingfoil-cli rule 5). For a pin bump as for a
+      new release, record syncs the inbox and writes its Last sync (wingfoil-cli rule 7,
+      inbox-sync rules 1 and 2, dl-057 N1). Otherwise, a new release:
       which path, from intake.yml's report on the release (dl-042 I1). Several missing versions:
       one intake per version, in ascending order, intake.yml preparing only the lowest missing one,
       each prepared only after the one before is merged. A verified report (a patch): the intake's
@@ -57,6 +59,8 @@ phases:
       - "catalog.yaml"
       - "CATALOG.md"
       - "catalog-index.json"
+      # The inbox's Last sync, written at every record (dl-057 N1).
+      - "docs/wingfoil-feedback/README.md"
     approval: { by_role: approver }
   - name: recheck
     description: >-

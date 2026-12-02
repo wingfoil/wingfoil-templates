@@ -5,7 +5,7 @@
 name: pack-release-cycle
 kind: sub
 description: "Classify, validate, approve and publish one pack version"
-version: 11
+version: 12
 element: pack-release
 phases:
   - name: prepare
@@ -49,7 +49,11 @@ phases:
     description: >-
       The approver authorizes the publication (releasing → released) or sends it back; on
       approval, the approver pushes the approval commit (no tag); the agent reads main's CI on it
-      and hands over the publication's commands only after its success (dl-053 P1).
+      and hands over the publication's commands only after its success (dl-053 P1). The
+      authorization may rest on SA-2 (`engine-practice` rule 8): when check:release passes on the
+      frozen commit, the validate review approves and main's CI is green on the frozen commit, the
+      packet cites SA-2 and the approver runs the command; the approval commit's push, the tags and
+      publish:pack --report stay case by case.
     role: tech-lead
     actions:
       - memory.approve           # releasing → released (approver)

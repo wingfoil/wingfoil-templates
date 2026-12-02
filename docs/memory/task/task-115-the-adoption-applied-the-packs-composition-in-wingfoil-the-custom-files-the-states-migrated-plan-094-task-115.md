@@ -457,3 +457,13 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   `composition.yaml`'s `global` addition, `roles.yaml` version 5 → 6; the inbox README names
   `inbox-sync`; W-09 and W-18 now point to `engine-practice`. The register's rows these rules
   cite (E7's measures, the `intake.yml` detection) are plan-094 point 7's.
+- 2026-12-02: (d) applied, each changed workflow's version bumped: `wingfoil-release-intake`
+  8 → 9 (`record` syncs the inbox for a new release as for a pin bump, citing `inbox-sync`; the
+  inbox README in its `produces`; W-11 and the known behaviours read in the new file);
+  `tooling-delivery` 5 → 6 (SA-1 in `review`; the comment on `templates-life-cycle`);
+  `pack-release-cycle` 11 → 12 (SA-2 in `approve-publication`); `pack-ingest` 2 → 3 (the comment;
+  `draft → in-discussion`, `in-discussion → ready`); `tooling-change` 3 → 4 (the comment);
+  `templates-inception` 4 → 5 (`draft → in-discussion`); `pack-cycle` 9 → 10 ("is ready"). SA-1
+  is cited in `tooling-delivery` only, as dl-056 E12 and criterion 7 say; `kanban-delivery`, its
+  pair under W-13, does not cite it: a difference between the two loops for the approver's
+  reading at this task's review. `npm test` 1631 passing before the commit.
