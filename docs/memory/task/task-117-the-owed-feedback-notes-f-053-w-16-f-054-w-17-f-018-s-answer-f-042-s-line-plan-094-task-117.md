@@ -141,3 +141,12 @@ the notes. Then the inbox test, `npm test`, `lint`, `check:texts`; the review.
   known behaviours' whole sentence removed; the Closed table's three columns and "task-117
   (plan-094)") and one nit (F-018's `where` evidence as an absence: exit 0, no diagnostic), all
   applied as worded; no further re-review (wording).
+- 2026-12-02: the notes written. The reproductions on WingFoil 0.3.2 (`6de2e13c`, the worktree's
+  pinned build), four scratch projects outside the repository, each `workflow list` at 0
+  diagnostics before its change: F-053 (a) and (b) one `W_PHASE_EXIT_STATE_UNDETERMINED` each, both
+  showing the walk leaving the element at `draft` after a phase that adds it and moves it; F-054
+  both refusals, exit 1 (its project also raising F-053's warning, said in the note); F-018's
+  `memory search --help` (exit 0) and a `where: { colour: red }` accepted with no diagnostic. The
+  ledger's two rows, F-018's answer, F-042's line, the README's bullet, W-16's and W-17's *Note*
+  (F-053, F-054) and the register's row moved to Closed (the table's last row, as it is
+  chronological) in one commit; `tests/wingfoil-feedback.test.ts` 6 passing.
