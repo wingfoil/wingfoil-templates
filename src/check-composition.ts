@@ -9,7 +9,7 @@ import {
   existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 import { CatalogError, loadCatalog } from './catalog';
@@ -74,10 +74,12 @@ function keyText(segments: Segment[]): string {
     .join('.');
 }
 
-/** The key of a list item: its `name`, else its `id`, when a string. */
+/** The key of a list item: its `name` when it has one, else its `id`; a string, or none. */
 function itemKey(item: unknown): string | undefined {
   if (!isDoc(item)) return undefined;
-  if (typeof item['name'] === 'string') return item['name'];
+  if (Object.hasOwn(item, 'name')) {
+    return typeof item['name'] === 'string' ? item['name'] : undefined;
+  }
   return typeof item['id'] === 'string' ? item['id'] : undefined;
 }
 
@@ -117,6 +119,7 @@ function slot(doc: Doc, segments: Segment[]): { set(value: unknown): void; remov
   }
   const list = parent[last.name] as Doc[];
   const index = list.findIndex((item) => itemKey(item) === last.select);
+  if (index < 0) throw new Error(`no item for ${keyText(segments)}`);
   return {
     set: (value) => { list[index] = value as Doc; },
     remove: () => { list.splice(index, 1); },
@@ -220,6 +223,29 @@ function parametersOf(data: Doc, label: string, problems: string[]): Record<stri
   return parameters;
 }
 
+/** True when `inner` names a key under `outer` (a strict descendant). */
+function isUnder(inner: Segment[], outer: Segment[]): boolean {
+  const text = keyText(inner);
+  const base = keyText(outer);
+  return text.startsWith(`${base}.`) || text.startsWith(`${base}[`);
+}
+
+/** An override or an addition under an override: their effect would depend on their order. */
+function overlaps(label: string, keys: KeyAddition[], overrides: Override[]): string[] {
+  const problems: string[] = [];
+  const entries = [...overrides.map((entry, index) => ({ entry, where: `overrides[${index}]` })),
+    ...keys.map((entry, index) => ({ entry, where: `additions[${index}]` }))];
+  for (const { entry, where } of entries) {
+    const outer = overrides.find((override) => override.yaml === entry.yaml
+      && isUnder(entry.key, override.key));
+    if (outer !== undefined) {
+      problems.push(`${label}: ${where}: ${entry.yaml} ${keyText(entry.key)} lies under the `
+        + `override of ${keyText(outer.key)}`);
+    }
+  }
+  return problems;
+}
+
 function loadRecord(path: string, label: string): CompositionRecord {
   if (!existsSync(path)) throw new Refusal([`${label}: missing (the record of dl-055 A2)`]);
   let data: unknown;
@@ -249,6 +275,8 @@ function loadRecord(path: string, label: string): CompositionRecord {
         || file.endsWith('/') || file.split('/').some((part) => part === '..' || part === '')) {
         problems.push(`${where}: file ${JSON.stringify(file)} is not a file under `
           + `${BUILT_IN.join(', ')}`);
+      } else if (file.split('/').pop() === '.gitkeep') {
+        problems.push(`${where}: ${file}: a .gitkeep file is never compared, not an addition`);
       } else if (typeof sha256 !== 'string' || !SHA256.test(sha256)) {
         problems.push(`${where}: ${file}: sha256 is not 64 lowercase hex digits`);
       } else if (files.some((addition) => addition.file === file)) {
@@ -300,6 +328,7 @@ function loadRecord(path: string, label: string): CompositionRecord {
     overrides.push({ ...located, remove, decision,
       ...(hasValue ? { value: entry['value'] } : {}) });
   });
+  problems.push(...overlaps(label, keys, overrides));
   if (problems.length > 0) throw new Refusal(problems);
   return { packs, parameters, files, keys, overrides };
 }
@@ -322,7 +351,13 @@ function packProblems(tree: string, temporary: string, record: CompositionRecord
   writeFileSync(join(temporary, 'catalog.yaml'), catalogText);
   const compat = showAtHead(tree, 'compat.yaml');
   if (compat !== undefined) writeFileSync(join(temporary, 'compat.yaml'), compat);
-  const catalog = parseYaml(catalogText, 'catalog.yaml');
+  let catalog: ReturnType<typeof parseYaml>;
+  try {
+    catalog = parseYaml(catalogText, 'catalog.yaml');
+  } catch (error) {
+    if (error instanceof YamlError && error.reason !== 'io') return [error.message];
+    throw error;
+  }
   const listed = isDoc(catalog.data) && Array.isArray(catalog.data['packs'])
     ? catalog.data['packs'] : [];
   const releases = releasesOf(temporary);
@@ -401,7 +436,13 @@ function recordAgainstComposition(record: CompositionRecord, composed: Map<strin
     const at = valueAt(composedYaml(composed, addition.yaml), addition.key);
     const text = `${addition.yaml} ${keyText(addition.key)}`;
     if (addition.members === undefined) {
+      const parent = addition.key.slice(0, -1);
       if (at !== undefined) problems.push(`${label}: ${text} is composed, not an addition`);
+      else if (parent.length > 0
+        && valueAt(composedYaml(composed, addition.yaml), parent) === undefined) {
+        problems.push(`${label}: ${text}: its parent ${keyText(parent)} is not composed; record `
+          + `${keyText(parent)} as the addition`);
+      }
       continue;
     }
     if (!Array.isArray(at) || isKeyedList(at)) {
@@ -552,14 +593,15 @@ function yamlDifferences(tree: string, record: CompositionRecord,
       members: new Map(additions.filter((a) => a.members !== undefined)
         .map((a) => [keyText(a.key), a.members as unknown[]])),
       overridden: overrides.map((override) => keyText(override.key)),
-      lines,
+      lines: [],
     };
     walk(context, expected, actual, '');
     for (const addition of additions) {
       if (addition.members === undefined && valueAt(actual, addition.key) === undefined) {
-        lines.push(`${label}: ${keyText(addition.key)}: a recorded addition, missing`);
+        context.lines.push(`${label}: ${keyText(addition.key)}: a recorded addition, missing`);
       }
     }
+    lines.push(...context.lines.sort());
   }
   return lines;
 }
@@ -617,7 +659,9 @@ function parse(argv: string[], cwd: string): { tree: string; record: string } {
 
 function check(argv: string[], cwd: string): string[] {
   const { tree, record: recordPath } = parse(argv, cwd);
-  const label = relative(tree, recordPath).split('\\').join('/') || recordPath;
+  const inTree = relative(tree, recordPath).split('\\').join('/');
+  const label = inTree === '' || inTree.startsWith('..') || isAbsolute(inTree) ? recordPath
+    : inTree;
   const record = loadRecord(recordPath, label);
   const temporary = mkdtempSync(join(tmpdir(), 'check-composition-'));
   try {

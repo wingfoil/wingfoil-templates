@@ -285,6 +285,57 @@ describe('check:composition (task-114)', () => {
         });
       });
 
+    it('refuses a parameter given twice (a duplicate key)', () => {
+      withBaseline((repo) => {
+        repo.write('composition.yaml', readFileSync(join(repo.dir, 'composition.yaml'), 'utf8')
+          .replace('project_name: demo', 'project_name: demo\n  project_name: other'));
+        repo.commitAll('twice');
+        fails(check(repo), /^composition\.yaml:\d+:\d+: DUPLICATE_KEY/);
+      });
+    });
+
+    it('refuses overlapping keys: an override or addition under another override', () => {
+      withBaseline((repo) => {
+        editRecord(repo, (current) => {
+          overrides(current).push(
+            { yaml: 'memory.yaml', key: 'defaults.states', remove: true, decision: 'dl-001' },
+            { yaml: 'memory.yaml', key: 'defaults.states.sequence', value: ['a'],
+              decision: 'dl-001' },
+            { yaml: 'dna.yaml', key: 'team.agents', value: [{ name: 'a' }], decision: 'dl-001' });
+          additions(current).push({ yaml: 'dna.yaml', key: 'team.agents[b]', decision: 'dl-001' });
+        });
+        const result = check(repo);
+        fails(result, /defaults\.states\.sequence.*defaults\.states/,
+          /team\.agents\[b\].*team\.agents/);
+      });
+    });
+
+    it('refuses a .gitkeep file addition', () => {
+      withBaseline((repo) => {
+        editRecord(repo, (current) => {
+          additions(current).push({ file: '.wingfoil/workflows/built-in/.gitkeep',
+            sha256: sha256(''), decision: 'dl-001' });
+        });
+        fails(check(repo), /\.gitkeep/);
+      });
+    });
+
+    it('labels a record outside the tree by its absolute path', () => {
+      withBaseline((repo) => {
+        const outside = mkdtempSync(join(tmpdir(), 'record-outside-'));
+        try {
+          const path = join(outside, 'r.yaml');
+          writeFileSync(path, 'format: 2\n');
+          const result = check(repo, '--record', path);
+          fails(result);
+          assert.ok(result.lines.every((line) => !line.startsWith('..')), result.lines.join('\n'));
+          assert.ok(result.lines.some((line) => line.startsWith(path)), result.lines.join('\n'));
+        } finally {
+          rmSync(outside, { recursive: true, force: true });
+        }
+      });
+    });
+
     it('lists every problem of the record in one run', () => {
       withBaseline((repo) => {
         editRecord(repo, (current) => {
@@ -343,6 +394,14 @@ describe('check:composition (task-114)', () => {
         writeFileSync(file, stringify(catalog));
         repo.commitAll('digest edited');
         fails(check(repo), /base@1\.0\.0: the digest recomputes/);
+      });
+    });
+
+    it('fails on a catalog that is not YAML at HEAD, exit 1', () => {
+      withBaseline((repo) => {
+        repo.write('catalog.yaml', 'format: 2\npacks: [\n');
+        repo.commitAll('broken catalog');
+        fails(check(repo), /catalog\.yaml/);
       });
     });
 
@@ -573,12 +632,62 @@ describe('check:composition (task-114)', () => {
       withBaseline((repo) => {
         editRecord(repo, (current) => {
           additions(current).push(
-            { yaml: 'roles.yaml', key: 'assignments.owner', decision: 'dl-001' },
+            { yaml: 'memory.yaml', key: 'types.owner', decision: 'dl-001' },
             { yaml: 'workflows.yaml', key: 'include', members: ['workflows/custom/x.yaml'],
               decision: 'dl-001' });
         });
-        fails(check(repo), /^\.wingfoil\/roles\.yaml: assignments\.owner: a recorded addition, missing$/,
+        fails(check(repo), /^\.wingfoil\/memory\.yaml: types\.owner: a recorded addition, missing$/,
           /^\.wingfoil\/workflows\.yaml: include/);
+      });
+    });
+
+    it('refuses an addition whose parent the composition does not have', () => {
+      withBaseline((repo) => {
+        editYaml(repo, 'roles.yaml', (doc) => {
+          doc['newtop'] = { x: 1 };
+        });
+        editRecord(repo, (current) => {
+          additions(current).push({ yaml: 'roles.yaml', key: 'newtop.x', decision: 'dl-001' });
+        });
+        const result = check(repo);
+        fails(result, /roles\.yaml newtop\.x.*newtop/);
+        assert.ok(result.lines.every((line) => !/not composed and not a recorded/.test(line)),
+          result.lines.join('\n'));
+      });
+    });
+
+    it('fails on a YAML syntax error in a compared file, one line', () => {
+      withBaseline((repo) => {
+        repo.write('.wingfoil/roles.yaml', 'format: 1\nglobal: [\n');
+        repo.commitAll('broken');
+        const result = check(repo);
+        fails(result, /roles\.yaml/);
+        assert.equal(result.lines.filter((line) => line.includes('roles.yaml')).length, 1);
+      });
+    });
+
+    it('lists the differences in a fixed order: by file, then by key', () => {
+      withBaseline((repo) => {
+        repo.write('.wingfoil/directives/built-in/zz.md', '# Z\n');
+        repo.write('.wingfoil/directives/built-in/aa.md', '# A\n');
+        editYaml(repo, 'memory.yaml', (doc) => {
+          (doc['types'] as Doc)['zz'] = {};
+          (doc['defaults'] as Doc)['extra'] = 1;
+        });
+        editRecord(repo, (current) => {
+          additions(current).push({ yaml: 'memory.yaml', key: 'types.b', decision: 'dl-001' });
+        });
+        repo.write('AGENTS.md', '# Demo\n');
+        repo.commitAll('several');
+        assert.deepEqual(check(repo).lines, [
+          '.wingfoil/directives/built-in/aa.md: not composed and not a recorded addition',
+          '.wingfoil/directives/built-in/zz.md: not composed and not a recorded addition',
+          '.wingfoil/memory.yaml: defaults.extra: not composed and not a recorded addition',
+          '.wingfoil/memory.yaml: types.b: a recorded addition, missing',
+          '.wingfoil/memory.yaml: types.zz: not composed and not a recorded addition',
+          'AGENTS.md: no generated region',
+          'check:composition: 6 difference(s)',
+        ]);
       });
     });
 

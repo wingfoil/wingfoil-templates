@@ -219,22 +219,26 @@ has `members` (a non-empty list of scalars or mappings).
 5. `loadCatalog(tmp/catalog.yaml)`, `composeDocuments(tmp, catalog, ids, parameters,
    { givenAsText: true })`, `planOutput(composed, catalog)`; `CompositionError`, `ResolveError`,
    `CatalogError` and a syntax `YamlError` give exit 1 with their message.
-6. The record's rules that need the composition (a composed file or key listed as an addition, an
-   override of a key not composed, list members on a key not composed as a plain list or already
-   composed), every problem listed, exit 1.
-7. The comparisons (criterion 4), every difference one line, sorted by file then key:
+6. The record's rules that need the composition (a composed file or key listed as an addition, a
+   key addition whose parent is not composed, an override of a key not composed, list members on a
+   key not composed as a plain list or already composed), every problem listed, exit 1. Step 2
+   also refuses an override or an addition under another override (their effect would depend on
+   their order) and a `.gitkeep` file addition (never compared).
+7. The comparisons (criterion 4), every difference one line: the files in a fixed order
+   (`built-in/` by path, then `dna.yaml`, `roles.yaml`, `memory.yaml`, `workflows.yaml`, then
+   `AGENTS.md`), each file's lines sorted:
    - `built-in/`: expected = `planOutput`'s files under the three folders plus each addition (its
      sha256); actual = `listTree` of the three folders in the tree (a missing folder empty),
      `.gitkeep` dropped. `<path>: not composed and not a recorded addition`, `<path>: composed,
      missing`, `<path>: the bytes differ from the composition` / `from its recorded sha256`.
-   - YAML: expected = the composed document, top-level `version` dropped, overrides applied;
-     actual = the tree's file parsed, `version` dropped. A recursive walk with the key path:
-     mappings by key; keyed lists (every item a mapping with a unique `name`, else `id`) by key,
-     order aside; other lists and scalars compared whole (`isDeepStrictEqual`), a list with
-     recorded members compared to the composed list followed by them. Lines `<file>: <key>: not
-     composed and not a recorded addition`, `…: composed, missing`, `…: differs from the
-     composition` (with the override's value: `from its override`), `…: a recorded addition,
-     missing`. A recorded addition covers its subtree, which is not walked.
+   - YAML: expected = the composed document, top-level `version` dropped, overrides applied; actual
+     = the tree's file parsed, `version` dropped. A recursive walk with the key path: mappings by
+     key; keyed lists (every item a mapping with a unique string key: its `name` when it has one,
+     else its `id`) by key, order aside; other lists and scalars compared whole
+     (`isDeepStrictEqual`), a list with recorded members compared to the composed list followed by
+     them. Lines `<file>: <key>: not composed and not a recorded addition`, `…: composed, missing`,
+     `…: differs from the composition` (with the override's value: `from its override`), `…: a
+     recorded addition, missing`. A recorded addition covers its subtree, which is not walked.
    - `AGENTS.md`: the lines from `REGION_BEGIN` to `REGION_END` inclusive, after
      `normalizeText`, against `AGENTS.region.md`; `AGENTS.md: missing`, `AGENTS.md: no generated
      region`, `AGENTS.md: more than one generated region`, `AGENTS.md: the generated region
@@ -304,3 +308,19 @@ Built green in that order; the README line and the CLI last.
   adding `init`'s six built-ins: exit 0, `check:composition: 5 packs, the configuration matches`,
   the real tags checked against the catalog (the `wingfoil` range from `compat.yaml` included).
   `package-lock.json` unchanged.
+- 2026-12-02: `npm test` on `4c53b547`: `tests 1591`, `pass 1591`, `fail 0`; `npm run lint` exit 0.
+- 2026-12-02: independent review of the build (dl-017, `4c53b547`): approve after amendments; no
+  blocker, no major; every criterion holds, no departure without a ruling; red first consistent
+  (`0c952c2e` changes no test). Mutations: 11 of 12 killed; the key sort in the walk survived. Four
+  minor (an addition under a parent the composition lacks, never passing; overlapping overrides,
+  order-dependent, one exiting 2 and one removing the wrong item; a YAML syntax error in `HEAD`'s
+  catalog exiting 2; no test for a parameter given twice nor for a syntax error in a compared file)
+  and five nits (the lines not sorted within a file, a test asserting the order now kills the sort
+  mutation; a missing list member reported as the list differing, kept, criterion 4 asks for a
+  difference; `itemKey` on strings only, `name` first when present, now in the Design; a record
+  outside the tree labelled by its absolute path; a `.gitkeep` file addition refused), all applied
+  but the second nit. Tests first: eight new tests, red against the reviewed code, `# tests 56`,
+  `# pass 50`, `# fail 6` (the parameter given twice and the compared file's syntax error pass
+  already, characterization); then green, 56 of 56, after the fix, two tests adjusted: the
+  duplicate key's line is the parser's (`DUPLICATE_KEY`), and the recorded addition absent moved
+  to a composed parent, the old one now refused by the parent rule. A re-review follows.
