@@ -3,9 +3,11 @@
 // one, the lines a branch adds since its merge base, or a range), never whole files, so the long
 // lines already in a file stay as they are (dl-046 P3). A line's length is its count of Unicode
 // code points without its line ending; the exemptions (dl-046 P1) are read from the whole file as
-// the diff's side holds it.
+// the diff's side holds it. The `built-in/` folders of `.wingfoil/` and WingFoil's generated
+// region, which the packs' composition writes, are exempt too (task-115 D1).
 import { GitError, readBlobs, resolveCommit, runGit } from './git';
 import { MARKER, scanMarkdown } from './markdown-lines';
+import { REGION_BEGIN, REGION_END } from './output';
 
 export const LIMIT = 100;
 
@@ -167,8 +169,12 @@ export function addedLines(patch: string): AddedLines[] {
 }
 
 /** A Markdown file the rule reads (dl-046 P1): out of it the fixtures and the catalog. */
+/** The `built-in/` folders of `.wingfoil/`, which the packs' composition writes (task-115 D1). */
+const BUILT_IN = /^\.wingfoil\/(?:[^/]+\/)*built-in\//;
+
 export function inScope(path: string): boolean {
-  return path.endsWith('.md') && !path.startsWith('tests/fixtures/') && path !== 'CATALOG.md';
+  return path.endsWith('.md') && !path.startsWith('tests/fixtures/') && path !== 'CATALOG.md'
+    && !BUILT_IN.test(path);
 }
 
 /** The file's lines, without their endings; the empty piece after a trailing newline dropped. */
@@ -212,6 +218,17 @@ function fencedLines(lines: string[], frontmatter: number): number[] {
   return fenced;
 }
 
+/** The name WingFoil's own region (`AGENTS.md`, task-115 D1) goes by: none of this repository's. */
+const WINGFOIL = ' wingfoil';
+
+/** A marker's kind and region name: this repository's (`MARKER`), or WingFoil's. */
+function markerOf(line: string): { kind: string; name: string } | undefined {
+  if (line === REGION_BEGIN) return { kind: 'begin', name: WINGFOIL };
+  if (line === REGION_END) return { kind: 'end', name: WINGFOIL };
+  const marker = MARKER.exec(line);
+  return marker === null ? undefined : { kind: marker[1] ?? '', name: marker[2] ?? '' };
+}
+
 /**
  * The generated regions' lines, markers included; a `begin` with no matching `end` runs to the
  * end of the file. Markers are read on every line, inside a fence too, as the Acceptance reads
@@ -221,10 +238,10 @@ function generatedLines(lines: string[]): number[] {
   const generated: number[] = [];
   let region: string | undefined;
   lines.forEach((line, i) => {
-    const marker = MARKER.exec(line);
-    if (region === undefined && marker?.[1] === 'begin') region = marker[2];
+    const marker = markerOf(line);
+    if (region === undefined && marker?.kind === 'begin') region = marker.name;
     if (region !== undefined) generated.push(i + 1);
-    if (marker?.[1] === 'end' && marker[2] === region) region = undefined;
+    if (marker?.kind === 'end' && marker.name === region) region = undefined;
   });
   return generated;
 }

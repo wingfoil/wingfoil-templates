@@ -9,7 +9,7 @@ tags: [custom, governance, privacy, ci, backlog]
 
 # Directive — Repository practice: origin, privacy, main's CI, owed items, line length, corrections
 
-**Version:** 1.4 · **Date:** 2026-12-01 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.5 · **Date:** 2026-12-02 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that writes text into this repository or pushes to
 it (dl-030); its rule 4, the register of owed items, to every role that leaves, settles or reads
@@ -69,12 +69,15 @@ one (dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, 
    line ending. Exempt: a frontmatter line; a table row (its first non-blank character, after any
    block quote markers, is `|`); a link reference line; a fence line and the code between two
    fences (an indented code block is not exempt); the lines from a `generated:begin` marker to its
-   `generated:end`, both included. Out of its scope: `tests/fixtures/` and `CATALOG.md`. Only the
-   lines a change adds are read: the long lines already on `main` stay as they are. The check is
-   `npm run check:texts` (task-102): before every commit, beside the privacy check (rule 2), on
-   the staged diff, and the commit waits for its exit 0; the CI runs it on every branch against
-   its merge base with `main` and, on `main`, on the pushed range. In force since 2026-11-22
-   (dl-046 P1, P2).
+   `generated:end`, both included, and from WingFoil's `wingfoil:generated:begin` marker to its
+   `wingfoil:generated:end` (task-115 D1). Out of its scope: `tests/fixtures/`, `CATALOG.md` and
+   the `built-in/` folders of `.wingfoil/`, which the packs' composition writes (task-115 D1).
+   Only the lines a change adds are read: the long lines already on `main` stay as they are. The
+   check is `npm run check:texts` (task-102): before every commit, beside the privacy check (rule
+   2), on the staged diff, and the commit waits for its exit 0; the CI runs it on every branch
+   against its merge base with `main` and, on `main`, on the pushed range. In force since 2026-11-22
+   (dl-046 P1, P2); the composition's files exempt since 2026-12-02 (task-115 D1, ruled by the
+   approver).
 6. **A claim found false.** A claim of an Execution Note found false is corrected by a new dated
    note that names the claim and its correction; the earlier note stays as written. In force since
    2026-11-23 (dl-047 P1).

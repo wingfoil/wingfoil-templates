@@ -400,3 +400,7 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   files, one line each); two nits (the write re-reading the file without the UTF-8 check, now
   the whole file compared with the text scanned; "changed since the scan" absent from the Design
   and the header comment, now in both), applied; no further re-review (nits).
+- 2026-12-02: (a1) built. Red: `node --test dist/tests/check-texts.test.js` with the three new
+  cases (WingFoil's region, an unclosed one, the `built-in/` folders in the scope case, its title
+  changed), 46 tests, 3 failing; green: 46 passing, `lint` 0. `repository-practice` 1.4 → 1.5
+  (rule 5) and the note on dl-046 in the same commit.

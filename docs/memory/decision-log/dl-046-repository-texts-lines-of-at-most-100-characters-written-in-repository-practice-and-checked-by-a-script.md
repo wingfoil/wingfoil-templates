@@ -55,3 +55,9 @@ The points below are **proposed**; they become rulings when the approver approve
 - 2026-11-23, plan-081: actions applied (P3): `npm run check:texts` and its CI steps by task-102,
   merged into plan-081's branch (`27240450`), `approved` until its check on `main`;
   `repository-practice` 1.3, rule 5 (`25b1af51`); the row "dl-046's actions" closed there.
+- 2026-12-02, plan-094: P1's scope amended by task-115's departure D1, ruled by the approver at
+  task-115's backlog gate on 2026-12-02: the `built-in/` folders of `.wingfoil/` and the region
+  between WingFoil's `wingfoil:generated:begin` and `wingfoil:generated:end` markers are exempt,
+  files the packs' composition writes and this repository cannot edit (three composed lines over
+  100 characters at the adoption); `check:texts` and `repository-practice` 1.5, rule 5, changed
+  in task-115 (a1).
