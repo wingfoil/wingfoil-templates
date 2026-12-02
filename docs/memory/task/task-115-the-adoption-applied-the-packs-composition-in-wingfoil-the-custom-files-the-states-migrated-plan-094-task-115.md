@@ -496,3 +496,6 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   now cited as dl-056 E4, a rule change recorded here under `engine-practice` rule 6; the list
   read by workflow, now "wherever they are included"), applied; no further re-review (the minor
   names a workflow the rule already covered by its first sentence).
+- 2026-12-02: the approver's ruling on SA-1 in `kanban-delivery` (beyond criterion 7's list):
+  "add it" (dl-019). `kanban-delivery` 7 → 8, its `review` citing SA-1 with `tooling-delivery`'s
+  sentence, so the two loops differ again only in roles and descriptions (W-13).
