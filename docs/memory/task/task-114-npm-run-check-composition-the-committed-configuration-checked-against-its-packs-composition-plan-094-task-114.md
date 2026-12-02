@@ -2,7 +2,7 @@
 id: task-114-npm-run-check-composition-the-committed-configuration-checked-against-its-packs-composition-plan-094-task-114
 type: task
 title: "npm run check:composition, the committed configuration checked against its packs' composition (plan-094 task-114)"
-status: backlog
+status: approved
 pack: ""            # tooling task (tooling-delivery v5), plan-094 task-114
 depends_on: []
 tags: ["tooling","composition","adoption"]
@@ -167,7 +167,107 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Modules.**
+- `src/check-composition.ts` (new): `runCheckComposition(argv)` returning `{ code, lines }`, as
+  `runCheckRelease`; the record's loading and rules, the composition, the comparisons. Exit codes
+  of criterion 1; `GitError` and `OutputError`-like I/O failures 2, except where criterion 1 names
+  1 (a tag, a composition).
+- `src/check-composition-cli.ts` (new): prints `lines` on standard output for exit 0 and 1, on
+  standard error for 2 and 3; `check:composition` in `package.json`, one README.md line.
+- `src/tag-rules.ts`: `versionProblems` and `releasesOf` exported in place, their bodies unchanged
+  (criterion 7); `tests/tag-rules.test.ts` not in the diff.
+
+**The record** (`composition.yaml`):
+
+```yaml
+format: 1
+packs:                          # composition order
+  - { id: base, version: 2.1.0 }
+parameters:                     # each value a string, number or boolean, passed as --param text
+  project_name: wingfoil-templates
+additions:
+  - { file: .wingfoil/directives/built-in/testing.md, sha256: <64 hex>, decision: dl-055 }
+  - { yaml: roles.yaml, key: assignments.pack-author, decision: dl-055 }
+  - { yaml: dna.yaml, key: "team.agents[claude].executes_as", members: [pack-author],
+      decision: dl-055 }
+overrides:
+  - { yaml: memory.yaml, key: types.plan.states.waiting, remove: true, decision: dl-055 }
+  - { yaml: memory.yaml, key: types.bug.required, value: [title, severity], decision: dl-055 }
+```
+
+`format: 1` required; unknown top-level or entry fields refused. `file` lies under one of the three
+`built-in/` folders; `yaml` is one of `dna.yaml`, `roles.yaml`, `memory.yaml`, `workflows.yaml`.
+**Key notation:** segments joined by `.`; a segment is `[A-Za-z0-9_-]+`, optionally followed by
+`[<value>]` selecting the list item whose `name` (else `id`) equals `<value>`; a key whose real
+name holds other characters cannot be addressed and is refused at parse time (none in the
+composition). An override has exactly one of `value` and `remove: true`; an addition on a list
+has `members` (a non-empty list of scalars or mappings).
+
+**The run.**
+1. Arguments (`parseArgs`, strict, no positionals); `--tree` resolved and checked against
+   `git rev-parse --show-toplevel` (realpaths equal), else 3.
+2. The record read from the working tree: missing, exit 1; YAML syntax, exit 1; the rules of
+   criterion 2 that need no composition (fields, decision ids, duplicates, key syntax) checked,
+   every problem listed, exit 1 if any.
+3. `mkdtempSync(join(tmpdir(), 'check-composition-'))`; `HEAD:catalog.yaml` and, when present,
+   `HEAD:compat.yaml` written there (`git show`); the catalog parsed (`parseYaml`) for
+   `versionProblems`' positions; for each pack, its `HEAD` catalog entry for the version (absent:
+   one line), then `versionProblems(tree, catalog, id, entry, pointer, releasesOf(tmp))`, each
+   problem one line `catalog.yaml: <message>`. Any problem: exit 1 after all packs.
+4. Each pack's files: `git ls-tree -r -z <tagRef> -- packs/<id>/` and `readBlobs`, written under
+   the temporary directory at their paths (mode bits not kept, as `compareTrees` ignores them).
+5. `loadCatalog(tmp/catalog.yaml)`, `composeDocuments(tmp, catalog, ids, parameters,
+   { givenAsText: true })`, `planOutput(composed, catalog)`; `CompositionError`, `ResolveError`,
+   `CatalogError` and a syntax `YamlError` give exit 1 with their message.
+6. The record's rules that need the composition (a composed file or key listed as an addition, a key
+   addition whose container is not composed as such (its parent a mapping, or for an item addition
+   `a.b[x]` the list `a.b` a keyed list), an override of a key not composed, list members on a key
+   not composed as a plain list or already composed), every problem listed, exit 1. Step 2 also
+   refuses an override or an addition under another override (their effect would depend on their
+   order) and a `.gitkeep` file addition (never compared).
+7. The comparisons (criterion 4), every difference one line: the files in a fixed order
+   (`built-in/` by path, then `dna.yaml`, `roles.yaml`, `memory.yaml`, `workflows.yaml`, then
+   `AGENTS.md`), each file's lines sorted:
+   - `built-in/`: expected = `planOutput`'s files under the three folders plus each addition (its
+     sha256); actual = `listTree` of the three folders in the tree (a missing folder empty),
+     `.gitkeep` dropped. `<path>: not composed and not a recorded addition`, `<path>: composed,
+     missing`, `<path>: the bytes differ from the composition` / `from its recorded sha256`.
+   - YAML: expected = the composed document, top-level `version` dropped, overrides applied; actual
+     = the tree's file parsed, `version` dropped. A recursive walk with the key path: mappings by
+     key; keyed lists (every item a mapping with a unique string key: its `name` when it has one,
+     else its `id`) by key, order aside; other lists and scalars compared whole
+     (`isDeepStrictEqual`), a list with recorded members compared to the composed list followed by
+     them. Lines `<file>: <key>: not composed and not a recorded addition`, `…: composed, missing`,
+     `…: differs from the composition` (with the override's value: `from its override`), `…: a
+     recorded addition, missing`. A recorded addition covers its subtree, which is not walked.
+   - `AGENTS.md`: the lines from `REGION_BEGIN` to `REGION_END` inclusive, after
+     `normalizeText`, against `AGENTS.region.md`; `AGENTS.md: missing`, `AGENTS.md: no generated
+     region`, `AGENTS.md: more than one generated region`, `AGENTS.md: the generated region
+     differs from the composition`.
+8. Pass: one line `check:composition: <n> packs, the configuration matches`; a failure ends with
+   `check:composition: <n> difference(s)`. The temporary directory removed in a `finally`.
+
+**Tests** (`tests/check-composition.test.ts`): a helper builds a test repository with
+`treeRepo([...FOUNDATION_COMPOSABLE, KANBAN])` plus a directive in `base`, publishes the three
+packs by hand (`publishByHand`), composes them through `composeDocuments`/`planOutput` the same
+way, writes the output into `.wingfoil/` and `AGENTS.md` around a region, writes
+`composition.yaml`, and commits: the baseline that passes. Each case mutates a copy of it.
+
+**Red steps** (dl-018), each a group of criterion 5's cases, all written first against a stub
+`runCheckComposition` that returns `{ code: 99, lines: [] }`, the red run recorded:
+1. usage, `--tree`, the defaults and a linked worktree;
+2. the record's own rules and a missing record;
+3. the packs: a version absent from the catalog, a missing tag, a lightweight tag, a moved tag, a
+   wrong digest, two packs failing; a pack changed in the working tree passing;
+4. the composition: a composition error;
+5. `built-in/`: a stray file, a missing one, changed bytes, an addition with its sha256 right and
+   wrong, `.gitkeep` ignored, an uncommitted edit reported;
+6. the YAML files: a nested key, a keyed list item, a list overridden whole, list members added,
+   an addition under a composed parent, a recorded addition absent, `version:` and comments
+   ignored, the record's composition-dependent refusals;
+7. `AGENTS.md`: missing, no region, two regions, a changed region;
+8. the tree unchanged and the temporary directory removed after a pass and a failure.
+Built green in that order; the README line and the CLI last.
 
 ## Execution Notes
 
@@ -195,3 +295,58 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
   compared by key, order aside, duplicates and mixed lists one value, `name` before `id`) and
   three nits (a stub line reflowed; when plan-094's notes record the departure; the notation the
   Design's), all applied as worded; no further re-review, none changing a decision (dl-056 E8).
+- 2026-12-02: started on `task/task-114-check-composition` from the plan's branch (`a7a69ba7`).
+  Red run (dl-018), the tests of criterion 5 against a stub `runCheckComposition` returning
+  `{ code: 99, lines: [] }`: `npm run build && node --test --test-reporter=tap
+  dist/tests/check-composition.test.js` gives `# tests 48`, `# pass 0`, `# fail 48`, every failure
+  on the stub's exit code 99 (the baseline repository composes and builds).
+- 2026-12-02: built (`0c952c2e`): the same command gives `# tests 48`, `# pass 48`, `# fail 0`;
+  with `tests/tag-rules.test.ts` and `tests/check-packs.test.ts`, 197 of 197 (`versionProblems`
+  and `releasesOf` exported in place, their bodies unchanged). On this repository's tree,
+  `npm run check:composition` exits 1 with `composition.yaml: missing (the record of dl-055 A2)`
+  (criterion 6). Tried, not committed: a detached scratch worktree of `0c952c2e` with the five
+  packs' composition (dl-055's parameters) copied into `.wingfoil/` and `AGENTS.md`, and a record
+  adding `init`'s six built-ins: exit 0, `check:composition: 5 packs, the configuration matches`,
+  the real tags checked against the catalog (the `wingfoil` range from `compat.yaml` included).
+  `package-lock.json` unchanged.
+- 2026-12-02: `npm test` on `4c53b547`: `tests 1591`, `pass 1591`, `fail 0`; `npm run lint` exit 0.
+- 2026-12-02: independent review of the build (dl-017, `4c53b547`): approve after amendments; no
+  blocker, no major; every criterion holds, no departure without a ruling; red first consistent
+  (`0c952c2e` changes no test). Mutations: 11 of 12 killed; the key sort in the walk survived. Four
+  minor (an addition under a parent the composition lacks, never passing; overlapping overrides,
+  order-dependent, one exiting 2 and one removing the wrong item; a YAML syntax error in `HEAD`'s
+  catalog exiting 2; no test for a parameter given twice nor for a syntax error in a compared file)
+  and five nits (the lines not sorted within a file, a test asserting the order now kills the sort
+  mutation; a missing list member reported as the list differing, kept, criterion 4 asks for a
+  difference; `itemKey` on strings only, `name` first when present, now in the Design; a record
+  outside the tree labelled by its absolute path; a `.gitkeep` file addition refused), all applied
+  but the second nit. Tests first: eight new tests, red against the reviewed code, `# tests 56`,
+  `# pass 50`, `# fail 6` (the parameter given twice and the compared file's syntax error pass
+  already, characterization); then green, 56 of 56, after the fix, two tests adjusted: the
+  duplicate key's line is the parser's (`DUPLICATE_KEY`), and the recorded addition absent moved
+  to a composed parent, the old one now refused by the parent rule. A re-review follows.
+- 2026-12-02: re-review of the build (`9c40d780`): approve after amendments; the nine findings
+  resolved as recorded; no blocker, no major. One minor (the parent rule missing an item addition's
+  list, `team.helpers[h]` checking `team`) and four nits (an addition under a composed scalar
+  accepted; `overlaps()` naming entries by the parsed arrays' index; the catalog's syntax error
+  ending with the tags' summary; the three new refusals beyond criterion 2's list), the first four
+  applied: the container rule (a mapping, or an item's keyed list), the record's own index, the
+  catalog's error as a plain refusal; red first, three tests (one new, two extended) failing
+  against `9c40d780`, `# tests 57`, `# pass 54`, `# fail 3`, then 57 of 57. On the fifth: the
+  parent rule, the overlaps and the `.gitkeep` refusal are stricter than criterion 2's list, not
+  contrary to it: they refuse only records that could never pass or whose meaning would depend on
+  the order of their entries, within "the format is the Design's, within these rules"; no ruling
+  is asked. Mutations: 8 of 9 killed; the walk's own key sort survives as an equivalent mutation
+  (each file's lines are sorted after the walk). No further re-review: the fixes complete
+  findings as the reviewer worded them and change no decision (dl-056 E8).
+- 2026-12-02: dl-039's checks on the frozen commit `8a75f543`. Branch CI 46860986060 `success`:
+  `validate (22.12.0, 1)` 13 min 48 s, `(22.12.0, 2)` 7 min 5 s, `(22.21.0, 1)` 13 min 31 s,
+  `(22.21.0, 2)` 4 min 27 s, none over 25 minutes. Local, Node.js 22.21.0 and npm 11.6.2, from a
+  clean working tree after `npm ci` and `npm run build`: `npm run validate:publication` exit 0
+  (`matrix: publication, 32 runs, 0 failed, tolerance applied: none`); the golden tree in
+  publication mode exit 0 (`26 runs, 0 failed`); `npm run -s wingfoil -- workflow list` exit 0;
+  the working tree clean after. Privacy check of the diff from the plan's branch
+  (`repository-practice` rule 2): no local path, no session, no coordination name. The diff
+  touches the files criterion 7 allows (README.md, `package.json`, the two new modules,
+  `src/tag-rules.ts`'s two exports, the new test file, this task); `package-lock.json` unchanged.
+  This note is documentation-only after the checks; no new run.
