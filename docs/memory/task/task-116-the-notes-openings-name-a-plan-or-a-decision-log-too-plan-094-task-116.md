@@ -75,7 +75,32 @@ plan's branch, in a worktree.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**The change** (criterion 3):
+- `src/feedback-note.ts`: `FROM = /^((?:task|prel|plan|dl)-\d{3})(?:-[a-z0-9.-]+)?$/`, its
+  anchors and the id group kept, so `plan-0941` still fails (a digit after the three is neither
+  the end nor `-`); the message `--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is
+  required`; the two doc comments name the four kinds.
+- `src/feedback-note-cli.ts`: the header's usage, `--from <task-nnn | prel-nnn | plan-nnn |
+  dl-nnn>`.
+- `src/feedback-inbox.ts`: `NewNote.from`'s doc comment names the four kinds; `writeNote`
+  unchanged.
+- `tests/support/inbox.ts`: `assertOpenings`'s pattern `New note \((?:task|prel|plan|dl)-\d+\)\.`
+  and its comment ("new ones name the task, pack-release, plan or decision-log").
+
+**Tests** (`tests/feedback-note.test.ts`), written first and run red (dl-018):
+1. a `describe` "the opening names a plan or a decision-log (dl-057 N4)": two cases, each in its
+   own `withTree` after `appendFileSync` on `schema/pack.schema.json`, running `--schema --from
+   plan-094` and `--from dl-057-the-inbox`, then `last(tree).body` matched against `^\nNew note
+   \(plan-094\)\.` and `^\nNew note \(dl-057\)\.`, and `assertInbox(join(tree, INBOX))`;
+2. in the usage case, `bug-001`, `plan-94`, `plan-0941`, `dl-` added to the refused `--from`
+   values, and the message of `--schema --from bug-001` asserted equal to the four kinds' line;
+3. `assertOpenings` on notes the test builds (`{ file, fields, body }` as `notesOf` returns them):
+   accepted for `New note (plan-001).` and `New note (dl-001).`, `assert.throws` for `New note
+   (bug-001).`.
+
+**Order:** the tests committed with the red run recorded; then the change, green; `npm test`,
+`lint`, `check:texts`, `check:composition`; the build review; dl-039's checks on the frozen
+commit.
 
 ## Execution Notes
 
