@@ -2,7 +2,7 @@
 id: dl-034-retrospective-pack-methodology-kanban-2026-11-02
 type: decision-log
 title: "Retrospective pack-methodology-kanban 2026-11-02"
-status: approved
+status: ready
 tags: ["process","retrospective","kanban"]
 ---
 
