@@ -121,3 +121,6 @@ commit.
 - 2026-12-02: red (dl-018): `node --test dist/tests/feedback-note.test.js` with the Design's
   cases, 10 tests, 4 failing (the two openings, `assertOpenings` refusing `plan-001`, the usage
   case's message), against the branch's code.
+- 2026-12-02: green: the change of the Design; `feedback-note` and `wingfoil-feedback` tests 16
+  passing; `npm test` 1634 passing (1631 before, three new cases); `lint` and `check:composition`
+  0. The Design goes to the build review with the build (a small change, one review).

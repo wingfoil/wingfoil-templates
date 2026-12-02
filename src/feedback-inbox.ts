@@ -28,7 +28,7 @@ export interface SchemaRecord {
 export interface NewNote {
   title: string;
   slug: string;
-  /** The element the note comes from: `task-<nnn>` or `prel-<nnn>`. */
+  /** The element the note comes from: `task-<nnn>`, `prel-<nnn>`, `plan-<nnn>` or `dl-<nnn>`. */
   from: string;
   wingfoilVersion: string;
   observed: string;

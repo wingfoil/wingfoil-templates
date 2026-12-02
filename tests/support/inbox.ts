@@ -59,10 +59,14 @@ export function assertFields(all: Note[]): void {
   }
 }
 
-/** Migrated notes say what they were; new ones name the task or pack-release (task-015). */
+/**
+ * Migrated notes say what they were; new ones name the task, pack-release, plan or decision-log
+ * (task-015, dl-057 N4).
+ */
 export function assertOpenings(all: Note[]): void {
   for (const note of all) {
-    assert.match(note.body, /^\n(?:Formerly T\d+\.|New note \((?:task|prel)-\d+\)\.)/, note.file);
+    assert.match(note.body, /^\n(?:Formerly T\d+\.|New note \((?:task|prel|plan|dl)-\d+\)\.)/,
+      note.file);
   }
 }
 

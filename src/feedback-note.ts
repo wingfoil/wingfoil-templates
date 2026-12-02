@@ -15,14 +15,16 @@ class FeedbackNoteError extends Error {
   }
 }
 
-/** An element id, `task-<nnn>` or `prel-<nnn>`, alone or with its slug. */
-const FROM = /^((?:task|prel)-\d{3})(?:-[a-z0-9.-]+)?$/;
+/** An element id, `task-<nnn>`, `prel-<nnn>`, `plan-<nnn>` or `dl-<nnn>`, alone or with its slug
+ * (dl-057 N4). */
+const FROM = /^((?:task|prel|plan|dl)-\d{3})(?:-[a-z0-9.-]+)?$/;
 
-/** The element a note comes from, as the note's first line names it: `task-<nnn>` or `prel-<nnn>`. */
+/** The element a note comes from, as the note's first line names it (dl-057 N4). */
 function fromElement(value: string | undefined): string {
   const id = value === undefined ? undefined : FROM.exec(value)?.[1];
   if (id === undefined) {
-    throw new FeedbackNoteError(3, '--from <task-<nnn> | prel-<nnn>> is required');
+    throw new FeedbackNoteError(3,
+      '--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is required');
   }
   return id;
 }
