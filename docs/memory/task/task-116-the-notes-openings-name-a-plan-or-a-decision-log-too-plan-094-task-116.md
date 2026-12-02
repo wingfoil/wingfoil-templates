@@ -4,17 +4,71 @@ type: task
 title: "The notes' openings name a plan or a decision-log too (plan-094 task-116)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery v6), plan-094 task-116
 depends_on: []
+tags: ["tooling","feedback","inbox"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-094 hosts this task (point 5 of its outline, ruled by the approver on 2026-12-02), after
+task-115's merge into the plan's branch (`2a2be0a2`). A tooling task under `tooling-delivery`, at
+version 6 since task-115 (point 5 named version 5; the loop's phases are unchanged, its `review`
+now citing SA-1). task-117 (point 6), the owed notes, comes after its merge.
+
+**Why.** dl-057 N4 (approved 2026-12-01): a note of the WingFoil feedback inbox may open with
+`New note (plan-…)` or `New note (dl-…)` too, so that the plan or the decision-log that leaves a
+note writes it without a task; numbers stay contiguous, never reserved (a number is taken when the
+note is committed). N6 names the files: `assertOpenings` (`tests/support/inbox.ts`),
+`feedback:note`'s `--from` (its `FROM` pattern and message in `src/feedback-note.ts`, its usage in
+`src/feedback-note-cli.ts`) and the opening line `src/feedback-inbox.ts` writes, with a test in
+`tests/feedback-note.test.ts`.
+
+**What exists today** (the plan's branch at `2a2be0a2`):
+- `src/feedback-note.ts`: `FROM = /^((?:task|prel)-\d{3})(?:-[a-z0-9.-]+)?$/`; a `--from` that does
+  not match exits 3 with `--from <task-<nnn> | prel-<nnn>> is required`; the doc comments name
+  `task-<nnn>` or `prel-<nnn>`.
+- `src/feedback-note-cli.ts`: its header's usage, `--from <task-nnn | prel-nnn>`.
+- `src/feedback-inbox.ts`: `NewNote.from`, documented as `task-<nnn>` or `prel-<nnn>`; `writeNote`
+  writes `New note (${note.from}).`, whatever `from` holds.
+- `tests/support/inbox.ts`: `assertOpenings` requires `Formerly T<n>.` or `New note
+  (task|prel-<n>).`, run on the real inbox by `tests/wingfoil-feedback.test.ts` and on test
+  inboxes by `assertInbox`.
+- The inbox's 52 notes open with `Formerly T<n>.` (18) or `New note (task-…).` (34); the inbox
+  README's Rules say nothing of the opening; numbering is checked by `assertNumbering`, unchanged
+  here.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+`npm run build` precedes the commands. The task's branch is `task/task-116-openings` from the
+plan's branch, in a worktree.
+
+1. **Red first** (dl-018): the cases of criterion 2, written in `tests/feedback-note.test.ts`
+   before the code, fail against the branch as it is; the red run (command, failing count)
+   recorded in the notes.
+2. **The cases:**
+   - `feedback:note -- --schema --from plan-094` writes a note whose body opens `New note
+     (plan-094).`, and `--from dl-057-<slug>` one that opens `New note (dl-057).`; each inbox then
+     passes `assertInbox` (so `assertOpenings`);
+   - `--from` with `bug-001`, `plan-94`, `dl-` or `issue-1` exits 3, its message naming the four
+     kinds: `--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is required`;
+   - `assertOpenings` accepts a note opening `New note (plan-<n>).` or `New note (dl-<n>).` and
+     still refuses one opening `New note (bug-001).` (a case on notes the test builds).
+3. **The change:** `FROM` accepts `task`, `prel`, `plan` and `dl` ids of three digits, as today,
+   alone or with a slug, and keeps the id only; the message, the doc comments
+   (`src/feedback-note.ts`, `NewNote.from` in `src/feedback-inbox.ts`) and the CLI header's usage
+   name the four kinds; `assertOpenings` accepts the four. Nothing else changes: numbering,
+   `writeNote`'s text, the fields, the ledger row.
+4. **The inbox:** its 52 notes pass `tests/wingfoil-feedback.test.ts` unchanged; no note is
+   added or edited.
+5. **The checks:** `npm test`, `lint` and the CI's checks pass; `check:texts -- --base
+   dl/dl-055-dl-057-actions` exits 0; `check:composition` exits 0; `package-lock.json`
+   unchanged; no file changed outside `src/feedback-note.ts`, `src/feedback-note-cli.ts`,
+   `src/feedback-inbox.ts`, `tests/support/inbox.ts`, `tests/feedback-note.test.ts`, this task
+   and, for an item found on the way, a row of `docs/owed-items.md` (`repository-practice` rule 4).
+6. **dl-039's checks** on the frozen commit, as task-115's; **delivery** into the plan's branch on
+   the approver's OK (plan-094 point 1); **the check on `main`**: `main`'s CI after plan-094's
+   merge, then `approved → done` with plan-094's close.
 
 ## Design
 
@@ -27,3 +81,4 @@ depends_on: []
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
      approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-02: added with `memory add` on the plan's branch (`b9730554`), as plan-094 point 5 says.
