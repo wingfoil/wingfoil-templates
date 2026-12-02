@@ -144,6 +144,19 @@ Each point with a recommendation.
     `pack-ingest`, the first engine run (dl-056 E3); `plan` without `waiting` checked against
     `workflow end` there (dl-055's re-review).
 
+## The approver's rulings
+
+Given by the approver on 2026-12-02, in chat, on the outline as reviewed and re-reviewed
+(`2b298c96`): "come raccomandi". Points 1 … 10 stand as recommended:
+1. **Point 1:** one plan on `main`, the work on `dl/dl-055-dl-057-actions`, the tasks merged into
+   it with `--no-ff`, one `--no-ff` merge into `main` at the close on the approver's OK.
+2. **Points 2 … 6:** task-114, the composition check; task-115, the adoption applied, in the order
+   (a0) … (e), the migration script first and the approver's three `--apply` commits; the state
+   migration as recommended, its targets ruled at the backlog gate; task-116, the openings;
+   task-117, the owed notes, content-only.
+3. **Points 7 … 10:** the register and the notes, the checks, the pushes and the next plan as
+   listed.
+
 ## Steps
 
 On `main` for this plan's states; the work on its branch (point 1). Before every commit, the
