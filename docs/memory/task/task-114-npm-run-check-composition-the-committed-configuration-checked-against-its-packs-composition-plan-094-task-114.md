@@ -290,3 +290,8 @@ Built green in that order; the README line and the CLI last.
   compared by key, order aside, duplicates and mixed lists one value, `name` before `id`) and
   three nits (a stub line reflowed; when plan-094's notes record the departure; the notation the
   Design's), all applied as worded; no further re-review, none changing a decision (dl-056 E8).
+- 2026-12-02: started on `task/task-114-check-composition` from the plan's branch (`a7a69ba7`).
+  Red run (dl-018), the tests of criterion 5 against a stub `runCheckComposition` returning
+  `{ code: 99, lines: [] }`: `npm run build && node --test --test-reporter=tap
+  dist/tests/check-composition.test.js` gives `# tests 48`, `# pass 0`, `# fail 48`, every failure
+  on the stub's exit code 99 (the baseline repository composes and builds).
