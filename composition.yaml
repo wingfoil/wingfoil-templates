@@ -200,6 +200,8 @@ additions:
       - security
       - repository-practice
       - schema-notes
+      # engine-practice: dl-056 E2; inbox-sync: dl-057 N6; one entry per key, so the entry names
+      # dl-055, the adoption that places them (Q6).
       - engine-practice
       - inbox-sync
     decision: dl-055

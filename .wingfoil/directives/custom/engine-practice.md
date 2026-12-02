@@ -25,7 +25,9 @@ adoption of its released packs (dl-056 E1), numbered so that a standing approval
    `base`'s `governance-evolution`, one run per decision-log; another through `base`'s
    `decision-log-ingest` (dl-055 Q3). A plan whose workflow `workflow start` cannot fill (F-038) is
    added with `memory add`, its fields edited by hand, then read by `workflow status` like a
-   started one.
+   started one. The other kept workflows (`tooling-change` with `tooling-delivery`,
+   `kanban-delivery`, `pack-deprecation`, `templates-inception`) are hand-run, as rule 3's are,
+   until a decision moves them to the engine.
 2. **One stage per plan.** A plan covers one stage and is written before its work; the
    independent reviewer of dl-017 checks the work before every gate.
 3. **The hand-run mapping.** `pack-cycle`, `pack-release` and `templates-life-cycle` ›

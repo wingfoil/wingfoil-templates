@@ -2,7 +2,9 @@
 
 The instructions for the agents working in this repository. The region below is written by the
 composition of the packs `composition.yaml` records (dl-055 A7) and checked by `npm run
-check:composition`: change it through the packs, never by hand.
+check:composition`: change it through the packs, never by hand. Of the workflows it names, those
+`engine-practice` rule 11 lists (`sw-life-cycle` among them) are composed and never started here:
+this repository's life cycle is `templates-life-cycle`.
 
 <!-- wingfoil:generated:begin -->
 # wingfoil-templates

@@ -3,9 +3,9 @@
 # type of its own: the request is a decision-log. A proposal from outside enters capture as a
 # feedback item routed to decision-log, once this repository adopts governance/feedback.
 # hand-off leaves one deviation: the charter plan that follows is hosted as plan-073 was (and
-# plan-041, plan-047, plan-056), since templates-life-cycle › pack-delivery selects accepted packs while
-# pack-cycle › charter creates a draft one, until the owed item on pack-delivery's selection over
-# accepted packs is settled (docs/owed-items.md).
+# plan-041, plan-047, plan-056), since templates-life-cycle › pack-delivery selects accepted packs
+# while pack-cycle › charter creates a draft one, until the owed item on pack-delivery's selection
+# over accepted packs is settled (docs/owed-items.md).
 name: pack-ingest
 kind: main
 description: "From a request for new packs to their pack-cycle charters."

@@ -474,3 +474,18 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   addition`); the addition recorded (decision dl-056) and amended into that commit, its subject
   and `WingFoil-Version` trailer kept (`f6c76525`); `check:composition` exit 0 on it, `workflow
   list` 11 warnings, `lint` 0.
+- 2026-12-02: independent review of (b) … (e) (dl-017, `f9ed431d` … `8a088f91`): approve after
+  amendments. The reviewer ran `check:composition` at each of the four commits (exit 0), `npm
+  test` at the head (1631 passing), matched the known-noise list to `workflow list` and `workflow
+  status` entry by entry, found criterion 9's paths respected and every row carried over. No
+  blocker, no major; four minor: SA-1 absent from `kanban-delivery` (not applied: criterion 7
+  names `tooling-delivery` only, so adding it is the approver's ruling, with the recommendation to
+  add it, the two loops differing only in roles and descriptions under W-13); `engine-practice`
+  rule 1 silent on the other kept workflows (now named as hand-run); the `global` addition's one
+  decision for members ruled by dl-056 and dl-057 (a comment in `composition.yaml` names them, the
+  format holding one entry per key); W-18's behaviour column stale (restated). Four nits: two YAML
+  comment lines over 100 characters (rewrapped); W-07's way out of the kept `waiting` states
+  (`deprecate`, added); the amended `wf(dna)` commit carries the CLI's `WingFoil-Version` trailer
+  alone, kept as the CLI wrote it, the agent's content credited by this note; `AGENTS.md`'s region
+  naming `sw-life-cycle` (the heading above it now points to `engine-practice` rule 11). A
+  re-review follows (rule 1 changed).
