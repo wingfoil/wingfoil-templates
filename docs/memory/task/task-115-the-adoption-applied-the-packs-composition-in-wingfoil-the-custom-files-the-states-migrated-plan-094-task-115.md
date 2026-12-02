@@ -254,3 +254,6 @@ task for D2 and D3.
   now "from (a) on"; no note on dl-046 for D1, now planned) and two nits (D1's rejected
   alternative named; the known-behaviours file's *Checked against* line from (a)), all applied as
   worded; no further re-review (wording only, no decision changed, dl-056 E8).
+- 2026-12-02: the approver's ruling at the backlog gate, "as recommended": D1 … D5 accepted as
+  worded, and the 17 bugs' targets (all `approved → closed`, each with the fixer named in
+  criterion 2) confirmed; approved into the backlog (`4e74fa98`).
