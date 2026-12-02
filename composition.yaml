@@ -162,6 +162,9 @@ additions:
     members:
       - pack-author
     decision: plan-094
+  - yaml: dna.yaml
+    key: team.agents[claude].email
+    decision: dl-056
   - yaml: roles.yaml
     key: assignments.pack-author
     decision: dl-055
