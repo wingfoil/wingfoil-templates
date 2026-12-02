@@ -241,22 +241,26 @@ task for D2 and D3.
 2. The tree is the current directory's `git rev-parse --show-toplevel`; `.wingfoil/memory.yaml`
    read and, for each type selected, its `types.<t>.path` (`<dir>/{id}.md`, the only shape
    accepted: `{id}` once, as the last segment's stem; another shape is a refusal naming the type,
-   exit 1, a configuration problem rather than I/O). The paths are the same before and after (a)
-   (the composed `memory.yaml` declares `docs/memory/<type>/{id}.md` for the three). The files
-   are the directory's `*.md`, sorted by name; a missing directory holds none.
-3. For each file, its lines split as `splitLines` does, each line's ending kept apart and written
-   back unchanged (CRLF included): the frontmatter (line 1 `---` to the next `---`) holds exactly
-   one top-level `status:` line (`/^status:[ \t]*(["']?)([a-z-]+)\1(?:[ \t]+#.*)?[ \t]*$/`, a
+   exit 1, a configuration problem rather than I/O; an unselected type's path is not read under
+   `--type`). A missing or unreadable `memory.yaml` is exit 2. The paths are the same before
+   and after (a) (the composed `memory.yaml` declares `docs/memory/<type>/{id}.md` for the
+   three). The files are the directory's `*.md`, sorted by name; a missing directory holds none.
+3. For each file, read as text and never re-joined: the status value is replaced in the original
+   text at its offset, so every other byte stays (CRLF, a missing final newline). The
+   frontmatter (line 1 `---` to the next `---`) holds exactly one top-level `status:` line
+   (`/^status:[ \t]*(["']?)([a-z-]+)\1(?:[ \t]+#.*)?[ \t]*$/`, a
    comment only after a blank); none, several, or another shape: a refusal `<path>: no single
    plain status line`. The element's id is the file name's stem; a frontmatter `id` that differs
-   is a refusal. The value is mapped:
+   is a refusal, a missing one accepted (the stem is the id). The value is mapped:
    - decision-log: `approved → ready`, `pending → in-discussion`;
    - adr: `approved → accepted`;
    - bug: the id's `bug-<n>` prefix looked up in `BUG_TARGETS` (17 entries, each a target and a
      comment naming its fixer, criterion 2); a bug not in the list: a refusal.
-   Left and counted: any state of the type's new machine (the Acceptance's "its target, `draft`,
-   an ADR's `pending`" read as the whole machine, so an ADR's `superseded` too; a bug's states
-   other than its target or `draft`: a refusal). WingFoil's implicit `deprecated` is refused
+   Left and counted, the same rule for the three types: any state of the type's new machine (the
+   Acceptance's "already in a state of its type's new machine", its parenthetical read as
+   examples, so an ADR's `superseded` and a listed bug's `open` too; an interpretation for the
+   approver, with no effect on the branch: every element is `approved` or `pending`); a bug must
+   still be in `BUG_TARGETS`. WingFoil's implicit `deprecated` is refused
    (none on the branch). Any other state: a refusal `<path>: <state> has no target in <type>'s
    machine`.
 4. Refusals: all of them listed, sorted, then `migrate:states: <n> refusal(s), nothing written`,
@@ -284,10 +288,12 @@ the red run recorded:
 3. the refusals: a state with no target, a bug not in the list, no status line, two, a status
    only in the body, refusals of another type ignored under `--type`, nothing written;
 4. `--apply`: only the status value changes (quotes, a comment, CRLF, a body line `status:`
-   kept), `--apply --type <t>` writing that type only, a dirty tree refused, a write error exit 2
-   (a read-only element file; skipped when the tests run as root), a second run changing nothing;
-5. `memory.yaml`: a path of another shape, a missing directory, a missing file; a frontmatter
-   `id` differing from the file name.
+   kept, a file with no final newline), `--apply --type <t>` writing that type only, a dirty
+   tree refused, a write error exit 2 (a read-only element file; skipped when the tests run as
+   root), a second run changing nothing;
+5. `memory.yaml`: a path of another shape (ignored when its type is not selected), a missing
+   directory, a missing `memory.yaml` (exit 2); a frontmatter `id` differing from the file name,
+   a missing one accepted.
 Then `BUG_TARGETS` checked against the repository's own `docs/memory/bug/`: every entry has a
 file, and every file of `bug-001` … `bug-017` has an entry; later bugs are not read, so a new bug
 does not break the case.
@@ -361,3 +367,11 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   composed with dl-055's parameters: the three types' paths are unchanged, and every composed
   line over 100 characters lies under a `built-in/` folder or in the region (19 lines). A
   re-review follows (the refusals and an exit code changed).
+- 2026-12-02: re-review of the Design (`a7542fc0`): approve after amendments; the 11 findings
+  resolved as recorded; the new refusals consistent with criterion 1; no major, two minor (the
+  edit described through `splitLines`, which drops line endings, now a replacement at the value's
+  offset with a case for a missing final newline; "left" read broadly for ADRs and literally for
+  bugs, now one rule for the three types, the parenthetical read as examples, an interpretation
+  for the approver with no effect on the branch) and two nits (a missing `id` accepted; an
+  unselected type's path not read, a missing `memory.yaml` exit 2), all applied as worded; no
+  further re-review (wording, and a reading with no effect on the branch).
