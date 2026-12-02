@@ -9,7 +9,7 @@ tags: [custom, wingfoil, cli, governance]
 
 # Directive — Using the pinned WingFoil CLI
 
-**Version:** 1.7 · **Date:** 2026-12-01 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.8 · **Date:** 2026-12-02 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that runs the WingFoil CLI in this repository.
 
@@ -39,9 +39,10 @@ Global. Applies to every role, human or agent, that runs the WingFoil CLI in thi
 Rechecked on 0.3.2 at the pin bump (plan-091, task-112): W-01 (0.3.x reads the `format:` key; the
 compatibility matrix still tolerates 0.2.2's warning, `src/matrix.ts`) and W-08
 (`E_WORKFLOW_INCLUDE_UNRESOLVED`) removed as fixed; W-06 removed, an illegal transition now naming
-the attempted move and its reason; W-15 … W-18 added. Numbers are not reused. 0.2.2 can no longer
-read this repository's `.wingfoil/` (typed `produces`, task-112); the matrix still runs it on
-composed packs (W-12).
+the attempted move and its reason; W-15 … W-18 added; W-19 added at the adoption (task-115),
+until the known behaviours move to `docs/wingfoil-known-behaviours.md`. Numbers are not reused.
+0.2.2 can no longer read this repository's `.wingfoil/` (typed `produces`, task-112); the matrix
+still runs it on composed packs (W-12).
 
 | # | Behaviour | How to work with it | Note | WingFoil element |
 |---|-----------|---------------------|------|------------------|
@@ -60,3 +61,4 @@ composed packs (W-12).
 | W-16 | `workflow list` warns 14 times on this repository's configuration (prose `checks` tokens with no binding; the exit states of the delivery loops, the retrospective and `pack-release-cycle` › `approve-publication`, which its state walk cannot deduce; an untargeted `memory.approve`; the untyped CHANGELOG `produces`). | Read them against task-112's Design (item 2), the known-noise list this repository's adoption takes over; a new warning is a finding. Its note (rule 3) is owed (`docs/owed-items.md`). | | |
 | W-17 | A main bound to an element cannot be started when its run creates that element (`workflow start` needs `--element <type>:<id>` of an existing one); an `include` binds the sub's element to the phase. | `pack-release` and `pack-cycle` › `first-release` run `pack-release-cycle` by hand, without an include (task-112, the approver's ruling of 2026-12-01). Its note (rule 3) is owed (`docs/owed-items.md`). | | |
 | W-18 | 0.3.x adds verbs this repository does not use yet: `workflow start`, `finalize`, `end`, `adopt`, `create`, `remove` and `rekey`; `memory add --workflow`/`--step`; `memory park`; `memory amend` (approver-gated, only for a type `memory.yaml` marks `amendable`, none here). | Until this repository's adoption rules the engine way of working (its row in `docs/owed-items.md`), runs are kept by hand in plans, a pending document is amended by a hand commit ("amended while pending"), and workflow files are edited by hand (rule 2's entry). | | |
+| W-19 | No verb merges a composition into an existing `.wingfoil/` (F-007), nor moves elements to another type's machine (F-036): the adoption of the packs' composition and its migration are hand edits. | Compose with `npm run compose` from the packs' tags, write `.wingfoil/`'s YAML files from the composition plus the additions and overrides `composition.yaml` records, each with its decision, and check them with `npm run check:composition` after every commit; move the states with `npm run migrate:states` (a dry run, then `--apply` by the approver, task-115). | F-007, F-036 | |

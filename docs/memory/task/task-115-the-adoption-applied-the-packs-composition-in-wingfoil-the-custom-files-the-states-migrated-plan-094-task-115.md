@@ -3,6 +3,7 @@ id: task-115-the-adoption-applied-the-packs-composition-in-wingfoil-the-custom-f
 type: task
 title: "The adoption applied: the packs' composition in .wingfoil/, the custom files, the states migrated (plan-094 task-115)"
 status: in-progress
+release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v5), plan-094 task-115
 depends_on: ["task-114-npm-run-check-composition-the-committed-configuration-checked-against-its-packs-composition-plan-094-task-114"]
 tags: ["tooling","adoption","migration"]
@@ -404,3 +405,13 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   cases (WingFoil's region, an unclosed one, the `built-in/` folders in the scope case, its title
   changed), 46 tests, 3 failing; green: 46 passing, `lint` 0. `repository-practice` 1.4 → 1.5
   (rule 5) and the note on dl-046 in the same commit.
+- 2026-12-02: (a) assembled. Red: `node --test dist/tests/composition-record.test.js` before the
+  record, 1 test failing (`composition.yaml: missing`). The composition run from the tags' commit
+  (`38a3fb08`) with dl-055's parameters; `composition.yaml` records 30 additions (the six `init`
+  built-ins, the DNA's, `roles.yaml`'s, `types.pack` and `types.pack-release`, the custom
+  includes) and 14 overrides (`waiting` removed, the bug's `required`, the four kept templates,
+  the approver's roles, the seven roles' descriptions). Before the commit: `check:composition`
+  exit 0, `npm test` 1631 passing, `lint` 0. After it (W-15): `workflow list` exit 0, 89
+  warnings: 11 of the workflows (5 `W_WORKFLOW_UNBOUND_TOKEN`, 5 `W_PHASE_EXIT_STATE_UNDETERMINED`,
+  1 `W_PHASE_PRODUCES_OWNER_IMPLICIT`) and 78 `W_MEMORY_INVALID_STATE`, as expected; `check:texts
+  -- --base dl/dl-055-dl-057-actions` exit 0.

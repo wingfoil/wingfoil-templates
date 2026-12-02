@@ -3,6 +3,7 @@ id: ""
 type: task
 title: ""
 status: draft
+release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # the pack element id this task works on; empty for tooling tasks
 depends_on: []
 ---
