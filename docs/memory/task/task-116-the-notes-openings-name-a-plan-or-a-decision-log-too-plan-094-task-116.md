@@ -129,3 +129,10 @@ commit.
   a case, the 52 notes passing, criterion 5's files respected; no blocker, major or minor; two
   nits (`assert.throws` without a matcher, now `assert.AssertionError`; `FROM`'s doc comment
   layout, now the file's), applied; no re-review (nits).
+- 2026-12-02: dl-039's checks on the frozen commit `f66370dc`, from a clean working tree on Node.js
+  22.21.0 after `npm ci` and `npm run build`: `npm run validate:publication` (32 runs, 0 failed),
+  the golden tree in publication mode (26 runs, 0 failed), `workflow list` exit 0,
+  `check:composition` exit 0, the tree clean afterwards; the suite's count line was not captured
+  there, the suite counted 1634 passing at `8e369212` (`f66370dc` changes one matcher and one
+  comment) and ran green in the branch CI; run 46957851289 green on `f66370dc` (four jobs, the
+  longest 20m46s). This note is documentation-only and needs no new run (dl-039 R1).
