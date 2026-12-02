@@ -74,17 +74,19 @@ in a scratch project outside the repository: `git init`, `wingfoil init --templa
    selection from `where:` (W-09), so the note's first ask is met there; a `memory search` filter
    on a frontmatter field, and a check that a `where` key is a field of the iterated type, remain
    asked, each shown on 0.3.2 (`memory search --help`; `workflow list` on a `where` key that is not
-   a field of the type) with its output and exit code. Its fields unchanged (`status` stays the
-   sync's).
+   a field of the type: exit 0, no diagnostic for the key) with its output and exit code. Its
+   fields unchanged (`status` stays the sync's).
 4. **F-042:** its body gains, at its end, one line dated 2026-12-02 and naming task-117: WingFoil's
    v0.4 triage restated this note and no WingFoil element records it, so its next retrospective
    files it (the register's wording). Its fields unchanged.
 5. **The ledger and the pointers:** two rows for F-053 and F-054 (`open`, no `answered_by`), in
-   order, no other row changed; the README's **Last sync** bullet on F-018 gains "(answered in the
-   note, task-117)"; in `docs/wingfoil-known-behaviours.md`, W-16's and W-17's *Note* set to F-053
-   and F-054 and their "Its note (rule 3) is owed" removed; the register's row "Rule 3's notes for
-   `wingfoil-cli` W-16 …" moved to Closed with task-117 (dl-057 N6, plan-094 point 7), in the
-   commit that writes the notes.
+   order, no other row changed; in the README's **Last sync** bullet on F-018, "its answer is owed
+   (`docs/owed-items.md`)" replaced by "answered in the note (task-117)"; in
+   `docs/wingfoil-known-behaviours.md`, W-16's and W-17's *Note* set to F-053 and F-054 and their
+   sentence "Its note (rule 3) is owed (`docs/owed-items.md`)." removed whole; the register's row
+   "Rule 3's notes for `wingfoil-cli` W-16 …" moved to Closed (its Owner and Trigger dropped, its
+   Settled by "task-117 (plan-094)"; dl-057 N6, plan-094 point 7), in the commit that writes the
+   notes.
 6. **The checks:** `tests/wingfoil-feedback.test.ts` passes (numbering, fields, openings,
    sections, ledger, the known behaviours' notes); `npm test` and `lint` pass; `check:texts --
    --base dl/dl-055-dl-057-actions` exits 0; no file changed outside `docs/wingfoil-feedback/`
@@ -115,3 +117,9 @@ in a scratch project outside the repository: `git init`, `wingfoil init --templa
   F-018 bullet; "files it" as the register words it) and three nits (the answer's opening; the
   workflow's version 6 as a departure from point 6; the generated id and title over 100
   characters, frontmatter), applied but the last (exempt). A re-review follows (scope widened).
+- 2026-12-02: re-review (`9a38cb24`): approve after three minor wording amendments; the eleven
+  findings resolved as recorded; F-053's case (b), F-054's two refusals and F-018's evidence
+  reproduced on 0.3.2; three minor (the README bullet's "is owed" replaced, not appended to; the
+  known behaviours' whole sentence removed; the Closed table's three columns and "task-117
+  (plan-094)") and one nit (F-018's `where` evidence as an absence: exit 0, no diagnostic), all
+  applied as worded; no further re-review (wording).
