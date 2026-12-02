@@ -2,7 +2,7 @@
 id: task-114-npm-run-check-composition-the-committed-configuration-checked-against-its-packs-composition-plan-094-task-114
 type: task
 title: "npm run check:composition, the committed configuration checked against its packs' composition (plan-094 task-114)"
-status: backlog
+status: in-progress
 pack: ""            # tooling task (tooling-delivery v5), plan-094 task-114
 depends_on: []
 tags: ["tooling","composition","adoption"]
