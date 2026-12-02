@@ -48,15 +48,17 @@ the iterated type.
 
 Suggested kind in WingFoil: input to the workflow engine's tech-spec (v0.3).
 
-Answer to `needs-info` (2026-12-02, task-117): WingFoil set this status and asked no question.
-Since 0.3.x, `workflow status` deduces an `iterate_over` phase's selection from its `where:`, so the
-first ask, the elements an iteration covers, is met there. Two asks remain, shown on WingFoil 0.3.2
+Answer to `needs-info` (2026-12-02, task-117): WingFoil set this status and asked no question. Since
+0.3.x, `workflow status` deduces an `iterate_over` phase's selection from its `where:`, so the first
+ask, the elements an iteration covers, is met there. Two asks remain, shown on WingFoil 0.3.2
 (`6de2e13c`) in a scratch project (`git init`, `wingfoil init --template Kanban --no-interactive`):
-`memory search` still filters only by type, status, tag and keyword, and a `where` key that is not
-a field of the iterated type is accepted silently.
+`memory search` still filters only by type, status, tag and keyword, and a `where` key that is not a
+field of the iterated type is accepted silently. Excerpts: the help cut to its options, the JSON to
+its `diagnostics`.
 
 ```
 $ wingfoil memory search --help                                                  # exit 0
+…
 Options:
   --tag <tag>        keep documents carrying this tag
   --status <status>  keep documents in this state

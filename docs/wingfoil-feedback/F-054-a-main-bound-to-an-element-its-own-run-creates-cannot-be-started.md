@@ -17,7 +17,8 @@ without an include (the approver's ruling of 2026-12-01).
 
 WingFoil 0.3.2 (`6de2e13c`), installed from npm, in a scratch project (`git init`, `wingfoil init
 --template Kanban --no-interactive`), a main bound to `task` whose first phase adds the task,
-included in `workflows.yaml` and committed:
+included in `workflows.yaml` and committed (the outputs below are excerpts, the JSON reduced to the
+fields named):
 
 ```yaml
 # .wingfoil/workflows/custom/make.yaml
@@ -41,7 +42,7 @@ phases:
 ```
 
 ```
-$ wingfoil workflow list --format json      # exit 0; "make": "startable": true, "executableNow": true
+$ wingfoil workflow list --format json      # exit 0; {"name": "make", "startable": true, …, "executableNow": true}
 $ wingfoil workflow start make
 error: workflow 'make' needs a task element: give --element task:<id>          # exit 1
 $ wingfoil workflow start make --element task:task-001-x

@@ -150,3 +150,10 @@ the notes. Then the inbox test, `npm test`, `lint`, `check:texts`; the review.
   ledger's two rows, F-018's answer, F-042's line, the README's bullet, W-16's and W-17's *Note*
   (F-053, F-054) and the register's row moved to Closed (the table's last row, as it is
   chronological) in one commit; `tests/wingfoil-feedback.test.ts` 6 passing.
+- 2026-12-02: independent review of the notes (dl-017, `62b2a3ff`): approve after amendments; every
+  reproduction re-run on 0.3.2 with matching outputs, F-053's analysis confirmed by three control
+  workflows; no blocker, no major; one minor (case (b) not saying its sub is included, without
+  which it raises nothing: now said) and three nits (the outputs as excerpts, now said in each note
+  and `…` where the help is cut; F-054's JSON shape; a same-type control for F-053's claim, not
+  added: the two cases and the reviewer's controls agree, and the note stays the shortest
+  reproduction), applied but the last; no re-review (wording).

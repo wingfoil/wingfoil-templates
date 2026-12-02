@@ -20,7 +20,7 @@ phase are not applied, so the next phase's first transition is judged from the w
 WingFoil 0.3.2 (`6de2e13c`), installed from npm, pinned by this repository's lockfile, in two
 scratch projects (`git init`, `wingfoil init --template Kanban --no-interactive`, then the files
 below committed). In each, `workflow list --format json` reports `"diagnostics":[]` before the
-change.
+change. The outputs below are excerpts: long lines wrapped, the JSON reduced to its `diagnostics`.
 
 **(a)** `task` given a machine of its own in `.wingfoil/memory.yaml` (Kanban's default machine
 raises nothing), and a sub included in `workflows.yaml`:
@@ -73,7 +73,8 @@ $ wingfoil workflow list --format json                                          
 The walk takes `plan` as leaving the task at `draft`, `build`'s `submit` as `draft → pending`, then
 refuses `review`'s `submit` from `pending`; declared in order, the three phases end at `approved`.
 
-**(b)** Kanban's default machines, and a sub bound to `task` that captures a decision-log:
+**(b)** Kanban's default machines, and a sub bound to `task`, included in `workflows.yaml`, that
+captures a decision-log:
 
 ```yaml
 # .wingfoil/workflows/custom/capture.yaml
