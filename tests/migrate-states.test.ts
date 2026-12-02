@@ -67,7 +67,7 @@ const SUMMARY = (n: number): string => `migrate:states: ${n} refusal(s), nothing
 
 describe('migrate:states usage', () => {
   for (const argv of [['--bogus'], ['--type', 'task'], ['--type', 'adr', '--type', 'bug'],
-    ['extra'], ['--type']]) {
+    ['extra'], ['--type'], ['--apply', '--apply']]) {
     it(`exits 3 on ${argv.join(' ')}`, () => {
       withRepo((repo) => {
         setup(repo, {});
@@ -207,6 +207,19 @@ describe('migrate:states refusals', () => {
     });
   });
 
+  it('refuses a file that is not valid UTF-8, nothing written', () => {
+    withRepo((repo) => {
+      setup(repo, { 'dl-002': 'approved' });
+      repo.write(pathOf('dl-001'), Buffer.concat([Buffer.from('---\nstatus: approved\n---\ncaf'),
+        Buffer.from([0xe9]), Buffer.from('\n')]));
+      repo.commitAll('latin-1');
+      assert.deepEqual(run(repo, ['--apply']), {
+        code: 1, lines: [`${pathOf('dl-001')}: not valid UTF-8`, SUMMARY(1)],
+      });
+      assert.equal(snapshot(repo), '');
+    });
+  });
+
   it('ignores the refusals of a type --type does not name', () => {
     withRepo((repo) => {
       setup(repo, { 'dl-001': 'done', 'adr-001': 'approved' });
@@ -339,15 +352,28 @@ describe('migrate:states and memory.yaml', () => {
     });
   });
 
+  it('refuses a path climbing out of its folder', () => {
+    withRepo((repo) => {
+      setup(repo, {}, MEMORY.replace('docs/memory/adr/{id}.md', 'docs/../../x/{id}.md'));
+      assert.deepEqual(run(repo, ['--type', 'adr']), {
+        code: 1,
+        lines: ['memory.yaml: types.adr.path docs/../../x/{id}.md is not <dir>/{id}.md',
+          SUMMARY(1)],
+      });
+    });
+  });
+
   it('refuses an id differing from the file name, accepts a missing one', () => {
     withRepo((repo) => {
       setup(repo, {});
       repo.write(pathOf('dl-001'), '---\nid: dl-009-b\nstatus: approved\n---\n');
       repo.write(pathOf('dl-002'), '---\nstatus: approved\n---\n');
+      repo.write(pathOf('dl-003'), '---\nid: dl-003-a\nid: dl-003-a\nstatus: approved\n---\n');
       repo.commitAll('ids');
       assert.deepEqual(run(repo), {
         code: 1,
-        lines: [`${pathOf('dl-001')}: id dl-009-b differs from the file name`, SUMMARY(1)],
+        lines: [`${pathOf('dl-001')}: id dl-009-b differs from the file name`,
+          `${pathOf('dl-003')}: more than one id line`, SUMMARY(2)],
       });
     });
   });
@@ -363,7 +389,16 @@ describe('migrate:states bug list', () => {
     for (const [bug, entry] of Object.entries(BUG_TARGETS)) {
       assert.ok(files.some((name) => name.startsWith(`${bug}-`)), `${bug} has no file`);
       assert.equal(entry.target, 'closed', bug);
-      assert.match(entry.fixer, /^(?:plan|task)-\d{3}/, bug);
     }
+    // task-115 criterion 2, as ruled by the approver.
+    assert.deepEqual(Object.fromEntries(Object.entries(BUG_TARGETS)
+      .map(([bug, entry]) => [bug, entry.fixer])), {
+      'bug-001': 'plan-018 (67b1b78, no task)', 'bug-002': 'task-026', 'bug-003': 'task-042',
+      'bug-004': 'task-043', 'bug-005': 'task-054', 'bug-006': 'task-054',
+      'bug-007': 'task-061, task-062', 'bug-008': 'task-061, task-062', 'bug-009': 'task-071',
+      'bug-010': 'task-075', 'bug-011': 'task-108', 'bug-012': 'task-109',
+      'bug-013': 'task-110', 'bug-014': 'task-108', 'bug-015': 'task-110',
+      'bug-016': 'task-091', 'bug-017': 'task-113',
+    });
   });
 });

@@ -125,7 +125,7 @@ function directories(tree: string, types: readonly MigratedType[]):
       continue;
     }
     const match = /^((?:[^/{}]+\/)*[^/{}]+)\/\{id\}\.md$/.exec(path);
-    if (match?.[1] === undefined) {
+    if (match?.[1] === undefined || match[1].split('/').some((s) => s === '.' || s === '..')) {
       refusals.push(`memory.yaml: types.${type}.path ${path} is not <dir>/{id}.md`);
       continue;
     }
@@ -175,7 +175,12 @@ function scanFile(type: MigratedType, path: string, text: string, refusals: stri
     refusals.push(`${path}: no single plain status line`);
     return undefined;
   }
-  const idLine = front.find((line) => line.text.startsWith('id:'));
+  const ids = front.filter((line) => line.text.startsWith('id:'));
+  if (ids.length > 1) {
+    refusals.push(`${path}: more than one id line`);
+    return undefined;
+  }
+  const idLine = ids[0];
   const declared = idLine === undefined ? undefined : ID.exec(idLine.text)?.[2];
   if (idLine !== undefined && declared !== id) {
     refusals.push(`${path}: id ${declared ?? idLine.text.slice(3).trim()} differs from the file `
@@ -206,11 +211,17 @@ function scanType(tree: string, type: MigratedType, dir: string, refusals: strin
   }
   for (const name of names) {
     const path = `${dir}/${name}`;
-    let text: string;
+    let raw: Buffer;
     try {
-      text = readFileSync(join(tree, path), 'utf8');
+      raw = readFileSync(join(tree, path));
     } catch (error) {
       throw new IoError(`migrate:states: ${path}: ${(error as Error).message}`);
+    }
+    const text = raw.toString('utf8');
+    if (!Buffer.from(text, 'utf8').equals(raw)) {
+      // Written back as text, an invalid byte would become U+FFFD.
+      refusals.push(`${path}: not valid UTF-8`);
+      continue;
     }
     const result = scanFile(type, path, text, refusals);
     if (result === 'left') scan.left += 1;
@@ -223,9 +234,13 @@ function write(tree: string, change: Change): void {
   const full = join(tree, change.path);
   try {
     const text = readFileSync(full, 'utf8');
+    if (text.slice(change.at, change.at + change.length) !== change.from) {
+      throw new IoError(`migrate:states: ${change.path}: changed since the scan`);
+    }
     writeFileSync(full, text.slice(0, change.at) + change.to
       + text.slice(change.at + change.length));
   } catch (error) {
+    if (error instanceof IoError) throw error;
     throw new IoError(`migrate:states: ${change.path}: ${(error as Error).message}`);
   }
 }

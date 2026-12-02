@@ -385,3 +385,12 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   `approved → accepted`, 17 bugs `approved → closed`; `decision-log: 57 to change, 0 left`,
   `adr: 4 to change, 0 left`, `bug: 17 to change, 0 left`; no refusal. The build up to (a0)
   goes to an independent review before any `--apply` (criterion 1).
+- 2026-12-02: independent review of (a0)'s build (dl-017, `1380816c`): approve after amendments;
+  `--apply` run on a detached copy of the branch: 78 files, one `status:` line each, as the dry
+  run; no blocker, no major, three minor (bytes not valid UTF-8 turned to U+FFFD on write, now a
+  refusal before any write; the write splicing at the scanned offset blindly, now refused when the
+  value changed since the scan; the bug-list test not checking the fixers, now criterion 2's
+  fixers compared literally) and four nits (a path with `.` or `..` segments, now refused; the
+  usage line, kept as one line as `check:texts` prints it and the Design says; a second `id:`
+  line, now refused; a repeated `--apply` untested, now a usage case), applied but the second
+  nit. 28 tests passing, `lint` 0, the dry run unchanged. A re-review follows (refusals added).
