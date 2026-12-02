@@ -225,7 +225,82 @@ task for D2 and D3.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Modules.**
+- `src/migrate-states.ts` (new): `runMigrateStates(argv, { cwd? })` returning `{ code, lines }`,
+  as `runCheckComposition`; the map, the bug list, the scan, the edit. Exit codes of criterion 1.
+- `src/migrate-states-cli.ts` (new): prints `lines` on standard output for exit 0 and 1, on
+  standard error for 2 and 3; `migrate:states` in `package.json`'s `scripts`.
+- `src/check-texts.ts` (a1): `inScope` drops a path under a `built-in/` folder of `.wingfoil/`
+  (`/^\.wingfoil\/(?:[^/]+\/)*built-in\//`), and `generatedLines` also reads WingFoil's region
+  (`REGION_BEGIN` … `REGION_END`, imported from `src/output.ts`), a region with no name that
+  closes on its own end marker only; this repository's `MARKER` unchanged.
+
+**The migration** (`npm run migrate:states [-- --apply] [-- --type <t>]`):
+1. Arguments (`parseArgs`, strict, no positionals): `--apply` (boolean), `--type` one of
+   `decision-log`, `adr`, `bug`, given once; anything else exit 3.
+2. The tree is the current directory's `git rev-parse --show-toplevel`; `.wingfoil/memory.yaml`
+   read and, for each type selected, its `types.<t>.path` (`<dir>/{id}.md`, the only shape
+   accepted: `{id}` once, as the last segment's stem; another shape exit 2 with the type named).
+   The files are the directory's `*.md`, sorted by name; a missing directory holds none.
+3. For each file: the frontmatter (line 1 `---` to the next `---`) holds exactly one top-level
+   `status:` line (`/^status:[ \t]*(["']?)([a-z-]+)\1[ \t]*(#.*)?$/`); none, several, or another
+   shape: a refusal `<path>: no single plain status line`. The value is mapped:
+   - decision-log: `approved → ready`, `pending → in-discussion`; left: `draft`,
+     `in-discussion`, `ready`;
+   - adr: `approved → accepted`; left: `draft`, `pending`, `accepted`, `superseded`;
+   - bug: the id's `bug-<n>` prefix looked up in `BUG_TARGETS` (17 entries, each a target and a
+     comment naming its fixer, criterion 2); left: the bug's target, `draft`; a bug not in the
+     list or another state: a refusal.
+   Any other state: a refusal `<path>: <state> has no target in <type>'s machine`.
+4. Refusals: all of them listed, sorted, then `migrate:states: <n> refusal(s), nothing written`,
+   exit 1, before any write, dry run included.
+5. Dry run (no `--apply`): one line `<path>: <from> → <to>` per change, then per type
+   `<type>: <n> to change, <m> left`, exit 0.
+6. `--apply`: `git status --porcelain --untracked-files=normal` empty, else its entries and `the
+   working tree is not clean`, exit 1; then each change written as the dry run lists it: the
+   status line's value replaced in place (its quotes and comment kept), every other byte of the
+   file kept, line endings included; the same lines as the dry run, ending `migrate:states:
+   <n> written`. An I/O error exit 2, naming the path; files written before it stay (the
+   approver's `git checkout -- <dir>` restores them, recorded in the CLI's header comment).
+
+**Tests** (`tests/migrate-states.test.ts`): a helper writes a git repository with a
+`.wingfoil/memory.yaml` (three types, paths as this repository's) and elements in given states,
+committed; each case runs `runMigrateStates` on it.
+
+**Red steps** (dl-018), all written first against a stub returning `{ code: 99, lines: [] }`,
+the red run recorded:
+1. usage: an unknown option, `--type` unknown or repeated, a positional;
+2. the dry run: the map for each type, elements left and counted, `--type` limiting the output,
+   the tree unchanged byte for byte;
+3. the refusals: a state with no target, a bug not in the list, no status line, two, a status
+   only in the body, refusals of another type ignored under `--type`, nothing written;
+4. `--apply`: only the status value changes (quotes, a comment, CRLF, a body line `status:`
+   kept), a dirty tree refused, a second run changing nothing;
+5. `memory.yaml`: a path of another shape, a missing directory, a missing file.
+Then `BUG_TARGETS` checked against the branch's 17 bugs by one case reading the repository's own
+`docs/memory/bug/` (every file listed, every entry a file), as the dry run's real input.
+
+**(a1) red step:** cases in `tests/check-texts.test.ts`: a long line added in
+`.wingfoil/directives/built-in/x.md` and in `.wingfoil/memory/templates/built-in/x.md` not
+reported, one in `.wingfoil/directives/custom/x.md` reported; a long line inside WingFoil's
+region not reported, one after its end marker reported, an unclosed region running to the end.
+
+**The (a) commit**, assembled on the task's branch:
+1. `tests/composition-record.test.ts` first (red: no `composition.yaml`), committed in (a).
+2. `npm run compose` with dl-055's parameters into a scratch directory outside the tree; its
+   three `built-in/` folders copied into `.wingfoil/`; the four YAML files written by hand from
+   the composed ones plus the additions and overrides (F-007: no merge verb), the record written
+   alongside, each `file` addition's `sha256` computed with `sha256sum`.
+3. `AGENTS.md`: a heading and one paragraph, then the composed `AGENTS.region.md` verbatim.
+4. The custom moves and removals of criterion 3, D4's file, D5's `release`, `wingfoil-cli` 1.8.
+5. Checks before committing: `check:composition` 0, the new test green, `workflow list` 0 (its
+   count recorded: 78 `W_MEMORY_INVALID_STATE` expected), `lint` 0, `check:texts` 0 on the staged
+   diff; then the commit and `check:texts -- --base dl/dl-055-dl-057-actions`.
+
+**The order** (criterion 1 … 8): (a0) and its review; (a1); (a); the dry run on (a)'s commit
+recorded; the approver's three `--apply` commits; (b); (c); (d); (e) with its `--amend`. Each
+commit runs `check:composition` from (a) on, and `workflow list` and `lint` when it touches
+`docs/memory`, `docs/plans` or `.wingfoil`.
 
 ## Execution Notes
 
