@@ -157,3 +157,6 @@ the notes. Then the inbox test, `npm test`, `lint`, `check:texts`; the review.
   and `…` where the help is cut; F-054's JSON shape; a same-type control for F-053's claim, not
   added: the two cases and the reviewer's controls agree, and the note stays the shortest
   reproduction), applied but the last; no re-review (wording).
+- 2026-12-02: the checks on `0e67a175`: `npm test` 1634 passing, `lint` and `check:texts` 0; the
+  branch CI run 46978107939 green (four jobs, the longest 21m4s). This note is documentation-only
+  and needs no new run.
