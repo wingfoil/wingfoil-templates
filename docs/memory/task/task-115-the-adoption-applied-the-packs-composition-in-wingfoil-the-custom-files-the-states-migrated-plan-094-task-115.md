@@ -375,3 +375,6 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   for the approver with no effect on the branch) and two nits (a missing `id` accepted; an
   unselected type's path not read, a missing `memory.yaml` exit 2), all applied as worded; no
   further re-review (wording, and a reading with no effect on the branch).
+- 2026-12-02: the approver confirmed the Design's reading of criterion 1's parenthetical (any
+  state of the type's new machine left and counted, `deprecated` refused) and the start of
+  (a0)'s build.
