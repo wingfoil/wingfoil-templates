@@ -34,8 +34,10 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
   region between `<!-- wingfoil:generated:begin -->` and `<!-- wingfoil:generated:end -->`. It does
   not check the catalog's `commit` or `digest`.
 - `src/digest.ts`: `packDigest(repo, ref, packId)`, the digest `catalog.yaml` records for each
-  version; `src/git.ts`: `runGit`, `resolveCommit`; `src/compare-trees.ts`: `compareTrees`, a
-  byte comparison of two trees, one message per path.
+  version; `src/tag-rules.ts`: `check:packs`' rules for each published version's tag (it exists
+  and is annotated, `tagRef`'s full `refs/tags/…` ref, its commit the catalog's, its digest
+  recomputed, the tagged `pack.yaml` copied); `src/git.ts`: `runGit`, `resolveCommit`;
+  `src/compare-trees.ts`: `compareTrees`, a byte comparison of two trees, one message per path.
 - The tags `base@2.1.0`, `software@1.1.0`, `methodology/kanban@1.1.0`, `governance/feedback@1.0.0`
   and `governance/wingfoil-dogfood@1.0.0`, each at the commit `catalog.yaml` records for that
   version (`base@2.1.0` at `38a3fb08`); the CI checks out with `fetch-depth: 0` and
@@ -45,7 +47,9 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
   `project_name`, `approver_name`, `approver_email`, `agent_name`, `plan_id=plan-{n}-{slug}`,
   `feedback_targets=product, governance, upstream:wingfoil`, `wingfoil_command=npm run -s
   wingfoil --`, `wip_in_progress=2` and `wip_in_review=2`: 11 directives, 21 workflows and 9
-  templates under `built-in/`; `npm run compose` took 4 s with npm's start.
+  templates under `built-in/`. The composition takes about 4 s, `node` run directly, not the
+  "under a second" plan-094 point 2 assumed; the run on this repository's record adds that to the
+  suite (criterion 6).
 - `.wingfoil/` today: 6 built-in directives (`init`'s), 9 custom directives, 16 custom workflows,
   8 templates in `.wingfoil/memory/templates/`, `.wingfoil/workflows/built-in/.gitkeep`; no
   `AGENTS.md`. The adoption itself (the copy, the custom files, the record's content) is task-115's.
@@ -53,31 +57,45 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
 ## Acceptance
 
 `npm run build` precedes the commands.
-1. **The command.** `npm run check:composition [-- --tree <dir>] [--record <path>]`
+1. **The command.** `npm run check:composition [-- [--tree <dir>] [--record <path>]]`
    (`src/check-composition-cli.ts` over `src/check-composition.ts`, the script in `package.json`,
    one line in README.md's main commands). `--tree` defaults to the working directory and must be
    a repository's top level (a linked worktree's included); `--record` defaults to
-   `composition.yaml` in the tree. Exit 0 when the configuration matches; 1 on a difference, a
-   record that breaks criterion 2's rules, a missing tag, or a tag that does not match the catalog;
-   2 on an I/O or git error; 3 on bad usage (an unknown option, a repeated one, `--tree` not a
-   repository's top level). Each difference is one line naming its file and, in a YAML file, its
-   key; a pass prints one line.
+   `composition.yaml` in the tree, a relative `--record` resolved against the tree. Exit 0 when the
+   configuration matches; 1 on a difference, a missing record, a record that breaks criterion 2's
+   rules, a YAML syntax error in the record or in a compared file, a version the catalog does not
+   record, a missing tag or a tag that does not match the catalog (criterion 3), and a composition
+   or resolution error (`compose`'s exit 1, its message); 2 on any other I/O or git error; 3 on bad
+   usage (an unknown option, a repeated one, `--tree` not a repository's top level). Each
+   difference is one line on standard output naming its file and, in a YAML file, its key; a pass
+   prints one line on standard output; usage and I/O errors go to standard error.
 2. **The record** (`composition.yaml`, YAML): the packs, in composition order, each with its id and
    version; the parameters, name and value; the additions; the overrides. Each addition and each
-   override names the decision that allows it (an element id, at least `dl-…`, `adr-…` or
-   `plan-…`) and is refused without one. An addition is a file under a `built-in/` folder, with its
-   sha256, or a key of one of the four YAML files; an override is a key of a YAML file with the
-   value it takes, or its removal. A key composed and also listed as an addition, a key both added
-   and overridden, an override of a key the composition does not have, an unknown field and a
-   pack, parameter, addition or override given twice are refused, exit 1, one line each. The format
-   is the Design's, within these rules.
-3. **The composition.** Into a new temporary directory outside the tree: `HEAD`'s `catalog.yaml`
-   (`git show HEAD:catalog.yaml`), and each pack's directory extracted from its tag
-   `<id>@<version>` (`git archive`), never from the working tree's `packs/`, so a pack moving past
-   its release does not fail the check. Before composing, for each pack: its tag exists, its commit
-   equals the catalog's `commit` for that version, and `packDigest` at the tag equals the catalog's
-   `digest`; otherwise exit 1, one line naming the pack and what differs. Then `composeDocuments`
-   with the record's parameters and packs, in process (no `npm run compose` child). The temporary
+   override names the decision that allows it, an id matching `(dl|adr|plan|task|bug)-NNN…` (its
+   element's existence not checked), and is refused without one. An addition is a file under a
+   `built-in/` folder, with its sha256, or a key of one of the four YAML files; an override is a
+   key of a YAML file with the value it takes, or its removal. **A key** is a path of mapping keys
+   from the file's top, to any depth; a list item that is a mapping with a `name` or `id` field is
+   addressed by that field's value (as `team.agents[claude]`), so a path may go through it. A list
+   is otherwise one value: an override replaces it whole; an addition on a list key names members,
+   and the committed list is the composed members, in their order, followed by those members. An
+   addition covers its key's subtree. Refused, exit 1, one line each: a file composed under
+   `built-in/` and listed as an addition; a key composed and listed as an addition (except an
+   addition of list members); a key both added and overridden; an override of a key the
+   composition does not have; an unknown field; a pack, parameter, addition or override given
+   twice. The format is the Design's, within these rules.
+3. **The composition.** The record, `.wingfoil/` and `AGENTS.md` are read from the working tree,
+   uncommitted changes included. Into a new temporary directory outside the tree: `HEAD`'s
+   `catalog.yaml` (`git show HEAD:catalog.yaml`), and each pack's directory extracted from its tag
+   (`tagRef`, `git archive`), never from the working tree's `packs/`, so a pack moving past its
+   release does not fail the check. Before composing, every pack is checked and every failure
+   listed, one line each naming the pack and what differs: its version recorded in the catalog,
+   and `src/tag-rules.ts`' rules for that version (the tag exists and is annotated, its commit the
+   catalog's `commit`, `packDigest` at the tag the catalog's `digest`, the tagged `pack.yaml`
+   copied), reused rather than rewritten. plan-094 point 2 left this check to the Design; it is
+   decided here, so a tag moved locally cannot pass. Then `composeDocuments` and `planOutput`, in
+   process (no `npm run compose` child), with the record's packs and its parameter values as the
+   text `--param` takes (`givenAsText`), so the result equals `npm run compose`'s. The temporary
    directory is removed at the end, on a failure too; the tree's working tree, index, `HEAD`,
    branches and tags are as before the run.
 4. **The comparisons**, every difference listed before the exit:
@@ -89,8 +107,11 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
      composed key present with the composed value unless overridden; an override's key with the
      override's value, or absent when removed; every other key a recorded addition (its value not
      compared: it is this repository's own); a key that is none of these, one line.
-   - `AGENTS.md`: the text between its two markers equal to the composed region (`normalizeText`'s
-     line endings); no `AGENTS.md`, or one without both markers, a difference.
+   - `AGENTS.md`: from the begin marker's line to the end marker's line, both included, equal to
+     the composed region (`normalizeText`'s line endings); no `AGENTS.md`, one without both markers
+     and one with more than one pair, a difference.
+   - A recorded addition absent from its file, or a recorded list member absent from its list, a
+     difference.
    - Files outside these (the `custom/` folders, `.wingfoil/memory/templates/` outside `built-in/`,
      `AGENTS.md` outside the region) are not compared.
 5. **Red first** (dl-018). Before criteria 1 … 4 are built, new tests in
@@ -100,18 +121,28 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
    tags (as `tests/publish.test.ts` makes its repository). They cover: a matching configuration
    (exit 0, one line); each kind of difference of criterion 4, by file and key, several in one run;
    an addition and an override that make a difference pass, and an addition whose bytes differ
-   from its sha256; each refusal of criterion 2; a missing tag, a tag at another commit than the
-   catalog's, a pack whose digest differs; a pack changed in the working tree after its tag, which
-   does not fail; the top-level `version:` and comments ignored; the usage errors and the
-   defaults; the temporary directory removed and the tree unchanged after a pass and a failure.
-6. **This repository's own record** is not in this task: `.wingfoil/` is adopted by task-115, which
-   writes `composition.yaml` and adds its run to `npm test` in the commit that copies the
-   composition (plan-094 point 3 (a)). Here the command runs on the test repositories only; run on
-   this repository's tree it exits 1 (no record), recorded in the notes.
+   from its sha256; a nested key, a list item addressed by its `name`, a list overridden whole,
+   list members added, an addition under a composed parent; a recorded addition absent; each
+   refusal of criterion 2; a missing record; a version absent from the catalog; a composition
+   error; a missing tag, a lightweight tag, a tag at another commit than the catalog's, a pack
+   whose digest differs, two packs failing in one run; a pack changed in the working tree after
+   its tag, which does not fail; an uncommitted edit to a built-in file, which is reported; the
+   top-level `version:` and comments ignored; the usage errors and the defaults, `--tree` in a
+   linked worktree included; the temporary directory removed and the tree unchanged after a pass
+   and a failure.
+6. **This repository's own record** is not in this task, a departure from plan-094 point 2, which
+   runs the check on it in `npm test` here: the record cannot exist before task-115 adopts
+   `.wingfoil/`, and a red run would break `npm test`. task-115 writes `composition.yaml` and adds
+   the run as a test under `tests/` (the CI runs `npm run test:shard`, not `npm test`, so only a
+   test file covers it with no new step) in the commit that copies the composition (point 3 (a));
+   the departure is recorded in plan-094's notes and carried into task-115's Acceptance. Here the
+   command runs on the test repositories only; run on this repository's tree it exits 1 (no
+   record), recorded in the notes.
 7. **The rest unchanged.** The diff from the plan's branch touches only
    `src/check-composition.ts`, `src/check-composition-cli.ts`, `package.json`'s `scripts`,
    README.md's main commands, `tests/check-composition.test.ts`, this task and plan-094; a helper
-   moved out of `src/compose-cli.ts`, `src/output.ts` or `src/digest.ts` keeps their behaviour,
+   moved out of `src/compose-cli.ts`, `src/output.ts`, `src/digest.ts` or `src/tag-rules.ts` keeps
+   their behaviour,
    their tests not in the diff. No dependency is added (`package-lock.json` unchanged). `npm test`,
    `lint` and the CI's other checks pass, read from the branch CI's jobs and dl-039's local list
    (criterion 8), not run a second time; `npm run check:texts -- --base main` exits 0 on the
@@ -140,3 +171,16 @@ file would go unseen (dl-055 Q6, the known-behaviours entry for the hand merge, 
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
      approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-02: added with `memory add` on the plan's branch `dl/dl-055-dl-057-actions` (`5fe2be65`),
+  a departure from `deliver` (plan-094 point 1), task-106 as precedent.
+- 2026-12-02: independent review of the body (dl-017, `38780409`): approve after amendments; no
+  blocker; two major (a YAML key never defined and list values not addressed, now criterion 2's
+  key rule, its tests in criterion 5; criterion 6's move of the run on this repository's record not
+  flagged as a departure from plan-094 point 2 and the CI's `test:shard` not said, both now
+  written), seven minor (the tag check deciding what the plan left to the Design, now flagged and
+  reusing `src/tag-rules.ts`; a missing record's exit code; exit codes for a composition error, a
+  version absent from the catalog and a YAML syntax error; the working tree as the source;
+  `planOutput` and `givenAsText`; a composed file listed as an addition and the decision ids; the
+  missing test cases) and four nits (the `--` placement and a relative `--record`; the markers
+  compared; every pack checked, the streams; the 4 s timing against the plan's "under a second"),
+  all applied in the amending commit.
