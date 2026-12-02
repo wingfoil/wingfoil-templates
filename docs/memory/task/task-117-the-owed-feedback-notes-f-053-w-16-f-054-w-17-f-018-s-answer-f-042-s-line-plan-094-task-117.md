@@ -2,7 +2,7 @@
 id: task-117-the-owed-feedback-notes-f-053-w-16-f-054-w-17-f-018-s-answer-f-042-s-line-plan-094-task-117
 type: task
 title: "The owed feedback notes: F-053 (W-16), F-054 (W-17), F-018's answer, F-042's line (plan-094 task-117)"
-status: backlog
+status: in-progress
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task, content-only (tooling-delivery v6), plan-094 task-117
 depends_on: ["task-116-the-notes-openings-name-a-plan-or-a-decision-log-too-plan-094-task-116"]
