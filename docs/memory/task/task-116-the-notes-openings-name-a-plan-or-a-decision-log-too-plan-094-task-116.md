@@ -118,3 +118,6 @@ commit.
   one nit (the current opening's notation, now two forms; the files that do not constrain the
   change named in Context), all applied; no re-review (the cases made testable, no decision or
   scope changed, `engine-practice` rule 6).
+- 2026-12-02: red (dl-018): `node --test dist/tests/feedback-note.test.js` with the Design's
+  cases, 10 tests, 4 failing (the two openings, `assertOpenings` refusing `plan-001`, the usage
+  case's message), against the branch's code.
