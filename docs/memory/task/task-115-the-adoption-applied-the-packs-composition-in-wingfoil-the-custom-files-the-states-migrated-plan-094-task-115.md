@@ -97,8 +97,9 @@ task's branch is `task/task-115-adoption` from the plan's branch, in a worktree.
 - **D1, the line rule:** `repository-practice` rule 5 (1.5) and `check:texts` exempt the three
   `.wingfoil/**/built-in/` folders and the region between `<!-- wingfoil:generated:begin -->`
   and its end marker, files the composition writes (amends dl-046 P1's scope; red first, in `src/`
-  and its tests, before (a)). Without it, the branch CI fails at (a). *Alternative:* none that
-  keeps both the line rule and the check.
+  and its tests, as (a1) before (a)), recorded as a note on dl-046 with the ruling and its date.
+  Without it, the branch CI fails at (a). *Alternative (rejected):* all of `.wingfoil/` and
+  `AGENTS.md` exempt by path, broader than the files the composition writes.
 - **D2, the templates:** `bug`, `task`, `decision-log` and `plan` keep this repository's templates
   (`.wingfoil/memory/templates/custom/`) through `template.file` overrides, against point 3's and
   dl-055 Q4's "composed templates": the packs' bug template lacks the `severity` the override
@@ -108,7 +109,8 @@ task's branch is `task/task-115-adoption` from the plan's branch, in a worktree.
   recorded overrides (`tech-lead` "owns pack releases and `compat.yaml`", not the pack's "triages
   bugs and runs a release"). *Alternative:* the composed text.
 - **D4, the order:** `AGENTS.md` moves from (e) to (a), and `docs/wingfoil-known-behaviours.md`
-  is created in (a) with the hand-edit entry (filled in (b)), since `check:composition` compares the
+  is created in (a) with its *Checked against* `wingfoil@0.3.2` line and the hand-edit entry
+  (filled in (b)), since `check:composition` compares the
   region at every commit and the pack's `wingfoil-cli` (bound from (a)) points to that file.
 - **D5, `release`:** `release: not-applicable` in the kept task template, and given to task-114
   and this task in (a), so their next `memory submit` passes (dl-055 Q4 allows the value).
@@ -128,6 +130,10 @@ task for D2 and D3.
    `tests/migrate-states.test.ts` on files the test writes. The dry run's output on the branch
    recorded in the notes, and the build reviewed up to (a0) before any `--apply`. The script stays,
    its run recorded; a later migration is a change of its own.
+   **(a1) D1's change**, its own commit after (a0) and before (a): `check:texts` exempts the three
+   `.wingfoil/**/built-in/` folders and WingFoil's generated region (`src/check-texts.ts` or
+   `src/markdown-lines.ts`, a test in `tests/` red first, its red run recorded);
+   `repository-practice` 1.4 → 1.5 with rule 5's new exemption; the note on dl-046 (D1).
 2. **The bugs' targets**, ruled by the approver at this task's backlog gate (plan-094 point 4,
    which names the Design; written here so that the gate rules them):
    all 17 `approved → closed`, each fixed by a `done` element: bug-001 plan-018 (`67b1b78`, no
@@ -156,8 +162,8 @@ task for D2 and D3.
      `team.members[Roberto Pompermaier].roles` as today (dl-055 A5); the template file of `bug`,
      `task`, `decision-log` and `plan` pointing to this repository's templates, kept under
      `.wingfoil/memory/templates/custom/` (they carry fields and sections this repository's
-     records use); `adr` and `tech-spec` on the packs' templates. The shared roles' descriptions
-     taken from the composition (text only);
+     records use); `adr` and `tech-spec` on the packs' templates; the seven shared roles'
+     `description`s (`team.roles[<role>].description`) as today (D3, decision task-115);
    - `pack.md` and `pack-release.md` moved to `.wingfoil/memory/templates/custom/`, their
      `memory.yaml` paths with them; the six shared workflows' custom files removed;
      `sw-life-cycle` renamed `templates-life-cycle` (file, `name:`, include), its phases unchanged;
@@ -166,8 +172,7 @@ task for D2 and D3.
    - `tests/composition-record.test.ts` (task-114 criterion 6): `runCheckComposition` on this
      repository's tree exits 0, red first (written before the record, failing), run by
      `test:shard` with no new CI step;
-   - D1's change before (a) (`src/check-texts.ts` or `src/markdown-lines.ts`, a test red first,
-     `repository-practice` 1.5's rule 5); D4's `docs/wingfoil-known-behaviours.md` with the
+   - D4's `docs/wingfoil-known-behaviours.md` with the
      hand-edit entry; D5's `release: not-applicable`; the custom `adr.md` and `tech-spec.md`
      removed; the custom `wingfoil-cli` 1.7 → 1.8 with the hand-edit entry as W-19 (ids are not
      reused) until (b) removes it;
@@ -177,7 +182,7 @@ task for D2 and D3.
    approver's identity, the commands given in full by the agent. After them, every element's
    state is in its machine: `workflow list` reports 0 `W_MEMORY_INVALID_STATE` (78 before).
 5. **(b) The directives:** the custom `doc-versioning`, `security-secrets`, `determinism`,
-   `traceability` and `wingfoil-cli` removed; `repository-practice` 1.4 → 1.5 with
+   `traceability` and `wingfoil-cli` removed; `repository-practice` 1.5 → 1.6 with
    `determinism`'s and `traceability`'s repository-specific rules (Context); `schema-notes` 1.0
    with rule 8, bound in `global`; `docs/wingfoil-known-behaviours.md` (*Checked against*
    `wingfoil@0.3.2`) with the 15 rows, the hand-edit entry and the recheck paragraph, W-16's
@@ -205,15 +210,15 @@ task for D2 and D3.
    `approval_authority: false` kept. `dna update` makes its own `wf(dna)` commit with
    `dna.yaml` alone, so `composition.yaml`'s addition joins that commit (`git commit --amend`, its
    subject and trailer kept), and the check passes on it.
-9. **At every commit:** `composition.yaml` updated with the YAML files, `npm run check:composition`
-   exits 0 (the approver's commits included). **At the end:** `npm run -s wingfoil -- workflow list`
-   exits 0 with only the warnings `engine-practice` lists, their count recorded; `npm test`, `lint`
-   and the CI's checks pass; `check:texts -- --base dl/dl-055-dl-057-actions` exits 0;
-   `package-lock.json` unchanged; no file outside `.wingfoil/`, `AGENTS.md`, `composition.yaml`,
-   `docs/` (the known behaviours, the inbox README, the element states, task-114's `release`, this
-   task, plan-094, and a row of `docs/owed-items.md` for an item found on the way,
-   `repository-practice` rule 4; the plan's own rows are point 7's), `src/` (the script, D1's
-   change, rule 8's citations), `tests/` and `package.json`'s `scripts` changed.
+9. **At every commit from (a) on:** `composition.yaml` updated with the YAML files, `npm run
+   check:composition` exits 0 (the approver's commits included). **At the end:** `npm run -s
+   wingfoil -- workflow list` exits 0 with only the warnings `engine-practice` lists, their count
+   recorded; `npm test`, `lint` and the CI's checks pass; `check:texts -- --base
+   dl/dl-055-dl-057-actions` exits 0; `package-lock.json` unchanged; no file outside `.wingfoil/`,
+   `AGENTS.md`, `composition.yaml`, `docs/` (the known behaviours, the inbox README, the element
+   states, task-114's `release`, this task, plan-094, and a row of `docs/owed-items.md` for an item
+   found on the way, `repository-practice` rule 4; the plan's own rows are point 7's), `src/` (the
+   script, D1's change, rule 8's citations), `tests/` and `package.json`'s `scripts` changed.
 10. **dl-039's checks** on the frozen commit, as task-114's; **delivery** into the plan's branch
     on the approver's OK (plan-094 point 1); **the check on `main`**: `main`'s CI after plan-094's
     merge, then `approved → done` with plan-094's close.
@@ -242,3 +247,10 @@ task for D2 and D3.
   stated) and six nits (the comments to change; the counts; the targets' place; `depends_on`; the
   custom `adr.md` and `tech-spec.md` removed; the lines, none over 100), all applied in the
   amending commit. D1 … D5 go to the approver at the backlog gate. A re-review follows.
+- 2026-12-02: re-review (`2d56c370`): approve after amendments; the 17 findings resolved as
+  recorded; D1 … D5 sound; one major (D3 contradicting criterion 3's overrides, now the seven
+  descriptions as overrides), three minor (`repository-practice` bumped twice to 1.5, now (b) 1.5 →
+  1.6; D1's commit with no place in the order, now (a1) under criterion 1, and "at every commit"
+  now "from (a) on"; no note on dl-046 for D1, now planned) and two nits (D1's rejected
+  alternative named; the known-behaviours file's *Checked against* line from (a)), all applied as
+  worded; no further re-review (wording only, no decision changed, dl-056 E8).
