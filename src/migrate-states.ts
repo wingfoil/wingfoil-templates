@@ -3,7 +3,7 @@
 // F-036). The paths are the ones `.wingfoil/memory.yaml` declares. Only the frontmatter's
 // `status:` value changes, replaced in the file's own text, every other byte kept. Every refusal
 // is listed before anything is written. Exit 0; 1 on a refusal or a dirty tree under `--apply`;
-// 2 on an I/O or git error; 3 on bad usage.
+// 2 on an I/O or git error, a file changed since the scan included; 3 on bad usage.
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -71,6 +71,8 @@ interface Change {
   /** The value's offset and length in the file's text. */
   at: number;
   length: number;
+  /** The file's text as scanned: the write refuses a file that differs from it. */
+  text: string;
 }
 
 interface Scan {
@@ -196,7 +198,7 @@ function scanFile(type: MigratedType, path: string, text: string, refusals: stri
     return undefined;
   }
   const offset = (/^status:[ \t]*/.exec(status.line.text)?.[0].length ?? 0) + quote.length;
-  return { path, from, to, at: status.line.at + offset, length: from.length };
+  return { path, from, to, at: status.line.at + offset, length: from.length, text };
 }
 
 function scanType(tree: string, type: MigratedType, dir: string, refusals: string[]): Scan {
@@ -233,10 +235,10 @@ function scanType(tree: string, type: MigratedType, dir: string, refusals: strin
 function write(tree: string, change: Change): void {
   const full = join(tree, change.path);
   try {
-    const text = readFileSync(full, 'utf8');
-    if (text.slice(change.at, change.at + change.length) !== change.from) {
+    if (!readFileSync(full).equals(Buffer.from(change.text, 'utf8'))) {
       throw new IoError(`migrate:states: ${change.path}: changed since the scan`);
     }
+    const { text } = change;
     writeFileSync(full, text.slice(0, change.at) + change.to
       + text.slice(change.at + change.length));
   } catch (error) {

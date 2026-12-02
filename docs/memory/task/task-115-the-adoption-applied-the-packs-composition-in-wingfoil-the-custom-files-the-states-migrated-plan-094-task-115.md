@@ -271,8 +271,9 @@ task for D2 and D3.
    working tree is not clean`, exit 1; then each change written as the dry run lists it: the
    status line's value replaced in place (its quotes and comment kept), every other byte of the
    file kept, line endings included; the same lines as the dry run, ending `migrate:states:
-   <n> written`. An I/O error exit 2, naming the path; files written before it stay (the
-   approver's `git checkout -- <dir>` restores them, recorded in the CLI's header comment).
+   <n> written`. An I/O error exit 2, naming the path (a file changed since the scan is one);
+   files written before it stay (the approver's `git checkout -- <dir>` restores them, recorded
+   in the CLI's header comment).
 
 **Tests** (`tests/migrate-states.test.ts`): `withRepo` (`tests/support/git-repo.ts`) builds a git
 repository with a `.wingfoil/memory.yaml` (three types, paths as this repository's) and elements
@@ -394,3 +395,8 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   usage line, kept as one line as `check:texts` prints it and the Design says; a second `id:`
   line, now refused; a repeated `--apply` untested, now a usage case), applied but the second
   nit. 28 tests passing, `lint` 0, the dry run unchanged. A re-review follows (refusals added).
+- 2026-12-02: re-review of (a0)'s fixes (`70df08be`): approve; the findings resolved as recorded,
+  the kept usage line reasonable, the dry run and an `--apply` on a detached copy unchanged (78
+  files, one line each); two nits (the write re-reading the file without the UTF-8 check, now
+  the whole file compared with the text scanned; "changed since the scan" absent from the Design
+  and the header comment, now in both), applied; no further re-review (nits).
