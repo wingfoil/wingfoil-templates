@@ -196,6 +196,7 @@ additions:
       - documentation
       - security
       - repository-practice
+      - schema-notes
     decision: dl-055
   - yaml: memory.yaml
     key: types.pack

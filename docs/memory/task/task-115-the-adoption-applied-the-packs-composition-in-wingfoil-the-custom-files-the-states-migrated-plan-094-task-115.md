@@ -437,3 +437,15 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   changed). After them: `workflow list` exit 0 with 11 warnings, 0 `W_MEMORY_INVALID_STATE` (78
   before); `check:composition` exit 0; the dry run `0 to change` for the three types (57, 4, 17
   left).
+- 2026-12-02: (b) built. Red: `node --test dist/tests/feedback-note.test.js` with the note's and
+  the lint's citation of `schema-notes` rule 1 asserted, 7 tests, 1 failing; green after the
+  citations changed (`src/check-packs.ts`, `src/feedback-note.ts`, `src/schema-digest.ts`, the
+  test's title, `templates-life-cycle` 8 → 9). The five custom directives removed;
+  `repository-practice` 1.5 → 1.6 (rules 7 and 8); `schema-notes` 1.0 bound in `global`, its
+  member added to `composition.yaml`'s `global` addition, `roles.yaml` version 4 → 5;
+  `docs/wingfoil-known-behaviours.md` holds the 16 rows (W-02 … W-19, ids kept) and the recheck
+  paragraph, W-07, W-16 (its handling now `engine-practice`'s list) and W-18 restated for the
+  adopted configuration; `tests/wingfoil-feedback.test.ts` and the inbox README read the new
+  file, the README's Rules naming the pack's `wingfoil-cli` and `schema-notes` (dl-057 N6, N2 not
+  applied; `inbox-sync` joins them in (c)). Before the commit: `npm test` 1631 passing, `lint`,
+  `check:packs` and `check:composition` 0.

@@ -14,7 +14,10 @@ repository pulls the answer at its own sync.
 - This repository writes `open`; `answered_by` and every other status are set only by the sync, from
   what WingFoil published.
 - How notes are written, when the sync runs and what WingFoil cites are the rules of the
-  `wingfoil-cli` directive (`.wingfoil/directives/custom/wingfoil-cli.md`).
+  `wingfoil-cli` directive of `governance/wingfoil-dogfood`
+  (`.wingfoil/directives/built-in/wingfoil-cli.md`); the behaviours of the pinned WingFoil are in
+  `docs/wingfoil-known-behaviours.md`, and a change of `schema/` produces a note (`schema-notes`,
+  `.wingfoil/directives/custom/schema-notes.md`).
 - If WingFoil's `COLLABORATION.md` refines the format, the next sync follows it.
 
 **Source key:** `svc-018` — the `svc-NNN` id WingFoil assigns when it registers this repository

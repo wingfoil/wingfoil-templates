@@ -133,14 +133,14 @@ function workflowGroup(context: LintContext): Problem[] {
     workflowProblems(context.catalog, pack, context.packs, context.files));
 }
 
-/** wingfoil-cli rule 8 (task-015): schema/ is as the newest schema feedback note records it. */
+/** schema-notes rule 1 (task-015): schema/ is as the newest schema feedback note records it. */
 function schemaNoteGroup(context: LintContext): Problem[] {
   const current = schemaListing(context.tree);
   if (current === undefined || !hasInbox(context.tree)) return [];
   const recorded = newestSchemaRecord(readNotes(context.tree));
   if (recorded?.digest === current.digest) return [];
   return [{ file: 'schema', rule: 'schema-note', message: `schema/ is ${current.digest}, and no `
-    + 'feedback note records it: run npm run feedback:note -- --schema (wingfoil-cli rule 8)' }];
+    + 'feedback note records it: run npm run feedback:note -- --schema (schema-notes rule 1)' }];
 }
 
 /** Every regular file under a folder, relative to the tree, links and other entries not entered. */

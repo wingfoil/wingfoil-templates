@@ -47,7 +47,7 @@ const last = (tree: string): { file: string; body: string; title: string } => {
   return { file: note.file, body: note.body, title: String(note.fields['title']) };
 };
 
-describe('npm run feedback:note -- --schema (wingfoil-cli rule 8)', () => {
+describe('npm run feedback:note -- --schema (schema-notes rule 1)', () => {
   it('writes nothing while schema/ is as the newest schema note records it', () => {
     withTree((tree) => {
       const result = runFeedbackNote(['--schema', '--from', 'task-015', '--tree', tree]);
@@ -62,12 +62,14 @@ describe('npm run feedback:note -- --schema (wingfoil-cli rule 8)', () => {
       appendFileSync(join(tree, 'schema', 'pack.schema.json'), '\n');
       const lint = runCheckPacks(tree);
       assert.deepEqual(lint.problems.map((problem) => problem.rule), ['schema-note']);
+      assert.match(lint.problems[0]?.message ?? '', /\(schema-notes rule 1\)$/);
       const result = runFeedbackNote(['--schema', '--from', 'task-015-feedback', '--tree', tree]);
       assert.equal(result.code, 0, result.lines.join('\n'));
       const note = last(tree);
       assert.match(note.file, new RegExp(`^${NEXT}-schema-[0-9a-f]{12}\\.md$`));
       assert.match(note.title, /^The pack schemas changed \(sha256:[0-9a-f]{12}\)$/);
       assert.match(note.body, /^\nNew note \(task-015\)\./);
+      assert.match(note.body, /at its release planning \(`schema-notes` rule 1\)/);
       // Since the newest schema note of the inbox: F-017, the baseline, then F-031 (task-031),
       // then F-047 (task-082).
       assert.match(note.body, /Changed since F-047:\n\n- changed: `schema\/pack\.schema\.json`/);
