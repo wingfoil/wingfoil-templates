@@ -3,7 +3,7 @@
 # checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
 # its record.
 format: 1
-version: 5
+version: 6
 assignments:
   facilitator:
     - traceability
@@ -52,3 +52,5 @@ global:
   - security
   - repository-practice
   - schema-notes
+  - engine-practice
+  - inbox-sync

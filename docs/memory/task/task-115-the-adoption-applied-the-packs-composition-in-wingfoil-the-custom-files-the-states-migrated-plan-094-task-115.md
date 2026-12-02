@@ -449,3 +449,11 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   file, the README's Rules naming the pack's `wingfoil-cli` and `schema-notes` (dl-057 N6, N2 not
   applied; `inbox-sync` joins them in (c)). Before the commit: `npm test` 1631 passing, `lint`,
   `check:packs` and `check:composition` 0.
+- 2026-12-02: (c) written. `engine-practice` 1.0 (dl-056 E1 … E5, E7, E8, E10, E11 as rules 1 … 9;
+  dl-055 Q3's inventory name and periodic timing as rule 10; the composed and unused workflows as
+  rule 11) with the known-noise list measured on this branch after (b): `workflow list` 11
+  warnings, `workflow status` plan-010, plan-079 and plan-094 as open runs and dl-007 and dl-049
+  as ungated; `inbox-sync` 1.0 (dl-057 N1, N3, and N2 held). Both bound in `global`, members of
+  `composition.yaml`'s `global` addition, `roles.yaml` version 5 → 6; the inbox README names
+  `inbox-sync`; W-09 and W-18 now point to `engine-practice`. The register's rows these rules
+  cite (E7's measures, the `intake.yml` detection) are plan-094 point 7's.

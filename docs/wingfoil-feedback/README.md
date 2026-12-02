@@ -17,7 +17,8 @@ repository pulls the answer at its own sync.
   `wingfoil-cli` directive of `governance/wingfoil-dogfood`
   (`.wingfoil/directives/built-in/wingfoil-cli.md`); the behaviours of the pinned WingFoil are in
   `docs/wingfoil-known-behaviours.md`, and a change of `schema/` produces a note (`schema-notes`,
-  `.wingfoil/directives/custom/schema-notes.md`).
+  `.wingfoil/directives/custom/schema-notes.md`). The custom `inbox-sync` adds sync points and
+  says what the sync reads (`.wingfoil/directives/custom/inbox-sync.md`, dl-057 N1, N3).
 - If WingFoil's `COLLABORATION.md` refines the format, the next sync follows it.
 
 **Source key:** `svc-018` — the `svc-NNN` id WingFoil assigns when it registers this repository
