@@ -124,3 +124,8 @@ commit.
 - 2026-12-02: green: the change of the Design; `feedback-note` and `wingfoil-feedback` tests 16
   passing; `npm test` 1634 passing (1631 before, three new cases); `lint` and `check:composition`
   0. The Design goes to the build review with the build (a small change, one review).
+- 2026-12-02: independent review of the build and the Design (dl-017, `8e369212`): approve; the
+  red step reproduced at `b05bac14` (10 tests, 4 failing), five mutations of `FROM` each caught by
+  a case, the 52 notes passing, criterion 5's files respected; no blocker, major or minor; two
+  nits (`assert.throws` without a matcher, now `assert.AssertionError`; `FROM`'s doc comment
+  layout, now the file's), applied; no re-review (nits).

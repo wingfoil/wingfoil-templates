@@ -98,7 +98,7 @@ describe('the opening names a plan or a decision-log (dl-057 N4)', () => {
     const note = (from: string) => ({ file: 'F-001-x.md', fields: {},
       body: `\nNew note (${from}).\n\n## Observed\n\nx\n` });
     assertOpenings([note('plan-001'), note('dl-001'), note('task-001'), note('prel-001')]);
-    assert.throws(() => { assertOpenings([note('bug-001')]); });
+    assert.throws(() => { assertOpenings([note('bug-001')]); }, assert.AssertionError);
   });
 });
 

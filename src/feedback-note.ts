@@ -15,8 +15,10 @@ class FeedbackNoteError extends Error {
   }
 }
 
-/** An element id, `task-<nnn>`, `prel-<nnn>`, `plan-<nnn>` or `dl-<nnn>`, alone or with its slug
- * (dl-057 N4). */
+/**
+ * An element id, `task-<nnn>`, `prel-<nnn>`, `plan-<nnn>` or `dl-<nnn>`, alone or with its slug
+ * (dl-057 N4).
+ */
 const FROM = /^((?:task|prel|plan|dl)-\d{3})(?:-[a-z0-9.-]+)?$/;
 
 /** The element a note comes from, as the note's first line names it (dl-057 N4). */
