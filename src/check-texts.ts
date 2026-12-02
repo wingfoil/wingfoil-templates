@@ -168,10 +168,13 @@ export function addedLines(patch: string): AddedLines[] {
   return files.filter((file) => file.lines.length > 0);
 }
 
-/** A Markdown file the rule reads (dl-046 P1): out of it the fixtures and the catalog. */
 /** The `built-in/` folders of `.wingfoil/`, which the packs' composition writes (task-115 D1). */
 const BUILT_IN = /^\.wingfoil\/(?:[^/]+\/)*built-in\//;
 
+/**
+ * A Markdown file the rule reads (dl-046 P1): out of it the fixtures, the catalog and the
+ * `built-in/` folders of `.wingfoil/`.
+ */
 export function inScope(path: string): boolean {
   return path.endsWith('.md') && !path.startsWith('tests/fixtures/') && path !== 'CATALOG.md'
     && !BUILT_IN.test(path);

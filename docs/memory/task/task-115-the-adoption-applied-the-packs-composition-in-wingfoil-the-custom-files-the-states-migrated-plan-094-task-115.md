@@ -415,3 +415,19 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   warnings: 11 of the workflows (5 `W_WORKFLOW_UNBOUND_TOKEN`, 5 `W_PHASE_EXIT_STATE_UNDETERMINED`,
   1 `W_PHASE_PRODUCES_OWNER_IMPLICIT`) and 78 `W_MEMORY_INVALID_STATE`, as expected; `check:texts
   -- --base dl/dl-055-dl-057-actions` exit 0.
+- 2026-12-02: independent review of (a1) and (a) (dl-017, `7a20fbb5`, `ee406c21`): approve after
+  amendments. The reviewer checked criterion 3 item by item, the `built-in/` folders and the
+  region byte for byte against the composition, and on a scratch copy: `migrate:states --apply`
+  then a commit gave 0 `W_MEMORY_INVALID_STATE` and `check:composition` 0; `memory submit` of
+  task-114 and task-115 passed with `release`. No blocker; one major (the rule comments of
+  `memory.yaml` dropped, among them plan-081's ruling on a plan's `phase`, written nowhere else;
+  now restored above their keys), two minor (the DNA's comment on the agents' authority, now
+  restored with the methodology's; `inScope`'s doc comment displaced, now its own and current)
+  and four nits (the YAML headers over 100 characters and the DNA's two long values, now wrapped
+  and folded, the parsed values unchanged; the interim state and the dl-046 note, recorded below;
+  the WingFoil region exempt in any Markdown file, as this repository's markers, no change), all
+  applied; no re-review (comments and wrapping, no value changed).
+- 2026-12-02: two facts of the state between (a) and (b), recorded as the review asked: the
+  custom and the composed `determinism`, `traceability`, `doc-versioning`, `security-secrets` and
+  `wingfoil-cli` share their ids and both apply until (b) removes the custom files; the note on
+  dl-046 lies outside criterion 9's list of `docs/` paths, required by D1 as ruled.

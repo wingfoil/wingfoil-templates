@@ -1,8 +1,12 @@
-# Memory element types — the composition of this repository's packs (composition.yaml, dl-055), plus the
-# additions and overrides composition.yaml records; `npm run check:composition` checks it.
-# Edited by hand (F-007: no WingFoil verb merges a composition): change it with its record.
+# Memory element types: the composition of this repository's packs (composition.yaml, dl-055),
+# plus the additions and overrides composition.yaml records; `npm run check:composition`
+# checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
+# its record.
 format: 1
 version: 7
+# Default state machine: `sequence` is the forward chain (`submit` walks it); a `gates` state's
+# forward edge needs `approve`, and its `reject` target is where a rejection lands. `deprecated` is
+# implicit: `memory deprecate` reaches it from any state.
 defaults:
   states:
     sequence:
@@ -30,6 +34,10 @@ types:
       gates:
         in-discussion:
           reject: draft
+  # Work item: kanban-delivery for a pack's tasks, tooling-delivery for tooling tasks (bug-001).
+  # pending is the approver's acceptance into the backlog, in-review the approver's acceptance of
+  # the work. backlog → in-progress and approved → done are plain `submit`s. `pack` is not
+  # required: tooling tasks belong to no pack.
   task:
     path: docs/memory/task/{id}.md
     id_pattern: task-{n}-{slug}
@@ -61,6 +69,9 @@ types:
       limits:
         in-progress: 2
         in-review: 2
+  # Phase plan (WingFoil dl-019): the executable plan for one workflow phase, written when the phase
+  # starts. Its `phase` is the phase the plan was written for, never advanced: a later phase gets
+  # its own plan (plan-081, 2026-11-23).
   plan:
     path: docs/plans/{id}.md
     id_pattern: plan-{n}-{slug}
@@ -117,6 +128,8 @@ types:
           reject: draft
       waiting:
         - approved
+  # A defect in a pack or in this repository's tooling. A defect in WingFoil itself is not a bug
+  # here: it goes to docs/wingfoil-feedback/ (wingfoil-cli directive).
   bug:
     path: docs/memory/bug/{id}.md
     id_pattern: bug-{n}-{slug}
@@ -208,6 +221,14 @@ types:
       gates:
         pending:
           reject: draft
+  # One element per pack: its charter (axis, slot, scope, what it ships, what it requires and
+  # conflicts with). The id carries the axis and the pack name, which also fill the `axis` and
+  # `name` fields (`memory add --set` fills only id tokens): `memory add --type pack --title Scrum
+  # --set axis=methodology --set name=scrum`. Pack names are unique across the catalog, so the
+  # slot of a phase pack is not in the id; the foundation packs are `pack-foundation-base` and
+  # `pack-foundation-software`, `foundation` being their axis value (dl-004, dl-022). proposed is
+  # the approver's acceptance of the charter; active means at least one version is published
+  # (the first `pack-release` tagged and listed in catalog.yaml).
   pack:
     path: docs/memory/pack/{id}.md
     id_pattern: pack-{axis}-{name}
@@ -231,6 +252,10 @@ types:
       gates:
         proposed:
           reject: draft
+  # One element per published version of one pack (pack-release-cycle). validating: the
+  # compatibility matrix runs; releasing: awaiting the approver's authorization (gate, reject
+  # back to validating); released: the approver has authorized the publication;
+  # pack-release-cycle's publish then tags the version and updates catalog.yaml.
   pack-release:
     path: docs/memory/pack-release/{id}.md
     id_pattern: prel-{n}-{slug}

@@ -1,15 +1,24 @@
-# Project DNA — the composition of this repository's packs (composition.yaml, dl-055), plus the
-# additions and overrides composition.yaml records; `npm run check:composition` checks it.
-# Edited by hand (F-007: no WingFoil verb merges a composition): change it with its record.
+# Project DNA: the composition of this repository's packs (composition.yaml, dl-055),
+# plus the additions and overrides composition.yaml records; `npm run check:composition`
+# checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
+# its record.
 format: 1
 version: 12
 project:
   name: wingfoil-templates
-  description: "The official, live source of WingFoil template packs: methodologies, team-mode overlays, phase methods, project blueprints and lifecycle stages, with the transitions between stages. WingFoil's pack-install installs them from this repository as a source pinned by a lock, read offline from the vendored copy after a first fetch."
+  description: >-
+    The official, live source of WingFoil template packs: methodologies, team-mode overlays, phase
+    methods, project blueprints and lifecycle stages, with the transitions between stages.
+    WingFoil's pack-install installs them from this repository as a source pinned by a lock, read
+    offline from the vendored copy after a first fetch.
   license: MIT
   repository: https://github.com/wingfoil/wingfoil-templates
+  # Continuous flow: every pack is semver'd and released on its own, no timeboxed iterations.
   methodology: Kanban
-  north_star: Every pack combination composes deterministically (same packs, versions and parameters give byte-identical files) into a .wingfoil/ configuration that every released WingFoil compatible with the packs' formats and capabilities validates with zero errors.
+  north_star: >-
+    Every pack combination composes deterministically (same packs, versions and parameters give
+    byte-identical files) into a .wingfoil/ configuration that every released WingFoil compatible
+    with the packs' formats and capabilities validates with zero errors.
 modules:
   - name: catalog
     description: "catalog.yaml: the index WingFoil reads — every pack, its axis, path, published versions and their digests."
@@ -137,6 +146,7 @@ team:
         - approver
         - product-owner
         - tech-lead
+  # AI agents execute as non-approving roles and never hold approval authority.
   agents:
     - name: claude
       executes_as:

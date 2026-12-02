@@ -1,6 +1,7 @@
-# Workflow includes — the composition of this repository's packs (composition.yaml, dl-055), plus the
-# additions and overrides composition.yaml records; `npm run check:composition` checks it.
-# Edited by hand (F-007: no WingFoil verb merges a composition): change it with its record.
+# Workflow includes: the composition of this repository's packs (composition.yaml, dl-055),
+# plus the additions and overrides composition.yaml records; `npm run check:composition`
+# checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
+# its record.
 format: 1
 version: 5
 include:
