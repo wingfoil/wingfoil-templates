@@ -467,3 +467,10 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   is cited in `tooling-delivery` only, as dl-056 E12 and criterion 7 say; `kanban-delivery`, its
   pair under W-13, does not cite it: a difference between the two loops for the approver's
   reading at this task's review. `npm test` 1631 passing before the commit.
+- 2026-12-02: (e) applied: `npm run -s wingfoil -- dna update team.agents.claude --entry-email
+  noreply@anthropic.com` made its own `wf(dna)` commit with `dna.yaml` alone (the email added,
+  `approval_authority: false` kept, the DNA's `version` 12 → 12.1, which the check drops);
+  `check:composition` then exit 1 (`team.agents[claude].email: not composed and not a recorded
+  addition`); the addition recorded (decision dl-056) and amended into that commit, its subject
+  and `WingFoil-Version` trailer kept (`f6c76525`); `check:composition` exit 0 on it, `workflow
+  list` 11 warnings, `lint` 0.
