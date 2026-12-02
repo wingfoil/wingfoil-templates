@@ -499,3 +499,10 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
 - 2026-12-02: the approver's ruling on SA-1 in `kanban-delivery` (beyond criterion 7's list):
   "add it" (dl-019). `kanban-delivery` 7 → 8, its `review` citing SA-1 with `tooling-delivery`'s
   sentence, so the two loops differ again only in roles and descriptions (W-13).
+- 2026-12-02: dl-039's checks on the frozen commit `403c83dd`, from a clean working tree on Node.js
+  22.21.0 (npm 11.6.2) after `npm ci` and `npm run build`: `npm run validate:publication` (32
+  runs, 0 failed), the golden tree in publication mode (26 runs, 0 failed), `workflow list` exit
+  0 (11 warnings, the known noise), `check:composition` exit 0, `npm test` exit 0 (1631 tests at
+  `878ad203`, no change under `src/` or `tests/` since), the tree clean afterwards; the branch CI
+  run 46920056525 green on `403c83dd` (four jobs, the longest 13m38s). This note is
+  documentation-only and needs no new run (dl-039 R1).
