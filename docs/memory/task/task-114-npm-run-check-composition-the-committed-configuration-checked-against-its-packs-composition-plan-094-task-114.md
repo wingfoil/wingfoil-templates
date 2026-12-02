@@ -295,3 +295,12 @@ Built green in that order; the README line and the CLI last.
   `{ code: 99, lines: [] }`: `npm run build && node --test --test-reporter=tap
   dist/tests/check-composition.test.js` gives `# tests 48`, `# pass 0`, `# fail 48`, every failure
   on the stub's exit code 99 (the baseline repository composes and builds).
+- 2026-12-02: built (`0c952c2e`): the same command gives `# tests 48`, `# pass 48`, `# fail 0`;
+  with `tests/tag-rules.test.ts` and `tests/check-packs.test.ts`, 197 of 197 (`versionProblems`
+  and `releasesOf` exported in place, their bodies unchanged). On this repository's tree,
+  `npm run check:composition` exits 1 with `composition.yaml: missing (the record of dl-055 A2)`
+  (criterion 6). Tried, not committed: a detached scratch worktree of `0c952c2e` with the five
+  packs' composition (dl-055's parameters) copied into `.wingfoil/` and `AGENTS.md`, and a record
+  adding `init`'s six built-ins: exit 0, `check:composition: 5 packs, the configuration matches`,
+  the real tags checked against the catalog (the `wingfoil` range from `compat.yaml` included).
+  `package-lock.json` unchanged.
