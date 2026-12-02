@@ -98,7 +98,25 @@ in a scratch project outside the repository: `git init`, `wingfoil init --templa
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Reproductions**, each in its own scratch directory outside the repository, run with the
+worktree's pinned `node_modules/.bin/wingfoil` (0.3.2, `6de2e13c`): `git init`, `wingfoil init
+--template Kanban --no-interactive`, the hand-written files, `git add -A && git commit`, then the
+commands. Their transcripts are copied into the notes as they print, shortened only at `…`.
+- F-053 (a): `task` given `sequence: [draft, pending, backlog, in-progress, in-review, approved]`
+  with gates `pending` and `in-review`; a sub `loop` bound to `task`: `plan` (`memory.add(type:
+  task)`, `memory.submit`, `memory.approve`), `build` (`memory.submit`), `review`
+  (`memory.submit`, `memory.approve`); included in `workflows.yaml`.
+- F-053 (b): a sub `capture` bound to `task`: `record` (`memory.add(type: decision-log)`,
+  `memory.submit`), `rule` (`memory.approve`).
+- F-054: a main `make` bound to `task` whose first phase adds the task; `workflow start make`,
+  then `workflow start make --element task:task-001-x`.
+- F-018: `memory search --help`; `kanban-delivery`-like phase with `iterate_over: task` and
+  `where: { colour: red }`, `workflow list`.
+
+**Writing:** the two notes by hand in the format of F-052 (frontmatter, the opening, `## Observed`,
+`## Expected`); the two ledger rows; F-018's paragraph and F-042's line appended; the README
+bullet, W-16's and W-17's cells, and the register's row moved to Closed, all in one commit with
+the notes. Then the inbox test, `npm test`, `lint`, `check:texts`; the review.
 
 ## Execution Notes
 
