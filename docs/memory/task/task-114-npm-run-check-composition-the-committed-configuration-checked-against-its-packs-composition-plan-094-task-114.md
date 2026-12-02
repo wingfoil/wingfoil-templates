@@ -219,11 +219,12 @@ has `members` (a non-empty list of scalars or mappings).
 5. `loadCatalog(tmp/catalog.yaml)`, `composeDocuments(tmp, catalog, ids, parameters,
    { givenAsText: true })`, `planOutput(composed, catalog)`; `CompositionError`, `ResolveError`,
    `CatalogError` and a syntax `YamlError` give exit 1 with their message.
-6. The record's rules that need the composition (a composed file or key listed as an addition, a
-   key addition whose parent is not composed, an override of a key not composed, list members on a
-   key not composed as a plain list or already composed), every problem listed, exit 1. Step 2
-   also refuses an override or an addition under another override (their effect would depend on
-   their order) and a `.gitkeep` file addition (never compared).
+6. The record's rules that need the composition (a composed file or key listed as an addition, a key
+   addition whose container is not composed as such (its parent a mapping, or for an item addition
+   `a.b[x]` the list `a.b` a keyed list), an override of a key not composed, list members on a key
+   not composed as a plain list or already composed), every problem listed, exit 1. Step 2 also
+   refuses an override or an addition under another override (their effect would depend on their
+   order) and a `.gitkeep` file addition (never compared).
 7. The comparisons (criterion 4), every difference one line: the files in a fixed order
    (`built-in/` by path, then `dna.yaml`, `roles.yaml`, `memory.yaml`, `workflows.yaml`, then
    `AGENTS.md`), each file's lines sorted:
@@ -324,3 +325,17 @@ Built green in that order; the README line and the CLI last.
   already, characterization); then green, 56 of 56, after the fix, two tests adjusted: the
   duplicate key's line is the parser's (`DUPLICATE_KEY`), and the recorded addition absent moved
   to a composed parent, the old one now refused by the parent rule. A re-review follows.
+- 2026-12-02: re-review of the build (`9c40d780`): approve after amendments; the nine findings
+  resolved as recorded; no blocker, no major. One minor (the parent rule missing an item addition's
+  list, `team.helpers[h]` checking `team`) and four nits (an addition under a composed scalar
+  accepted; `overlaps()` naming entries by the parsed arrays' index; the catalog's syntax error
+  ending with the tags' summary; the three new refusals beyond criterion 2's list), the first four
+  applied: the container rule (a mapping, or an item's keyed list), the record's own index, the
+  catalog's error as a plain refusal; red first, three tests (one new, two extended) failing
+  against `9c40d780`, `# tests 57`, `# pass 54`, `# fail 3`, then 57 of 57. On the fifth: the
+  parent rule, the overlaps and the `.gitkeep` refusal are stricter than criterion 2's list, not
+  contrary to it: they refuse only records that could never pass or whose meaning would depend on
+  the order of their entries, within "the format is the Design's, within these rules"; no ruling
+  is asked. Mutations: 8 of 9 killed; the walk's own key sort survives as an equivalent mutation
+  (each file's lines are sorted after the walk). No further re-review: the fixes complete
+  findings as the reviewer worded them and change no decision (dl-056 E8).

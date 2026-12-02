@@ -130,9 +130,13 @@ function slot(doc: Doc, segments: Segment[]): { set(value: unknown): void; remov
 
 interface PackEntry { id: string; version: string }
 interface FileAddition { file: string; sha256: string; decision: string }
-interface KeyAddition { yaml: string; key: Segment[]; members?: unknown[]; decision: string }
+interface KeyAddition { yaml: string; key: Segment[]; members?: unknown[]; decision: string;
+  /** Its position in the record's additions. */
+  index: number }
 interface Override { yaml: string; key: Segment[]; value?: unknown; remove: boolean;
-  decision: string }
+  decision: string;
+  /** Its position in the record's overrides. */
+  index: number }
 
 interface CompositionRecord {
   packs: PackEntry[];
@@ -233,8 +237,8 @@ function isUnder(inner: Segment[], outer: Segment[]): boolean {
 /** An override or an addition under an override: their effect would depend on their order. */
 function overlaps(label: string, keys: KeyAddition[], overrides: Override[]): string[] {
   const problems: string[] = [];
-  const entries = [...overrides.map((entry, index) => ({ entry, where: `overrides[${index}]` })),
-    ...keys.map((entry, index) => ({ entry, where: `additions[${index}]` }))];
+  const entries = [...overrides.map((entry) => ({ entry, where: `overrides[${entry.index}]` })),
+    ...keys.map((entry) => ({ entry, where: `additions[${entry.index}]` }))];
   for (const { entry, where } of entries) {
     const outer = overrides.find((override) => override.yaml === entry.yaml
       && isUnder(entry.key, override.key));
@@ -299,7 +303,7 @@ function loadRecord(path: string, label: string): CompositionRecord {
       problems.push(`${where}: ${located.yaml} ${text} is given twice`);
       return;
     }
-    keys.push({ ...located, decision, ...(members === undefined ? {} : { members }) });
+    keys.push({ ...located, decision, index, ...(members === undefined ? {} : { members }) });
   });
   const overrides: Override[] = [];
   listOf(data, 'overrides', label, problems).forEach((entry, index) => {
@@ -325,7 +329,7 @@ function loadRecord(path: string, label: string): CompositionRecord {
       problems.push(`${where}: ${located.yaml} ${text} is both added and overridden`);
       return;
     }
-    overrides.push({ ...located, remove, decision,
+    overrides.push({ ...located, remove, decision, index,
       ...(hasValue ? { value: entry['value'] } : {}) });
   });
   problems.push(...overlaps(label, keys, overrides));
@@ -355,7 +359,7 @@ function packProblems(tree: string, temporary: string, record: CompositionRecord
   try {
     catalog = parseYaml(catalogText, 'catalog.yaml');
   } catch (error) {
-    if (error instanceof YamlError && error.reason !== 'io') return [error.message];
+    if (error instanceof YamlError && error.reason !== 'io') throw new Refusal([error.message]);
     throw error;
   }
   const listed = isDoc(catalog.data) && Array.isArray(catalog.data['packs'])
@@ -423,6 +427,15 @@ function composedYaml(composed: Map<string, string>, file: string): Doc {
   return doc;
 }
 
+/**
+ * The key of what holds an addition: its parent mapping, or for an item addition (`a.b[x]`) the
+ * list itself (`a.b`).
+ */
+function containerOf(key: Segment[]): Segment[] {
+  const last = key.at(-1) as Segment;
+  return last.select === undefined ? key.slice(0, -1) : [...key.slice(0, -1), { name: last.name }];
+}
+
 /** The record's rules that need the composition (criterion 2). */
 function recordAgainstComposition(record: CompositionRecord, composed: Map<string, string>,
   label: string): void {
@@ -436,12 +449,17 @@ function recordAgainstComposition(record: CompositionRecord, composed: Map<strin
     const at = valueAt(composedYaml(composed, addition.yaml), addition.key);
     const text = `${addition.yaml} ${keyText(addition.key)}`;
     if (addition.members === undefined) {
-      const parent = addition.key.slice(0, -1);
-      if (at !== undefined) problems.push(`${label}: ${text} is composed, not an addition`);
-      else if (parent.length > 0
-        && valueAt(composedYaml(composed, addition.yaml), parent) === undefined) {
-        problems.push(`${label}: ${text}: its parent ${keyText(parent)} is not composed; record `
-          + `${keyText(parent)} as the addition`);
+      if (at !== undefined) {
+        problems.push(`${label}: ${text} is composed, not an addition`);
+        continue;
+      }
+      const container = containerOf(addition.key);
+      const value = container.length === 0 ? composedYaml(composed, addition.yaml)
+        : valueAt(composedYaml(composed, addition.yaml), container);
+      const keyed = (addition.key.at(-1) as Segment).select !== undefined;
+      if (keyed ? !isKeyedList(value) : !isDoc(value)) {
+        problems.push(`${label}: ${text}: ${keyText(container)} is not composed as a `
+          + `${keyed ? 'keyed list' : 'mapping'}; record the nearest key the composition lacks`);
       }
       continue;
     }

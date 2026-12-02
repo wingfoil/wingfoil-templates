@@ -305,8 +305,8 @@ describe('check:composition (task-114)', () => {
           additions(current).push({ yaml: 'dna.yaml', key: 'team.agents[b]', decision: 'dl-001' });
         });
         const result = check(repo);
-        fails(result, /defaults\.states\.sequence.*defaults\.states/,
-          /team\.agents\[b\].*team\.agents/);
+        fails(result, /overrides\[1\]: memory\.yaml defaults\.states\.sequence.*defaults\.states/,
+          /additions\[1\]: dna\.yaml team\.agents\[b\].*team\.agents/);
       });
     });
 
@@ -401,7 +401,9 @@ describe('check:composition (task-114)', () => {
       withBaseline((repo) => {
         repo.write('catalog.yaml', 'format: 2\npacks: [\n');
         repo.commitAll('broken catalog');
-        fails(check(repo), /catalog\.yaml/);
+        const result = check(repo);
+        fails(result, /catalog\.yaml/);
+        assert.ok(result.lines.every((line) => !/tags/.test(line)), result.lines.join('\n'));
       });
     });
 
@@ -651,6 +653,25 @@ describe('check:composition (task-114)', () => {
         });
         const result = check(repo);
         fails(result, /roles\.yaml newtop\.x.*newtop/);
+        assert.ok(result.lines.every((line) => !/not composed and not a recorded/.test(line)),
+          result.lines.join('\n'));
+      });
+    });
+
+    it('refuses an item addition whose list is not composed, and one under a scalar', () => {
+      withBaseline((repo) => {
+        editYaml(repo, 'dna.yaml', (doc) => {
+          (doc['team'] as Doc)['helpers'] = [{ name: 'h' }];
+          (doc['project'] as Doc)['name'] = { sub: 1 };
+        });
+        editRecord(repo, (current) => {
+          additions(current).push(
+            { yaml: 'dna.yaml', key: 'team.helpers[h]', decision: 'dl-001' },
+            { yaml: 'dna.yaml', key: 'project.name.sub', decision: 'dl-001' });
+        });
+        const result = check(repo);
+        fails(result, /dna\.yaml team\.helpers\[h\]: .*team\.helpers/,
+          /dna\.yaml project\.name\.sub: .*project\.name/);
         assert.ok(result.lines.every((line) => !/not composed and not a recorded/.test(line)),
           result.lines.join('\n'));
       });
