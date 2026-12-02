@@ -2,7 +2,7 @@
 id: plan-094-dl-actions-dl-055-dl-056-and-dl-057-this-repository-s-adoption-of-its-released-packs-applied
 type: plan
 title: "dl actions: dl-055, dl-056 and dl-057, this repository's adoption of its released packs applied"
-status: draft
+status: active
 workflow: "decision-log-ingest"
 phase: "rule"
 tags: ["dl-actions","adoption","W10"]
