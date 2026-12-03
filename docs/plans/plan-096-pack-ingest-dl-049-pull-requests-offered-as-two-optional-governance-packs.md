@@ -116,3 +116,10 @@ plans in that light.
   review; in dl-049, the commit subject and "proposes"; the runner's row one commit late, recorded
   above), all applied in the commit that records this note. A re-review follows: the amendments
   change steps 6 … 8's commands and who runs `hand-off`'s `finalize` (`engine-practice` rule 6).
+- 2026-12-03: re-review (`engine-practice` rule 6) of `d0432a31` and `95a74227`, the whole run
+  re-run on a throwaway branch, the approve simulated only there: approve; the nineteen findings
+  fixed; steps 6 … 8 confirmed on 0.3.2 (`vision`'s `finalize --reason` with no `--step`, the skip
+  path included; `hand-off`'s `finalize` by claude, `product-owner` in its `executes_as`; the plan's
+  `memory submit` taking the run off `workflow status`); the counts right; no proposed ruling of
+  dl-049 changed. One nit: dl-049's note of 2026-12-03 says `capture` "is adopted" before step 4;
+  settled by step 4's adoption, recorded below with its commit.
