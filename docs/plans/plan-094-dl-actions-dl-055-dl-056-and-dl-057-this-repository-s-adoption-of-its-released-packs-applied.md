@@ -206,6 +206,16 @@ lint` exit 0. Files staged by name.
   tags' extraction: each pack's directory from its own tag into one tree under `HEAD`'s catalog)
   and one nit (the agent's `executes_as` as composed plus `pack-author`), applied in the commit
   that records this note; no further re-review (no decision changed).
+- 2026-12-02: `main`'s runs on `ff579cbe` (this plan's `submit`) read: CI 46842520282 `success`,
+  `validate (22.12.0, 1)` 12 min 37 s, `(22.12.0, 2)` 6 min 25 s, `(22.21.0, 1)` 19 min 3 s,
+  `(22.21.0, 2)` 6 min 25 s, none over 25 minutes; Pages 46842520477 `success`.
+- 2026-12-02: task-114 added and submitted on `dl/dl-055-dl-057-actions` (`5fe2be65`, `d6d5ddf2`),
+  its body reviewed (approve after amendments: 2 major, 7 minor, 4 nits) and re-reviewed (approve
+  after amendments: 3 minor, 3 nits), all applied. Two departures from point 2, flagged in its
+  Acceptance: the run on this repository's own `composition.yaml` moves to task-115 (a), as a test
+  under `tests/` (the record cannot exist before the adoption; the CI runs `test:shard`, not
+  `npm test`); and the tags checked against the catalog (`src/tag-rules.ts`' per-version rule),
+  which point 2 left to the Design. The composition takes about 4 s, not under a second.
 - 2026-12-02: the approver asked for a decision-log after plan-094 on a `tester` role common to
   the approver's projects (the red tests written and committed by an agent before the code); its
   row in `docs/owed-items.md`, asked by the approver on 2026-12-02 (dl-036 R4).
