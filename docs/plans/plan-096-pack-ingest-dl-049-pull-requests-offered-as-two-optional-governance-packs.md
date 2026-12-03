@@ -174,3 +174,25 @@ plans in that light.
   scratchpad, no session or transcript, no project name. Next plan: the runner's adoption, a
   `governance-evolution` run (the register's row). `main` pushed by the approver; its CI read by
   the next plan.
+- 2026-12-03: the close review (dl-017, `134a2381`): approve after amendments; no blocker, no
+  major; four minor (the hand-off note citing as open the owed item on `pack-delivery`'s selection,
+  closed by dl-055 A9; dl-050 D3's record missing fields; the `pack-ingest` v1 row's second part,
+  D3's wording, not read; the sequencer's W10 state reading this run "in progress") and three nits
+  (`check:texts`'s base unnamed; dl-049's note citing the OK for the vision rows; this record and
+  the close's stage-close log), all applied in the commit that records this note: a note on
+  dl-049; the register's row extended; the sequencer's W10 state reading this run done (wording,
+  the sequencer already at 1.9 in this plan); the record completed below. No re-review: notes and
+  wording (`engine-practice` rule 6).
+- 2026-12-03, dl-050 D3's record completed (`pack-compatibility`'s evidence rule for a run by
+  hand): WingFoil `0.3.2 (6de2e13c004bbf419acfa7dc4d98d5a7468cd693)`; no pack composed for the run,
+  no parameter applied (the repository's own configuration, `check:composition` matching); six
+  commands in the run, six exit 0: four by claude (`memory add`, `memory submit`, `workflow
+  adopt`, `workflow finalize` on `hand-off`) and two by the approver (`memory approve`, `workflow
+  finalize --reason` on `vision`), each with its commit; the non-zero exits (`finalize --step
+  pack-ingest.vision` refused) only in the throwaway rehearsals, not in this run. States and
+  iterations: this plan `draft → active`; dl-049 `in-discussion → ready`; one pass of each phase,
+  no reject, no fallback to `capture`. `check:texts -- --base origin/main` exit 0. The register's
+  `pack-ingest` v1 row read in both parts: `vision`'s skip as above; dl-050 D3's "the first" kept
+  as written, this run the first on the engine and dl-051's the first by hand, the row carrying it
+  to `pack-ingest`'s next change. Stage-close log at the close: `rule` and `vision` done; no gate
+  waiting or open; this plan's `memory submit` next.

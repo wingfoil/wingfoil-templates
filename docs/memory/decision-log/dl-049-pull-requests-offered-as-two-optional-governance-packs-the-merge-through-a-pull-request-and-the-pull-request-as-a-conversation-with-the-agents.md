@@ -259,3 +259,9 @@ The points below are **proposed**; they become rulings when the approver approve
   none is numbered here; each is hosted as `pack-ingest`'s header says (the deviation on
   `pack-delivery`'s selection, `docs/owed-items.md`). The merge pack's charter is followed by D4's
   `design` phase.
+- 2026-12-03, plan-096 › close review: the vision rows are in `e729445c`, amended in `01807d70`
+  and `20814845`; `80d9207a` is the approver's OK. The hosting the hand-off note cites is no longer
+  a deviation waiting on an owed item: that row is closed, `pack-delivery` keeping its selection of
+  accepted packs (dl-055 A9), so the charter plans are hosted as plan-085 was, as standing practice;
+  `pack-ingest`'s header still reads "until the owed item … is settled", carried to its next change
+  by the register's row on `pack-ingest` v1.
