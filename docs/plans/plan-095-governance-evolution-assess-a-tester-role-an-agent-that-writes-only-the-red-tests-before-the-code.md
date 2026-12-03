@@ -249,3 +249,7 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   rule 9) and one nit (two wraps), all applied in the commit that records this note. No further
   re-review: the amendments make Q2 … Q5 and Q8 say for pack tasks what the reviewed decisions
   already chose, and move a sentence between two rules; no decision changes.
+- 2026-12-03: dl-058 added bound to this run (`dec70ee6`), its body committed (`e993e2d0`),
+  submitted (`eee7df11`), reviewed and re-reviewed (its Execution Notes); approved by the approver
+  (`ab5285a8`). `workflow status` then reads every phase complete, `apply` included, its task not
+  started (point 1, the known behaviour dl-058 T8 lists); `apply`'s task comes next.

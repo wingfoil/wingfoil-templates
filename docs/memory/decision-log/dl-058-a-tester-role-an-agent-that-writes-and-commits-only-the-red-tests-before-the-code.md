@@ -202,3 +202,6 @@ The points below are **proposed**; they become rulings when the approver approve
   R1 … R4) and one nit (two wraps), all applied in the commit that records this note. No further
   re-review: an alternative's cost corrected, a count and a citation; the recommendations and
   T1 … T9 unchanged.
+- 2026-12-03: approved by the approver (`ab5285a8`, "T1 … T9 as proposed, reviewed and
+  re-reviewed; T5 supersedes dl-018's Pack tasks for a pack task changing tests/"); its actions
+  applied by plan-095's `apply` (T9).
