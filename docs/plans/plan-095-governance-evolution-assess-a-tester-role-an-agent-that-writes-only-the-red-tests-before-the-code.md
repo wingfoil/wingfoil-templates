@@ -277,3 +277,7 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   criterion 9 and `tooling-delivery` › `deliver`: now `main` pushed by the approver first, its CI
   read and recorded, then `done`) and two nits (the Pages run ids; task-118's worktree removed),
   all applied in the commit that records this note. No re-review: notes and the order of the close.
+- 2026-12-03: `main` pushed by the approver at `913d908d`; CI 47123806006 `success`, `validate
+  (22.12.0, 1)` 13 min 3 s, `(22.12.0, 2)` 5 min 27 s, `(22.21.0, 1)` 20 min 46 s, `(22.21.0, 2)`
+  4 min 47 s, none over 25 minutes; Pages 47123805847 `success`. Recorded in task-118's notes;
+  task-118 `approved → done`, then this plan `active → done` by `memory submit` (W-21).

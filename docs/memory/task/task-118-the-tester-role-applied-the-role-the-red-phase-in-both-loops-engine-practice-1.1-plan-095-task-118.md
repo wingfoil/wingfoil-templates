@@ -232,3 +232,7 @@ dl-056; the known behaviours and F-055 with its ledger row.
   1634 of 1634 passing, the tree clean after. Branch CI 47088919472 `success`: `validate (22.12.0,
   1)` 20 min 20 s, `(22.12.0, 2)` 4 min 52 s, `(22.21.0, 1)` 13 min 25 s, `(22.21.0, 2)` 6 min
   53 s, none over 25 minutes. This note is documentation-only and needs no new run.
+- 2026-12-03: `main` pushed by the approver at `913d908d` (the merge `3c913ecc` and the plan's
+  close notes); CI 47123806006 `success`: `validate (22.12.0, 1)` 13 min 3 s, `(22.12.0, 2)` 5 min
+  27 s, `(22.21.0, 1)` 20 min 46 s, `(22.21.0, 2)` 4 min 47 s, none over 25 minutes; Pages
+  47123805847 `success`. Criterion 9 met: `approved → done` follows.
