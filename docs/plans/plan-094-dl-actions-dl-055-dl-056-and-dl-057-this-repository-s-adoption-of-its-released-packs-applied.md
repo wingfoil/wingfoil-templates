@@ -228,3 +228,24 @@ lint` exit 0. Files staged by name.
   owner `W10`). The first four applied in the commit that records this note; the owner not
   changed, no decision ruling one, left to the next retrospective's keep or assign (dl-031 R3).
   No re-review (no decision, rule or scope changed: a cell corrected to the record, wording).
+- 2026-12-03: task-115's departures from point 3, ruled by the approver at its backlog gate on
+  2026-12-02 ("as recommended"): D1, `check:texts` and `repository-practice` rule 5 exempting the
+  files the composition writes (a note on dl-046); D2, this repository's templates kept for `bug`,
+  `task`, `decision-log` and `plan` (`template.file` overrides), against point 3's composed
+  templates; D3, the shared roles' descriptions kept; D4, `AGENTS.md` and the known behaviours
+  moved from (e) to (a); D5, `release: not-applicable` for the new tasks. Also ruled: the 17
+  bugs' targets (point 4), and SA-1 cited in `kanban-delivery` too (`403c83dd`). task-116 and
+  task-117 ran on `tooling-delivery` 6, not 5 as points 5 and 6 say (task-115's (d) bumped it;
+  the loop's phases unchanged), each recording it in its Context.
+- 2026-12-03: the close review (dl-017) of the branch at `93a85b50`: approve after amendments; no
+  blocking, four should-fix, three nits. Should-fix: `main`'s notes conflicting with the branch's
+  (merged, `cafd6b4b`, the notes in date order); task-115's departures not in this plan (the note
+  above); dl-039's evidence of task-115 … task-117 (every job's duration recorded, and task-117's
+  local list run on `0e67a175`, after its approval, for the approver at the close); the stale
+  "`wingfoil-cli` rule 8" in spec-002, spec-003 and `governance/feedback`'s charter (errata notes,
+  `repository-practice` rule 8, to list at the wave's close). Nits: a word of task-117's Acceptance
+  preamble reworded "outputs"; `src/feedback-inbox.ts`'s header citing `wingfoil-cli` rule 2, not
+  changed (a source comment outside a task, its rule numbers still valid under the pack's
+  directive); `AGENTS.md`'s composed "runs `sw-life-cycle`", not changed (the pack's text, and
+  `engine-practice` rule 11 reads it). No re-review: notes and wording, no decision, rule or scope
+  changed.

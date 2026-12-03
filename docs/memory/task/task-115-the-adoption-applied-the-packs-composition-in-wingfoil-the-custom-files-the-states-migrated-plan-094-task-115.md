@@ -506,3 +506,6 @@ from (a) on, and `workflow list` and `lint` when it touches `docs/memory`, `docs
   `878ad203`, no change under `src/` or `tests/` since), the tree clean afterwards; the branch CI
   run 46920056525 green on `403c83dd` (four jobs, the longest 13m38s). This note is
   documentation-only and needs no new run (dl-039 R1).
+- 2026-12-03, plan-094's close review: run 46920056525's four jobs, as dl-039 R3 asks:
+  `validate (22.12.0, 1)` 13 min 8 s, `(22.12.0, 2)` 6 min 24 s, `(22.21.0, 1)` 13 min 38 s,
+  `(22.21.0, 2)` 4 min 25 s, none over 25 minutes. Documentation-only, no new run.

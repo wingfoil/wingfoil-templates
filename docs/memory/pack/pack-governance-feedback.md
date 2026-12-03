@@ -396,3 +396,7 @@ previous item, its `element` field wrong; the refusal to adopt an element anothe
   approved and dl-048 left `pending`, and the feedback note F-052 (task-101, a directive no role
   binds) (plan-078 point 7). Compatibility's format 1 and FA-5's parenthesis now have a row of
   `docs/owed-items.md` (dl-043 D2, trigger G7). The body stays as approved.
+- 2026-12-03, plan-094 (its close review): the "`wingfoil-cli` rule 8" of the publication's
+  bullet reads `schema-notes` rule 1 since task-115 (`f9ed431d`): the custom `wingfoil-cli`
+  removed for `governance/wingfoil-dogfood`'s, its schema-note rule kept as `schema-notes`
+  (dl-055 Q6). The body stays as approved.

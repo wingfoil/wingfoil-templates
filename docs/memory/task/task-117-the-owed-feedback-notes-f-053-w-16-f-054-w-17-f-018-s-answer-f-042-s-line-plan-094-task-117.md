@@ -101,7 +101,7 @@ in a scratch project outside the repository: `git init`, `wingfoil init --templa
 **Reproductions**, each in its own scratch directory outside the repository, run with the
 worktree's pinned `node_modules/.bin/wingfoil` (0.3.2, `6de2e13c`): `git init`, `wingfoil init
 --template Kanban --no-interactive`, the hand-written files, `git add -A && git commit`, then the
-commands. Their transcripts are copied into the notes as they print, shortened only at `…`.
+commands. Their outputs are copied into the notes as they print, shortened only at `…`.
 - F-053 (a): `task` given `sequence: [draft, pending, backlog, in-progress, in-review, approved]`
   with gates `pending` and `in-review`; a sub `loop` bound to `task`: `plan` (`memory.add(type:
   task)`, `memory.submit`, `memory.approve`), `build` (`memory.submit`), `review`
@@ -160,3 +160,11 @@ the notes. Then the inbox test, `npm test`, `lint`, `check:texts`; the review.
 - 2026-12-02: the checks on `0e67a175`: `npm test` 1634 passing, `lint` and `check:texts` 0; the
   branch CI run 46978107939 green (four jobs, the longest 21m4s). This note is documentation-only
   and needs no new run.
+- 2026-12-03, plan-094's close review: dl-039 R1's local list, missing above, run on `0e67a175`
+  from a clean worktree, Node.js 22.21.0 and npm 11.6.2, after `npm ci` and `npm run build`:
+  `npm run validate:publication` exit 0 (32 runs, 0 failed), the golden tree in publication mode
+  exit 0 (26 runs, 0 failed), `workflow list` exit 0, `check:composition` exit 0, the tree clean
+  after. Run 46978107939's four jobs: `validate (22.12.0, 1)` 13 min 20 s, `(22.12.0, 2)` 5 min
+  24 s, `(22.21.0, 1)` 21 min 4 s, `(22.21.0, 2)` 5 min 18 s, none over 25 minutes. The list ran
+  after the approval, on the content approved; reported to the approver at the close (dl-019).
+  Acceptance's preamble: the copied command outputs now named "outputs", wording only.

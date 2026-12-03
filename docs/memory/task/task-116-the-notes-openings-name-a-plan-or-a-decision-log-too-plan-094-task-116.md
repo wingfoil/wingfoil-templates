@@ -136,3 +136,6 @@ commit.
   there, the suite counted 1634 passing at `8e369212` (`f66370dc` changes one matcher and one
   comment) and ran green in the branch CI; run 46957851289 green on `f66370dc` (four jobs, the
   longest 20m46s). This note is documentation-only and needs no new run (dl-039 R1).
+- 2026-12-03, plan-094's close review: run 46957851289's four jobs, as dl-039 R3 asks:
+  `validate (22.12.0, 1)` 20 min 46 s, `(22.12.0, 2)` 7 min 2 s, `(22.21.0, 1)` 16 min 8 s,
+  `(22.21.0, 2)` 4 min 29 s, none over 25 minutes. Documentation-only, no new run.
