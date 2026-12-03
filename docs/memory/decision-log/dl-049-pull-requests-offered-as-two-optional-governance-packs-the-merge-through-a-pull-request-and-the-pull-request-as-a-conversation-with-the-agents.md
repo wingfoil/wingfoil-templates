@@ -249,3 +249,13 @@ The points below are **proposed**; they become rulings when the approver approve
   projects after this element's `pack-ingest` run and before the pull-request packs' charters
   (plan-096 › Context; `docs/owed-items.md`). Its `capture` is adopted into plan-096's run by
   `workflow adopt` (plan-096 step 4), which stands in for dl-050 D4's mapping by hand.
+- 2026-12-03, plan-096 (`pack-ingest` › `hand-off`): both packs accepted (`b8b3e7c8`), their vision
+  rows F4.12 and F4.13 in W17 (features 1.8, sequencer 1.9, `80d9207a`). The charter plans that
+  follow, in D8's order, after W10's close (this repository's adoption of the runner shared by the
+  approver's projects, then the periodic retrospective; the approver, 2026-12-03), and before W11:
+  first `pack-cycle` › `charter` for `pack-governance-pull-request-merge`, then, once that charter
+  is accepted, `pack-cycle` › `charter` for `pack-governance-pull-request-conversation`. Each takes
+  the next free plan number when it opens, after the runner's and the retrospective's plans, so
+  none is numbered here; each is hosted as `pack-ingest`'s header says (the deviation on
+  `pack-delivery`'s selection, `docs/owed-items.md`). The merge pack's charter is followed by D4's
+  `design` phase.
