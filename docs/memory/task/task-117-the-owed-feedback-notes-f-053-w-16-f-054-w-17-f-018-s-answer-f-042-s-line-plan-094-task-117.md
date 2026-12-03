@@ -2,7 +2,7 @@
 id: task-117-the-owed-feedback-notes-f-053-w-16-f-054-w-17-f-018-s-answer-f-042-s-line-plan-094-task-117
 type: task
 title: "The owed feedback notes: F-053 (W-16), F-054 (W-17), F-018's answer, F-042's line (plan-094 task-117)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task, content-only (tooling-delivery v6), plan-094 task-117
 depends_on: ["task-116-the-notes-openings-name-a-plan-or-a-decision-log-too-plan-094-task-116"]
@@ -98,7 +98,25 @@ in a scratch project outside the repository: `git init`, `wingfoil init --templa
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Reproductions**, each in its own scratch directory outside the repository, run with the
+worktree's pinned `node_modules/.bin/wingfoil` (0.3.2, `6de2e13c`): `git init`, `wingfoil init
+--template Kanban --no-interactive`, the hand-written files, `git add -A && git commit`, then the
+commands. Their transcripts are copied into the notes as they print, shortened only at `…`.
+- F-053 (a): `task` given `sequence: [draft, pending, backlog, in-progress, in-review, approved]`
+  with gates `pending` and `in-review`; a sub `loop` bound to `task`: `plan` (`memory.add(type:
+  task)`, `memory.submit`, `memory.approve`), `build` (`memory.submit`), `review`
+  (`memory.submit`, `memory.approve`); included in `workflows.yaml`.
+- F-053 (b): a sub `capture` bound to `task`: `record` (`memory.add(type: decision-log)`,
+  `memory.submit`), `rule` (`memory.approve`).
+- F-054: a main `make` bound to `task` whose first phase adds the task; `workflow start make`,
+  then `workflow start make --element task:task-001-x`.
+- F-018: `memory search --help`; `kanban-delivery`-like phase with `iterate_over: task` and
+  `where: { colour: red }`, `workflow list`.
+
+**Writing:** the two notes by hand in the format of F-052 (frontmatter, the opening, `## Observed`,
+`## Expected`); the two ledger rows; F-018's paragraph and F-042's line appended; the README
+bullet, W-16's and W-17's cells, and the register's row moved to Closed, all in one commit with
+the notes. Then the inbox test, `npm test`, `lint`, `check:texts`; the review.
 
 ## Execution Notes
 
@@ -123,3 +141,22 @@ in a scratch project outside the repository: `git init`, `wingfoil init --templa
   known behaviours' whole sentence removed; the Closed table's three columns and "task-117
   (plan-094)") and one nit (F-018's `where` evidence as an absence: exit 0, no diagnostic), all
   applied as worded; no further re-review (wording).
+- 2026-12-02: the notes written. The reproductions on WingFoil 0.3.2 (`6de2e13c`, the worktree's
+  pinned build), four scratch projects outside the repository, each `workflow list` at 0
+  diagnostics before its change: F-053 (a) and (b) one `W_PHASE_EXIT_STATE_UNDETERMINED` each, both
+  showing the walk leaving the element at `draft` after a phase that adds it and moves it; F-054
+  both refusals, exit 1 (its project also raising F-053's warning, said in the note); F-018's
+  `memory search --help` (exit 0) and a `where: { colour: red }` accepted with no diagnostic. The
+  ledger's two rows, F-018's answer, F-042's line, the README's bullet, W-16's and W-17's *Note*
+  (F-053, F-054) and the register's row moved to Closed (the table's last row, as it is
+  chronological) in one commit; `tests/wingfoil-feedback.test.ts` 6 passing.
+- 2026-12-02: independent review of the notes (dl-017, `62b2a3ff`): approve after amendments; every
+  reproduction re-run on 0.3.2 with matching outputs, F-053's analysis confirmed by three control
+  workflows; no blocker, no major; one minor (case (b) not saying its sub is included, without
+  which it raises nothing: now said) and three nits (the outputs as excerpts, now said in each note
+  and `…` where the help is cut; F-054's JSON shape; a same-type control for F-053's claim, not
+  added: the two cases and the reviewer's controls agree, and the note stays the shortest
+  reproduction), applied but the last; no re-review (wording).
+- 2026-12-02: the checks on `0e67a175`: `npm test` 1634 passing, `lint` and `check:texts` 0; the
+  branch CI run 46978107939 green (four jobs, the longest 21m4s). This note is documentation-only
+  and needs no new run.

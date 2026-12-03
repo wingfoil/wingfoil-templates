@@ -79,3 +79,6 @@ a limit may be undercounted (`W_MEMORY_UNREADABLE`), for example `warning: 'in-p
 'task' now holds 2 (limit 1): task-001-task-a, task-002-task-b; nothing else can move into it until
 it is back below its limit`. A team then sees at once that its next step is to bring the state back
 within its limit, instead of finding it out at a later refusal.
+
+2026-12-02 (task-117): WingFoil's v0.4 triage (`rel-v0.4-planning-feedback-triage`) restated this
+note, and no WingFoil element records it, so its next retrospective files it.
