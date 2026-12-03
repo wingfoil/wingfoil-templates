@@ -62,3 +62,9 @@ catalog. The `rule` phase that follows is the approver's.
   raises this repository's pin (W10, the sequencer 1.8, `620e3ed0`), it closes with its `capture`
   done and records the move of dl-049's remaining steps to `pack-ingest` (dl-050 D4, the workflow
   in `0735c631`); a new plan then carries dl-049's `rule`.
+- 2026-12-03 — closed, as plan-081 recorded: `capture` done on 2026-11-23 (dl-049 written,
+  reviewed and amended while pending, `in-discussion`); dl-049's `rule`, `vision` and `hand-off`
+  carried by plan-096, the first `pack-ingest` run on the engine, which adopts dl-049 into its
+  `capture` (dl-050 D4). `decision-log-ingest`'s `approve` is not run here. Closed by `memory
+  submit` (`active → done`, W-21); its entry leaves `workflow status`, and `engine-practice`'s
+  known noise with it (1.2).

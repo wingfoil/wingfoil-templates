@@ -9,12 +9,12 @@ tags: [custom, wingfoil, engine, governance, review]
 
 # Directive — Engine practice: runs, gates, reviews, identity and standing approvals
 
-**Version:** 1.1 · **Date:** 2026-12-03 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.2 · **Date:** 2026-12-03 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that runs a workflow, reviews, or hands a gate to the
 approver (dl-056 E2). Its rules are the approver's decisions of 2026-11-16 for this repository's
 adoption of its released packs (dl-056 E1), numbered so that a standing approval cites one;
-rules 1 and 2 amended by dl-058 T8 (1.1).
+rules 1 and 2 amended by dl-058 T8 (1.1); the known noise kept by rule 9 (1.2).
 
 ## Rules
 
@@ -91,7 +91,8 @@ rules 1 and 2 amended by dl-058 T8 (1.1).
 ## Known noise
 
 Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-life-cycle`; the
-`governance-evolution` row added on 2026-12-03 (task-118).
+`governance-evolution` row added on 2026-12-03 (task-118); plan-079 and plan-094 removed on
+2026-12-03, after their close (plan-096).
 
 `npm run -s wingfoil -- workflow list`: exit 0, 11 warnings.
 
@@ -105,7 +106,6 @@ Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-
 
 | Entry | Why it is noise |
 |---|---|
-| plan-010 and plan-079 listed as open `decision-log-ingest` runs, `capture` missing `record` | Plans `active` and held by hand since before the adoption, written for this repository's `decision-log-ingest`, which the packs' replaced |
-| plan-094 listed the same way while it is `active` | The adoption's own plan, written before the adoption; it leaves the list at its close |
+| plan-010 listed as an open `decision-log-ingest` run, `capture` missing `record` | A plan `active` and held by hand since before the adoption, written for this repository's `decision-log-ingest`, which the packs' replaced |
 | dl-007 and dl-049 listed as ungated, `in-discussion`, routed to the approver | Real pending rulings, held by the approver, carried by no open run |
 | A `governance-evolution` run listed `complete` from `approve` until its plan's close | `apply` has no action and its `produces` (`.wingfoil/`, `AGENTS.md`) exist, so the engine reads it complete before its task runs (W-20, dl-058 T8) |
