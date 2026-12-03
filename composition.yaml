@@ -158,9 +158,14 @@ additions:
     key: team.roles[pack-author]
     decision: dl-055
   - yaml: dna.yaml
+    key: team.roles[tester]
+    decision: dl-058
+  - yaml: dna.yaml
     key: team.agents[claude].executes_as
     members:
       - pack-author
+      # tester: dl-058 T1; one entry per key, so the entry names plan-094, which placed it first.
+      - tester
     decision: plan-094
   - yaml: dna.yaml
     key: team.agents[claude].email
@@ -171,6 +176,9 @@ additions:
   - yaml: roles.yaml
     key: assignments.tech-lead
     decision: dl-055
+  - yaml: roles.yaml
+    key: assignments.tester
+    decision: dl-058
   - yaml: roles.yaml
     key: assignments.developer
     members:
