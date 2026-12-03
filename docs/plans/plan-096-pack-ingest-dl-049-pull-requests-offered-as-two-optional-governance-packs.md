@@ -112,7 +112,7 @@ plans in that light.
   or moved at the close), ten minor (the known-noise edits of step 4; the stage-close log; dl-050
   D3's first-run record; `adopt` standing in for dl-050 D4's mapping; the close's privacy check and
   `check:texts`; in dl-049, the pin, `pending`, two pronouns, the order changed on 2026-12-03, the
-  phase labels) and five nits (a pronoun-like "their" and the tried commit; the hand-off note's review;
-  in dl-049, the commit subject and "proposes"; the runner's row one commit late, recorded above),
-  all applied in the commit that records this note. A re-review follows: the amendments change
-  steps 6 … 8's commands and who runs `hand-off`'s `finalize` (`engine-practice` rule 6).
+  phase labels) and five nits (a pronoun-like "their" and the tried commit; the hand-off note's
+  review; in dl-049, the commit subject and "proposes"; the runner's row one commit late, recorded
+  above), all applied in the commit that records this note. A re-review follows: the amendments
+  change steps 6 … 8's commands and who runs `hand-off`'s `finalize` (`engine-practice` rule 6).
