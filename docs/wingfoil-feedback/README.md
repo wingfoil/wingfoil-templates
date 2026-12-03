@@ -104,6 +104,7 @@ full element ids. Read beyond `COLLABORATION.md`'s table (plan-091 point 6):
 | [F-052](F-052-a-directive-that-no-role-binds-and-no-step-names-raises-no-warning.md) | A directive that no role binds and no step names raises no warning | request | open | |
 | [F-053](F-053-the-state-walk-does-not-apply-the-transitions-after-memory-add-in-a-phase.md) | workflow list's state walk does not apply the transitions after memory.add in the same phase | defect | open | |
 | [F-054](F-054-a-main-bound-to-an-element-its-own-run-creates-cannot-be-started.md) | A main bound to the element its own run creates cannot be started | gap | open | |
+| [F-055](F-055-a-main-s-last-phase-with-no-action-reads-complete-early-and-workflow-end-refuses-a-plan-without-waiting.md) | A main's last phase with no action reads complete before its work, and workflow end refuses a plan with no waiting state | gap | open | |
 
 ## Context
 

@@ -152,3 +152,7 @@ The points below are **proposed**; they become rulings when the approver approve
   (`9b069870`); the agent's email (`f6c76525`); dl-017's note on E8; the register's
   row "The engine way of working" and the G8 row closed, the `pack-cycle` row re-triggered (E9);
   E7's row written at plan-093's close (`d4e13f37`).
+- 2026-12-03, task-118 (plan-095): dl-058 T8 rewords E1's "one stage per plan" in
+  `engine-practice` 1.1 rule 2: a plan covers one run of a workflow the engine runs, or one stage
+  of a hand-run one; rule 1 adds the close by `memory submit` of a plan whose type has no
+  `waiting` state. The body stays as approved.

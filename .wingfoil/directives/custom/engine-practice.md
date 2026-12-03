@@ -9,11 +9,12 @@ tags: [custom, wingfoil, engine, governance, review]
 
 # Directive — Engine practice: runs, gates, reviews, identity and standing approvals
 
-**Version:** 1.0 · **Date:** 2026-12-02 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.1 · **Date:** 2026-12-03 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that runs a workflow, reviews, or hands a gate to the
 approver (dl-056 E2). Its rules are the approver's decisions of 2026-11-16 for this repository's
-adoption of its released packs (dl-056 E1), numbered so that a standing approval cites one.
+adoption of its released packs (dl-056 E1), numbered so that a standing approval cites one;
+rules 1 and 2 amended by dl-058 T8 (1.1).
 
 ## Rules
 
@@ -29,9 +30,12 @@ adoption of its released packs (dl-056 E1), numbered so that a standing approval
    `tooling-delivery`, `kanban-delivery`, `pack-deprecation`, `templates-inception`, and
    `pack-release-cycle`, run by hand from `pack-release` and `pack-cycle` › `first-release`,
    W-17), are hand-run with rule 3's mapping (dl-056 E4) until a decision moves them to the
-   engine.
-2. **One stage per plan.** A plan covers one stage and is written before its work; the
-   independent reviewer of dl-017 checks the work before every gate.
+   engine. A plan whose type has no `waiting` state (this repository's `plan`, dl-055 Q4) closes
+   by `memory submit` (`active → done`), an engine run's plan included: `workflow end` refuses it
+   (W-21, dl-058 T8).
+2. **One run or stage per plan.** A plan covers one run of a workflow the engine runs, or one
+   stage of a hand-run one (dl-058 T8, rewording dl-056 E1's "one stage per plan"); it is written
+   before its work; the independent reviewer of dl-017 checks the work before every gate.
 3. **The hand-run mapping.** `pack-cycle`, `pack-release` and `templates-life-cycle` ›
    `pack-delivery` stay hand-run until a released WingFoil has `workflow transfer` and runs an
    include that binds the element its run creates (W-17, dl-056 E9). Each hand-run plan records in
@@ -86,7 +90,8 @@ adoption of its released packs (dl-056 E1), numbered so that a standing approval
 
 ## Known noise
 
-Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-life-cycle`.
+Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-life-cycle`; the
+`governance-evolution` row added on 2026-12-03 (task-118).
 
 `npm run -s wingfoil -- workflow list`: exit 0, 11 warnings.
 
@@ -103,3 +108,4 @@ Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-
 | plan-010 and plan-079 listed as open `decision-log-ingest` runs, `capture` missing `record` | Plans `active` and held by hand since before the adoption, written for this repository's `decision-log-ingest`, which the packs' replaced |
 | plan-094 listed the same way while it is `active` | The adoption's own plan, written before the adoption; it leaves the list at its close |
 | dl-007 and dl-049 listed as ungated, `in-discussion`, routed to the approver | Real pending rulings, held by the approver, carried by no open run |
+| A `governance-evolution` run listed `complete` from `approve` until its plan's close | `apply` has no action and its `produces` (`.wingfoil/`, `AGENTS.md`) exist, so the engine reads it complete before its task runs (W-20, dl-058 T8) |

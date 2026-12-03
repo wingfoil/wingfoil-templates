@@ -9,7 +9,7 @@
 name: kanban-delivery
 kind: sub
 description: "Kanban delivery loop"
-version: 8
+version: 9
 element: task
 phases:
   - name: plan
@@ -26,41 +26,59 @@ phases:
     approval: { by_role: approver }
   - name: design
     description: >-
-      Write the Design section. An Acceptance criterion that cannot hold as written goes to the
-      approver when found, and the work on it waits for the ruling (dl-019). Open branch
-      task/<id>, start the task (backlog → in-progress).
+      Write the Design section, listing, for a task that changes tests/, its red steps, and
+      committing first the pack files or fixture layout its tests read (dl-058 T5). An Acceptance
+      criterion that cannot hold as written goes to the approver when found, and the work on it
+      waits for the ruling (dl-019). Open branch task/<id>, start the task (backlog → in-progress).
     role: pack-author
     actions:
       - memory.submit            # backlog → in-progress
+  - name: red
+    description: >-
+      Write the failing tests the Design lists, before the code (testing, determinism): commit them,
+      each commit's subject test(<scope>): … red (task-<nnn>) with a "Role: tester" trailer, and
+      record each red run in the Execution Notes (command and failing count). The tester runs as a
+      separate agent invocation, given the task, its Design and these paths, not the pack-author's
+      working context: it writes only tests/ (fixtures only as the tests' input, never the files the
+      task delivers) and the task's own file under docs/memory/task/; src/ is readable; dist/ is
+      built and run, never read; an agent runner's scripts, when one exists, are read-denied (dl-058
+      T3, T4). A pack task changing tests/ whose tests come after the change records its dl-018 R2
+      exception; a pack task changing no test records "no red step" (dl-018's "Pack tasks",
+      superseded by dl-058 T5 for a pack task that changes tests/).
+    role: tester
   - name: build
     description: >-
-      Write the pack content (pack-authoring). An Acceptance criterion that cannot hold goes to the
-      approver when found, and the work on it waits (dl-019). Every changed pack composes and
-      validates with the pinned WingFoil CLI before review.
+      Write the pack content (pack-authoring); a task that changes tests/ makes its red tests pass,
+      a red test changes only by a finding recorded in the notes (dl-058 T5). An Acceptance
+      criterion that cannot hold goes to the approver when found, and the work on it waits (dl-019).
+      Every changed pack composes and validates with the pinned WingFoil CLI before review.
     role: pack-author
   - name: review
     description: >-
-      An independent review of the build against the directives of the roles involved; the
-      Acceptance commands pass; an Acceptance deviation with no ruling is a blocking finding
-      (dl-019). After its fixes, a re-review when a fix changes behaviour, a test or an Acceptance
-      command; the notes record each verdict, its findings by severity, the fixing commit and what
-      was applied, or not and why (dl-017 R3). Before in-review, dl-039's checks, in its order (R2):
-      the build review and its amendments first; then, once, on the commit where the code is frozen,
-      the branch CI's conclusion success (or, when a later push cancelled that run, the success of a
-      later head whose diff from the frozen commit is documentation-only), each run id and every
-      job's durations recorded in the notes (a job over 25 minutes goes to the approver, dl-039 R3),
-      and, from a clean working tree on that commit, on Node.js 22.21.0 after npm ci and npm run
-      build, npm run validate:publication, the golden tree in publication mode (npm run
-      validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden) and
-      npm run -s wingfoil -- workflow list, each exit 0 (R1); a content-only task (a feedback note)
-      included. A clean clone with an empty .cache only for a change to how the matrix installs or
-      initialises a release (src/matrix.ts) with unchanged lockfiles, or at the approver's request.
-      A documentation-only commit after the checks (docs/memory, docs/plans) needs no new run, said
-      in the notes; while the local checks run, a reviewer runs only targeted tests; a red branch CI
-      is a finding of the build, fixed and checked again. Then in-progress → in-review; the approver
-      accepts (→ approved) or sends it back (→ in-progress). The acceptance may rest on SA-1
-      (`engine-practice` rule 8): when dl-039's evidence is green and the build review approves
-      with no open finding, the packet cites SA-1 and the approver runs the command.
+      An independent review of the build against the directives of the roles involved; for a task
+      that changes tests/, red first checked (dl-018), each red commit carrying its marker (the
+      subject test(<scope>): … red (task-<nnn>) and the "Role: tester" trailer) and touching only
+      red's paths (dl-058 T5); the Acceptance commands pass; an Acceptance deviation with no ruling
+      is a blocking finding (dl-019). After its fixes, a re-review when a fix changes behaviour, a
+      test or an Acceptance command; the notes record each verdict, its findings by severity, the
+      fixing commit and what was applied, or not and why (dl-017 R3). Before in-review, dl-039's
+      checks, in its order (R2): the build review and its amendments first; then, once, on the
+      commit where the code is frozen, the branch CI's conclusion success (or, when a later push
+      cancelled that run, the success of a later head whose diff from the frozen commit is
+      documentation-only), each run id and every job's durations recorded in the notes (a job over
+      25 minutes goes to the approver, dl-039 R3), and, from a clean working tree on that commit, on
+      Node.js 22.21.0 after npm ci and npm run build, npm run validate:publication, the golden tree
+      in publication mode (npm run validate:publication -- --tree tests/fixtures/compose/tree
+      --param project_name=Golden) and npm run -s wingfoil -- workflow list, each exit 0 (R1); a
+      content-only task (a feedback note) included. A clean clone with an empty .cache only for a
+      change to how the matrix installs or initialises a release (src/matrix.ts) with unchanged
+      lockfiles, or at the approver's request. A documentation-only commit after the checks
+      (docs/memory, docs/plans) needs no new run, said in the notes; while the local checks run, a
+      reviewer runs only targeted tests; a red branch CI is a finding of the build, fixed and
+      checked again. Then in-progress → in-review; the approver accepts (→ approved) or sends it
+      back (→ in-progress). The acceptance may rest on SA-1 (`engine-practice` rule 8): when
+      dl-039's evidence is green and the build review approves with no open finding, the packet
+      cites SA-1 and the approver runs the command.
     role: reviewer
     actions:
       - memory.submit            # in-progress → in-review
