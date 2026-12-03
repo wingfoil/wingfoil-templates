@@ -100,12 +100,14 @@ in a worktree.
 6. **The known behaviours** (`wingfoil-cli` rules 3 and 4, for the behaviours of F-055): W-18
    restated (the verbs this repository now uses: `workflow finalize`, `memory add
    --workflow`/`--step`) and its "(rule 2's entry)" corrected; W-20, `apply` read complete at
-   `approve` because its `produces` exist, read as `engine-practice` noise until the plan's
-   close, Note F-055; W-21 (or W-07 restated), `workflow end` refusing a plan with no `waiting`
-   state, closed by `memory submit`, Note F-055 and F-033; W-13 and the other rows unchanged.
-   W-20 and W-21 are not named by dl-058 T9: they are what `wingfoil-cli` rules 3 and 4 require
-   for the behaviours T8 sends to F-055, a departure for the approver at the backlog gate
-   (dl-019).
+   `approve` because its `produces` exist, read as `engine-practice` noise until the plan's close,
+   Note F-055; W-21, `workflow end` refusing a plan with no `waiting` state, closed by `memory
+   submit`, Note "F-055, F-033"; the intro paragraph naming W-20 and W-21 added and W-18 restated
+   (task-118); W-07, W-13 and the other rows unchanged. Each workaround also in this task's
+   Execution Notes (rule 4). W-18's restated verbs, W-20 and W-21 are not named by dl-058 T9: rule 3
+   requires an entry that is no longer true to be restated and a surprising behaviour to get one,
+   rule 4 its workaround, for the behaviours T8 sends to F-055; a departure for the approver at the
+   backlog gate (dl-019).
 7. **The feedback note F-055** (T8), as F-053 and F-054 and the inbox README's rules:
    `F-055-<slug>.md` with its fields (`kind` stated, `status: open`, `wingfoil_version: 0.3.2`,
    `answered_by: []`); its body opening `New note (task-118).`, then its source (dl-058 Q8,
@@ -150,3 +152,9 @@ in a worktree.
   (`dna.yaml`'s version by `dna add`; the description's final period; the headers "unchanged";
   "not the `developer`'s working context"), all applied in the commit that records this note. A
   re-review follows (the scope widened by criterion 6).
+- 2026-12-03: re-review (dl-017, `6adece63`): approve after amendments; the first review's nine
+  findings resolved; two minor (W-18's restated verbs named in the departure too; W-21 settled,
+  "or W-07 restated" dropped) and two nits (the known behaviours' intro paragraph; rule 4's
+  workarounds in this task's notes), all applied in the commit that records this note. No further
+  re-review: the departure's wording completed and one of two stated outcomes kept; no scope
+  added.
