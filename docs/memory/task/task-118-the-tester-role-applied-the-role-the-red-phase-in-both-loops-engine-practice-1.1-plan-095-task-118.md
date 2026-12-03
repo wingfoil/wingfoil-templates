@@ -4,18 +4,112 @@ type: task
 title: "The tester role applied: the role, the red phase in both loops, engine-practice 1.1 (plan-095 task-118)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery v6), plan-095 task-118
 depends_on: []
 tags: ["tooling","tester","roles"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-095 hosts this task: `base`'s `governance-evolution` › `apply` (outline point 3, ruled by the
+approver on 2026-12-03), applying dl-058 T9 (approved 2026-12-03, `ab5285a8`). A tooling task
+under `tooling-delivery` 6, whose `build` still holds the red step: this task's red tests are the
+`developer`'s; the first task after its merge is the first to run `red`.
+
+**Why.** dl-058: a role `tester`, an agent with no approval authority that writes and commits only
+the failing tests of the red-first criteria, before the code (T1, T2); a phase `red` between
+`design` and `build` in `tooling-delivery` and `kanban-delivery` (T3, T5), with its limits (T4);
+the packs' part left to `software`'s next minor (T6, a register row at plan-095's close, T7); one
+engine run per plan, `engine-practice` 1.1 (T8).
+
+**What exists today** (`main` at `ab5285a8`):
+- `.wingfoil/dna.yaml` 12.1: nine roles, `qa` among them; the agent `claude` `executes_as` seven,
+  `approval_authority: false`. `.wingfoil/roles.yaml` 6: no `tester`; `testing` bound to
+  `developer` only.
+- `composition.yaml`: `team.agents[claude].executes_as` recorded with `members: [pack-author]`,
+  `decision: plan-094`; `check:composition` refuses a key given twice;
+  `tests/composition-record.test.ts` asserts `check:composition` exits 0 on this repository.
+- `tooling-delivery` 6 (`plan`, `design`, `build`, `review`, `deliver`): `design` lists the red
+  steps; `build` writes the tests first, each red run in the notes, then the code; `review` checks
+  red first (dl-018). `kanban-delivery` 8: the same phases, `pack-author` for `developer`, its
+  `design` and `build` naming no red step; both headers say the two files differ only in roles
+  and descriptions.
+- `engine-practice` 1.0: rule 1 (runs on the engine, the hand-run workflows), rule 2 ("One stage
+  per plan"), rule 9 and its known-noise tables. `.wingfoil/memory.yaml` 7: the comment on `plan`
+  ("its `phase` … never advanced: a later phase gets its own plan").
+- The custom task template's Execution Notes comment: "In a tooling task, each red run: the
+  command and its failing count (dl-018)".
+- `docs/wingfoil-known-behaviours.md` W-18: verbs "this repository does not use yet", among them
+  `workflow finalize` and `memory add --workflow`/`--step`, which plan-095 now uses; its
+  mitigation cites "(rule 2's entry)", which names no rule of `engine-practice`.
+- The inbox's last note is F-054; F-055 is the next free number. On 0.3.2, checked by plan-095's
+  re-reviews: `governance-evolution` › `apply` reads complete at `approve` (no action, its
+  `produces` existing); `workflow end` refuses a plan whose machine has no `waiting` state.
+- `AGENTS.md`'s generated region lists no roles.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+`npm run build` precedes the commands. The task's branch is `task/task-118-tester` from `main`,
+in a worktree.
+
+1. **Red first** (dl-018): the role written first, in its own commits: `dna add team.roles` (its
+   own `wf(dna)` commit) and `assignments.tester` in `roles.yaml`; then `npm run -s
+   check:composition` exits 1 naming the differences on `team.roles[tester]` and
+   `assignments.tester`, and `tests/composition-record.test.ts` fails; the red run (command,
+   failing count, the lines) recorded in the notes.
+2. **The role** (T1): `dna.yaml` `team.roles` holds `tester`, described "Writes and commits only
+   the failing tests of the red-first criteria, before the code; no approval authority"; the
+   agent's `executes_as` adds `tester` (`dna add team.agents.claude.executes_as`); `roles.yaml`
+   `tester: [testing, determinism, definition-of-workflow]`, its `version` bumped;
+   `composition.yaml` records `team.roles[tester]` and `assignments.tester` as additions with
+   `decision: dl-058`, and `tester` among the `members` of the existing `executes_as` entry with a
+   comment naming dl-058; `check:composition` exits 0.
+3. **The loops** (T3 … T5): `tooling-delivery` 7 and `kanban-delivery` 9 each have a phase `red`
+   (`role: tester`, no action) between `design` and `build`, the two files keeping the same phases
+   and their headers true:
+   - `design` lists the red steps and commits the interfaces the tests need first (stubs in
+     `src/` for a tooling task; the pack files or fixture layout the Design names for a pack
+     task); `kanban-delivery`'s `design` gains the listing;
+   - `red`: the failing tests the Design lists, committed, each red run in the notes (command,
+     failing count), each commit's subject `test(<scope>): … red (task-<nnn>)` with a `Role:
+     tester` trailer; a separate agent invocation given the task, its Design and the paths; writes
+     only `tests/` (fixtures only as the tests' input, never the files the task delivers) and the
+     task's own file; `src/` readable; `dist/` built and run, never read; the agent runner's
+     scripts read-denied when one exists; a tooling task records its dl-018 R2 exception or that it
+     changes no test, a pack task changing no test "no red step" (dl-018's "Pack tasks");
+   - `build` makes the tests pass, a red test changed only by a recorded finding (`developer`;
+     `pack-author` in `kanban-delivery`), its red-run text moved to `red`;
+   - `review` checks each red commit's marker and paths, beside red first;
+   `workflow list` exits 0 with `engine-practice`'s 11 known warnings, none added.
+4. **`engine-practice` 1.1** (T8): rule 2's first clause "A plan covers one run of a workflow the
+   engine runs, or one stage of a hand-run one", the rest kept; rule 1 adds that a plan with no
+   `waiting` state closes by `memory submit` (`workflow end` refusing it); rule 9's `workflow
+   status` table adds a `governance-evolution` run listed complete from `approve` to its plan's
+   close (`apply` with no action, its `produces` existing); version and date updated.
+   `memory.yaml`'s comment on `plan` reads as dl-058 Q8 Option 1 gives it, its `version` bumped
+   only if `check:composition` or a test requires it.
+5. **The template and the notes:** the custom task template's comment covers each red run of a
+   tooling task or of a pack task changing `tests/`, and the red commits' marker; Execution Notes
+   on dl-018 (T5: R1 … R4 extended to a pack task changing `tests/`, its "Pack tasks" superseded
+   for it) and dl-056 (T8: E1's "one stage per plan" reworded), each "The body stays as
+   approved".
+6. **The known behaviours:** W-18 restated (the verbs this repository now uses: `workflow
+   finalize`, `memory add --workflow`/`--step`) and its "(rule 2's entry)" corrected; W-13
+   unchanged.
+7. **The feedback note F-055** (T8), opening `New note (task-118).`: the two engine behaviours
+   (a `main` whose last phase has no action and existing `produces` reads complete before its work;
+   `workflow end` refusing a plan whose type has no `waiting` state), each reproduced on 0.3.2;
+   its ledger row in the inbox README; `tests/wingfoil-feedback.test.ts` passes.
+8. **The checks:** `npm test`, `lint` and the CI's checks pass; `check:texts -- --base main`
+   exits 0; `check:composition` exits 0; `workflow status` read against `engine-practice`'s known
+   noise; `AGENTS.md` and `package-lock.json` unchanged; no file changed outside
+   `.wingfoil/dna.yaml`, `.wingfoil/roles.yaml`, `.wingfoil/memory.yaml`, `composition.yaml`, the two workflows,
+   `engine-practice`, the custom task template, `docs/wingfoil-known-behaviours.md`, F-055 and the
+   inbox README, dl-018, dl-056, this task and, for an item found on the way, a row of
+   `docs/owed-items.md` (`repository-practice` rule 4).
+9. **dl-039's checks** on the frozen commit; **delivery** into `main` with `--no-ff` on the
+   approver's OK, `main` pushed by the approver; **the check on `main`**: `main`'s CI after the
+   merge, then `approved → done` at plan-095's close.
 
 ## Design
 
