@@ -216,3 +216,12 @@ dl-056; the known behaviours and F-055 with its ledger row.
   F-055's two cases reproduced in a scratch project with WingFoil 0.3.2 alone, as the note shows.
   Workarounds (`wingfoil-cli` rule 4): W-20, `apply`'s early completion read as `workflow status`
   noise until the plan's close; W-21, a plan closed by `memory submit`, `workflow end` refusing it.
+- 2026-12-03: independent build review (dl-017, `050a7c2e`), the red run re-run on a worktree at
+  `06279343` and F-055's two cases re-run in a fresh scratch project: approve after amendments;
+  no blocker, no major; three minor (`kanban-delivery` › `red` without R2's exception for a pack
+  task; the marker cut to the trailer in both `review`s and the template; `kanban-delivery` ›
+  `design` reading as if the red steps were committed, and its `red` naming the `developer`) and
+  four nits (`kanban-delivery` › `build`'s grammar; `engine-practice`'s intro naming dl-058 T8;
+  the known-noise heading's date for the new row; W-18's F-038 as this repository's case, in its
+  Note), all applied in the commit that records this note. No re-review: wording, no behaviour,
+  test or Acceptance command changed (`engine-practice` rule 6).

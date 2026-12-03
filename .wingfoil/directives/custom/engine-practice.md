@@ -13,7 +13,8 @@ tags: [custom, wingfoil, engine, governance, review]
 
 Global. Applies to every role, human or agent, that runs a workflow, reviews, or hands a gate to the
 approver (dl-056 E2). Its rules are the approver's decisions of 2026-11-16 for this repository's
-adoption of its released packs (dl-056 E1), numbered so that a standing approval cites one.
+adoption of its released packs (dl-056 E1), numbered so that a standing approval cites one;
+rules 1 and 2 amended by dl-058 T8 (1.1).
 
 ## Rules
 
@@ -89,7 +90,8 @@ adoption of its released packs (dl-056 E1), numbered so that a standing approval
 
 ## Known noise
 
-Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-life-cycle`.
+Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-life-cycle`; the
+`governance-evolution` row added on 2026-12-03 (task-118).
 
 `npm run -s wingfoil -- workflow list`: exit 0, 11 warnings.
 
