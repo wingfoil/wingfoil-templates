@@ -70,7 +70,8 @@ plans in that light.
 7. **`hand-off`** (product-owner's step, prepared by claude). One Execution Note on dl-049
    naming, per accepted pack, the `pack-cycle` charter plan that follows, in D8's order (the
    merge pack first, the conversation pack after the merge pack's charter is accepted), hosted as
-   `pack-ingest`'s header says, after the runner's adoption plans; reviewed with the close. Then
+   `pack-ingest`'s header says, after W10's close (the runner's adoption, then the periodic
+   retrospective; the sequencer 1.9); reviewed with the close. Then
    claude's `workflow finalize` (no `--reason`); `workflow status` reads every phase complete.
 8. **Close.** The register: the runner's row stays open; the row "`pack-ingest` v1 read against
    its run", whose trigger is step 5, is settled by this run's reading (`vision`'s `optional` key
@@ -128,3 +129,23 @@ plans in that light.
   `rule` current, dl-049's approval pending and routed to the approver, dl-049 off the ungated
   list; `engine-practice`'s known noise keeps dl-007 alone in that row. Stage-close log: `rule`
   waiting on the approver; `vision` open; no gate done.
+- 2026-12-03: `rule` done: the approver approved dl-049 (`b8b3e7c8`, `in-discussion → ready`),
+  both packs accepted, D1 … D9 as proposed. `workflow status`: `rule` complete, `vision` current.
+  Stage-close log: `rule` done; `vision` waiting on its amendment, its review and the approver's
+  `finalize`.
+- 2026-12-03: `vision`'s amendment (`e729445c`): the features 1.8 (F4.12, F4.13), the sequencer
+  1.9 (W17 in M3, W10's order with the runner, W10's state, the register's row on it). Tests 1634
+  of 1634, `lint` and `check:texts` exit 0. Independent review (dl-017): approve after amendments;
+  no blocker; three major (the MVP canvas not amended; M3's goal readable as this repository
+  adopting the pull-request packs, against dl-049 D10; "the adoption" read two ways and the
+  periodic retrospective's place unclear), four minor (W17 listed after W12 with no lead line;
+  F4.12 and F4.13 missing from the dependency on WingFoil; plan-090's prel ids; the register's row
+  on W10's state still open, closed at this plan's close) and two nits (F4.12's gate checking the
+  finalize too; W17's "Ends with" a summary of D6, kept); two questions put to the approver, who
+  ruled on 2026-12-03: the pull-request packs in the MVP (M3), and the periodic retrospective
+  closing W10 right after the runner's adoption, W17 after W10's close, before W11. Applied in the
+  commit that records this note: the MVP canvas 1.6; M3's goal and lead line; W10's state and
+  order; the dependencies; the prel ids; F4.12's gate; J6 added to both rows (the review's
+  question on the presets); F4.12's uncertainty kept at M (the review's question: its open
+  questions are the `design` phase's). A re-review follows: the order and the MVP changed
+  (`engine-practice` rule 6).

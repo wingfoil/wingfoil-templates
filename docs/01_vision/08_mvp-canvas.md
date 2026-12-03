@@ -1,7 +1,7 @@
 # MVP Canvas — WingFoil-Templates
 
-**Version:** 1.5
-**Date:** 2026-11-13
+**Version:** 1.6
+**Date:** 2026-12-03
 **Status:** Approved
 **Traces to:** [07_sequencer.md](07_sequencer.md) (milestones M0–M3), [01_product-brief.md](01_product-brief.md)
 
@@ -42,15 +42,16 @@
 
 ## Features
 
-The 36 features of waves W1–W12 and W14 in [07_sequencer.md](07_sequencer.md). In short:
+The 38 features of waves W1–W12, W14 and W17 in [07_sequencer.md](07_sequencer.md). In short:
 
 - the format (manifest, fragments, parameters, slots, `format:` key, AGENTS.md section, schemas);
 - the catalog (tags, digests, `compat.yaml`, computed ranges, presets);
 - the tooling (reference composer, one validation command, matrix, determinism, lint, CI) and a
   browsable catalog for people and agents (`CATALOG.md`, `catalog-index.json`, a search page);
 - the release process (evidence, release intake, line policy, feedback notes);
-- the content: `base`, `software`, `governance/feedback`, `governance/wingfoil-dogfood` and the
-  first scope.
+- the content: `base`, `software`, `governance/feedback`, `governance/wingfoil-dogfood`, the
+  first scope, and the two optional pull-request packs, an offer this repository does not adopt
+  (dl-049 D10).
 
 ## Expected result
 
@@ -71,7 +72,7 @@ The 36 features of waves W1–W12 and W14 in [07_sequencer.md](07_sequencer.md).
 
 ## Cost and schedule
 
-- **Build effort:** 13 waves. No dates are fixed.
+- **Build effort:** 14 waves. No dates are fixed.
 - **Main uncertainty:**
   - W2: the fragment merge;
   - W4: the capability vocabulary, provisional until WingFoil publishes one (dl-021 R4, WingFoil
@@ -79,14 +80,17 @@ The 36 features of waves W1–W12 and W14 in [07_sequencer.md](07_sequencer.md).
   - W5: the reference composer;
   - W8: the AGENTS.md markers;
   - W10: `governance/feedback`'s design (dl-012 D8);
-  - W12: `agent-first`.
+  - W12: `agent-first`;
+  - W17: the pull request as a conversation, its bindings and the forge's handles and tokens
+    (dl-049 D3, D4).
 - **Dependencies on WingFoil:**
   - the v0.3 formats, for W8;
   - the v0.3 release, to publish `base` and `software`;
   - dl-137's part-(b) tech-spec, for the AGENTS.md markers;
   - the capability names (WingFoil dl-177; provisional here, dl-021 R4);
   - v0.4, for J6–J8: `pack-install` and dl-138's `remote` folder, layout and lock (dl-021 R3);
-  - the composer proposal (notes T15).
+  - the composer proposal (notes T15);
+  - the members' forge handles and the `forge.*` tokens, for W17 (dl-049 D3, D4).
 - **Run cost:** the validation matrix installs pinned WingFoil releases, and there are no paid
   services.
 
@@ -95,3 +99,6 @@ The 36 features of waves W1–W12 and W14 in [07_sequencer.md](07_sequencer.md).
 Amendment 1.5 (2026-11-13, plan-071), the first recorded here: `governance/feedback` in the MVP
 (dl-012), 36 features; the build effort corrected to 13 waves (W1–W12 and W14). dl-011's and
 dl-013's packs are outside the MVP (M5).
+
+Amendment 1.6 (2026-12-03, plan-096): the two optional pull-request packs in the MVP (dl-049,
+W17; the approver, 2026-12-03), 38 features; 14 waves; W17's uncertainty and dependencies.
