@@ -46,15 +46,15 @@ tests and the code in one phase is this repository's call.
   run as separate agent invocations (dl-017). No agent runner configuration exists here.
 - **The run.** `engine-practice` rule 2 ("one stage per plan", one of the approver's decisions of
   2026-11-16 recorded by dl-056 E1) and `memory.yaml`'s comment on `plan` ("never advanced: a
-  later phase gets its own plan", plan-081) predate the engine's runs.
-  On 0.3.2, checked by plan-095's re-reviews on a scratch clone: `governance-evolution` › `apply`
-  has no action and its `produces` exist, so the engine reads it complete at `approve`; `workflow
-  end` refuses a plan with no `waiting` state (`composition.yaml` removes `plan`'s `waiting`, an
-  override of dl-055 Q4 "until a verb closes a plan that is not a run", W-07, F-033), and `memory
-  submit` (`active → done`) closes it.
+  later phase gets its own plan", plan-081) predate the engine's runs. On 0.3.2, checked by
+  plan-095's re-reviews on a scratch clone: `governance-evolution` › `apply` has no action and its
+  `produces` exist, so the engine reads it complete at `approve`; `workflow end` refuses a plan
+  with no `waiting` state (`composition.yaml` removes `plan`'s `waiting: [active]`, an override of
+  dl-055 Q4 "until a verb closes a plan that is not a run", W-07, F-033), and `memory submit`
+  (`active → done`) closes it.
 
-Three alternatives below are not in plan-095's outline: Q1 Option 2, Q4 Option 3 (the request's
-own project choice) and Q6 Option 3; none changes a recommendation.
+Four alternatives below are not in plan-095's outline: Q1 Option 2, Q4 Option 3 (the request's
+own project choice), Q6 Option 3 and Q8 Option 3; none changes a recommendation.
 
 ## Options
 
@@ -86,8 +86,9 @@ own project choice) and Q6 Option 3; none changes a recommendation.
      and the paths of Q4, not the `developer`'s working context;
    - `build` (`developer`; `pack-author` in `kanban-delivery`) makes the tests pass and changes a
      red test only by a recorded finding; `review` checks each red commit's marker and paths (Q4);
-   - a content-only tooling task records "no red step" (dl-018 R2); so does a pack task changing
-     no test (dl-018's "Pack tasks").
+   - a tooling task records its dl-018 R2 exception (tests after the change, for configuration or
+     content, checked by mutation) or that it changes no test; a pack task changing no test
+     records "no red step" (dl-018's "Pack tasks").
    Both loops are hand-run (`engine-practice` rules 1 and 3): the phase needs no state and no
    `memory submit`, the task staying `in-progress` from `design` to `build`.
 2. One `build`, its red sub-step given to `tester` in the description only, by the same agent in
@@ -109,9 +110,9 @@ own project choice) and Q6 Option 3; none changes a recommendation.
 **Q5, `kanban-delivery`:**
 1. **The pack task's red step goes to `tester` too**, `kanban-delivery` taking the same `red`
    phase; the two loops keep the same phases, their header comments ("same phases", "differ only
-   in roles and descriptions") and W-13 unchanged. This extends dl-018 R1, R3 and R4 to a pack
-   task that changes `tests/` and supersedes dl-018's "Pack tasks" for it; pack content itself
-   stays checked by the lint, the composition and its examples.
+   in roles and descriptions") and W-13 unchanged. This extends dl-018 R1 … R4 to a pack task
+   that changes `tests/` (R2's exception included) and supersedes dl-018's "Pack tasks" for it;
+   pack content itself stays checked by the lint, the composition and its examples.
 2. The pack task's red step left with the `developer`, `red` being `tooling-delivery`'s own phase,
    both headers and W-13's mitigation amended to say so.
 
@@ -136,15 +137,17 @@ own project choice) and Q6 Option 3; none changes a recommendation.
    of a hand-run one", the rest of the rule kept (written before its work, the reviewer before
    every gate); `memory.yaml`'s comment on `plan` reads "its `phase` is the phase it starts at,
    never advanced; a plan covers one engine run from its start to its close, or one stage of a
-   hand-run workflow"; `apply`'s early completion is
-   `workflow status` noise in rule 9's list until the plan's close; the close of a plan with no
-   `waiting` state is `memory submit` (`workflow end` refusing it), in rule 1; both behaviours in
-   a feedback note for WingFoil (the next free number).
+   hand-run workflow"; `apply`'s early completion is `workflow status` noise in rule 9's list
+   until the plan's close; the close of a plan with no `waiting` state is `memory submit`
+   (`workflow end` refusing it), in rule 1; both behaviours in a feedback note for WingFoil (the
+   next free number).
 2. Rule 2 kept as written: `apply` in a plan of its own, two plans for one decision-log, against
    rule 1's one run per decision-log, the second read by `workflow status` as no run.
-3. As Option 1, with `plan`'s `waiting` state restored (dl-055's override dropped) so that
-   `workflow end` closes a run: every plan then passes `waiting` before `done`, including the
-   hand-run ones the override was for (W-07, F-033).
+3. As Option 1, with `plan`'s `waiting: [active]` restored (dl-055's override dropped):
+   `active` becomes a waiting state that only `workflow end` leaves, `memory submit` refused from
+   it; an engine run's plan closes by `workflow end`, but no verb closes a hand-run plan (the kept
+   hand-run loops' plans, rule 3) until WingFoil has one (W-07, F-033), those plans closed by hand
+   commits meanwhile.
 
 ## Decision
 
@@ -192,3 +195,10 @@ The points below are **proposed**; they become rulings when the approver approve
   task" noted; the register at the close and the task template listed; `software`'s agent in Q6),
   all applied in the commit that records this note, with W-18's stale "(rule 2's entry)" added to
   T9. A re-review follows (a superseded paragraph of dl-018 named, an option added).
+- 2026-12-03: re-review (dl-017, `213e25f9`): approve after amendments; the first review's ten
+  findings resolved; one major (Q8 Option 3 misstating the machine: `active` itself is `base`'s
+  waiting state, so no verb would close a hand-run plan; now stated), two minor (four added
+  alternatives, not three; dl-018 R2 cited imprecisely, now R2's exception named and Q5 extending
+  R1 … R4) and one nit (two wraps), all applied in the commit that records this note. No further
+  re-review: an alternative's cost corrected, a count and a citation; the recommendations and
+  T1 … T9 unchanged.
