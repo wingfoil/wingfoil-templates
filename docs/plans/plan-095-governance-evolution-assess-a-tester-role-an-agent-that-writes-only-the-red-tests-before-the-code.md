@@ -109,27 +109,31 @@ Each point with a recommendation.
      `definition-of-workflow`, not `kanban` (the `developer` moves the task, the `tester` moves
      nothing); recorded additions in `composition.yaml` citing dl-058.
    - **Q2, whose red step moves.** The request's "taken from `qa`" read as "taken from the role
-     that holds it": here the `developer`'s, in `tooling-delivery` › `build`; `qa` keeps its
-     release checks. *Alternative:* the role added and no step moved, as for a project with no
-     red step.
+     that holds it": here the `developer`'s, in `tooling-delivery` › `build` and, for a pack task
+     that changes `tests/`, in `kanban-delivery` › `build` (Q5); `qa` keeps its release checks.
+     *Alternative:* the role added and no step moved, as for a project with no red step.
    - **Q3, the `build` split.** Recommended: (a) a phase `red` (`tester`) between `design` and
      `build`, in `tooling-delivery` and, for a pack task that changes `tests/`, in
      `kanban-delivery` (Q5):
-     - `design` commits the interfaces the tests need (signatures, stubs) first;
+     - `design` lists the red steps (`kanban-delivery`'s `design` gains it) and commits the
+       interfaces the tests need first: signatures and stubs in `src/` for a tooling task; for a
+       pack task, the pack files or fixture layout the Design names;
      - `red` writes the failing tests the Design lists and commits them, each red run recorded in
        the task's notes (command, failing count), each commit marked: the subject `test(<scope>):
        … red (task-<nnn>)` and a `Role: tester` trailer;
      - the `tester` runs as a separate agent invocation, as reviewers do, given the task, its
        Design and the paths of Q4, not the `developer`'s working context;
-     - `build` (`developer`) makes the tests pass and changes a red test only by a recorded
-       finding; `review` checks each red commit's marker and paths (Q4);
+     - `build` (`developer`; `pack-author` in `kanban-delivery`) makes the tests pass and changes
+       a red test only by a recorded finding; `review` checks each red commit's marker and paths
+       (Q4);
      - a content-only task records "no red step" (dl-018's exception).
      Both loops are hand-run (`engine-practice` rules 1 and 3): the new phase needs no state and
      no `memory submit`, the task staying `in-progress` from `design` to `build`; `version` 6 → 7
      and 8 → 9. *Alternatives:* (b) one `build`, its red sub-step given to `tester` in the
      description only, by the same agent in the same context; (c) no change, the role only named.
-   - **Q4, the limits here.** Writes: `tests/` (fixtures included) and the task's own file under
-     `docs/memory/task/` (its Execution Notes); everything else read-only. Reads: `src/` readable,
+   - **Q4, the limits here.** Writes: `tests/`, its fixtures only as input the tests read, never
+     the files the task delivers, and the task's own file under `docs/memory/task/` (its
+     Execution Notes); everything else read-only. Reads: `src/` readable,
      the tests being written against the interfaces `design` commits there (the request's
      project choice); `dist/` built and executed (`npm run build`, the test command) but its
      files never opened or read; the agent runner's scripts (its hooks and configuration
@@ -148,25 +152,24 @@ Each point with a recommendation.
      implementation left to the project; bound to `determinism` in `software`'s `roles`
      fragment, `testing` left to the project as for `developer` (the packs binding no built-in);
      no workflow step moved (no pack workflow has a red step of its own); `methodology/kanban`
-     and `methodology/scrum`
-     unchanged; through `software`'s pack cycle, a register row with that trigger.
-     *Alternative:* `software` ships its own `testing` directive and binds it, a larger change of
-     that pack.
+     and `methodology/scrum` unchanged; through `software`'s pack cycle, a register row with that
+     trigger. *Alternative:* `software` ships its own `testing` directive and binds it, a larger
+     change of that pack.
    - **Q7, the register.** The row on `tester` closed by dl-058's application; Q6's row added.
    - **Q8, the run.** Point 1's reading of `engine-practice` rule 2 and of `memory.yaml`'s
      comment on `plan`, ruled with dl-058 and written into both at `apply` (`engine-practice`
-     1.1); `apply`'s early completion and `workflow end`'s refusal named in rule 9's known noise,
-     and a feedback note for WingFoil (the next free number).
+     1.1): `apply`'s early completion in rule 9's known noise, the close by `memory submit`
+     (`workflow end` refusing a plan with no `waiting` state) in rule 1, both in a feedback note
+     for WingFoil (the next free number).
 3. **The application** (`apply`), after the ruling. Recommended: one tooling task through
    `tooling-delivery` 6 (its red step: the role added to `dna.yaml` and `roles.yaml` first, so
    `tests/composition-record.test.ts` and `check:composition` fail until `composition.yaml`
    records it): `dna.yaml` (`dna add team.roles`, and `dna add` for the agent's `executes_as`),
    `roles.yaml`, `composition.yaml`, `tooling-delivery` 7 and `kanban-delivery` 9 (Q3, Q5),
    `engine-practice` 1.1 and `memory.yaml`'s comment (Q8), the feedback note (Q8), W-13 only
-   under Q5's alternative; `AGENTS.md` unchanged
-   (its generated region lists no roles); `check:composition` and `workflow list` exit 0, `workflow
-   status` read against `engine-practice`'s known noise; the first tooling task after it is the
-   first to run `red`.
+   under Q5's alternative; `AGENTS.md` unchanged (its generated region lists no roles);
+   `check:composition` and `workflow list` exit 0, `workflow status` read against
+   `engine-practice`'s known noise; the first tooling task after it is the first to run `red`.
 4. **The checks** (dl-039): the task's on its frozen commit; for this plan, its review before
    each gate and at its close.
 
@@ -231,3 +234,11 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   nit (`propose` complete once `in-discussion`), all applied in the commit that records this
   note. WingFoil friction: the two engine behaviours go to a feedback note at `apply` (Q8). A
   second re-review follows (decisions changed).
+- 2026-12-03: second re-review (dl-017, `3e75fd38`), the run simulated again on a scratch clone:
+  approve after amendments; no blocker, one major (Q3 and Q4 written for tooling tasks only, now
+  `kanban-delivery`'s `design` listing the red steps, a pack task's interface its pack files or
+  fixture layout, `build` by `pack-author` there, and fixtures written only as the tests' input),
+  two minor (Q2 naming `kanban-delivery` › `build`; Q8's `workflow end` refusal in rule 1, not
+  rule 9) and one nit (two wraps), all applied in the commit that records this note. No further
+  re-review: the amendments make Q2 … Q5 and Q8 say for pack tasks what the reviewed decisions
+  already chose, and move a sentence between two rules; no decision changes.
