@@ -1,12 +1,9 @@
 ---
-id: plan-097-governance-evolution-assess-the-runner-shared-by-the-approver-s-projects-adopted-by-this-repository
-type: plan
-title: "governance-evolution assess: the runner shared by the approver's projects adopted by this repository"
-status: draft
-workflow: "governance-evolution"
-phase: "assess"
-tags: ["governance","runner","agents"]
----
+id:
+plan-097-governance-evolution-assess-the-runner-shared-by-the-approver-s-projects-adopted-by-this-repository
+type: plan title: "governance-evolution assess: the runner shared by the approver's projects adopted
+by this repository" status: draft workflow: "governance-evolution" phase: "assess" tags:
+["governance","runner","agents"] ---
 
 ## Context
 
@@ -42,8 +39,9 @@ covers; Pages 47143260394 `success`.
   `codex` as the reviewer on two Codex adapters, Codex's sandbox with network access; launches
   allowed for the task loops (`kanban-delivery`, `tooling-delivery`) and three ingests;
   `push: false`; merges `--no-ff`; `schedule_minutes` and `notify-send`;
-  `weekly_token_budget: null`. It has no `life_cycle`, so the runner reads `sw-life-cycle`'s steps
-  and owns none of `templates-life-cycle`'s; no `notices.paths`, `loop` or `agents`; no `tester`.
+  `weekly_token_budget: null`. It has no `life_cycle` (a key of 1.2.13), no `notices.paths`,
+  `loop` or `agents`, and no `tester`; on `trunk` the runner owns any run started on `main`'s
+  first-parent history, whatever its root.
 - **The example adapters:** Claude headless with `--output-format stream-json --verbose`, `output:
   none` and `usage.from: none` on WingFoil 0.3.x, so the journal records every tool, MCP call and
   command; `--output-format json` would lose them. The catalog ships no agent adapter today.
@@ -67,7 +65,7 @@ covers; Pages 47143260394 `success`.
     The guide pushes a line's work from the runner's home, which is then levelled with
     `origin/main`, or the line holds.
   - **This repository's rules.** The common files are verbatim (the manifest's digest) and name
-    private projects in eight of them (`repository-practice` rule 2); they are `.mjs`, not
+    private projects in seven of them (`repository-practice` rule 2); they are `.mjs`, not
     TypeScript (adr-002), five import `js-yaml`, not a dependency here (adr-003, `check:pins`), and
     ESLint would lint them; `docs/notices.md`, which the runner commits, carries lines over 100
     characters (`check:texts` on `main`'s range); `runner.test.mjs` runs in no script or CI; every
@@ -93,22 +91,29 @@ out of the checkout); `journal.stream: full` keeps what an agent saw, secrets in
 2. **The questions,** each with options and a recommendation (the approver rules the outline):
    - **Q1 — Version and upstream.** (a) `runner-1.2.13`, Codex off until 1.2.14; (b) the first tag
      that has 1.2.14's fixes and what Q3, Q6 and Q8 ask upstream (neutral names in the common
-     files, `life_cycle` and the end of a plan without `waiting`), asked of the runner's
+     files; a run excluded from the line's ownership; `workflow end` limited to the runs the runner
+     launches, or a plan without `waiting` closed by `memory submit`, W-21), asked of the runner's
      maintainers now. *Recommended: (b)*; this plan's decision-log then waits for that tag only in
      its task.
    - **Q2 — Agents.** (a) the agents `claude` (the line's) and `codex` (the reviewer's) in
-     `team.agents`, with `agents: team`, each email distinct from every member's and
-     `approval_authority: false`; Codex's network access off; `claude` keeps `reviewer` for the
+     `team.agents`, each email distinct from every member's and `approval_authority: false`;
+     without `agents: team`, which would give each agent one adapter and the reviewer step to the
+     first agent holding `reviewer`, so the line's tiers and `reviewer_agent: codex` stay; Codex's
+     network access off; `claude` keeps `reviewer` for the
      interactive reviews; dl-017 R1 amended so that the runner's reviewer step, another vendor's
      agent whose writes are checked after the step, counts as the item loop's review, the
      independent subagent reviews of plans and elements unchanged; (b) Claude for every role.
      *Recommended: (a).*
    - **Q3 — How a task reaches the engine.** (a) each tooling task as a `tooling-change` run
      started on the engine (plan by `memory add`, F-038), the runner owning its `tooling-delivery`
-     include, `life_cycle` set accordingly; tried on a throwaway branch before the decision-log,
-     and if 0.3.2 cannot run the include, (c); (b) `templates-life-cycle` started on the engine, its
-     past phases adopted, `pack-delivery` still hand-run (W-17); (c) the runner kept for the
-     ingests only until a WingFoil release runs these includes. *Recommended: (a)*, with
+     include. Tried on 0.3.2: the run reads `deliver` current with every past tooling task as an
+     iteration (93), since `tooling-change`'s `where` has no status filter; so it needs
+     `tooling-change` v5 with a status entry filter, a new task's `plan` record made by `memory add
+     --workflow <plan> --step tooling-delivery.plan` (or `workflow adopt`), and Q1 (b)'s end, as
+     the run stays open while `--watch` runs; tried again on a throwaway branch before the
+     decision-log, and if 0.3.2 cannot run it, (c); (b) `templates-life-cycle` started on the
+     engine, its past phases adopted, `pack-delivery` still hand-run (W-17); (c) the runner kept for
+     the ingests only until a WingFoil release runs these includes. *Recommended: (a)*, with
      `engine-practice` rules 1 and 3 amended for it.
    - **Q4 — Whose identity.** (a) the runner's commits by the agents' identities, rule 7 amended
      for them, the interactive work unchanged until the author question is reopened; (b) no
@@ -121,7 +126,7 @@ out of the checkout); `journal.stream: full` keeps what an agent saw, secrets in
      the machine files omitted (the approver starts `--watch` by hand); `config/runner.yaml`
      committed, `config/runner.local.yaml` git-ignored, `notices.paths: relative`;
      `docs/notices.md`; an exception to adr-002 for the runner's `.mjs` files and `js-yaml` pinned
-     as a direct dependency (adr-003, through `adr-ingest`); ESLint, the catalog, Pages and
+     in `devDependencies` (adr-003, through `adr-ingest`); ESLint, the catalog, Pages and
      `validate:publication` leaving them alone; `docs/notices.md` exempted from `check:texts`
      (a red-first change of `src/check-texts.ts`); `runner.test.mjs` run by CI; the composition
      record and `check:composition` for every addition; the private names removed upstream (Q1
@@ -137,8 +142,10 @@ out of the checkout); `journal.stream: full` keeps what an agent saw, secrets in
      `--watch` runs the interactive agent commits only on its own branches; the approver pushes the
      line's `main` and its task branches from the runner's home (the branch CI of dl-039) and
      levels the home after each push; plan-010 closed (its `capture` stays held with dl-007, a
-     ruling the approver deferred) or excluded; a plan-level run started on `main` closed by
-     `memory submit` before `--watch` runs, until the runner honours W-21; (b) the line on its own
+     ruling the approver deferred; 1.2.13 cannot exclude it otherwise); a plan-level run started
+     on `main` closed by `memory submit` before `--watch` runs, until Q1 (b)'s end, except Q3
+     (a)'s `tooling-change` runs, which need it; the dry run of point 4 will propose ending this
+     plan's own run, complete from `approve` (W-20); (b) the line on its own
      branch `runner/trunk`, merged into `main` by the approver; (c) dl-039's branch CI waived for a
      runner task, `main`'s CI after the merge standing in. *Recommended: (a)*, plan-010 closed.
    - **Q9 — Budget and pilot.** (a) a provisional weekly budget for `--doctor`, then a pilot task
@@ -202,10 +209,19 @@ check:composition` exit 0. Files staged by name.
   `check:texts`), six minor (the prepared configuration described too favourably; adapters named
   for agents, `agents: team` and dl-017 R1 against a Codex reviewer; the runner's checks unbound
   and `publish:pack` open; the read deny best-effort; the approver's actions and their order;
-  `runner.test.mjs` run nowhere) and three nits (who authors which commit; refusal by membership;
-  the CI's warning annotation, now in Context; the task branch's full id, `task_branch: task/{id}`,
-  left to the task). Applied in the commit that records this note: the inventory restated, a Risks
-  paragraph, Q1 … Q10 rewritten (Q1 (b) upstream, Q3's engine path, Q8's writers and pushes, Q6's
-  rules), the outline's points 3 and 4, the Steps (`check:composition`, the try, the order after
-  the push) and the Handoff (the approver's actions). A re-review follows (`engine-practice`
-  rule 6).
+  `runner.test.mjs` run nowhere) and three nits (who authors which commit and the refusal by
+  membership; the CI's warning annotation, now in Context; the task branch's full id,
+  `task_branch: task/{id}`, left to the task). Applied in the commit that records this note: the
+  inventory restated, a Risks paragraph, Q1 … Q10 rewritten (Q1 (b) upstream, Q3's engine path, Q8's
+  writers and pushes, Q6's rules), the outline's points 3 and 4, the Steps (`check:composition`, the
+  try, the order after the push) and the Handoff (the approver's actions). A re-review follows
+  (`engine-practice` rule 6).
+- 2026-12-03: re-review (`engine-practice` rule 6) of `5b0fbc24`, Q3 (a) tried on a throwaway
+  branch: approve after amendments; the nineteen findings fixed (nit 18 left to the task); three
+  major (Q3 (a) launching 93 steps on finished tasks without a status filter; Q8's closing rule
+  against Q3 (a)'s open run and this plan's own; `agents: team` ignoring the tiers and
+  `reviewer_agent`), three minor (`life_cycle` already a key and the ownership by first-parent
+  history; plan-010 not excludable in 1.2.13; the nit count of the first review's record) and two
+  nits (`js-yaml` in `devDependencies`; seven files, not eight, naming private projects), all
+  applied in the commit that records this note. No further re-review: the amendments bring the
+  options in line with the code read by the re-review, and the approver rules them next.
