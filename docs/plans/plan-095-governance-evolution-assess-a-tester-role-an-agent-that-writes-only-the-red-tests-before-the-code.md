@@ -175,7 +175,14 @@ Each point with a recommendation.
 
 ## The approver's rulings
 
-<!-- Recorded when the approver rules the outline. -->
+Given by the approver on 2026-12-03, in chat, on the outline as reviewed and re-reviewed
+(`f7fc3700`): "come raccomandi". Points 1 … 4 stand as recommended:
+1. **Point 1:** one plan for the whole `governance-evolution` run, advanced by the engine's verbs
+   (alternative (a)), its close by `memory submit`; the reading of `engine-practice` rule 2 left to
+   dl-058's Q8.
+2. **Point 2:** one decision-log, dl-058, its questions Q1 … Q8 proposed as recommended: Q3 (a),
+   the phase `red`; Q5 (a), `kanban-delivery` taking it too; Q6 in `software`'s next minor.
+3. **Points 3 and 4:** one tooling task at `apply`, red first; the checks as listed.
 
 ## Steps
 
