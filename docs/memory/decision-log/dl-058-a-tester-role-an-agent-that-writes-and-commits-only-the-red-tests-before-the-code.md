@@ -2,7 +2,7 @@
 id: dl-058-a-tester-role-an-agent-that-writes-and-commits-only-the-red-tests-before-the-code
 type: decision-log
 title: "A tester role: an agent that writes and commits only the red tests, before the code"
-status: in-discussion
+status: ready
 tags: ["governance","tester","roles"]
 ---
 
