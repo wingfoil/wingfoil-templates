@@ -199,3 +199,20 @@ dl-056; the known behaviours and F-055 with its ledger row.
   workarounds in this task's notes), all applied in the commit that records this note. No further
   re-review: the departure's wording completed and one of two stated outcomes kept; no scope
   added.
+- 2026-12-03: started (`6c895df7`). Red (dl-018), criterion 1: `dna add team.roles` (`2ea04b42`,
+  `dna.yaml` 12.1 → 12.2) and `dna add team.agents.claude.executes_as` (`0b936665`, 12.3), then
+  `assignments.tester` and `roles.yaml` 7 (`06279343`); `npm run -s check:composition` exit 1:
+  "`.wingfoil/dna.yaml: team.agents[claude].executes_as: differs from the composition`",
+  "`.wingfoil/dna.yaml: team.roles[tester]: not composed and not a recorded addition`",
+  "`.wingfoil/roles.yaml: assignments.tester: not composed and not a recorded addition`",
+  "`check:composition: 3 difference(s)`"; `node --test dist/tests/composition-record.test.js`: 1
+  test, 1 failing. Green (`6daeec10`): the two additions and `tester` in the `executes_as`
+  entry's members; `check:composition` exit 0, the test 1 of 1 passing.
+- 2026-12-03: the loops (`tooling-delivery` 7, `kanban-delivery` 9); `engine-practice` 1.1,
+  `memory.yaml` 8, the task template; the notes on dl-018 and dl-056; F-055 with its ledger row,
+  W-18 restated, W-20 and W-21 added. `workflow list` exit 0, 11 warnings (5
+  `W_WORKFLOW_UNBOUND_TOKEN`, 5 `W_PHASE_EXIT_STATE_UNDETERMINED`, 1
+  `W_PHASE_PRODUCES_OWNER_IMPLICIT`), none added; `tests/wingfoil-feedback.test.ts` 6 of 6.
+  F-055's two cases reproduced in a scratch project with WingFoil 0.3.2 alone, as the note shows.
+  Workarounds (`wingfoil-cli` rule 4): W-20, `apply`'s early completion read as `workflow status`
+  noise until the plan's close; W-21, a plan closed by `memory submit`, `workflow end` refusing it.
