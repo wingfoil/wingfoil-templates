@@ -3,7 +3,7 @@
 # checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
 # its record.
 format: 1
-version: 12.2
+version: 12.3
 project:
   name: wingfoil-templates
   description: >-
@@ -159,5 +159,6 @@ team:
         - qa
         - architect
         - pack-author
+        - tester
       approval_authority: false
       email: noreply@anthropic.com
