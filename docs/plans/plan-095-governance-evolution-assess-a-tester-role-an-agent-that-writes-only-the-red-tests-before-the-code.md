@@ -2,7 +2,7 @@
 id: plan-095-governance-evolution-assess-a-tester-role-an-agent-that-writes-only-the-red-tests-before-the-code
 type: plan
 title: "governance-evolution assess: a tester role, an agent that writes only the red tests, before the code"
-status: active
+status: done
 workflow: "governance-evolution"
 phase: "assess"
 tags: ["governance","tester","roles"]
