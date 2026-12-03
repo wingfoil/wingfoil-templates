@@ -92,7 +92,7 @@ rules 1 and 2 amended by dl-058 T8 (1.1); the known noise kept by rule 9 (1.2).
 
 Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-life-cycle`; the
 `governance-evolution` row added on 2026-12-03 (task-118); plan-079 and plan-094 removed on
-2026-12-03, after their close (plan-096).
+2026-12-03, after their close, and dl-049 from the ungated row once plan-096's run carries it.
 
 `npm run -s wingfoil -- workflow list`: exit 0, 11 warnings.
 
@@ -107,5 +107,5 @@ Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-
 | Entry | Why it is noise |
 |---|---|
 | plan-010 listed as an open `decision-log-ingest` run, `capture` missing `record` | A plan `active` and held by hand since before the adoption, written for this repository's `decision-log-ingest`, which the packs' replaced |
-| dl-007 and dl-049 listed as ungated, `in-discussion`, routed to the approver | Real pending rulings, held by the approver, carried by no open run |
+| dl-007 listed as ungated, `in-discussion`, routed to the approver | A real pending ruling, held by the approver, carried by no open run |
 | A `governance-evolution` run listed `complete` from `approve` until its plan's close | `apply` has no action and its `produces` (`.wingfoil/`, `AGENTS.md`) exist, so the engine reads it complete before its task runs (W-20, dl-058 T8) |

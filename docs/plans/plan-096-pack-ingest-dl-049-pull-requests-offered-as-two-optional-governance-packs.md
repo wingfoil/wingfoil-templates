@@ -123,3 +123,8 @@ plans in that light.
   `memory submit` taking the run off `workflow status`); the counts right; no proposed ruling of
   dl-049 changed. One nit: dl-049's note of 2026-12-03 says `capture` "is adopted" before step 4;
   settled by step 4's adoption, recorded below with its commit.
+- 2026-12-03: step 4 done: this plan `draft → active` (`763fa77c`); dl-049 adopted into
+  `pack-ingest.capture` (`d6623a50`, `WingFoil-Adopted`); `workflow status`: `capture` complete,
+  `rule` current, dl-049's approval pending and routed to the approver, dl-049 off the ungated
+  list; `engine-practice`'s known noise keeps dl-007 alone in that row. Stage-close log: `rule`
+  waiting on the approver; `vision` open; no gate done.
