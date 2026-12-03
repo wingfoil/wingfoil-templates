@@ -1,9 +1,12 @@
 ---
-id:
-plan-097-governance-evolution-assess-the-runner-shared-by-the-approver-s-projects-adopted-by-this-repository
-type: plan title: "governance-evolution assess: the runner shared by the approver's projects adopted
-by this repository" status: draft workflow: "governance-evolution" phase: "assess" tags:
-["governance","runner","agents"] ---
+id: plan-097-governance-evolution-assess-the-runner-shared-by-the-approver-s-projects-adopted-by-this-repository
+type: plan
+title: "governance-evolution assess: the runner shared by the approver's projects adopted by this repository"
+status: draft
+workflow: "governance-evolution"
+phase: "assess"
+tags: ["governance","runner","agents"]
+---
 
 ## Context
 
