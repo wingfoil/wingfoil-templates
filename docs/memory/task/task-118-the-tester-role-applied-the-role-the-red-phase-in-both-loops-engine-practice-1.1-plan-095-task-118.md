@@ -100,10 +100,10 @@ in a worktree.
    (a `main` whose last phase has no action and existing `produces` reads complete before its work;
    `workflow end` refusing a plan whose type has no `waiting` state), each reproduced on 0.3.2;
    its ledger row in the inbox README; `tests/wingfoil-feedback.test.ts` passes.
-8. **The checks:** `npm test`, `lint` and the CI's checks pass; `check:texts -- --base main`
-   exits 0; `check:composition` exits 0; `workflow status` read against `engine-practice`'s known
-   noise; `AGENTS.md` and `package-lock.json` unchanged; no file changed outside
-   `.wingfoil/dna.yaml`, `.wingfoil/roles.yaml`, `.wingfoil/memory.yaml`, `composition.yaml`, the two workflows,
+8. **The checks:** `npm test`, `lint` and the CI's checks pass; `check:texts -- --base main` exits
+   0; `check:composition` exits 0; `workflow status` read against `engine-practice`'s known noise;
+   `AGENTS.md` and `package-lock.json` unchanged; no file changed outside `.wingfoil/dna.yaml`,
+   `.wingfoil/roles.yaml`, `.wingfoil/memory.yaml`, `composition.yaml`, the two workflows,
    `engine-practice`, the custom task template, `docs/wingfoil-known-behaviours.md`, F-055 and the
    inbox README, dl-018, dl-056, this task and, for an item found on the way, a row of
    `docs/owed-items.md` (`repository-practice` rule 4).
