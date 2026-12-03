@@ -2,7 +2,7 @@
 id: task-118-the-tester-role-applied-the-role-the-red-phase-in-both-loops-engine-practice-1.1-plan-095-task-118
 type: task
 title: "The tester role applied: the role, the red phase in both loops, engine-practice 1.1 (plan-095 task-118)"
-status: draft
+status: pending
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v6), plan-095 task-118
 depends_on: []
