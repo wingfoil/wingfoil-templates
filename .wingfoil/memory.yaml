@@ -3,7 +3,7 @@
 # checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
 # its record.
 format: 1
-version: 7
+version: 8
 # Default state machine: `sequence` is the forward chain (`submit` walks it); a `gates` state's
 # forward edge needs `approve`, and its `reject` target is where a rejection lands. `deprecated` is
 # implicit: `memory deprecate` reaches it from any state.
@@ -69,9 +69,9 @@ types:
       limits:
         in-progress: 2
         in-review: 2
-  # Phase plan (WingFoil dl-019): the executable plan for one workflow phase, written when the phase
-  # starts. Its `phase` is the phase the plan was written for, never advanced: a later phase gets
-  # its own plan (plan-081, 2026-11-23).
+  # Phase plan (WingFoil dl-019): the executable plan for one workflow run or stage, written
+  # before its work. Its `phase` is the phase it starts at, never advanced; a plan covers one
+  # engine run from its start to its close, or one stage of a hand-run workflow (dl-058 T8).
   plan:
     path: docs/plans/{id}.md
     id_pattern: plan-{n}-{slug}
