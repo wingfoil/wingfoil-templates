@@ -2,7 +2,7 @@
 id: plan-096-pack-ingest-dl-049-pull-requests-offered-as-two-optional-governance-packs
 type: plan
 title: "pack-ingest: dl-049, pull requests offered as two optional governance packs"
-status: draft
+status: active
 workflow: "pack-ingest"
 phase: "capture"
 tags: ["pack-ingest","pack","governance","pull-request"]
