@@ -257,3 +257,12 @@ lint` exit 0. Files staged by name.
   `success`: `validate (22.12.0, 1)` 13 min 32 s, `(22.12.0, 2)` 4 min 32 s, `(22.21.0, 1)` 13 min
   13 s, `(22.21.0, 2)` 4 min 27 s, none over 25 minutes. This note is documentation-only and needs
   no new run.
+- 2026-12-03, close: the approver's OK to merge, with task-117's local list after its approval
+  accepted (dl-019); merged into `main` with `--no-ff` (`366226ff`), `check:composition`,
+  `workflow list`, `lint` and `check:texts` exit 0 on it; task-114 … task-117 `approved → done`
+  (`c28f95d5` … `e61a9cf2`). `workflow status` read as the engine's baseline: open runs plan-094
+  (until this plan's `active → done`), plan-079 and plan-010; ungated dl-007 and dl-049; all in
+  `engine-practice`'s known-noise list, 11 diagnostics. Next plan: dl-049's `rule`, then
+  `vision` and `hand-off` under `pack-ingest`, the first engine run (dl-056 E3), `plan` without
+  `waiting` checked against `workflow end` there; before its work, the `tester` role
+  decision-log (the register's row). `main` pushed by the approver; its CI read by the next plan.
