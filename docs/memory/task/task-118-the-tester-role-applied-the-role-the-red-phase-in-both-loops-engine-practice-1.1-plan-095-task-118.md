@@ -52,54 +52,71 @@ engine run per plan, `engine-practice` 1.1 (T8).
 `npm run build` precedes the commands. The task's branch is `task/task-118-tester` from `main`,
 in a worktree.
 
-1. **Red first** (dl-018): the role written first, in its own commits: `dna add team.roles` (its
-   own `wf(dna)` commit) and `assignments.tester` in `roles.yaml`; then `npm run -s
-   check:composition` exits 1 naming the differences on `team.roles[tester]` and
-   `assignments.tester`, and `tests/composition-record.test.ts` fails; the red run (command,
-   failing count, the lines) recorded in the notes.
+1. **Red first** (dl-018): the role written first, each `dna add` making its own `wf(dna)`
+   commit: `dna add team.roles` (`tester`), then `dna add team.agents.claude.executes_as`
+   (`tester`, refused before the role exists), and `assignments.tester` in `roles.yaml`; then
+   `npm run -s check:composition` exits 1 naming the three differences (`team.roles[tester]`,
+   `assignments.tester`, `team.agents[claude].executes_as`), and
+   `tests/composition-record.test.ts` fails; the red run (command, failing count, the lines)
+   recorded in the notes.
 2. **The role** (T1): `dna.yaml` `team.roles` holds `tester`, described "Writes and commits only
-   the failing tests of the red-first criteria, before the code; no approval authority"; the
-   agent's `executes_as` adds `tester` (`dna add team.agents.claude.executes_as`); `roles.yaml`
-   `tester: [testing, determinism, definition-of-workflow]`, its `version` bumped;
-   `composition.yaml` records `team.roles[tester]` and `assignments.tester` as additions with
-   `decision: dl-058`, and `tester` among the `members` of the existing `executes_as` entry with a
-   comment naming dl-058; `check:composition` exits 0.
+   the failing tests of the red-first criteria, before the code; no approval authority." (the
+   final period as the other roles'); `dna.yaml`'s `version` bumped by `dna add` (12.1 → 12.3),
+   not by hand; `roles.yaml` `tester: [testing, determinism, definition-of-workflow]`, its
+   `version` 6 → 7; `composition.yaml` records `team.roles[tester]` and `assignments.tester` as
+   additions with `decision: dl-058`, and `tester` among the `members` of the existing
+   `executes_as` entry with a comment naming dl-058; `check:composition` exits 0.
 3. **The loops** (T3 … T5): `tooling-delivery` 7 and `kanban-delivery` 9 each have a phase `red`
    (`role: tester`, no action) between `design` and `build`, the two files keeping the same phases
-   and their headers true:
+   and their headers unchanged (T5):
    - `design` lists the red steps and commits the interfaces the tests need first (stubs in
      `src/` for a tooling task; the pack files or fixture layout the Design names for a pack
      task); `kanban-delivery`'s `design` gains the listing;
    - `red`: the failing tests the Design lists, committed, each red run in the notes (command,
      failing count), each commit's subject `test(<scope>): … red (task-<nnn>)` with a `Role:
-     tester` trailer; a separate agent invocation given the task, its Design and the paths; writes
-     only `tests/` (fixtures only as the tests' input, never the files the task delivers) and the
-     task's own file; `src/` readable; `dist/` built and run, never read; the agent runner's
-     scripts read-denied when one exists; a tooling task records its dl-018 R2 exception or that it
-     changes no test, a pack task changing no test "no red step" (dl-018's "Pack tasks");
+     tester` trailer; a separate agent invocation given the task, its Design and the paths, not
+     the `developer`'s working context; writes only `tests/` (fixtures only as the tests' input,
+     never the files the task delivers) and the task's own file; `src/` readable; `dist/` built
+     and run, never read; the agent runner's scripts read-denied when one exists; a tooling task
+     records its dl-018 R2 exception or that it changes no test, a pack task changing no test "no
+     red step" (dl-018's "Pack tasks");
    - `build` makes the tests pass, a red test changed only by a recorded finding (`developer`;
      `pack-author` in `kanban-delivery`), its red-run text moved to `red`;
-   - `review` checks each red commit's marker and paths, beside red first;
+   - `review` checks each red commit's marker and paths, beside red first; `kanban-delivery`'s
+     `review` gains red first (dl-018) for a pack task changing `tests/`;
    `workflow list` exits 0 with `engine-practice`'s 11 known warnings, none added.
 4. **`engine-practice` 1.1** (T8): rule 2's first clause "A plan covers one run of a workflow the
    engine runs, or one stage of a hand-run one", the rest kept; rule 1 adds that a plan with no
    `waiting` state closes by `memory submit` (`workflow end` refusing it); rule 9's `workflow
    status` table adds a `governance-evolution` run listed complete from `approve` to its plan's
    close (`apply` with no action, its `produces` existing); version and date updated.
-   `memory.yaml`'s comment on `plan` reads as dl-058 Q8 Option 1 gives it, its `version` bumped
-   only if `check:composition` or a test requires it.
+   `memory.yaml`'s comment on `plan` reads as dl-058 Q8 Option 1 gives it, its `version` 7 → 8
+   (`doc-versioning`).
 5. **The template and the notes:** the custom task template's comment covers each red run of a
    tooling task or of a pack task changing `tests/`, and the red commits' marker; Execution Notes
    on dl-018 (T5: R1 … R4 extended to a pack task changing `tests/`, its "Pack tasks" superseded
    for it) and dl-056 (T8: E1's "one stage per plan" reworded), each "The body stays as
    approved".
-6. **The known behaviours:** W-18 restated (the verbs this repository now uses: `workflow
-   finalize`, `memory add --workflow`/`--step`) and its "(rule 2's entry)" corrected; W-13
-   unchanged.
-7. **The feedback note F-055** (T8), opening `New note (task-118).`: the two engine behaviours
-   (a `main` whose last phase has no action and existing `produces` reads complete before its work;
-   `workflow end` refusing a plan whose type has no `waiting` state), each reproduced on 0.3.2;
-   its ledger row in the inbox README; `tests/wingfoil-feedback.test.ts` passes.
+6. **The known behaviours** (`wingfoil-cli` rules 3 and 4, for the behaviours of F-055): W-18
+   restated (the verbs this repository now uses: `workflow finalize`, `memory add
+   --workflow`/`--step`) and its "(rule 2's entry)" corrected; W-20, `apply` read complete at
+   `approve` because its `produces` exist, read as `engine-practice` noise until the plan's
+   close, Note F-055; W-21 (or W-07 restated), `workflow end` refusing a plan with no `waiting`
+   state, closed by `memory submit`, Note F-055 and F-033; W-13 and the other rows unchanged.
+   W-20 and W-21 are not named by dl-058 T9: they are what `wingfoil-cli` rules 3 and 4 require
+   for the behaviours T8 sends to F-055, a departure for the approver at the backlog gate
+   (dl-019).
+7. **The feedback note F-055** (T8), as F-053 and F-054 and the inbox README's rules:
+   `F-055-<slug>.md` with its fields (`kind` stated, `status: open`, `wingfoil_version: 0.3.2`,
+   `answered_by: []`); its body opening `New note (task-118).`, then its source (dl-058 Q8,
+   plan-095); `## Observed`, one block per behaviour, each reproduced with WingFoil alone in a
+   scratch project (`git init`, `init --template Kanban --no-interactive`, a reduced workflow or
+   plan committed), the commands, output excerpts and exit codes, the version and its commit
+   (`6de2e13c`): (a) a `main` whose last phase has no action and whose `produces` exist reads
+   complete before its work; (b) `workflow end` refusing a plan whose type has no `waiting` state,
+   presented as continuing F-033 and F-025 (W-07) and saying what is new (an engine run's plan,
+   its `waiting` removed by a project's override); `## Expected`; its ledger row in the inbox
+   README (title, kind, `open`, "Answered by" empty); `tests/wingfoil-feedback.test.ts` passes.
 8. **The checks:** `npm test`, `lint` and the CI's checks pass; `check:texts -- --base main` exits
    0; `check:composition` exits 0; `workflow status` read against `engine-practice`'s known noise;
    `AGENTS.md` and `package-lock.json` unchanged; no file changed outside `.wingfoil/dna.yaml`,
@@ -122,3 +139,14 @@ in a worktree.
      proposed reading and the approver's ruling with its date; the Acceptance text stays as
      approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-03: independent review of the body (dl-017, `4ee940de`), T9 simulated on a scratch
+  worktree on 0.3.2 (`dna add` bumping the version per call; three differences in the red run;
+  green with the records; `red` in both loops adding no warning; nothing else enumerating the
+  loops' phases): approve after amendments; no blocker; one major (the known-behaviour entries
+  for F-055's behaviours, `wingfoil-cli` rules 3 and 4, now W-20 and W-21 in criterion 6, a
+  departure for the approver), four minor (F-055's form spelled out; `memory.yaml`'s version
+  7 → 8 by `doc-versioning`, `check:composition` ignoring versions; `kanban-delivery`'s `review`
+  gaining red first; the `executes_as` `dna add` moved into the red step) and four nits
+  (`dna.yaml`'s version by `dna add`; the description's final period; the headers "unchanged";
+  "not the `developer`'s working context"), all applied in the commit that records this note. A
+  re-review follows (the scope widened by criterion 6).
