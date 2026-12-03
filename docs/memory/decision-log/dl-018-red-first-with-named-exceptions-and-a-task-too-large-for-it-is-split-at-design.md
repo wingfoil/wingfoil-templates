@@ -63,3 +63,8 @@ The configuration changes of dl-017, dl-018 and dl-019 touch the same phase desc
 file (dl-016 A2).
 
 ## Execution Notes
+- 2026-12-03, task-118 (plan-095): dl-058 T5 extends R1 … R4 to a pack task that changes
+  `tests/`, R2's exception included, and supersedes "Pack tasks" for it; pack content itself stays
+  checked by the lint, the composition and its examples. Its red step is the `tester`'s, in the
+  phase `red` of `kanban-delivery` 9 and `tooling-delivery` 7 (dl-058 T3). The body stays as
+  approved.
