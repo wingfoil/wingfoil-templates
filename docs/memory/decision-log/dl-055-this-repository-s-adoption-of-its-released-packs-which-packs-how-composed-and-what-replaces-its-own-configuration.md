@@ -228,7 +228,7 @@ The points below are **proposed**; they become rulings when the approver approve
   register's row "dl-055, dl-056 and dl-057's actions".
 - 2026-12-03, plan-094: applied on `dl/dl-055-dl-057-actions` (A10): the composition check by
   task-114 (`3b024da0`); the composition, the custom files and the states by task-115
-  (`2a2be0a2`): A2, A3, A5 … A7 and A9 in `ee406c21`, `f9ed431d`, `9b069870` and `878ad203`, A4's
-  migration in the approver's `4b8cdf14`, `8ca6fc86` and `ee608a76`; A8 and A10's register rows in
-  the register (`docs/owed-items.md`), the four G7 rows re-triggered, the `kanban` drift row
-  extended with its "WingFoil 0.2.2 pin"; "W10: presets, …" kept until W10 closes.
+  (`2a2be0a2`): A1 … A3, A5 … A7 and A9 in `ee406c21`, `f9ed431d`, `9b069870` and `878ad203`,
+  A4's migration in the approver's `4b8cdf14`, `8ca6fc86` and `ee608a76`; A8's and A10's rows
+  closed or re-triggered in `docs/owed-items.md`, the `kanban` drift row extended with its
+  "WingFoil 0.2.2 pin"; "W10: presets, …" kept until W10 closes.

@@ -104,6 +104,6 @@ The points below are **proposed**; they become rulings when the approver approve
   `wingfoil-release-intake` v7 (`befee13`). The body stays as approved.
 - 2026-12-03, plan-094: T4 settled by dl-057 N1 (its Option 4 taken, in `record`): the inbox
   syncs at every `wingfoil-release-intake` run, in `record`, for a new release as for a pin bump,
-  and at each WingFoil minor's retrospective record when it is published. Applied in
-  `wingfoil-release-intake` 9 (`878ad203`) and `inbox-sync` 1.0 (`9b069870`). The body stays as
-  approved.
+  and at each WingFoil minor's retrospective record when it is published, beside rule 7's points,
+  which stay. Applied in `wingfoil-release-intake` 9 (`878ad203`) and `inbox-sync` 1.0
+  (`9b069870`). The body stays as approved.

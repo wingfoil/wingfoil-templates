@@ -148,6 +148,7 @@ The points below are **proposed**; they become rulings when the approver approve
 - 2026-12-03, plan-094: applied by task-115 (`2a2be0a2`): `engine-practice` 1.0 (`9b069870`,
   `47299385`, `739c40c8`); SA-1 cited in `tooling-delivery` › `review` and SA-2 in
   `pack-release-cycle` › `approve-publication` (`878ad203`), SA-1 in `kanban-delivery` too, as the
-  approver ruled (`403c83dd`); the agent's email (`f6c76525`); dl-017's note on E8; the register's
+  approver ruled (`403c83dd`); W-16's handling repointed to `engine-practice`'s list
+  (`9b069870`); the agent's email (`f6c76525`); dl-017's note on E8; the register's
   row "The engine way of working" and the G8 row closed, the `pack-cycle` row re-triggered (E9);
   E7's row written at plan-093's close (`d4e13f37`).

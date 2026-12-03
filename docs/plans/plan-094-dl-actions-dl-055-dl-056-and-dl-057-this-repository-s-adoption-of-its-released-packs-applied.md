@@ -209,3 +209,12 @@ lint` exit 0. Files staged by name.
 - 2026-12-02: the approver asked for a decision-log after plan-094 on a `tester` role common to
   the approver's projects (the red tests written and committed by an agent before the code); its
   row in `docs/owed-items.md`, asked by the approver on 2026-12-02 (dl-036 R4).
+- 2026-12-03: task-117 merged (`073d11e6`). Point 7 applied (`dfb17f06`): sixteen rows closed,
+  the `pack-cycle` row and the four charter drift rows re-triggered, the `kanban` drift row
+  extended; notes on dl-017, dl-029 and dl-055 … dl-057. Review (dl-017): approve after
+  amendments; no blocking, one should-fix (the tasks' `release` row: new tasks carry
+  `release: not-applicable`, task-115 D5) and four nits (N1's "beside rule 7's points" in dl-029's
+  note; W-16's repointing in dl-056's; A1 and a repetition in dl-055's; the re-triggered rows'
+  owner `W10`). The first four applied in the commit that records this note; the owner not
+  changed, no decision ruling one, left to the next retrospective's keep or assign (dl-031 R3).
+  No re-review (no decision, rule or scope changed: a cell corrected to the record, wording).
