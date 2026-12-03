@@ -258,7 +258,8 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   approval) CI 47082516874 `success`, `validate (22.12.0, 1)` 13 min 25 s, `(22.12.0, 2)` 4 min
   33 s, `(22.21.0, 1)` 13 min 15 s, `(22.21.0, 2)` 4 min 25 s; on `0ac2e67e` (task-118's backlog)
   CI 47086155320 `success`, `(22.12.0, 1)` 13 min 35 s, `(22.12.0, 2)` 5 min 29 s, `(22.21.0, 1)`
-  16 min 36 s, `(22.21.0, 2)` 6 min 34 s; none over 25 minutes; Pages `success` on both.
+  16 min 36 s, `(22.21.0, 2)` 6 min 34 s; none over 25 minutes; Pages 47082517018 and
+  47086155466 `success`.
 - 2026-12-03, close: task-118 (`apply`) added (`70941222`), its body reviewed and re-reviewed,
   accepted into the backlog with criterion 6's departure (W-18 restated, W-20, W-21; `0ac2e67e`),
   built red first on `task/task-118-tester`, its build reviewed, dl-039's checks green on
@@ -270,3 +271,9 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   dl-049's `rule`, then `vision` and `hand-off` under `pack-ingest`; its first tooling or pack
   task with tests is the first to run `red`. `main` pushed by the approver; its CI read by the
   next plan.
+- 2026-12-03: the close review (dl-017, `a29026b9`), the CI runs and their durations re-read:
+  approve after amendments; no blocker, no major; two minor (dl-058 without a note of its actions
+  applied, now written; task-118's `approved → done` before `main`'s push and CI, against its
+  criterion 9 and `tooling-delivery` › `deliver`: now `main` pushed by the approver first, its CI
+  read and recorded, then `done`) and two nits (the Pages run ids; task-118's worktree removed),
+  all applied in the commit that records this note. No re-review: notes and the order of the close.

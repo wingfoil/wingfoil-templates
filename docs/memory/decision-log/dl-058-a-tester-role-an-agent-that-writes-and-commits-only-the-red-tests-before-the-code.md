@@ -205,3 +205,7 @@ The points below are **proposed**; they become rulings when the approver approve
 - 2026-12-03: approved by the approver (`ab5285a8`, "T1 … T9 as proposed, reviewed and
   re-reviewed; T5 supersedes dl-018's Pack tasks for a pack task changing tests/"); its actions
   applied by plan-095's `apply` (T9).
+- 2026-12-03, plan-095's close: applied by task-118, merged into `main` (`3c913ecc`): T1 in
+  `2ea04b42`, `0b936665`, `06279343` (red) and `6daeec10`; T3 … T5 in `b1c6d094`; T8 in
+  `27baf11d`, `0f65e5ca` and `421fa57e`; the build review's wording in `f9b82b05`. T6 deferred to
+  its register row (`software`'s next minor); T7's rows in `a29026b9`.
