@@ -149,3 +149,9 @@ plans in that light.
   question on the presets); F4.12's uncertainty kept at M (the review's question: its open
   questions are the `design` phase's). A re-review follows: the order and the MVP changed
   (`engine-practice` rule 6).
+- 2026-12-03: re-review (`engine-practice` rule 6) of `01807d70`: approve; the findings fixed and
+  the approver's two rulings reflected consistently in the three documents; one minor (the
+  canvas's opening list without the pull-request packs) and two nits (F4.12's dependency in the
+  canvas; 2026-12-03 in the heading of W10's order), applied in the commit that records this note,
+  wording only, with no further re-review. Stage-close log: `rule` done; `vision` waiting on the
+  approver's `finalize`.

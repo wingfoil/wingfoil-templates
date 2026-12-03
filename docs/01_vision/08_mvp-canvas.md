@@ -20,7 +20,9 @@
   - `agent-first`;
   - `lean-inception`, `bdd-sbe`;
   - `web-service`, `cli-library`;
-  - `prototype`, `production`, and the transition between them.
+  - `prototype`, `production`, and the transition between them;
+- the two optional pull-request packs, published (W17), an offer this repository does not adopt
+  (dl-049 D10).
 
 ## Segmented personas
 
@@ -90,7 +92,8 @@ The 38 features of waves W1–W12, W14 and W17 in [07_sequencer.md](07_sequencer
   - the capability names (WingFoil dl-177; provisional here, dl-021 R4);
   - v0.4, for J6–J8: `pack-install` and dl-138's `remote` folder, layout and lock (dl-021 R3);
   - the composer proposal (notes T15);
-  - the members' forge handles and the `forge.*` tokens, for W17 (dl-049 D3, D4).
+  - the members' forge handles and the `forge.*` tokens, and WingFoil reading a forge's merge
+    commit as a local `--no-ff` merge, for W17 (dl-049 D3, D4).
 - **Run cost:** the validation matrix installs pinned WingFoil releases, and there are no paid
   services.
 

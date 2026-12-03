@@ -139,7 +139,7 @@ Ordered between M3 and M4; its id comes after M4's by number, as W14 is ordered 
   joined W8 with dl-022 (1.4, plan-038), and W8 closed so (plan-046). It is kept as a recorded
   exception, not split after the fact. **W10 holds four too** (F4.3 `kanban`, F2.6, F4.9, F4.2),
   F4.9 joining it with dl-012, an exception the approver accepted on 2026-11-12.
-- **W10's order** (the approver, 2026-11-12, 2026-11-13 and 2026-11-23): the presets,
+- **W10's order** (the approver, 2026-11-12, 2026-11-13, 2026-11-23 and 2026-12-03): the presets,
   `governance/feedback`, `governance/wingfoil-dogfood`, then a pack release round (bug-011 …
   bug-015's fixes, the `Precedence:` lines, the Memory templates' optional fields, the CHANGELOG's
   first line checked), then this repository's adoption, then the periodic retrospective, which
