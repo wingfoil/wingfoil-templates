@@ -132,7 +132,48 @@ in a worktree.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Red steps** (dl-018), the `developer`'s under `tooling-delivery` 6:
+1. `dna add team.roles` and `dna add team.agents.claude.executes_as` (`tester`), each its own
+   `wf(dna)` commit; `assignments.tester` and `roles.yaml` 7 in a commit of their own; then `npm
+   run -s check:composition` (expected exit 1, three differences) and `node --test
+   dist/tests/composition-record.test.js` (expected 1 of 1 failing), recorded below.
+2. The rest is configuration and content (dl-018 R2): `check:composition`, `workflow list`
+   (11 warnings), `tests/wingfoil-feedback.test.ts` and `npm test` check it; no new test.
+
+**Green:** `composition.yaml`'s two additions (`team.roles[tester]`, `assignments.tester`,
+`decision: dl-058`) and `tester` in the `executes_as` entry's `members`, with a comment.
+
+**The loops** (criterion 3), one commit, the two files side by side:
+- `red` after `design` in both, `role: tester`, no action; its description: the failing tests the
+  Design lists, committed before the code, each commit's subject `test(<scope>): … red
+  (task-<nnn>)` with a `Role: tester` trailer, each red run in the Execution Notes; a separate
+  agent invocation given the task, its Design and the paths, not the `developer`'s working
+  context; writes only `tests/` (fixtures as input) and the task's own file; `src/` readable;
+  `dist/` built and run, never read; an agent runner's scripts read-denied when one exists; the
+  "no red step" cases (dl-018 R2 for a tooling task, "Pack tasks" for a pack task).
+- `design`: `tooling-delivery`'s adds the interfaces committed first; `kanban-delivery`'s gains
+  the red steps of a task changing `tests/` and the pack files or fixture layout its tests read.
+- `build`: `tooling-delivery`'s "test first … each red run" becomes "until the red tests pass, a
+  red test changed only by a recorded finding", R2's sentence kept; `kanban-delivery`'s gains the
+  same sentence for a pack task changing `tests/`.
+- `review`: both check each red commit's marker and paths; `kanban-delivery`'s gains red first
+  for a pack task changing `tests/`.
+- Versions 7 and 9; headers unchanged.
+
+**`engine-practice` 1.1:** rule 1 gains the close by `memory submit` of a plan whose type has no
+`waiting` state (W-21); rule 2 becomes "One run or stage per plan", its first clause dl-058's, the
+rest kept; rule 9's `workflow status` table gains the `governance-evolution` row (W-20).
+`memory.yaml` 8: the comment on `plan` as dl-058 Q8 Option 1. The task template's comment.
+
+**F-055:** reproduced in a scratch project with WingFoil 0.3.2 alone (`npx wingfoil` from this
+repository's install, run in a temporary directory outside it): (a) a `main` of two phases, the
+second with no action and `produces: [README.md]`, the file committed: `workflow status` reads it
+complete once the first is recorded; (b) a `plan` type whose machine lacks `waiting`: `workflow
+end` refuses it, `memory submit` closes it.
+
+**Order of commits:** this Design and the start; the red step (three commits, then the red run);
+the records; the loops; `engine-practice`, `memory.yaml`, the template; the notes on dl-018 and
+dl-056; the known behaviours and F-055 with its ledger row.
 
 ## Execution Notes
 
