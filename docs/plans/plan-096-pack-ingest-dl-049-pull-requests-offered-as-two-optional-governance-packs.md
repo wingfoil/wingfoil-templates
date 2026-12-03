@@ -155,3 +155,22 @@ plans in that light.
   canvas; 2026-12-03 in the heading of W10's order), applied in the commit that records this note,
   wording only, with no further re-review. Stage-close log: `rule` done; `vision` waiting on the
   approver's `finalize`.
+- 2026-12-03: `vision` done: the approver's `workflow finalize` (`80d9207a`, an `Approver:` line).
+  `hand-off` done: dl-049's note naming the two charter plans in D8's order, after W10's close and
+  before W11, unnumbered until they open (`a8290da9`); claude's `workflow finalize` (`1a324624`).
+  `workflow status`: the run `active, complete`, every phase complete. Stage-close log: `rule` and
+  `vision` done; no gate waiting or open.
+- 2026-12-03, close. dl-050 D3's record of the first `pack-ingest` run on the engine: WingFoil
+  0.3.2 (`6de2e13c`); `memory add --type plan` (`194b0642`), `memory submit` of this plan
+  (`763fa77c`), `workflow adopt … --step pack-ingest.capture --element decision-log:dl-049`
+  (`d6623a50`), each exit 0, by claude; `memory approve` dl-049 (`b8b3e7c8`) and `workflow finalize
+  --reason` on `vision` (`80d9207a`), by the approver; `workflow finalize` on `hand-off`
+  (`1a324624`), exit 0, by claude; `workflow status`, `workflow list`, `lint`, `check:texts` and
+  `check:composition` exit 0 throughout. The register: the row on the sequencer's W10 state closed
+  by the sequencer 1.9; the row "`pack-ingest` v1 read against its run" read against this run
+  (`vision` cannot be skipped on 0.3.2, the approver's `finalize` with its reason stands in;
+  `optional:` untried) and its trigger moved to `pack-ingest`'s next change; the runner's row open,
+  its trigger this close. The privacy check of the diff from `61b4214f`: no local path, no
+  scratchpad, no session or transcript, no project name. Next plan: the runner's adoption, a
+  `governance-evolution` run (the register's row). `main` pushed by the approver; its CI read by
+  the next plan.
