@@ -253,3 +253,20 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   submitted (`eee7df11`), reviewed and re-reviewed (its Execution Notes); approved by the approver
   (`ab5285a8`). `workflow status` then reads every phase complete, `apply` included, its task not
   started (point 1, the known behaviour dl-058 T8 lists); `apply`'s task comes next.
+- 2026-12-03: `main`'s runs read: on `25728995` (this plan's `submit` and `assess`) CI 47080181361
+  `cancelled` by the next push (concurrency), Pages 47080181285 `success`; on `ab5285a8` (dl-058's
+  approval) CI 47082516874 `success`, `validate (22.12.0, 1)` 13 min 25 s, `(22.12.0, 2)` 4 min
+  33 s, `(22.21.0, 1)` 13 min 15 s, `(22.21.0, 2)` 4 min 25 s; on `0ac2e67e` (task-118's backlog)
+  CI 47086155320 `success`, `(22.12.0, 1)` 13 min 35 s, `(22.12.0, 2)` 5 min 29 s, `(22.21.0, 1)`
+  16 min 36 s, `(22.21.0, 2)` 6 min 34 s; none over 25 minutes; Pages `success` on both.
+- 2026-12-03, close: task-118 (`apply`) added (`70941222`), its body reviewed and re-reviewed,
+  accepted into the backlog with criterion 6's departure (W-18 restated, W-20, W-21; `0ac2e67e`),
+  built red first on `task/task-118-tester`, its build reviewed, dl-039's checks green on
+  `f9b82b05`, approved on SA-1 (`7646213d`) and merged into `main` with `--no-ff` on the
+  approver's OK (`3c913ecc`), `check:composition`, `workflow list`, `lint` and `check:texts` exit 0
+  on it. The register: the `tester` row closed by this plan; a row for dl-058 T6 (`tester` in
+  `software`'s next minor, owner the approver). `workflow status`: this run listed complete since
+  `approve` (W-20, the known noise), closed by this plan's `memory submit` (W-21). Next plan:
+  dl-049's `rule`, then `vision` and `hand-off` under `pack-ingest`; its first tooling or pack
+  task with tests is the first to run `red`. `main` pushed by the approver; its CI read by the
+  next plan.
