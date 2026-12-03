@@ -249,3 +249,11 @@ lint` exit 0. Files staged by name.
   directive); `AGENTS.md`'s composed "runs `sw-life-cycle`", not changed (the pack's text, and
   `engine-practice` rule 11 reads it). No re-review: notes and wording, no decision, rule or scope
   changed.
+- 2026-12-03: point 8's checks on the frozen head `657e15fd`. Local, Node.js 22.21.0 and npm
+  11.6.2, from a clean worktree after `npm ci` and `npm run build`: `npm run validate:publication`
+  exit 0 (32 runs, 0 failed), the golden tree in publication mode exit 0 (26 runs, 0 failed),
+  `workflow list` exit 0 (11 warnings, `engine-practice`'s known noise), `check:composition` exit
+  0, `npm test` exit 0 (1634 tests, 1634 passing), the tree clean after. Branch CI 47067574566
+  `success`: `validate (22.12.0, 1)` 13 min 32 s, `(22.12.0, 2)` 4 min 32 s, `(22.21.0, 1)` 13 min
+  13 s, `(22.21.0, 2)` 4 min 27 s, none over 25 minutes. This note is documentation-only and needs
+  no new run.
