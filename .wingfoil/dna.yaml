@@ -3,7 +3,7 @@
 # checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
 # its record.
 format: 1
-version: 12.1
+version: 12.2
 project:
   name: wingfoil-templates
   description: >-
@@ -139,6 +139,8 @@ team:
       description: "The human gate: accepts packs, tasks, decisions and every publication."
     - name: qa
       description: Checks a release before it is published and rehearses its publication.
+    - name: tester
+      description: Writes and commits only the failing tests of the red-first criteria, before the code; no approval authority.
   members:
     - name: Roberto Pompermaier
       email: robypomper@gmail.com
