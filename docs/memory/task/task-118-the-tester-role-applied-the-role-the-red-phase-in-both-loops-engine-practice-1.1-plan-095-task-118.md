@@ -225,3 +225,10 @@ dl-056; the known behaviours and F-055 with its ledger row.
   the known-noise heading's date for the new row; W-18's F-038 as this repository's case, in its
   Note), all applied in the commit that records this note. No re-review: wording, no behaviour,
   test or Acceptance command changed (`engine-practice` rule 6).
+- 2026-12-03: dl-039's checks on the frozen commit `f9b82b05`. Local, Node.js 22.21.0 and npm
+  11.6.2, from a clean worktree after `npm ci` and `npm run build`: `npm run validate:publication`
+  exit 0 (32 runs, 0 failed), the golden tree in publication mode exit 0 (26 runs, 0 failed),
+  `workflow list` exit 0 (11 warnings, the known noise), `check:composition` exit 0, the tests
+  1634 of 1634 passing, the tree clean after. Branch CI 47088919472 `success`: `validate (22.12.0,
+  1)` 20 min 20 s, `(22.12.0, 2)` 4 min 52 s, `(22.21.0, 1)` 13 min 25 s, `(22.21.0, 2)` 6 min
+  53 s, none over 25 minutes. This note is documentation-only and needs no new run.
