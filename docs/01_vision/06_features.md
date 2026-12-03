@@ -1,7 +1,7 @@
 # Features — WingFoil-Templates
 
-**Version:** 1.7
-**Date:** 2026-11-13
+**Version:** 1.8
+**Date:** 2026-12-03
 **Status:** Approved
 **Traces to:** [05_journeys.md](05_journeys.md), [03_is-isnot.md](03_is-isnot.md), [01_product-brief.md](01_product-brief.md) §8
 
@@ -75,6 +75,8 @@ Specified in spec-001; the schemas are the contract with the WingFoil CLI.
 | F4.9 | **`governance/feedback`:** installable, configurable feedback capture, triage and routing into the governance (dl-012). | J5, J10 | H | M | **H** |
 | F4.10 | **`governance/guided-init`:** one guided workflow from intent to a reconfigured WingFoil, for any governed project, with the `bootstrap` preset (dl-011). | J10 | H | M | **H** |
 | F4.11 | **`methodology/directive-first`:** directives drive methodology, workflows, agents and verification (dl-013). | J5, J6, J10 | H | H | **H** |
+| F4.12 | **`governance/pull-request-merge`:** an optional pack; an item reaches its integration branch through a pull request merged with a merge commit, never squash or rebase, its gate in CI checking the item's WingFoil approval on the PR's head; a forge approval is a signal, never a WingFoil approval (dl-049 D1, D2, D5). | J5, J7 | M | M | M |
+| F4.13 | **`governance/pull-request-conversation`:** an optional pack on F4.12; the pull request as a conversation with the agents: a member's comment launches the current phase's role, the comment committed to the run's ledger first, the PR's projection read-only, the `/wf` commands (dl-049 D1, D3). | J5, J7 | M | H | **H** |
 
 ## F5 — Release process
 
@@ -118,6 +120,9 @@ Specified in spec-001; the schemas are the contract with the WingFoil CLI.
   - **F4.10 (guided initialization):** the adaptive method and the reconfiguration (dl-011 D8).
   - **F4.11 (Directive First):** the directive-driven dispatch and the type map's extension by a
     project directive (dl-013 D5, D11).
+  - **F4.13 (pull request as a conversation):** the bindings and the kinds of its files and
+    manifests (dl-049 D4, a `design` phase after F4.12's charter), the members' forge handles and
+    the `forge.*` tokens, which WingFoil owns (dl-049 D3, D4).
   - **F7.1 (community location):** it depends on WingFoil's sources and allowlist (dl-138 Q4).
 - **Download metrics (brief §8), feasibility:**
   - GitHub counts downloads only for assets attached to a Release. F2.7 is therefore what makes the
@@ -167,3 +172,5 @@ Approver, 2026-10-06:
    added since 1.5; no feature's Value, Effort or Uncertainty changes.
 6. **Amendment 1.7 (2026-11-13, plan-071).** F4.9 (dl-012), F4.10 (dl-011) and F4.11 (dl-013),
    each of high uncertainty; F4.2 built on F4.9; F4.10 waits for `pack-install`.
+7. **Amendment 1.8 (2026-12-03, plan-096).** F4.12 and F4.13, the two optional pull-request packs
+   of dl-049 (D9), accepted by the approver on 2026-12-03; F4.13 of high uncertainty.

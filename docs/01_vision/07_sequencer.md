@@ -1,7 +1,7 @@
 # Sequencer — WingFoil-Templates
 
-**Version:** 1.8
-**Date:** 2026-11-23
+**Version:** 1.9
+**Date:** 2026-12-03
 **Status:** Approved
 **Traces to:** [06_features.md](06_features.md), [05_journeys.md](05_journeys.md), [04_personas.md](04_personas.md)
 
@@ -28,7 +28,7 @@ Wave ids (`W1`…) belong to this repository and are unrelated to WingFoil's own
 | **M0 — Contract** | spec-001 and its schemas approved: the format, the catalog, compatibility. `wingfoil-release-intake` back in the configuration. | the pack-model rulings | Pack author, WingFoil maintainer | 12 |
 | **M1 — Tooling** | one command composes and validates any pack against every compatible WingFoil release; the release process records its evidence; the catalog is browsable by people and agents. | M0 | Pack author, Agent | 11 |
 | **M2 — Foundation** | the foundation packs `base` and `software` published with a first methodology, `methodology/scrum` (dl-022, plan-052). WingFoil UI, Benchmark and WingFoil adopt them when each is ready, Benchmark and UI between their own releases; Templates adopts at W10, with `methodology/kanban` (plan-052 ruling 7). | the WingFoil v0.3 formats, M1 | Governed-repository maintainer (primary), WingFoil maintainer (primary) | 5 |
-| **M3 — First catalog (MVP)** | the first official catalog, published and validated, ready when WingFoil v0.4 installs packs, with `governance/feedback` and `governance/wingfoil-dogfood` published and this repository adopting `base`, `software` and `methodology/kanban` (W10). | M2, WingFoil v0.4 for J6–J7 | Adopter (primary from v0.4) | 8 |
+| **M3 — First catalog (MVP)** | the first official catalog, published and validated, ready when WingFoil v0.4 installs packs, with `governance/feedback` and `governance/wingfoil-dogfood` published and this repository adopting `base`, `software` and `methodology/kanban` (W10), and the two optional pull-request packs (W17). | M2, WingFoil v0.4 for J6–J7 | Adopter (primary from v0.4) | 10 |
 | **M5 — Guided and directive-first adoption** | the guided initialization and the Directive First methodology published. | M3; for W16, the WingFoil release providing `pack-install` | Adopter | 2 (F4.10, F4.11) |
 | **M4 — Community** | community catalog, contributions, download traffic. | M3, WingFoil dl-138 Q4 | Community contributor | 3 |
 
@@ -40,7 +40,7 @@ review and is not sequenced.
 
 ## State of the waves
 
-On 2026-11-13 (amendment 1.7). M0, M1 and M2 are reached; M3 is open.
+On 2026-12-03 (amendment 1.9). M0, M1 and M2 are reached; M3 is open.
 
 | Wave | State | Closed by |
 |---|---|---|
@@ -49,8 +49,8 @@ On 2026-11-13 (amendment 1.7). M0, M1 and M2 are reached; M3 is open.
 | W14 | done | plan-024 |
 | W8 | done | plan-046, closing plan-041 … plan-047 |
 | W9 | done | plan-052: `base` 2.0.1, `software` 1.0.0, `methodology/scrum` 1.0.0 (prel-003 … prel-005) |
-| W10 | in progress | `methodology/kanban` 1.0.0 done (plan-058, prel-006); the presets `classic-scrum` and `classic-kanban` done (plan-070); F4.9 `governance/feedback` (dl-012), `governance/wingfoil-dogfood`, this repository's adoption, its WingFoil pin raised from 0.2.2 and the first inbox sync not started |
-| W11 … W13, W15, W16 | not started | — |
+| W10 | in progress | `methodology/kanban` 1.0.0 (plan-058, prel-006); the presets `classic-scrum` and `classic-kanban` (plan-070); `governance/feedback` 1.0.0 (plan-077, prel-007) and `governance/wingfoil-dogfood` 1.0.0 (plan-087, prel-008), their charters `active`; the pack release round, `base` 2.1.0 and `software`, `methodology/scrum`, `methodology/kanban` 1.1.0 (plan-090); the WingFoil pin raised to 0.3.2 and the first inbox sync (plan-091); this repository's adoption of its packs (dl-055 … dl-057, plan-094) and the `tester` role (dl-058, plan-095), all done; dl-049's `pack-ingest` run in progress (plan-096); the runner's adoption and the periodic retrospective not started |
+| W11 … W13, W15 … W17 | not started | — |
 
 Two releases fall outside a wave's close: `base` 1.0.0 within W8 (plan-044, prel-001) and `base`
 2.0.0 between W8 and W9 (plan-049, prel-002).
@@ -99,6 +99,7 @@ Starts when the approver confirms that the v0.3 formats are final.
 | W10 — Kanban, presets, dogfood and adoption | F4.3 `kanban` · F2.6 presets · F4.9 `governance/feedback` · F4.2 `governance/wingfoil-dogfood` | F4.9 | `methodology/kanban` published, a first preset for each methodology, `governance/feedback` published; this repository adopts `base`, `software` and `methodology/kanban`, its WingFoil pin raised and its feedback inbox synced (`wingfoil-cli` rule 7; dl-003 D10 as plan-052 ruling 7 reorders it) |
 | W11 — Phases and blueprints | F4.5 `lean-inception`, `bdd-sbe` · F4.6 `web-service`, `cli-library` | — | every slot and blueprint of the first scope published |
 | W12 — Stages and agent mode | F4.7 `prototype`, `production`, transition (run by the target stage's workflow, dl-021 R2) · F4.4 `agent-first` | F4.4 | **first catalog complete** |
+| W17 — Pull requests | F4.12 `governance/pull-request-merge` · F4.13 `governance/pull-request-conversation` | F4.13 | both packs published, each with its preset, its `check:runs` on WingFoil's newest listed release and its offline end-to-end script with the fake forge, and a live run on a public sandbox repository recorded at its first release (dl-049 D6); F4.13's charter written once F4.12's is accepted (D8) |
 
 ## M5 — Guided and directive-first adoption
 
@@ -140,8 +141,10 @@ Ordered between M3 and M4; its id comes after M4's by number, as W14 is ordered 
   bug-015's fixes, the `Precedence:` lines, the Memory templates' optional fields, the CHANGELOG's
   first line checked), then this repository's adoption, then the periodic retrospective. Within
   the adoption, after its `wingfoil-release-intake` (which raises the pin): dl-049's `rule`,
-  `vision` and `hand-off` under `pack-ingest` (dl-050 D4), then the cycles of the two pull-request
-  packs.
+  `vision` and `hand-off` under `pack-ingest` (dl-050 D4), then this repository's adoption of the
+  runner shared by the approver's projects (the approver, 2026-12-03), then the cycles of the two
+  pull-request packs, W17's features, run inside W10's order and kept in a wave of their own by
+  the rule of three (plan-096).
 
 ## Open questions for the sequencer review
 
@@ -184,3 +187,7 @@ the presets done (plan-070) in the state of the waves.
 
 Amendment 1.8 (2026-11-23, plan-081): W10's order with dl-049's path under `pack-ingest` and the
 two pull-request packs' cycles, after the intake that raises the pin (the approver, 2026-11-23).
+
+Amendment 1.9 (2026-12-03, plan-096): W17 with F4.12 and F4.13 (dl-049 D9) in M3; W10's order
+with the runner's adoption before the pull-request packs' cycles (the approver, 2026-12-03); the
+state of the waves brought to 2026-12-03 (the register's row on W10's state).
