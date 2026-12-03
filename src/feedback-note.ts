@@ -1,4 +1,4 @@
-// `npm run feedback:note` (task-015, F5.4, wingfoil-cli rule 8): the feedback note a change of
+// `npm run feedback:note` (task-015, F5.4, schema-notes rule 1): the feedback note a change of
 // schema/ produces, so that WingFoil's release planning sees it. WingFoil installs packs from
 // this repository, not from its npm package, so a publication writes no note (dl-021 R1,
 // task-029).
@@ -15,14 +15,18 @@ class FeedbackNoteError extends Error {
   }
 }
 
-/** An element id, `task-<nnn>` or `prel-<nnn>`, alone or with its slug. */
-const FROM = /^((?:task|prel)-\d{3})(?:-[a-z0-9.-]+)?$/;
+/**
+ * An element id, `task-<nnn>`, `prel-<nnn>`, `plan-<nnn>` or `dl-<nnn>`, alone or with its slug
+ * (dl-057 N4).
+ */
+const FROM = /^((?:task|prel|plan|dl)-\d{3})(?:-[a-z0-9.-]+)?$/;
 
-/** The element a note comes from, as the note's first line names it: `task-<nnn>` or `prel-<nnn>`. */
+/** The element a note comes from, as the note's first line names it (dl-057 N4). */
 function fromElement(value: string | undefined): string {
   const id = value === undefined ? undefined : FROM.exec(value)?.[1];
   if (id === undefined) {
-    throw new FeedbackNoteError(3, '--from <task-<nnn> | prel-<nnn>> is required');
+    throw new FeedbackNoteError(3,
+      '--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is required');
   }
   return id;
 }
@@ -71,7 +75,7 @@ export function writeSchemaNote(tree: string, from: string): string | undefined 
       '', `Schema digest: ${current.digest}`, '', '```text', current.listing.trimEnd(), '```', '',
       ...since,
     ].join('\n'),
-    expected: 'WingFoil reads the new contract at its release planning (`wingfoil-cli` rule 8): '
+    expected: 'WingFoil reads the new contract at its release planning (`schema-notes` rule 1): '
       + '`schema/` is the machine-readable half of the pack format.',
   });
 }

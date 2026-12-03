@@ -1,4 +1,4 @@
-// `npm run feedback:note -- --schema --from <task-nnn | prel-nnn>
+// `npm run feedback:note -- --schema --from <task-nnn | prel-nnn | plan-nnn | dl-nnn>
 // [--tree <dir>]` (task-015).
 import { runFeedbackNote } from './feedback-note';
 

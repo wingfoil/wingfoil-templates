@@ -9,11 +9,12 @@ tags: [custom, governance, privacy, ci, backlog]
 
 # Directive — Repository practice: origin, privacy, main's CI, owed items, line length, corrections
 
-**Version:** 1.4 · **Date:** 2026-12-01 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.6 · **Date:** 2026-12-02 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that writes text into this repository or pushes to
 it (dl-030); its rule 4, the register of owed items, to every role that leaves, settles or reads
-one (dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, dl-047).
+one (dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, dl-047); its
+rules 7 and 8 to every role that changes a pack, the tooling or an element (task-115).
 
 ## Rules
 1. **The origin of a request.** In a new text of this repository (a Memory element and its
@@ -69,12 +70,29 @@ one (dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, 
    line ending. Exempt: a frontmatter line; a table row (its first non-blank character, after any
    block quote markers, is `|`); a link reference line; a fence line and the code between two
    fences (an indented code block is not exempt); the lines from a `generated:begin` marker to its
-   `generated:end`, both included. Out of its scope: `tests/fixtures/` and `CATALOG.md`. Only the
-   lines a change adds are read: the long lines already on `main` stay as they are. The check is
-   `npm run check:texts` (task-102): before every commit, beside the privacy check (rule 2), on
-   the staged diff, and the commit waits for its exit 0; the CI runs it on every branch against
-   its merge base with `main` and, on `main`, on the pushed range. In force since 2026-11-22
-   (dl-046 P1, P2).
+   `generated:end`, both included, and from WingFoil's `wingfoil:generated:begin` marker to its
+   `wingfoil:generated:end` (task-115 D1). Out of its scope: `tests/fixtures/`, `CATALOG.md` and
+   the `built-in/` folders of `.wingfoil/`, which the packs' composition writes (task-115 D1).
+   Only the lines a change adds are read: the long lines already on `main` stay as they are. The
+   check is `npm run check:texts` (task-102): before every commit, beside the privacy check (rule
+   2), on the staged diff, and the commit waits for its exit 0; the CI runs it on every branch
+   against its merge base with `main` and, on `main`, on the pushed range. In force since 2026-11-22
+   (dl-046 P1, P2); the composition's files exempt since 2026-12-02 (task-115 D1, ruled by the
+   approver).
 6. **A claim found false.** A claim of an Execution Note found false is corrected by a new dated
    note that names the claim and its correction; the earlier note stays as written. In force since
    2026-11-23 (dl-047 P1).
+7. **This repository's determinism.** The same packs, versions and parameters produce
+   byte-identical files. Pack content and the tooling prefer declared configuration (`pack.yaml`
+   parameters with their defaults) over inference, and the WingFoil CLI the validation runs is
+   pinned to an exact version in `package.json`. The general rules are the composed `determinism`
+   directive's. In force since 2026-12-02 (task-115: the custom `determinism`'s own rules, kept
+   at its removal for the pack's, dl-055 Q6).
+8. **This repository's chain.** The chain decision → pack charter → task → pack-release is kept
+   across every change: a task names its `pack`, or is a tooling task, and in its Context the
+   element it comes from (the pack charter, spec-001, a decision-log, a bug); a pack-release lists
+   the tasks and bugs it ships; an erratum of an approved tech-spec found during a wave is recorded
+   in the tech-spec's Execution Notes with the element that found it, and listed at the wave's
+   close (dl-020). The general rules are the composed `traceability` directive's. In force since
+   2026-12-02 (task-115: the custom `traceability`'s own rules, kept at its removal for the pack's,
+   dl-055 Q6).

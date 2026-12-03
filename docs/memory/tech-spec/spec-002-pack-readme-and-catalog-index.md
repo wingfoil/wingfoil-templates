@@ -427,3 +427,7 @@ All closed in wave W14 (plan-024):
   and "Combines with care" by ids without ranges (task-088 rulings 2, 4); §2.1's "Combines with
   care" as Composition's last bullet (task-088 ruling 3). The erratum and the readings above are
   folded back.
+- 2026-12-03, plan-094 (its close review): erratum. §Context's and §4's "`wingfoil-cli` rule
+  8" reads `schema-notes` rule 1 since task-115 (`f9ed431d`): the custom `wingfoil-cli` removed for
+  `governance/wingfoil-dogfood`'s, its schema-note rule kept as `schema-notes` (dl-055 Q6).
+  Listed at the wave's close (`repository-practice` rule 8). The body stays as approved.

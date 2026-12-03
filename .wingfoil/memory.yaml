@@ -1,109 +1,282 @@
-# Memory element schema (P1.13) — scaffolded by `wingfoil init`, then customized for this repository.
-# One entry per element type: its path pattern, its id pattern and its scaffold template. A type with
-# no `states:` block of its own uses the `defaults` state machine (REQ-STATE-08).
-# `release` and `release-line` from the scaffold are removed: this repository has no repository-wide
-# releases, every pack is versioned and published on its own (`pack-release`, dl-001).
-version: 6
-
-# Default state machine — `sequence` is the forward chain (`submit` walks it); a `gates` state's
+# Memory element types: the composition of this repository's packs (composition.yaml, dl-055),
+# plus the additions and overrides composition.yaml records; `npm run check:composition`
+# checks it. Edited by hand (F-007: no WingFoil verb merges a composition): change it with
+# its record.
+format: 1
+version: 7
+# Default state machine: `sequence` is the forward chain (`submit` walks it); a `gates` state's
 # forward edge needs `approve`, and its `reject` target is where a rejection lands. `deprecated` is
 # implicit: `memory deprecate` reaches it from any state.
 defaults:
   states:
-    sequence: [ draft, pending, approved ]
+    sequence:
+      - draft
+      - pending
+      - approved
     gates:
-      pending: { reject: draft }
-
+      pending:
+        reject: draft
 types:
-  adr:
-    path: docs/memory/adr/{id}.md
-    id_pattern: "adr-{n}-{slug}"
-    template:
-      file: memory/templates/adr.md
-      frontmatter:
-        required: [id, type, title, status]
-  bug:
-    # A defect in a pack or in this repository's tooling. A defect in WingFoil itself is not a bug
-    # here: it goes to docs/wingfoil-feedback/ (wingfoil-cli directive).
-    path: docs/memory/bug/{id}.md
-    id_pattern: "bug-{n}-{slug}"
-    template:
-      file: memory/templates/bug.md
-      frontmatter:
-        required: [id, type, title, status, severity]
   decision-log:
     path: docs/memory/decision-log/{id}.md
-    id_pattern: "dl-{n}-{slug}"
+    id_pattern: dl-{n}-{slug}
+    amendable: true
     template:
-      file: memory/templates/decision-log.md
+      file: memory/templates/custom/decision-log.md
       frontmatter:
-        required: [id, type, title, status]
+        required:
+          - title
+    states:
+      sequence:
+        - draft
+        - in-discussion
+        - ready
+      gates:
+        in-discussion:
+          reject: draft
+  # Work item: kanban-delivery for a pack's tasks, tooling-delivery for tooling tasks (bug-001).
+  # pending is the approver's acceptance into the backlog, in-review the approver's acceptance of
+  # the work. backlog → in-progress and approved → done are plain `submit`s. `pack` is not
+  # required: tooling tasks belong to no pack.
+  task:
+    path: docs/memory/task/{id}.md
+    id_pattern: task-{n}-{slug}
+    amendable: true
+    template:
+      file: memory/templates/custom/task.md
+      frontmatter:
+        required:
+          - title
+          - release
+        not_applicable_allowed:
+          - release
+    states:
+      sequence:
+        - draft
+        - pending
+        - backlog
+        - in-progress
+        - in-review
+        - approved
+        - done
+      gates:
+        pending:
+          reject: draft
+        in-review:
+          reject: in-progress
+      returns:
+        in-progress: backlog
+      limits:
+        in-progress: 2
+        in-review: 2
+  # Phase plan (WingFoil dl-019): the executable plan for one workflow phase, written when the phase
+  # starts. Its `phase` is the phase the plan was written for, never advanced: a later phase gets
+  # its own plan (plan-081, 2026-11-23).
+  plan:
+    path: docs/plans/{id}.md
+    id_pattern: plan-{n}-{slug}
+    amendable: true
+    template:
+      file: memory/templates/custom/plan.md
+      frontmatter:
+        required:
+          - title
+          - workflow
+          - phase
+    states:
+      sequence:
+        - draft
+        - active
+        - done
+  adr:
+    path: docs/memory/adr/{id}.md
+    id_pattern: adr-{n}-{slug}
+    amendable: true
+    template:
+      file: memory/templates/built-in/adr.md
+      frontmatter:
+        required:
+          - title
+    states:
+      sequence:
+        - draft
+        - pending
+        - accepted
+        - superseded
+      gates:
+        pending:
+          reject: draft
+      waiting:
+        - accepted
   tech-spec:
     path: docs/memory/tech-spec/{id}.md
-    id_pattern: "spec-{n}-{slug}"
+    id_pattern: spec-{n}-{slug}
+    amendable: true
     template:
-      file: memory/templates/tech-spec.md
+      file: memory/templates/built-in/tech-spec.md
       frontmatter:
-        required: [id, type, title, status]
-  task:
-    # Work item: kanban-delivery for a pack's tasks, tooling-delivery for tooling tasks (bug-001).
-    # pending is the approver's acceptance into the backlog, in-review the approver's acceptance of
-    # the work. backlog → in-progress and approved → done are plain `submit`s. `pack` is not
-    # required: tooling tasks belong to no pack.
-    path: docs/memory/task/{id}.md
-    id_pattern: "task-{n}-{slug}"
-    template:
-      file: memory/templates/task.md
-      frontmatter:
-        required: [id, type, title, status]
+        required:
+          - title
     states:
-      sequence: [ draft, pending, backlog, in-progress, in-review, approved, done ]
+      sequence:
+        - draft
+        - pending
+        - approved
+        - superseded
       gates:
-        pending: { reject: draft }
-        in-review: { reject: in-progress }
-  plan:
-    # Phase plan (WingFoil dl-019): the executable plan for one workflow phase, written when the phase
-    # starts, while WingFoil has no workflow engine. Its `phase` is the phase the plan was written
-    # for, never advanced: a later phase gets its own plan (plan-081, 2026-11-23).
-    path: docs/plans/{id}.md
-    id_pattern: "plan-{n}-{slug}"
+        pending:
+          reject: draft
+      waiting:
+        - approved
+  # A defect in a pack or in this repository's tooling. A defect in WingFoil itself is not a bug
+  # here: it goes to docs/wingfoil-feedback/ (wingfoil-cli directive).
+  bug:
+    path: docs/memory/bug/{id}.md
+    id_pattern: bug-{n}-{slug}
+    amendable: true
     template:
-      file: memory/templates/plan.md
+      file: memory/templates/custom/bug.md
       frontmatter:
-        required: [id, type, title, status, workflow, phase]
+        required:
+          - title
+          - severity
     states:
-      sequence: [ draft, active, done ]
+      sequence:
+        - draft
+        - open
+        - triaged
+        - planned
+        - in-progress
+        - in-review
+        - resolved
+        - closed
+      gates:
+        open:
+          reject: closed
+        triaged:
+          reject: closed
+        planned:
+          reject: closed
+        in-review:
+          reject: in-progress
+        resolved:
+          reject: in-progress
+      returns:
+        in-progress: planned
+  release-line:
+    path: docs/memory/release-line/{id}.md
+    id_pattern: rl-{version}
+    amendable: false
+    template:
+      file: memory/templates/built-in/release-line.md
+      frontmatter:
+        required:
+          - title
+          - version
+    states:
+      sequence:
+        - draft
+        - planning
+        - active
+        - done
+      gates:
+        planning:
+          reject: draft
+  release:
+    path: docs/memory/release/{release-line}/{id}.md
+    id_pattern: rel-{version}
+    amendable: true
+    template:
+      file: memory/templates/built-in/release.md
+      frontmatter:
+        required:
+          - title
+          - version
+          - release-line
+    states:
+      sequence:
+        - draft
+        - planning
+        - in-development
+        - releasing
+        - released
+  feedback:
+    path: docs/memory/feedback/{id}.md
+    id_pattern: feedback-{n}-{slug}
+    template:
+      file: memory/templates/built-in/feedback.md
+      frontmatter:
+        required:
+          - title
+          - kind
+          - target
+          - source
+          - context
+    states:
+      sequence:
+        - draft
+        - pending
+        - triaged
+        - closed
+      gates:
+        pending:
+          reject: draft
+  # One element per pack: its charter (axis, slot, scope, what it ships, what it requires and
+  # conflicts with). The id carries the axis and the pack name, which also fill the `axis` and
+  # `name` fields (`memory add --set` fills only id tokens): `memory add --type pack --title Scrum
+  # --set axis=methodology --set name=scrum`. Pack names are unique across the catalog, so the
+  # slot of a phase pack is not in the id; the foundation packs are `pack-foundation-base` and
+  # `pack-foundation-software`, `foundation` being their axis value (dl-004, dl-022). proposed is
+  # the approver's acceptance of the charter; active means at least one version is published
+  # (the first `pack-release` tagged and listed in catalog.yaml).
   pack:
-    # One element per pack: its charter (axis, slot, scope, what it ships, what it requires and
-    # conflicts with). The id carries the axis and the pack name, which also fill the `axis` and
-    # `name` fields (`memory add --set` fills only id tokens): `memory add --type pack --title Scrum
-    # --set axis=methodology --set name=scrum`. Pack names are unique across the catalog, so the
-    # slot of a phase pack is not in the id; the foundation packs are `pack-foundation-base` and
-    # `pack-foundation-software`, `foundation` being their axis value (dl-004, dl-022). proposed is
-    # the approver's acceptance of the charter; active means at least one version is published
-    # (the first `pack-release` tagged and listed in catalog.yaml).
     path: docs/memory/pack/{id}.md
-    id_pattern: "pack-{axis}-{name}"
+    id_pattern: pack-{axis}-{name}
     template:
-      file: memory/templates/pack.md
+      file: memory/templates/custom/pack.md
       frontmatter:
-        required: [id, type, title, status, axis, name, pack_path]
+        required:
+          - id
+          - type
+          - title
+          - status
+          - axis
+          - name
+          - pack_path
     states:
-      sequence: [ draft, proposed, accepted, active ]
+      sequence:
+        - draft
+        - proposed
+        - accepted
+        - active
       gates:
-        proposed: { reject: draft }
+        proposed:
+          reject: draft
+  # One element per published version of one pack (pack-release-cycle). validating: the
+  # compatibility matrix runs; releasing: awaiting the approver's authorization (gate, reject
+  # back to validating); released: the approver has authorized the publication;
+  # pack-release-cycle's publish then tags the version and updates catalog.yaml.
   pack-release:
-    # One element per published version of one pack (pack-release-cycle). validating: the
-    # compatibility matrix runs; releasing: awaiting the approver's authorization (gate, reject
-    # back to validating); released: the approver has authorized the publication;
-    # pack-release-cycle's publish then tags the version and updates catalog.yaml.
     path: docs/memory/pack-release/{id}.md
-    id_pattern: "prel-{n}-{slug}"
+    id_pattern: prel-{n}-{slug}
     template:
-      file: memory/templates/pack-release.md
+      file: memory/templates/custom/pack-release.md
       frontmatter:
-        required: [id, type, title, status, pack, version, bump, wingfoil]
+        required:
+          - id
+          - type
+          - title
+          - status
+          - pack
+          - version
+          - bump
+          - wingfoil
     states:
-      sequence: [ draft, validating, releasing, released ]
+      sequence:
+        - draft
+        - validating
+        - releasing
+        - released
       gates:
-        releasing: { reject: validating }
+        releasing:
+          reject: validating

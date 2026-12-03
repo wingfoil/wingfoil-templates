@@ -2,7 +2,7 @@
 id: dl-057-the-feedback-inbox-after-the-first-sync-when-it-syncs-who-sets-duplicate-and-how-a-note-opens
 type: decision-log
 title: "The feedback inbox after the first sync: when it syncs, who sets duplicate, and how a note opens"
-status: approved
+status: ready
 tags: ["feedback","wingfoil","W10"]
 ---
 
@@ -153,3 +153,9 @@ The points below are **proposed**; they become rulings when the approver approve
 - 2026-12-01: approved by the approver (`49be7474`, "N1 … N6 as proposed"); its actions applied by
   plan-093's dl actions plan (plan-093 point 6), the register's row "dl-055, dl-056 and
   dl-057's actions".
+- 2026-12-03, plan-094: applied: N1 and N3 in `inbox-sync` 1.0 (`9b069870`) and
+  `wingfoil-release-intake` 9 (`878ad203`), with the inbox README's Rules (task-115, `2a2be0a2`);
+  N2 waits for `governance/wingfoil-dogfood`'s next release (the row on the governance packs'
+  directives, extended at plan-093's close, `d4e13f37`); N4 by task-116 (`3e49e0cc`); N5 by
+  task-117 (`073d11e6`); dl-029's note on T4; the register's rows on G9 and `COLLABORATION.md`
+  closed, the owed notes' row by task-117.

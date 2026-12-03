@@ -55,7 +55,7 @@ function taggedManifest(tree: string, ref: string, packId: string): Doc | undefi
   }
 }
 
-function releasesOf(tree: string): CompatRelease[] | undefined {
+export function releasesOf(tree: string): CompatRelease[] | undefined {
   const path = join(tree, 'compat.yaml');
   if (!existsSync(path)) return undefined;
   try {
@@ -66,7 +66,7 @@ function releasesOf(tree: string): CompatRelease[] | undefined {
   }
 }
 
-function versionProblems(tree: string, catalog: LoadedYaml, packId: string, entry: Doc,
+export function versionProblems(tree: string, catalog: LoadedYaml, packId: string, entry: Doc,
   pointer: string, releases: CompatRelease[] | undefined): Problem[] {
   const at = (where: string, rule: string, message: string): Problem => {
     const { line, column } = catalog.positionOf(`${pointer}${where}`);

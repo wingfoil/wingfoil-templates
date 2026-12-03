@@ -9,7 +9,7 @@ import { runFeedbackNote } from '../src/feedback-note';
 import { runPublish } from '../src/publish';
 import { schemaListing } from '../src/schema-digest';
 import type { TestRepo } from './support/git-repo';
-import { assertInbox, notesOf } from './support/inbox';
+import { assertInbox, assertOpenings, notesOf } from './support/inbox';
 import { FOUNDATION_COMPOSABLE as FOUNDATION, KANBAN } from './support/pack-tree';
 import { FIXTURE_CATALOG, REPO_ROOT } from './support/paths';
 import { STUB_RELEASE, treeRepo } from './support/published-repo';
@@ -47,7 +47,7 @@ const last = (tree: string): { file: string; body: string; title: string } => {
   return { file: note.file, body: note.body, title: String(note.fields['title']) };
 };
 
-describe('npm run feedback:note -- --schema (wingfoil-cli rule 8)', () => {
+describe('npm run feedback:note -- --schema (schema-notes rule 1)', () => {
   it('writes nothing while schema/ is as the newest schema note records it', () => {
     withTree((tree) => {
       const result = runFeedbackNote(['--schema', '--from', 'task-015', '--tree', tree]);
@@ -62,12 +62,14 @@ describe('npm run feedback:note -- --schema (wingfoil-cli rule 8)', () => {
       appendFileSync(join(tree, 'schema', 'pack.schema.json'), '\n');
       const lint = runCheckPacks(tree);
       assert.deepEqual(lint.problems.map((problem) => problem.rule), ['schema-note']);
+      assert.match(lint.problems[0]?.message ?? '', /\(schema-notes rule 1\)$/);
       const result = runFeedbackNote(['--schema', '--from', 'task-015-feedback', '--tree', tree]);
       assert.equal(result.code, 0, result.lines.join('\n'));
       const note = last(tree);
       assert.match(note.file, new RegExp(`^${NEXT}-schema-[0-9a-f]{12}\\.md$`));
       assert.match(note.title, /^The pack schemas changed \(sha256:[0-9a-f]{12}\)$/);
       assert.match(note.body, /^\nNew note \(task-015\)\./);
+      assert.match(note.body, /at its release planning \(`schema-notes` rule 1\)/);
       // Since the newest schema note of the inbox: F-017, the baseline, then F-031 (task-031),
       // then F-047 (task-082).
       assert.match(note.body, /Changed since F-047:\n\n- changed: `schema\/pack\.schema\.json`/);
@@ -76,6 +78,27 @@ describe('npm run feedback:note -- --schema (wingfoil-cli rule 8)', () => {
       assert.match(runFeedbackNote(['--schema', '--from', 'task-015', '--tree', tree]).lines
         .join('\n'), /no note written/, 'a second run writes nothing');
     });
+  });
+});
+
+describe('the opening names a plan or a decision-log (dl-057 N4)', () => {
+  for (const [from, id] of [['plan-094', 'plan-094'], ['dl-057-the-inbox', 'dl-057']] as const) {
+    it(`--from ${from} opens the note with New note (${id}).`, () => {
+      withTree((tree) => {
+        appendFileSync(join(tree, 'schema', 'pack.schema.json'), '\n');
+        const result = runFeedbackNote(['--schema', '--from', from, '--tree', tree]);
+        assert.equal(result.code, 0, result.lines.join('\n'));
+        assert.match(last(tree).body, new RegExp(`^\\nNew note \\(${id}\\)\\.`));
+        assertInbox(join(tree, INBOX));
+      });
+    });
+  }
+
+  it('assertOpenings accepts a plan or a decision-log, refuses another element', () => {
+    const note = (from: string) => ({ file: 'F-001-x.md', fields: {},
+      body: `\nNew note (${from}).\n\n## Observed\n\nx\n` });
+    assertOpenings([note('plan-001'), note('dl-001'), note('task-001'), note('prel-001')]);
+    assert.throws(() => { assertOpenings([note('bug-001')]); }, assert.AssertionError);
   });
 });
 
@@ -101,9 +124,14 @@ describe('npm run feedback:note -- usage', () => {
       for (const argv of [[], ['--schema', '--published', 'base@1.0.0', '--from', 'task-015'],
         ['--published', 'base@1.0.0', '--from', 'prel-001'],
         ['--schema'], ['--schema', '--from', 'issue-1'], ['--schema', '--from', 'task-0159xyz'],
+        ['--schema', '--from', 'bug-001'], ['--schema', '--from', 'plan-94'],
+        ['--schema', '--from', 'plan-0941'], ['--schema', '--from', 'dl-'],
         ['--bogus']]) {
         assert.equal(runFeedbackNote([...argv, '--tree', tree]).code, 3, argv.join(' '));
       }
+      assert.deepEqual(runFeedbackNote(['--schema', '--from', 'bug-001', '--tree', tree]).lines
+        .filter((line) => line.includes('--from <')),
+      ['--from <task-<nnn> | prel-<nnn> | plan-<nnn> | dl-<nnn>> is required']);
       appendFileSync(join(tree, 'schema', 'pack.schema.json'), '\n');
       writeFileSync(join(tree, INBOX, 'README.md'), '# inbox\n');
       assert.equal(runFeedbackNote(['--schema', '--from', 'task-015', '--tree', tree]).code, 2);

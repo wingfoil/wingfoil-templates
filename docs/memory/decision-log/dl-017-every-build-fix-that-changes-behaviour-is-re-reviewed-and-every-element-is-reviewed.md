@@ -2,7 +2,7 @@
 id: dl-017-every-build-fix-that-changes-behaviour-is-re-reviewed-and-every-element-is-reviewed
 type: decision-log
 title: "Every build fix that changes behaviour is re-reviewed, and every element is reviewed"
-status: approved
+status: ready
 tags: ["process","retrospective"]
 ---
 
@@ -74,3 +74,7 @@ file (dl-016 A2).
   plan template's Handoff comment (`d6517ab8`); `pack-release-cycle` 9 › `validate` (`fb612206`);
   `pack-cycle` 8 › `charter`, `sw-life-cycle` 6 › `inception`, `specification` and `sunset`, and
   `pack-ingest` 1 › `capture` and `vision` (`0735c631`). The body stays as approved.
+- 2026-12-03, plan-094: dl-056 E8 extends R2 to documents and configuration: an amended document
+  or configuration is re-reviewed when an amendment changes a decision, a rule, a scope, a
+  workflow's behaviour or a check; wording, line wraps and citations may skip it, the notes saying
+  so. Stated in `engine-practice` 1.0 rule 6 (`9b069870`). The body stays as approved.

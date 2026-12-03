@@ -216,3 +216,44 @@ lint` exit 0. Files staged by name.
   under `tests/` (the record cannot exist before the adoption; the CI runs `test:shard`, not
   `npm test`); and the tags checked against the catalog (`src/tag-rules.ts`' per-version rule),
   which point 2 left to the Design. The composition takes about 4 s, not under a second.
+- 2026-12-02: the approver asked for a decision-log after plan-094 on a `tester` role common to
+  the approver's projects (the red tests written and committed by an agent before the code); its
+  row in `docs/owed-items.md`, asked by the approver on 2026-12-02 (dl-036 R4).
+- 2026-12-03: task-117 merged (`073d11e6`). Point 7 applied (`dfb17f06`): sixteen rows closed,
+  the `pack-cycle` row and the four charter drift rows re-triggered, the `kanban` drift row
+  extended; notes on dl-017, dl-029 and dl-055 … dl-057. Review (dl-017): approve after
+  amendments; no blocking, one should-fix (the tasks' `release` row: new tasks carry
+  `release: not-applicable`, task-115 D5) and four nits (N1's "beside rule 7's points" in dl-029's
+  note; W-16's repointing in dl-056's; A1 and a repetition in dl-055's; the re-triggered rows'
+  owner `W10`). The first four applied in the commit that records this note; the owner not
+  changed, no decision ruling one, left to the next retrospective's keep or assign (dl-031 R3).
+  No re-review (no decision, rule or scope changed: a cell corrected to the record, wording).
+- 2026-12-03: task-115's departures from point 3, ruled by the approver at its backlog gate on
+  2026-12-02 ("as recommended"): D1, `check:texts` and `repository-practice` rule 5 exempting the
+  files the composition writes (a note on dl-046); D2, this repository's templates kept for `bug`,
+  `task`, `decision-log` and `plan` (`template.file` overrides), against point 3's composed
+  templates; D3, the shared roles' descriptions kept; D4, `AGENTS.md` and the known behaviours
+  moved from (e) to (a); D5, `release: not-applicable` for the new tasks. Also ruled: the 17
+  bugs' targets (point 4), and SA-1 cited in `kanban-delivery` too (`403c83dd`). task-116 and
+  task-117 ran on `tooling-delivery` 6, not 5 as points 5 and 6 say (task-115's (d) bumped it;
+  the loop's phases unchanged), each recording it in its Context.
+- 2026-12-03: the close review (dl-017) of the branch at `93a85b50`: approve after amendments; no
+  blocking, four should-fix, three nits. Should-fix: `main`'s notes conflicting with the branch's
+  (merged, `cafd6b4b`, the notes in date order); task-115's departures not in this plan (the note
+  above); dl-039's evidence of task-115 … task-117 (every job's duration recorded, and task-117's
+  local list run on `0e67a175`, after its approval, for the approver at the close); the stale
+  "`wingfoil-cli` rule 8" in spec-002, spec-003 and `governance/feedback`'s charter (errata notes,
+  `repository-practice` rule 8, to list at the wave's close). Nits: a word of task-117's Acceptance
+  preamble reworded "outputs"; `src/feedback-inbox.ts`'s header citing `wingfoil-cli` rule 2, not
+  changed (a source comment outside a task, its rule numbers still valid under the pack's
+  directive); `AGENTS.md`'s composed "runs `sw-life-cycle`", not changed (the pack's text, and
+  `engine-practice` rule 11 reads it). No re-review: notes and wording, no decision, rule or scope
+  changed.
+- 2026-12-03: point 8's checks on the frozen head `657e15fd`. Local, Node.js 22.21.0 and npm
+  11.6.2, from a clean worktree after `npm ci` and `npm run build`: `npm run validate:publication`
+  exit 0 (32 runs, 0 failed), the golden tree in publication mode exit 0 (26 runs, 0 failed),
+  `workflow list` exit 0 (11 warnings, `engine-practice`'s known noise), `check:composition` exit
+  0, `npm test` exit 0 (1634 tests, 1634 passing), the tree clean after. Branch CI 47067574566
+  `success`: `validate (22.12.0, 1)` 13 min 32 s, `(22.12.0, 2)` 4 min 32 s, `(22.21.0, 1)` 13 min
+  13 s, `(22.21.0, 2)` 4 min 27 s, none over 25 minutes. This note is documentation-only and needs
+  no new run.

@@ -455,3 +455,7 @@ Owed, in the row of the fixture-element checks (`docs/owed-items.md`, plan-074 r
   the ruling's commit; the "Serves the target" code span. **Nits:** the note's bridge wording,
   the methodology bullet, "can read", the placement rule limited to substituted files, the §6.5
   quote's punctuation (rewritten). The fixes restore the ruled scope: no rule beyond it changes.
+- 2026-12-03, plan-094 (its close review): erratum. Unchanged's "`wingfoil-cli` rule 8" reads
+  `schema-notes` rule 1 since task-115 (`f9ed431d`): the custom `wingfoil-cli` removed for
+  `governance/wingfoil-dogfood`'s, its schema-note rule kept as `schema-notes` (dl-055 Q6).
+  Listed at the wave's close (`repository-practice` rule 8). The body stays as approved.

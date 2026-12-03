@@ -4,7 +4,7 @@
 name: pack-cycle
 kind: sub
 description: "Charter, author and first-release one pack"
-version: 9
+version: 10
 element: pack
 phases:
   - name: charter
@@ -81,6 +81,6 @@ phases:
       retrospective may cover several packs whose cycles ran together: the approver rules it in the
       plan that closes the last of them, and the plan that runs it names them. The phase stays
       required: a pack covered by a shared retrospective completes it with one Execution Note on its
-      charter, added when that retrospective's decision-log is approved and citing it (dl-033 O2).
+      charter, added when that retrospective's decision-log is ready and citing it (dl-033 O2).
       The shared retrospective may also be the periodic one (dl-029).
     include: retrospective

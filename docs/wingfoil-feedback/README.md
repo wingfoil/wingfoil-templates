@@ -14,7 +14,11 @@ repository pulls the answer at its own sync.
 - This repository writes `open`; `answered_by` and every other status are set only by the sync, from
   what WingFoil published.
 - How notes are written, when the sync runs and what WingFoil cites are the rules of the
-  `wingfoil-cli` directive (`.wingfoil/directives/custom/wingfoil-cli.md`).
+  `wingfoil-cli` directive of `governance/wingfoil-dogfood`
+  (`.wingfoil/directives/built-in/wingfoil-cli.md`); the behaviours of the pinned WingFoil are in
+  `docs/wingfoil-known-behaviours.md`, and a change of `schema/` produces a note (`schema-notes`,
+  `.wingfoil/directives/custom/schema-notes.md`). The custom `inbox-sync` adds sync points and
+  says what the sync reads (`.wingfoil/directives/custom/inbox-sync.md`, dl-057 N1, N3).
 - If WingFoil's `COLLABORATION.md` refines the format, the next sync follows it.
 
 **Source key:** `svc-018` — the `svc-NNN` id WingFoil assigns when it registers this repository
@@ -37,7 +41,7 @@ full element ids. Read beyond `COLLABORATION.md`'s table (plan-091 point 6):
 - F-010 and F-017 are `resolved`: bug-144 and dl-149 shipped in `v0.3`. F-014 stays `captured`:
   dl-137's marker format is not released.
 - F-012, F-022 and F-024 are `resolved` (`superseded`), with no element named.
-- F-018 is `needs-info` with no question asked; its answer is owed (`docs/owed-items.md`).
+- F-018 is `needs-info` with no question asked; answered in the note (task-117).
 - F-033 has bug-442, which the v0.4 triage names as its answer, though bug-442 does not cite it.
 - F-042 stays `open`: the v0.4 triage restates it, but no element records it.
 - F-043 … F-052 were not read by WingFoil at `c11189fc`.
@@ -98,6 +102,8 @@ full element ids. Read beyond `COLLABORATION.md`'s table (plan-091 point 6):
 | [F-050](F-050-a-frontmatter-field-cannot-declare-the-values-it-allows.md) | A frontmatter field cannot declare the values it allows | request | open | |
 | [F-051](F-051-a-workflow-phase-cannot-bind-a-directive.md) | A workflow phase cannot bind a directive | request | open | |
 | [F-052](F-052-a-directive-that-no-role-binds-and-no-step-names-raises-no-warning.md) | A directive that no role binds and no step names raises no warning | request | open | |
+| [F-053](F-053-the-state-walk-does-not-apply-the-transitions-after-memory-add-in-a-phase.md) | workflow list's state walk does not apply the transitions after memory.add in the same phase | defect | open | |
+| [F-054](F-054-a-main-bound-to-an-element-its-own-run-creates-cannot-be-started.md) | A main bound to the element its own run creates cannot be started | gap | open | |
 
 ## Context
 
