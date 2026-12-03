@@ -45,14 +45,16 @@ added with `memory add` and those fields edited by hand (`engine-practice` rule 
 - **The `testing` directive.** WingFoil's built-in ("Applies to developers and QA": test first,
   red-first or characterization per criterion), bound to `developer` in `roles.yaml` by a
   `composition.yaml` addition (dl-055); no pack ships or binds it (`software`'s `developer` is
-  bound to `determinism` only), and a pack binding a built-in meets bug-010.
-- **The red step.** No workflow of this repository or of its packs holds a red step of its own,
-  and none gives it to `qa`:
+  bound to `determinism` only); the published packs bind no built-in directive (bug-010, the
+  matrix missing the built-in files, fixed by task-075).
+- **The red step.** No workflow of this repository or of its packs holds a red step as a phase of
+  its own, and none gives it to `qa`:
   - `tooling-delivery` 6: `design` lists the red steps; `build` (`developer`) writes the tests
     first, the notes recording each red run, then the code; `review` checks red first (dl-018);
-  - `kanban-delivery` 8: pack content (`build` by `pack-author`); a pack task's changes under
-    `tests/` (task-049, task-068) are fixtures and characterization of the pack's output, no red
-    step;
+  - `kanban-delivery` 8: pack content (`build` by `pack-author`), its text naming no red step;
+    yet a pack task that changes `tests/` runs red first under dl-018, by the `developer`
+    (task-049: one red run before its compositions existed; task-068: "Red first (dl-018), one
+    commit, the tests only");
   - `methodology/kanban`'s `work-item` and `methodology/scrum`'s `backlog-item`: `build` by
     `developer`, "the work"; `software`'s `qa` phases are release checks (`release-submit` ›
     `pre-release-checks`, `release-publishing`).
@@ -78,18 +80,26 @@ added with `memory add` and those fields edited by hand (`engine-practice` rule 
 Each point with a recommendation.
 
 1. **The run, on the engine.** Recommended: (a) this plan carries the whole `governance-evolution`
-   run, advanced by the engine's verbs, never by hand: `workflow finalize` records `assess` once
-   this plan is `active`; dl-058 is added bound to the run (`memory add --type decision-log
-   --workflow <this plan's id> --step governance-evolution.propose`), its `created` evidence
-   completing `propose`; the approver's `memory approve` completes `approve`; `workflow finalize`
-   records `apply` once its task is done; `workflow end` closes the run and moves this plan to
-   `done`. `engine-practice` rule 2's "one stage per plan" read as one run: `apply` runs its
-   tasks "under this run's plan" (the workflow's own text), rule 1 asks one run per
-   decision-log, and an engine run is one plan from its start to `workflow end`; dl-058 records
-   that reading for the approver to rule (point 2, Q8). *Alternative:* (b) as plan-093 and
-   plan-094, this plan up to the ruling and `apply` in a plan of its own: a second plan cannot
-   start a run at `apply` on 0.3.2, so this run's `apply` would stay open, or the second plan be
-   hand-run.
+   run, advanced by the engine's verbs, never by hand (checked on a scratch clone on 0.3.2 by
+   this plan's re-review):
+   - `workflow finalize` records `assess`, once this plan is `active`;
+   - dl-058 is added bound to the run (`memory add --type decision-log --workflow <this plan's
+     id> --step governance-evolution.propose`), its `created` evidence completing `propose` once
+     it is `in-discussion`;
+   - the approver's `memory approve` (`in-discussion → ready`) completes `approve`;
+   - `apply` has no action, and its `produces` (`.wingfoil/`, `AGENTS.md`) exist already: the
+     engine reads it complete at `approve`, the run "complete" while `apply`'s task runs, and
+     `workflow finalize` then refuses ("no next step"); `workflow status`'s entry is known noise
+     until the close (point 3);
+   - this repository's `plan` has no `waiting` state, so `workflow end` refuses to close it;
+     `memory submit` (`active → done`) closes this plan and the run, as plan-094's did.
+   `engine-practice` rule 2's "one stage per plan" and `memory.yaml`'s comment on `plan` ("never
+   advanced: a later phase gets its own plan", plan-081) read as one run per plan: `apply` runs
+   its tasks "under this run's plan" (the workflow's own text), rule 1 asks one run per
+   decision-log, and an engine run is one plan from its start to its close; dl-058 records that
+   reading for the approver to rule (point 2, Q8). *Alternative:* (b) as plan-093 and plan-094,
+   this plan up to the ruling and `apply` in a plan of its own: two plans for one decision-log,
+   against rule 1's one run per decision-log, the second read by `workflow status` as no run.
 2. **One decision-log, dl-058,** through `propose` (its body committed before `submit`), reviewed
    and amended while `in-discussion`. Its questions, with the proposal recommended for it to
    write:
@@ -102,9 +112,10 @@ Each point with a recommendation.
      that holds it": here the `developer`'s, in `tooling-delivery` › `build`; `qa` keeps its
      release checks. *Alternative:* the role added and no step moved, as for a project with no
      red step.
-   - **Q3, `tooling-delivery`'s `build` split.** Recommended: (a) a phase `red` (`tester`) between
-     `design` and `build`:
-     - `design` (`developer`) commits the interfaces the tests need (signatures, stubs) first;
+   - **Q3, the `build` split.** Recommended: (a) a phase `red` (`tester`) between `design` and
+     `build`, in `tooling-delivery` and, for a pack task that changes `tests/`, in
+     `kanban-delivery` (Q5):
+     - `design` commits the interfaces the tests need (signatures, stubs) first;
      - `red` writes the failing tests the Design lists and commits them, each red run recorded in
        the task's notes (command, failing count), each commit marked: the subject `test(<scope>):
        … red (task-<nnn>)` and a `Role: tester` trailer;
@@ -113,9 +124,9 @@ Each point with a recommendation.
      - `build` (`developer`) makes the tests pass and changes a red test only by a recorded
        finding; `review` checks each red commit's marker and paths (Q4);
      - a content-only task records "no red step" (dl-018's exception).
-     `tooling-delivery` is hand-run (`engine-practice` rules 1 and 3): the new phase needs no
-     state and no `memory submit`, the task staying `in-progress` from `design` to `build`;
-     `version` 6 → 7. *Alternatives:* (b) one `build`, its red sub-step given to `tester` in the
+     Both loops are hand-run (`engine-practice` rules 1 and 3): the new phase needs no state and
+     no `memory submit`, the task staying `in-progress` from `design` to `build`; `version` 6 → 7
+     and 8 → 9. *Alternatives:* (b) one `build`, its red sub-step given to `tester` in the
      description only, by the same agent in the same context; (c) no change, the role only named.
    - **Q4, the limits here.** Writes: `tests/` (fixtures included) and the task's own file under
      `docs/memory/task/` (its Execution Notes); everything else read-only. Reads: `src/` readable,
@@ -125,29 +136,34 @@ Each point with a recommendation.
      directory): none here today, read-denied when one is added. Held by Q3's separate
      invocation and by `review`'s check. *Alternative:* the marker and path check scripted, a
      tooling task red first, run in `review` and in the CI.
-   - **Q5, `kanban-delivery` and the two loops.** No red step in a pack task (its `tests/` changes
-     are fixtures and characterization), nothing moves; the header comments of
-     `tooling-delivery.yaml` ("same phases", "differ only in roles and descriptions") and
-     `kanban-delivery.yaml`, and W-13's mitigation, amended to name `red` as
-     `tooling-delivery`'s own phase.
+   - **Q5, `kanban-delivery`.** Recommended: (a) the red step of a pack task that changes
+     `tests/` goes to `tester` too, `kanban-delivery` taking the same `red` phase, which a task
+     changing no test records as "no red step"; the two loops keep the same phases, their header
+     comments ("same phases", "differ only in roles and descriptions") and W-13 unchanged.
+     *Alternative:* (b) the pack task's red step left with the `developer`, `red` being
+     `tooling-delivery`'s own phase, both headers and W-13's mitigation amended to say so.
    - **Q6, the packs.** Recommended: `tester` added to the catalogue in `software`'s next minor:
      its DNA fragment, its description holding the common core, "the red step" read as in Q2
      (the role that holds it, `software`'s `qa` holding none), the read deny on the
      implementation left to the project; bound to `determinism` in `software`'s `roles`
-     fragment, `testing` left to the project as for `developer` (bug-010); no workflow step moved
-     (no pack workflow has a red step of its own); `methodology/kanban` and `methodology/scrum`
+     fragment, `testing` left to the project as for `developer` (the packs binding no built-in);
+     no workflow step moved (no pack workflow has a red step of its own); `methodology/kanban`
+     and `methodology/scrum`
      unchanged; through `software`'s pack cycle, a register row with that trigger.
      *Alternative:* `software` ships its own `testing` directive and binds it, a larger change of
      that pack.
    - **Q7, the register.** The row on `tester` closed by dl-058's application; Q6's row added.
-   - **Q8, the run.** Point 1's reading of `engine-practice` rule 2, ruled with dl-058 and
-     written into rule 2 (`engine-practice` 1.1) at `apply`.
+   - **Q8, the run.** Point 1's reading of `engine-practice` rule 2 and of `memory.yaml`'s
+     comment on `plan`, ruled with dl-058 and written into both at `apply` (`engine-practice`
+     1.1); `apply`'s early completion and `workflow end`'s refusal named in rule 9's known noise,
+     and a feedback note for WingFoil (the next free number).
 3. **The application** (`apply`), after the ruling. Recommended: one tooling task through
    `tooling-delivery` 6 (its red step: the role added to `dna.yaml` and `roles.yaml` first, so
    `tests/composition-record.test.ts` and `check:composition` fail until `composition.yaml`
    records it): `dna.yaml` (`dna add team.roles`, and `dna add` for the agent's `executes_as`),
    `roles.yaml`, `composition.yaml`, `tooling-delivery` 7 and `kanban-delivery` 9 (Q3, Q5),
-   `engine-practice` 1.1 (Q8), `docs/wingfoil-known-behaviours.md` (W-13); `AGENTS.md` unchanged
+   `engine-practice` 1.1 and `memory.yaml`'s comment (Q8), the feedback note (Q8), W-13 only
+   under Q5's alternative; `AGENTS.md` unchanged
    (its generated region lists no roles); `check:composition` and `workflow list` exit 0, `workflow
    status` read against `engine-practice`'s known noise; the first tooling task after it is the
    first to run `red`.
@@ -171,9 +187,10 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
    (`draft → in-discussion`), reviewed and amended.
 3. **`approve`:** the approver given the `memory approve` command (with `cd`, `--reason` and the
    full id) or `memory reject`; a reject goes back to `propose`.
-4. **`apply`:** point 3's task, as ruled; then `workflow finalize` for `apply`.
-5. **Close:** the task `done`; the register's rows; the close review; `workflow end` (this plan
-   `done`); the next plan named (dl-049's).
+4. **`apply`:** point 3's task, as ruled (the engine reading `apply` complete since `approve`,
+   point 1).
+5. **Close:** the task `done`; the register's rows; the close review; `memory submit` (this plan
+   `active → done`, the run closed); the next plan named (dl-049's).
 
 ## Handoff
 
@@ -183,7 +200,7 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   per severity, what was applied, or not and why (dl-017 R3, `engine-practice` rule 5).
 - **The approver:** rules the outline (point 1's choice, Q1 … Q8's recommendations); rules dl-058
   (`approve`); pushes `main`.
-- **Done when:** dl-058 is ruled and applied, the register's rows as ruled, the run ended, the
+- **Done when:** dl-058 is ruled and applied, the register's rows as ruled, this plan `done`, the
   next plan named.
 
 ## Execution Notes
@@ -204,3 +221,13 @@ wingfoil -- workflow list` and `npm run lint` exit 0. Files staged by name.
   `qa`") and three nits (`kanban` not bound; the runner's scripts defined; `AGENTS.md`
   unchanged), all applied in the commit that records this note. A re-review follows (decisions
   changed).
+- 2026-12-03: re-review (dl-017, `a6764a3b`), the run simulated on a scratch clone on 0.3.2:
+  request changes; one blocker (the close half: `apply` complete at `approve` on its existing
+  `produces`, `workflow finalize` refusing it; `workflow end` refusing a plan with no `waiting`
+  state; now `memory submit` at the close, the early completion known noise, (b)'s cost
+  restated), one major (pack tasks do run red first, task-049 and task-068: now Q5 a choice,
+  `kanban-delivery` taking `red` recommended), two minor (bug-010 fixed by task-075, now the
+  packs binding no built-in; `memory.yaml`'s comment on `plan`, now in point 1 and Q8) and one
+  nit (`propose` complete once `in-discussion`), all applied in the commit that records this
+  note. WingFoil friction: the two engine behaviours go to a feedback note at `apply` (Q8). A
+  second re-review follows (decisions changed).
