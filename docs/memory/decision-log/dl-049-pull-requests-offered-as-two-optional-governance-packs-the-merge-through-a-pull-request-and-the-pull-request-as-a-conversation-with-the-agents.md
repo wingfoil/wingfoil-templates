@@ -67,7 +67,7 @@ ship the same workflow (spec-001 §7.6, one owner per file), so a governance pac
   approval the branch carries, merge with a merge commit) and a startable main that runs it on one
   element, beside the methodology's loop. No other pack changes; the pack's directive says that an
   item reaches its integration branch through it. The item is then run twice, by the methodology's
-  loop and by this main; how the deduction tells the two runs apart (dl-050 D1 proposes against the
+  loop and by this main; how the deduction tells the two runs apart (dl-050 D1 rules against the
   same shape, Q2 (b)) is a question for the merge pack's charter.
 - (b) A new slot `integration` in the methodology loops, defaulting to a local `--no-ff` merge and
   filled by the merge pack: the cleanest composition, but a spec-001 change (today a slot is filled
@@ -108,7 +108,7 @@ approve and its finalize, and that makes a squash or rebase merge visible.
 - (b) GitHub and GitLab at once.
 
 **Q7 — The conversation pack's reach before WingFoil executes steps.** WingFoil executes no step and
-evaluates no check before its v1.0 (its P4.10/P4.12). From WingFoil 0.3.0 (not the pinned 0.2.2), a
+evaluates no check before its v1.0 (its P4.10/P4.12). From WingFoil 0.3.0 (the pin is 0.3.2), a
 comment can launch `wingfoil agent execute` on the item's current phase, but the run cannot advance
 the workflow by itself. `compat.yaml` already lists `workflow-engine` for 0.3.0–0.3.2 (the verbs
 `workflow start`, `end`, `next` and `finalize`), so that capability is not the trigger.
@@ -121,7 +121,7 @@ the workflow by itself. `compat.yaml` already lists `workflow-engine` for 0.3.0�
 
 **Q8 — Where the approver's approval comes from on a PR.**
 - (a) A forge approval from the approver's account is answered with the exact command the approver
-  runs from their own terminal, and nothing is committed; WingFoil dl-212 is unchanged.
+  runs from the approver's own terminal, and nothing is committed; WingFoil dl-212 is unchanged.
 - (b) An authenticated GitHub review by the approver, recorded by a bot as the approval commit with
   a trailer `WingFoil-Approval-Source:`. It needs a decision-log that amends WingFoil dl-212.
 
@@ -142,15 +142,15 @@ The points below are **proposed**; they become rulings when the approver approve
     with a merge commit; the PR's title names the item's id; a forge approval is a signal, never a
     WingFoil approval;
   - the merge gate's CI file (Q4), which fails unless the PR's head carries the item's
-    `wf(<item>): approve … [in-review → approved]` commit and its finalize, and which makes a
+    `wf(<type>): approve <item> [in-review → approved]` commit and its finalize, and which makes a
     squash or rebase merge visible, and a PR template whose `Implements:` line is the item's id,
     shipped as files beside the pack README that the project adds (spec-001 has no kind for them:
     a question for the `design` phase, D4), with the branch
     protection to record as a `service` element where the project has that type.
 - **D3 — The conversation pack ships**, in its first version (Q7 (a)):
-  - the **projection**: the PR body, a checklist of the run's phases and the phase labels (`wf:red`,
-    `wf:green`, `wf:review`), rendered from `workflow status` at the head commit; read-only, never
-    read back;
+  - the **projection**: the PR body, a checklist of the run's phases and the phase labels
+    (`wf:<phase>` of the composed item loop, e.g. `wf:build`, `wf:review`), rendered from
+    `workflow status` at the head commit; read-only, never read back;
   - **comment → agent run**: a member's mention or "request changes" review launches `wingfoil agent
     execute` on the item's current phase, so the **role is the phase's, not the commenter's**, with
     that role's directives and the phase's session rules;
@@ -170,7 +170,7 @@ The points below are **proposed**; they become rulings when the approver approve
     which pauses the agent runs on the PR with its reason (the verb it maps to is a question for
     the charter);
   - a forge approval from the approver's account is answered with the exact command the approver
-    runs from their own terminal, and nothing is committed (Q8 (a));
+    runs from the approver's own terminal, and nothing is committed (Q8 (a));
   - the coordinator (WingFoil dl-203) may drive the PR, but never decides a gate;
   - the forge adapters are manifests (`.wingfoil/forges/…`), on the model of the agent adapters;
     spec-001 has no such kind, so the kind is a question for the `design` phase (D4) and a
@@ -237,4 +237,15 @@ The points below are **proposed**; they become rulings when the approver approve
   `wingfoil-release-intake` that raises this repository's pin, plan-079 closes with its `capture`
   done and records the move (dl-050 D4), then a new plan carries this element's `rule` under
   `pack-ingest` (`0735c631`), then its `vision` and `hand-off`, then the two pull-request packs'
-  cycles (the sequencer 1.8, `620e3ed0`). It stays `pending` until then.
+  cycles (the sequencer 1.8, `620e3ed0`). It stays `in-discussion` until then.
+- 2026-12-03, plan-096: read against the repository at `f785b5c9` (plan-096 step 2 and its
+  independent review) and amended while `in-discussion`, wording only, no proposed ruling changed:
+  the pin is 0.3.2 (plan-091), not 0.2.2 (Q7); "the approver's own terminal" for a pronoun (Q8 (a),
+  D3); dl-050 D1 "rules", dl-050 being `ready` (Q2 (a)); the approval commit's subject as
+  `wf(<type>): approve <item> …` (D2); the phase labels as examples from the composed item loop,
+  whose phases are not WingFoil's `dev-loop`'s (D3); "`in-discussion`" for "`pending`", a state a
+  decision-log does not have (the note of 2026-11-23). The order recorded in that note is changed by
+  the approver's ruling of 2026-12-03: this repository adopts the runner shared by the approver's
+  projects after this element's `pack-ingest` run and before the pull-request packs' charters
+  (plan-096 › Context; `docs/owed-items.md`). Its `capture` is adopted into plan-096's run by
+  `workflow adopt` (plan-096 step 4), which stands in for dl-050 D4's mapping by hand.
