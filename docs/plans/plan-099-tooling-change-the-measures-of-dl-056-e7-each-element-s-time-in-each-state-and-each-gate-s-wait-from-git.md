@@ -90,3 +90,11 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   this plan `done`.
 
 ## Execution Notes
+- 2026-12-08: a finding of `engine-practice` rule 9: from its `add` (`aea23bd5`), `workflow status`
+  lists this plan as an open `tooling-change` run, `deliver` current with 93 eligible iterations,
+  every past tooling task's `tooling-delivery.plan` on the frontier (W-22, F-056: no status filter
+  in `tooling-change` v4, entered iterations not filtered). It is not on the known-noise list: the
+  first hand-run `tooling-change` plan since the adoption (plan-092 closed before it). The list is
+  not changed here (a change of `engine-practice` is a `governance-evolution` run): the entry is
+  read as noise until this plan's close, and taken to plan-098's inventory as a candidate (the
+  known-noise row, or `tooling-change` plans kept off the engine's reading).
