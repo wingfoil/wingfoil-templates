@@ -72,23 +72,25 @@ integer seconds.
    the report on stdout, errors on stderr; exit 0; 3 for a bad argument; 2 for a revision git cannot
    resolve (Context: the common convention). Sorted: types by name, states in their type's
    `sequence` order in `--until`'s `memory.yaml` (others after, by name), held elements and visits
-   by type, then id, then entering commit's order; deterministic (two runs over one range print the
-   same bytes). The Markdown's sections, in order: per state, per gate, the SLE, the held elements
-   with their wait. The JSON holds the range's two full shas, the per-state and per-gate rows, the
-   SLE, the held elements and a `visits` array (element id, type, state, entering sha, leaving sha
-   or null, seconds, gated, counted), an addition to the ruled outline's report so that criterion 6
-   can be read (dl-019).
+   by type, then id, then the entering commit's topological order (`git log --topo-order`);
+   deterministic (two runs over one range print the same bytes). The Markdown's sections, in order:
+   per state, per gate, the SLE, the held elements with their wait. The JSON holds the range's two
+   full shas, the per-state and per-gate rows, the SLE, the held elements and a `visits` array
+   (element id, type, state, entering sha, leaving sha or null, seconds, an open visit's measured to
+   `--until`'s time, gated, counted; a visit dropped by a deletion is left out), an addition to the
+   ruled outline's report so that criterion 6 can be read (dl-019).
 5. **The tests** cover, each named: a state entered and left; a state held at `--until`; a
    `returns:` edge and a revert, two visits; a merged branch whose states are on the branch; a merge
    of `main` into a branch carrying an older status, and two lines editing one file, neither a
    transition; a merge differing from both parents; two lines that are not ancestors of each other
    leaving one visit; two lines entering one state, one visit; two commits in the same second; a
    commit with no `status:` and its restoring commit, no transition; a merge with no readable
-   `status:`; a deleted element, its last visit dropped; a gate read from the `memory.yaml` of its
-   time; a relabelling commit passed as the parameter; a visit entered before `--since` and left in
-   the range, and one left before it; a type with no gates; the median, the percentile and the
-   rounding; the SLE's share and its threshold; the exit codes and stderr; the sort order; the
-   JSON's shape and the Markdown's sections. `npm test` passes; `npm run lint` exits 0.
+   `status:`, its first parent's status, no transition; a deleted element, its last visit dropped; a
+   gate read from the `memory.yaml` of its time; a relabelling commit passed as the parameter; a
+   visit entered before `--since` and left in the range, and one left before it; a type with no
+   gates; the median, the percentile and the rounding; the SLE's share and its threshold; the exit
+   codes and stderr; the sort order; the JSON's shape and the Markdown's sections. `npm test`
+   passes; `npm run lint` exits 0.
 6. **On this repository:** `npm run -s measures -- --since 40e3f4f9 --until 60563756` exits 0 and
    its output is recorded in the notes; its `--format json` `visits` show no negative duration and a
    counted gated visit for each of dl-041 … dl-058; `npm run -s measures -- --until 60563756
@@ -132,3 +134,9 @@ integer seconds.
   the SLE's days; the Italian quote translated; `engine-practice` rule 9 left to plan-098's
   inventory; stderr and the golden tree's command). All applied in the commit that records this
   note; a re-review follows (`engine-practice` rule 6).
+- 2026-12-08: re-review (`engine-practice` rule 6) of `7b34e56a`: approve; the ten findings fixed,
+  criterion 6 checked on the real history (dl-041 … dl-058 each with a gated visit left in the
+  period, dl-049's through the relabelling; at the four merges each file's status equals one
+  parent's); no blocker, major or minor, three nits (an open visit's `seconds`; a dropped visit
+  left out of `visits`; a merge with no readable status, its expected result, and the
+  topological order), wording only, applied in the commit that records this note.
