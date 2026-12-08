@@ -147,10 +147,11 @@ Ordered between M3 and M4; its id comes after M4's by number, as W14 is ordered 
   dl-049's `rule`, `vision` and `hand-off` under `pack-ingest` (dl-050 D4). This repository's
   adoption of the runner shared by the approver's projects, placed there on 2026-12-03, is suspended
   (the approver, 2026-12-08, plan-097): WingFoil 0.3.2 cannot run a tooling task through the include
-  the runner needs (F-056); it is planned anew once a release can, and the periodic retrospective
-  closes W10 without it. The cycles of the two pull-request packs, W17's features, follow W10's
-  close, before W11 (the approver, 2026-12-03, moving them out of W10's order); they are authored
-  here, not adopted (dl-049 D10).
+  the runner needs (F-056), and the approver chose the suspension over the runner for the ingests
+  only (plan-097's Q3 (c)); it is planned anew on the register's trigger, and the periodic
+  retrospective closes W10 without it. The cycles of the two pull-request packs, W17's features,
+  follow W10's close, before W11 (the approver, 2026-12-03, moving them out of W10's order); they
+  are authored here, not adopted (dl-049 D10).
 
 ## Open questions for the sequencer review
 

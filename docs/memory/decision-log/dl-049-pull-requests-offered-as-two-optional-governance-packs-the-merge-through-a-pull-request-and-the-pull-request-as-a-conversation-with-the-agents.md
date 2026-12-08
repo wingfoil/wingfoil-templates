@@ -268,4 +268,5 @@ The points below are **proposed**; they become rulings when the approver approve
 - 2026-12-08, plan-097: the order of the hand-off note of 2026-12-03 changed by the approver's
   ruling of 2026-12-08: the runner's adoption is suspended (F-056) and the periodic retrospective
   closes W10 without it (the sequencer 1.10); the charter plans follow W10's close, before W11, as
-  the note says.
+  the note says, and take their numbers after the retrospective's plan; the order in the two notes
+  of 2026-12-03 changed.

@@ -174,8 +174,10 @@ Q5 (a), Q6 (a), Q7 (a), Q8 (a) with plan-010 closed, Q9 (a), Q10 (a). The order 
 the periodic retrospective closing W10 follows the runner's adoption.
 
 On 2026-12-08, after Q3 (a)'s try (Execution Notes), "Sospendi, retro prima": the adoption is
-suspended; this plan closes with `propose` not run, no decision-log added; the register's row
-stays open with a new trigger; the periodic retrospective closes W10 next (the sequencer 1.10).
+suspended; this plan closes with `propose` not run, no decision-log added; the register's row stays
+open with a new trigger; the periodic retrospective closes W10 next (the sequencer 1.10). Q3's ruled
+fallback, (c), is not taken: the approver chose the suspension. Q8's "plan-010 closed" lapses with
+it: plan-010 stays open, on `engine-practice`'s known-noise row.
 
 ## Steps
 
@@ -238,7 +240,6 @@ check:composition` exit 0. Files staged by name.
   nits (`js-yaml` in `devDependencies`; seven files, not eight, naming private projects), all
   applied in the commit that records this note. No further re-review: the amendments bring the
   options in line with the code read by the re-review, and the approver rules them next.
-
 - 2026-12-08: the outline ruled by the approver (above); this plan submitted and `assess` recorded
   next.
 - 2026-12-08: Q3 (a) tried on a throwaway branch of `38081201`, WingFoil 0.3.2: `tooling-change` v5
@@ -252,14 +253,29 @@ check:composition` exit 0. Files staged by name.
   (their states pass `plan` and `design`) and their `red` steps return to the frontier. So 0.3.2
   cannot run a tooling task through `tooling-change` as the runner needs: Q3 falls back to (c), as
   ruled; the approver is asked whether the adoption goes on on that footing.
-- 2026-12-08, close. The approver's ruling of 2026-12-08 applied: the register's runner row
-  restated (its source with this plan, Q3's try and Q1 (b)'s asks of the runner's maintainers,
-  which the approver makes; its trigger a WingFoil release that runs a tooling task through an
-  `iterate_over` include, F-056 answered, and a runner tag with those asks, then a new plan from
-  `propose`); the sequencer 1.10 (the adoption suspended, the periodic retrospective closing W10
-  next); a note on dl-049 (its hand-off's order); F-056 with its ledger row (the try's outputs,
+- 2026-12-08, close. The approver's ruling of 2026-12-08 applied: the register's runner row restated
+  (its source with this plan; its trigger a WingFoil release that runs a tooling task through an
+  `iterate_over` include, F-056 answered, and a runner tag with Q1 (b)'s asks, then a new plan's
+  `governance-evolution` run, its `assess` recorded on this plan's ruled outline, re-checked, then
+  `propose`) and a row of its own for Q1 (b)'s asks, owed by the approver; W-22 in the known
+  behaviours (F-056); the sequencer 1.10 (the adoption suspended, the periodic retrospective closing
+  W10 next); a note on dl-049 (its hand-off's order); F-056 with its ledger row (the try's outputs,
   `tests/wingfoil-feedback.test.ts` 6 of 6). The run: `assess` complete, `propose` current and not
-  run, closed by this plan's `memory submit` (W-21), so it leaves `workflow status`. `check:texts
-  -- --base origin/main`, `workflow list`, `lint` and `check:composition` exit 0. Next plan: the
-  periodic retrospective, `retrospective-periodic`, which closes W10. `main` pushed by the
-  approver; its CI read by the next plan.
+  run, closed by this plan's `memory submit` (W-21), so it leaves `workflow status`. `check:texts --
+  --base origin/main`, `workflow list`, `lint` and `check:composition` exit 0. The gates: the
+  outline done (ruled 2026-12-08); the decision-log's and the task's not opened (suspended); Steps 2
+  … 5 and "Done when" superseded by the ruling. The privacy check of the diff from `6a8432dd`: no
+  local path, no scratchpad, no session or transcript, no project name. Next plan: the periodic
+  retrospective, `retrospective-periodic`, which closes W10. `main` pushed by the approver; its CI
+  read by the next plan.
+- 2026-12-08: close review (dl-017) of `c9e52832..50db0b94`, the try reproduced on a throwaway
+  worktree: approve after amendments; no blocker, three major (F-056 without a known-behaviours
+  entry, now W-22; the stage-close log of the gates missing; the privacy check of the diff not
+  recorded), seven minor (the form `workflow next` prints, now in F-056's outputs; F-056's link to
+  W-17 restated through F-054; F-056's base commit and the `where` not filtering entered
+  iterations; the register row's source section and Q1 (b)'s asks split into a row the approver
+  owns; the resumption restated as a new run's `assess`; the sequencer's condition aligned with
+  the register and Q3 (c) declined; the rulings on Q3 (c) and Q8's plan-010), three nits (dl-049's
+  note on the charter plans' numbers and both notes of 2026-12-03; W-21 for an abandoned run; a
+  stray blank line and F-056's ids marked as the throwaway branch's). All applied in the commit
+  that records this note; no re-review: the amendments change no ruling, scope or behaviour.
