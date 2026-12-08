@@ -184,8 +184,8 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
 - 2026-12-08: step 4, the delivery: merged `--no-ff` on the approver's OK at `8468e9ed`; `main`
   pushed by the approver; its CI 48113201671 `success` (the slowest job 16 min 40 s), Pages
   48113201983 `success`; the register's row of dl-056 E7's measures closed and dl-056's note
-  (`c9ae4476`); task-119 `approved → done` (`76684a32`). Its worktree removed; its branch kept on
-  origin at `8dee9b2e`. `npm run -s measures` runs on `main`.
+  (`c9ae4476`); task-119 `approved → done` (`76684a32`). Its worktree removed; its branch kept,
+  locally and on origin at `8dee9b2e`, its removal not asked. `npm run -s measures` runs on `main`.
 - 2026-12-08: the close. dl-020: no tech-spec erratum or ruling in this plan (a new script and its
   tests; no tech-spec covers the repository's measures), recorded for the approver's ruling at this
   close. The register: one row settled (dl-056 E7's measures), none added. This plan's open-run
@@ -193,3 +193,9 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   now stale. After `active → done` this plan's run leaves `workflow status` (W-21). Next: plan-098
   resumes in `explore`. Next free: plan-100, task-120, bug-018, dl-059, F-057, W-23, spec-004,
   prel-013.
+- 2026-12-08: independent review of the close (dl-017, `86fc0e40`): approve after amendments; no
+  blocker or major; two minor (this note and dl-020's ruling, each in a note of its own before
+  `active → done`, as plan-092's; the run of this close's push left to the next plan, dl-038 C3,
+  read in plan-098) and one nit (the task's branch kept locally too, its removal not asked), all
+  applied in the commit that records this note. dl-020's ruling is the approver's, asked at this
+  close.
