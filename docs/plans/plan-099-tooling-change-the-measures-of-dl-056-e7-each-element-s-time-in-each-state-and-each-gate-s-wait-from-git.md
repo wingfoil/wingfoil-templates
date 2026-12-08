@@ -104,6 +104,10 @@ free on every branch when this plan was added.
    E7's measures closed by the task's close; plan-098's `explore` runs the script over its period
    (`40e3f4f9..60563756`); this plan closes by `memory submit`.
 
+## The approver's rulings
+
+On 2026-12-08, on `c79d3070`, "come raccomandi" (as recommended): points 1 … 5 as written.
+
 ## Steps
 
 On `main` for this plan, on `task/<task id>` from `main` for the task, in a worktree of its own.
