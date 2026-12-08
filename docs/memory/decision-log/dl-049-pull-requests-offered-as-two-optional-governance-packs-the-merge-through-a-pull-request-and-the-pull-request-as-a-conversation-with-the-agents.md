@@ -265,3 +265,7 @@ The points below are **proposed**; they become rulings when the approver approve
   accepted packs (dl-055 A9), so the charter plans are hosted as plan-085 was, as standing practice;
   `pack-ingest`'s header still reads "until the owed item … is settled", carried to its next change
   by the register's row on `pack-ingest` v1.
+- 2026-12-08, plan-097: the order of the hand-off note of 2026-12-03 changed by the approver's
+  ruling of 2026-12-08: the runner's adoption is suspended (F-056) and the periodic retrospective
+  closes W10 without it (the sequencer 1.10); the charter plans follow W10's close, before W11, as
+  the note says.

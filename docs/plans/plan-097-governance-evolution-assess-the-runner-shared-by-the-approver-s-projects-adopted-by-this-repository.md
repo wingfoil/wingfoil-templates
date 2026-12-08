@@ -173,6 +173,10 @@ On 2026-12-08, on `a371b358`, "come raccomandi": point 1 as written; Q1 (b), Q2 
 Q5 (a), Q6 (a), Q7 (a), Q8 (a) with plan-010 closed, Q9 (a), Q10 (a). The order of 2026-12-03 stays:
 the periodic retrospective closing W10 follows the runner's adoption.
 
+On 2026-12-08, after Q3 (a)'s try (Execution Notes), "Sospendi, retro prima": the adoption is
+suspended; this plan closes with `propose` not run, no decision-log added; the register's row
+stays open with a new trigger; the periodic retrospective closes W10 next (the sequencer 1.10).
+
 ## Steps
 
 On `main`. Before every commit, the privacy check (`repository-practice` rule 2) and `npm run
@@ -248,3 +252,14 @@ check:composition` exit 0. Files staged by name.
   (their states pass `plan` and `design`) and their `red` steps return to the frontier. So 0.3.2
   cannot run a tooling task through `tooling-change` as the runner needs: Q3 falls back to (c), as
   ruled; the approver is asked whether the adoption goes on on that footing.
+- 2026-12-08, close. The approver's ruling of 2026-12-08 applied: the register's runner row
+  restated (its source with this plan, Q3's try and Q1 (b)'s asks of the runner's maintainers,
+  which the approver makes; its trigger a WingFoil release that runs a tooling task through an
+  `iterate_over` include, F-056 answered, and a runner tag with those asks, then a new plan from
+  `propose`); the sequencer 1.10 (the adoption suspended, the periodic retrospective closing W10
+  next); a note on dl-049 (its hand-off's order); F-056 with its ledger row (the try's outputs,
+  `tests/wingfoil-feedback.test.ts` 6 of 6). The run: `assess` complete, `propose` current and not
+  run, closed by this plan's `memory submit` (W-21), so it leaves `workflow status`. `check:texts
+  -- --base origin/main`, `workflow list`, `lint` and `check:composition` exit 0. Next plan: the
+  periodic retrospective, `retrospective-periodic`, which closes W10. `main` pushed by the
+  approver; its CI read by the next plan.
