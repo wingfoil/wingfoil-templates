@@ -185,3 +185,29 @@ commits with fixed `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` on a `TestRepo` ho
   gate is read under its old name or its last; an even count's median at a rounding edge; the
   JSON rows' field names and the Markdown's heading texts (the tests match the words state,
   gate, SLE, held); `--since` given an option-like value (2 or 3).
+- 2026-12-08, green: `npm run -s build && node --test dist/tests/measures.test.js`: 35 of 35 pass
+  on `287691de`, the tests unchanged since red (`git diff 27cfc603 HEAD -- tests/` empty); `npm
+  test` 1669 of 1669 on `287691de`; `npm run -s lint` exit 0. Criterion 6: `npm run -s measures
+  -- --since 40e3f4f9 --until 60563756` exits 0 (1437 visits over the whole history, none negative;
+  each of dl-041 … dl-058 with a counted gated visit, dl-049 and dl-058 in `in-discussion`, dl-049
+  through the relabelling; no visit entering or leaving at `21c51a11`, `beef8d01`, `610c26f6`
+  or `66b783fb` in `--until 60563756 --format json`). The period's figures, in hours (median and
+  85th percentile): a task's `pending` 0.1 and 0.9, `in-review` 0.5 and 5.2; a decision-log's
+  `pending` 13.1 and 815.7; the SLE 43 of 43 within 10 days; held at `60563756`, dl-007 only
+  (`in-discussion`, 1511.7). A run over this repository takes 37 s to 84 s (one path-limited log
+  per element file): accepted for a script run once per retrospective.
+- 2026-12-08: build review (dl-017) of `287691de`: approve after amendments; one blocker
+  (`blobTexts` reimplementing `readBlobs`, against criterion 2's text: `readBlobs` used), no
+  major, three minor (an open visit left by a merge equal to the other parent, see below; paths
+  read without `-z` and the per-file pathspec not literal: `-z` and `--literal-pathspecs`;
+  `memory.yaml` not checked: a file YAML cannot parse, or none at `--until`, exits 2 with a
+  message) and three nits (a merge with no readable status takes the first parent holding the
+  file, a comment; the run's time, accepted; the Markdown header's shas shortened to twelve
+  characters). Applied in `b1558aef` but the first minor; the period's JSON unchanged by the
+  fixes, the tests 35 of 35, a non-repository directory exit 2.
+- 2026-12-08, a known limitation for the approver (dl-019): when a merge equals one parent and the
+  other parent's line entered a state on that line alone, that line's visit is never left (criterion
+  2: "a merge equal to one parent changes nothing"), so it stays open and, gated, would read as
+  held. It does not occur in this repository (every open visit at `60563756` matches its file's
+  `status:`). Proposed: kept as written, recorded here; or such visits left at the merge by the
+  earliest-time rule, with a test, if the approver rules it.
