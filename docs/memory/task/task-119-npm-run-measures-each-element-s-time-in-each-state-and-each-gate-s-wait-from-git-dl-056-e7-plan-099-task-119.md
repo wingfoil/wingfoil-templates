@@ -2,7 +2,7 @@
 id: task-119-npm-run-measures-each-element-s-time-in-each-state-and-each-gate-s-wait-from-git-dl-056-e7-plan-099-task-119
 type: task
 title: "npm run measures: each element's time in each state and each gate's wait, from git (dl-056 E7, plan-099 task-119)"
-status: draft
+status: pending
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-099 task-119
 depends_on: []
