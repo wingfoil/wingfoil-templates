@@ -50,12 +50,17 @@ free on every branch when this plan was added.
      a commit changes the status only when its status differs from the status at every parent, so a
      merge equal to one parent changes nothing (a merge of `main` into a branch that carries an
      older copy, as at `21c51a11`, `610c26f6` and `66b783fb`, is no return); a visit runs from its
-     entering commit to the first descendant commit that leaves it. A commit whose file has no
-     readable `status:` (a broken frontmatter, `c9e52832`) continues the visit; a deletion ends it,
-     the element not held, and a visit ended by deletion is dropped, never counted (dl-043 and
-     dl-044 renumbered by delete and re-add, their `pending` never decided). The time of a commit is
-     its committer time, in UTC: only three transition commits differ from their author time, one by
-     more than 20 s.
+     entering commit to the first descendant commit that leaves it. A missing file at a parent
+     counts as no status, so the commit that adds the file enters its first state; a merge that
+     differs from every parent leaves each parent's visit; when lines that are not ancestors of each
+     other leave the same visit, the earliest by committer time ends it; two lines entering the same
+     state on their own make one visit, from the earliest entry. None of these occurs in this
+     history. A commit whose file has no readable `status:` (a broken frontmatter, `c9e52832`) takes
+     the status of its parent, so only readable statuses are compared and the restoring commit
+     (`a371b358`) is no transition; a deletion ends it, the element not held, and a visit ended by
+     deletion is dropped, never counted (dl-043 and dl-044 renumbered by delete and re-add, their
+     `pending` never decided). The time of a commit is its committer time, in UTC: only three
+     transition commits differ from their author time, one by more than 20 s.
    - **Gates of the time:** a visit's gated states are read from `memory.yaml` at the commit that
      enters it, so that the decision-logs', bugs' and ADRs' `pending` before the adoption counts as
      their gate. task-115's state migration (`4b8cdf14`, `8ca6fc86`, `ee608a76`) is declared by id
@@ -82,11 +87,11 @@ free on every branch when this plan was added.
    state held at `--until`; a `returns:` edge and a revert, two visits; a merged branch whose states
    are on the branch; a merge of `main` into a branch that carries an older status, and two lines
    editing the same file, neither a transition; two commits in the same second; a commit with no
-   `status:`; a deleted element, its last visit dropped; a gate read from the `memory.yaml` of its
-   time; a relabelling commit; a visit entered before `--since` and left in the range, and one left
-   before it; a type with no gates; the median, the percentile and the rounding; the SLE's share and
-   its threshold; the exit codes; the JSON's shape and the Markdown's order; then the code until
-   they pass.
+   `status:`, its restoring commit no transition; a merge that differs from both parents; a deleted
+   element, its last visit dropped; a gate read from the `memory.yaml` of its time; a relabelling
+   commit; a visit entered before `--since` and left in the range, and one left before it; a type
+   with no gates; the median, the percentile and the rounding; the SLE's share and its threshold;
+   the exit codes; the JSON's shape and the Markdown's order; then the code until they pass.
 3. **Out of scope:** no change under `packs/`, `.wingfoil/` or the CI; no check bound to the
    script; the retrospective's reading of the output stays in plan-098; times of a state kept
    before the frontmatter held `status:` are not reconstructed. Gates that are not states are not
@@ -158,3 +163,10 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   it, `not-applicable`, like task-114 … task-118; the relabelled visit's name and its gated and
   held readings) and one nit (`--since`'s default). All applied in the commit that records this
   note; the major's fix is checked by the same reviewer before the approver rules the outline.
+- 2026-12-08: the re-review's major checked by the same reviewer on `b5a3a99e`, the rule run over
+  every element file: the four false moves gone, 1524 transitions, the only backward one plan-073's
+  revert; findings 2 … 5 fixed; approve after amendments, one minor (a commit with no readable
+  `status:` takes its parent's, so the restoring commit is no transition) and two nits (a missing
+  file at a parent, a merge differing from every parent, two lines leaving the same visit; two lines
+  entering the same state, one visit), wording only, none occurring in this history; all applied in
+  the commit that records this note. No further re-review: they settle cases the history lacks.
