@@ -125,6 +125,11 @@ Each point with a recommendation.
     its own branch `task/<id>` from `main`, merged `--no-ff` on the approver's OK. No change under
     `packs/`, `.wingfoil/` or `src/` in this plan.
 
+## The approver's rulings
+
+On 2026-12-08, on `7d533f50`, "come raccomandi" (as recommended): every point of the outline as
+recommended, point 4 with option (c), the measures task under a `tooling-change` plan of its own.
+
 ## Steps
 
 On `main`. Before every commit, the privacy check (`repository-practice` rule 2) and `npm run -s
