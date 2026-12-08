@@ -167,6 +167,12 @@ out of the checkout); `journal.stream: full` keeps what an agent saw, secrets in
    approver's home (5a), `--doctor` `ok` on `trunk` with the provisional budget and the dry run's
    proposed step read, recorded in the task.
 
+## The approver's rulings
+
+On 2026-12-08, on `a371b358`, "come raccomandi": point 1 as written; Q1 (b), Q2 (a), Q3 (a), Q4 (a),
+Q5 (a), Q6 (a), Q7 (a), Q8 (a) with plan-010 closed, Q9 (a), Q10 (a). The order of 2026-12-03 stays:
+the periodic retrospective closing W10 follows the runner's adoption.
+
 ## Steps
 
 On `main`. Before every commit, the privacy check (`repository-practice` rule 2) and `npm run
@@ -228,3 +234,6 @@ check:composition` exit 0. Files staged by name.
   nits (`js-yaml` in `devDependencies`; seven files, not eight, naming private projects), all
   applied in the commit that records this note. No further re-review: the amendments bring the
   options in line with the code read by the re-review, and the approver rules them next.
+
+- 2026-12-08: the outline ruled by the approver (above); this plan submitted and `assess` recorded
+  next.
