@@ -174,3 +174,22 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   file at a parent, a merge differing from every parent, two lines leaving the same visit; two lines
   entering the same state, one visit), wording only, none occurring in this history; all applied in
   the commit that records this note. No further re-review: they settle cases the history lacks.
+- 2026-12-08: the outline ruled "come raccomandi" (as recommended) by the approver (`c79d3070`);
+  this plan submitted (`draft → active`).
+- 2026-12-08: steps 2 and 3, task-119 (its notes hold the reviews, the red run, the build and its
+  reviews, the known limitation and dl-039's checks): added and reviewed while pending, `pending →
+  backlog` by the approver (`4812f0fb`); the stubs (`25c20c99`); the red tests by the tester
+  (`27cfc603`); the build (`287691de`, its review's fixes `b1558aef`); `in-review → approved` by
+  the approver (`8dee9b2e`), the known limitation kept as written.
+- 2026-12-08: step 4, the delivery: merged `--no-ff` on the approver's OK at `8468e9ed`; `main`
+  pushed by the approver; its CI 48113201671 `success` (the slowest job 16 min 40 s), Pages
+  48113201983 `success`; the register's row of dl-056 E7's measures closed and dl-056's note
+  (`c9ae4476`); task-119 `approved → done` (`76684a32`). Its worktree removed; its branch kept on
+  origin at `8dee9b2e`. `npm run -s measures` runs on `main`.
+- 2026-12-08: the close. dl-020: no tech-spec erratum or ruling in this plan (a new script and its
+  tests; no tech-spec covers the repository's measures), recorded for the approver's ruling at this
+  close. The register: one row settled (dl-056 E7's measures), none added. This plan's open-run
+  finding (above) goes to plan-098's inventory with `engine-practice` rule 9's "to be scripted",
+  now stale. After `active → done` this plan's run leaves `workflow status` (W-21). Next: plan-098
+  resumes in `explore`. Next free: plan-100, task-120, bug-018, dl-059, F-057, W-23, spec-004,
+  prel-013.
