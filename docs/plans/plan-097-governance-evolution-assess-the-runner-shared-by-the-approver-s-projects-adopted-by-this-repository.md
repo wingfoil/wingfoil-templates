@@ -237,3 +237,14 @@ check:composition` exit 0. Files staged by name.
 
 - 2026-12-08: the outline ruled by the approver (above); this plan submitted and `assess` recorded
   next.
+- 2026-12-08: Q3 (a) tried on a throwaway branch of `38081201`, WingFoil 0.3.2: `tooling-change` v5
+  with `where: { pack: "", status: [draft … approved] }` reads `deliver` complete with no element
+  matched (vacuous), so an open run reads complete before its first task; a task added after it
+  becomes an eligible iteration, but `tooling-delivery.plan`'s `created` evidence cannot be had:
+  `memory add --workflow <plan> --step tooling-delivery.plan` is refused (the step is on the
+  frontier only once the task exists), and `workflow adopt` of the task records it on the instance
+  (`created`) while the step still reads "missing: created", `finalize` refusing a phase that
+  completes from its evidence. Without `memory.add` in `plan`, the 93 past tasks read as entered
+  (their states pass `plan` and `design`) and their `red` steps return to the frontier. So 0.3.2
+  cannot run a tooling task through `tooling-change` as the runner needs: Q3 falls back to (c), as
+  ruled; the approver is asked whether the adoption goes on on that footing.
