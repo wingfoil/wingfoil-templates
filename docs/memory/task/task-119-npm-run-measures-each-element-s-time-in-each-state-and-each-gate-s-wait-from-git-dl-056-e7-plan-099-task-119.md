@@ -225,3 +225,10 @@ commits with fixed `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` on a `TestRepo` ho
   `b1558aef` on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run validate:publication`,
   the golden tree in publication mode and `npm run -s wingfoil -- workflow list`, each exit 0. The
   privacy check of the branch's diff from `main`: no local path, no session, no project name.
+- 2026-12-08, the delivery (criterion 9): merged `--no-ff` on the approver's OK at `8468e9ed`; on
+  `main` after the merge `npm run build`, `check:texts --base origin/main`, `workflow list`, `lint`
+  and `check:composition` exit 0, the tests 35 of 35; `main` pushed by the approver; its CI
+  48113201671 on `8468e9ed` `success`, its jobs `validate (22.21.0, 1)` 16 min 40 s, `validate
+  (22.12.0, 1)` 12 min 33 s, `validate (22.12.0, 2)` 6 min 43 s, `validate (22.21.0, 2)` 5 min 25 s
+  (none over 25 minutes), Pages 48113201983 `success`. The register's row of dl-056 E7's measures
+  closed with this task; dl-056's Execution Note written.

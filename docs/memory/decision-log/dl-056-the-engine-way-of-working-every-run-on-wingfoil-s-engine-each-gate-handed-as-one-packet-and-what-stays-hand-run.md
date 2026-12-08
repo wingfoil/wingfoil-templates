@@ -156,3 +156,8 @@ The points below are **proposed**; they become rulings when the approver approve
   `engine-practice` 1.1 rule 2: a plan covers one run of a workflow the engine runs, or one stage
   of a hand-run one; rule 1 adds the close by `memory submit` of a plan whose type has no
   `waiting` state. The body stays as approved.
+- 2026-12-08, task-119 (plan-099): E7's measures scripted, an addition to the ruled outline's point
+  5: `npm run measures -- --since <rev> --until <rev> [--format json]` reads each element's time in
+  each state and each gate's wait from git, with the Kanban SLE and the elements held at the end of
+  the range; merged at `8468e9ed`, the register's row closed. `engine-practice` rule 9's "to be
+  scripted" is left to plan-098's inventory. The body stays as approved.
