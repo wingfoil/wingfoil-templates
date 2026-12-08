@@ -2,7 +2,7 @@
 id: task-119-npm-run-measures-each-element-s-time-in-each-state-and-each-gate-s-wait-from-git-dl-056-e7-plan-099-task-119
 type: task
 title: "npm run measures: each element's time in each state and each gate's wait, from git (dl-056 E7, plan-099 task-119)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-099 task-119
 depends_on: []
@@ -112,7 +112,38 @@ integer seconds.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+Three modules, their interfaces committed as stubs before `in-progress` (`src/measures-history.ts`,
+`src/measures.ts`, `src/measures-cli.ts`, and `package.json`'s `measures` script):
+- `readMemoryTypes(repo, commit)`: the types of `.wingfoil/memory.yaml` at a commit, each with its
+  `path`, its `sequence` and its gated states (the keys of `gates`), a type with no `states:` of
+  its own taking `defaults`';
+- `readVisits(repo, until, relabellings = MIGRATION_RELABELLINGS)`: criterion 2's visits (`id`,
+  `type`, `state` under its last name, `enter`, `enterTime`, `leave`, `leaveTime`, `gated` from the
+  entering commit's `memory.yaml`), a visit ended by a deletion left out, sorted by type, id and
+  the entering commit's topological order; `MIGRATION_RELABELLINGS` holds the three full shas;
+- `computeMeasures({ visits, inRange, since, until, untilTime, types })`: pure, criterion 3's
+  report (`states`, `gates`, `sle`, `held`, `visits` with `seconds` and `counted`); `summarize`,
+  `formatHours` and `formatDays` exported for their rules; `renderMarkdown` and `renderJson`;
+- `runMeasures(argv, cwd)`: criterion 4's CLI over the repository at `cwd`, returning `{ code,
+  stdout, stderr }` as `runDigest` does, so that the tests call it without a process.
+
+The red steps, the tester's (`tests/measures.test.ts` and a helper under `tests/support/` that
+commits with fixed `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` on a `TestRepo` holding a
+`.wingfoil/memory.yaml` of its own):
+1. `readMemoryTypes`: a type's own states and gates; a type taking `defaults`.
+2. `readVisits`, one test per case of criterion 5's history rules: entered and left; held; a
+   `returns:` edge and a revert; a merged branch's states; a merge of `main` carrying an older
+   status; two lines editing one file; a merge differing from both parents; two lines leaving one
+   visit; two lines entering one state; the same second; no readable `status:` and its
+   restoring commit; a merge with no readable `status:`; a deletion; a gate of its time; a
+   relabelling commit passed as the parameter; the sort order.
+3. `summarize`, `formatHours`, `formatDays`: the even-count median, the nearest-rank percentile,
+   half-up rounding from integer seconds.
+4. `computeMeasures`: the range (a visit entered before `since` and left in it, one left before
+   it), a type with no gates, the held elements at `until`, the SLE's share and its threshold on
+   exact seconds.
+5. `runMeasures`: the defaults, the exit codes 0, 2 and 3 with stderr, two runs printing the same
+   bytes, the JSON's shape, the Markdown's sections and order.
 
 ## Execution Notes
 
@@ -140,3 +171,57 @@ integer seconds.
   parent's); no blocker, major or minor, three nits (an open visit's `seconds`; a dropped visit
   left out of `visits`; a merge with no readable status, its expected result, and the
   topological order), wording only, applied in the commit that records this note.
+- 2026-12-08: red (dl-018, dl-058 T3, T4), by the tester: `27cfc603` (`test(measures): the
+  history, the measures and the CLI red (task-119)`, `Role: tester`) adds `tests/measures.test.ts`
+  and its helper `tests/support/dated-repo.ts` (commits at fixed `GIT_AUTHOR_DATE` and
+  `GIT_COMMITTER_DATE`). The red run, `npm run -s build && node --test
+  dist/tests/measures.test.js`: 35 tests failing of 35, each on a stub's `not implemented`; `npm
+  run -s lint` exits 0. Readings the tests take where the Acceptance names no value: the
+  topological order is `git log --topo-order --reverse` (ancestors first); an open visit is not
+  counted (no leaving commit in the range); the SLE's 10 days exactly are within; its `over`
+  list by id. Left untested, not ruled: whether a state row with no counted visit is listed (the
+  tests read the rows with a count); a merge equal to one parent while the other parent's line
+  holds a visit entered on it alone (which commit ends that visit); whether a relabelled visit's
+  gate is read under its old name or its last; an even count's median at a rounding edge; the
+  JSON rows' field names and the Markdown's heading texts (the tests match the words state,
+  gate, SLE, held); `--since` given an option-like value (2 or 3).
+- 2026-12-08, green: `npm run -s build && node --test dist/tests/measures.test.js`: 35 of 35 pass
+  on `287691de`, the tests unchanged since red (`git diff 27cfc603 HEAD -- tests/` empty); `npm
+  test` 1669 of 1669 on `287691de`; `npm run -s lint` exit 0. Criterion 6: `npm run -s measures
+  -- --since 40e3f4f9 --until 60563756` exits 0 (1437 visits over the whole history, none negative;
+  each of dl-041 … dl-058 with a counted gated visit, dl-049 and dl-058 in `in-discussion`, dl-049
+  through the relabelling; no visit entering or leaving at `21c51a11`, `beef8d01`, `610c26f6`
+  or `66b783fb` in `--until 60563756 --format json`). The period's figures, in hours (median and
+  85th percentile): a task's `pending` 0.1 and 0.9, `in-review` 0.5 and 5.2; a decision-log's
+  `pending` 13.1 and 815.7; the SLE 43 of 43 within 10 days; held at `60563756`, dl-007 only
+  (`in-discussion`, 1511.7). A run over this repository takes 37 s to 84 s (one path-limited log
+  per element file): accepted for a script run once per retrospective.
+- 2026-12-08: build review (dl-017) of `287691de`: approve after amendments; one blocker
+  (`blobTexts` reimplementing `readBlobs`, against criterion 2's text: `readBlobs` used), no
+  major, three minor (an open visit left by a merge equal to the other parent, see below; paths
+  read without `-z` and the per-file pathspec not literal: `-z` and `--literal-pathspecs`;
+  `memory.yaml` not checked: a file YAML cannot parse, or none at `--until`, exits 2 with a
+  message) and three nits (a merge with no readable status takes the first parent holding the
+  file, a comment; the run's time, accepted; the Markdown header's shas shortened to twelve
+  characters). Applied in `b1558aef` but the first minor; the period's JSON unchanged by the
+  fixes, the tests 35 of 35, a non-repository directory exit 2.
+- 2026-12-08, a known limitation for the approver (dl-019): when a merge equals one parent and the
+  other parent's line entered a state on that line alone, that line's visit is never left (criterion
+  2: "a merge equal to one parent changes nothing"), so it stays open and, gated, would read as
+  held. It does not occur in this repository (every open visit at `60563756` matches its file's
+  `status:`). Proposed: kept as written, recorded here; or such visits left at the merge by the
+  earliest-time rule, with a test, if the approver rules it.
+- 2026-12-08: re-review (`engine-practice` rule 6) of `b1558aef` and `d22eea0d`: approve; each fix
+  checked on scratch repositories (a quoted non-ASCII name and a glob-like name read; a malformed
+  `memory.yaml` at `--until` or at an entering commit, or none at `--until`, exit 2 with a message);
+  the tests 35 of 35, lint exit 0, criterion 6's two JSON outputs byte-identical to those before the
+  fixes; one nit not applied (a path holding a newline is split by the `-z` reading: this
+  repository's ids are slugs, none can hold one). The code is frozen at `b1558aef` for dl-039's
+  checks.
+- 2026-12-08, dl-039's checks on the frozen `b1558aef` (R1, R2): the branch CI 48105553546 on
+  `b52a3f82`, whose diff from `b1558aef` is documentation-only, `success`, its jobs `validate
+  (22.12.0, 1)` 12 min 21 s, `validate (22.21.0, 1)` 12 min 3 s, `validate (22.12.0, 2)` 8 min 22
+  s, `validate (22.21.0, 2)` 8 min 9 s (R3: none over 25 minutes); from a clean worktree of
+  `b1558aef` on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run validate:publication`,
+  the golden tree in publication mode and `npm run -s wingfoil -- workflow list`, each exit 0. The
+  privacy check of the branch's diff from `main`: no local path, no session, no project name.
