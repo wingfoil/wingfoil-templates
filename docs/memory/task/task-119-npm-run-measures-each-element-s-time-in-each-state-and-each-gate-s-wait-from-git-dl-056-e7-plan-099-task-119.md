@@ -218,3 +218,10 @@ commits with fixed `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` on a `TestRepo` ho
   fixes; one nit not applied (a path holding a newline is split by the `-z` reading: this
   repository's ids are slugs, none can hold one). The code is frozen at `b1558aef` for dl-039's
   checks.
+- 2026-12-08, dl-039's checks on the frozen `b1558aef` (R1, R2): the branch CI 48105553546 on
+  `b52a3f82`, whose diff from `b1558aef` is documentation-only, `success`, its jobs `validate
+  (22.12.0, 1)` 12 min 21 s, `validate (22.21.0, 1)` 12 min 3 s, `validate (22.12.0, 2)` 8 min 22
+  s, `validate (22.21.0, 2)` 8 min 9 s (R3: none over 25 minutes); from a clean worktree of
+  `b1558aef` on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run validate:publication`,
+  the golden tree in publication mode and `npm run -s wingfoil -- workflow list`, each exit 0. The
+  privacy check of the branch's diff from `main`: no local path, no session, no project name.
