@@ -180,3 +180,8 @@ workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Fil
   (the next plans' order, now point 9; the approver's Italian quote translated). All applied in the
   commit that records this note; no re-review: the amendments change the recommended option of
   point 4 and add point 9, which the approver rules next, and no ruling exists yet to change.
+- 2026-12-08: `main`'s CI on plan-097's last push (`repository-practice` rule 3): CI 48080236497
+  on `60563756`, `success`, its jobs `validate (22.21.0, 1)` 20 min 16 s, `validate (22.12.0, 1)`
+  13 min 14 s, `validate (22.21.0, 2)` 6 min 16 s, `validate (22.12.0, 2)` 4 min 32 s; Pages
+  48080236548 `success`. The run on `f165a8a8` (48079752653) was cancelled by that push; its Pages
+  run 48079752633 `success`.
