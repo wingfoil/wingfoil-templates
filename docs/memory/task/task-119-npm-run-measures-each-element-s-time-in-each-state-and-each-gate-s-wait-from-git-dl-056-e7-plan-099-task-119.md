@@ -211,3 +211,10 @@ commits with fixed `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` on a `TestRepo` ho
   held. It does not occur in this repository (every open visit at `60563756` matches its file's
   `status:`). Proposed: kept as written, recorded here; or such visits left at the merge by the
   earliest-time rule, with a test, if the approver rules it.
+- 2026-12-08: re-review (`engine-practice` rule 6) of `b1558aef` and `d22eea0d`: approve; each fix
+  checked on scratch repositories (a quoted non-ASCII name and a glob-like name read; a malformed
+  `memory.yaml` at `--until` or at an entering commit, or none at `--until`, exit 2 with a message);
+  the tests 35 of 35, lint exit 0, criterion 6's two JSON outputs byte-identical to those before the
+  fixes; one nit not applied (a path holding a newline is split by the `-z` reading: this
+  repository's ids are slugs, none can hold one). The code is frozen at `b1558aef` for dl-039's
+  checks.
