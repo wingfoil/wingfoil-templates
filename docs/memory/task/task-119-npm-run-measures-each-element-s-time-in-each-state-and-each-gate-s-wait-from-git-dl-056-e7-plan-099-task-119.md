@@ -171,3 +171,17 @@ commits with fixed `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` on a `TestRepo` ho
   parent's); no blocker, major or minor, three nits (an open visit's `seconds`; a dropped visit
   left out of `visits`; a merge with no readable status, its expected result, and the
   topological order), wording only, applied in the commit that records this note.
+- 2026-12-08: red (dl-018, dl-058 T3, T4), by the tester: `27cfc603` (`test(measures): the
+  history, the measures and the CLI red (task-119)`, `Role: tester`) adds `tests/measures.test.ts`
+  and its helper `tests/support/dated-repo.ts` (commits at fixed `GIT_AUTHOR_DATE` and
+  `GIT_COMMITTER_DATE`). The red run, `npm run -s build && node --test
+  dist/tests/measures.test.js`: 35 tests failing of 35, each on a stub's `not implemented`; `npm
+  run -s lint` exits 0. Readings the tests take where the Acceptance names no value: the
+  topological order is `git log --topo-order --reverse` (ancestors first); an open visit is not
+  counted (no leaving commit in the range); the SLE's 10 days exactly are within; its `over`
+  list by id. Left untested, not ruled: whether a state row with no counted visit is listed (the
+  tests read the rows with a count); a merge equal to one parent while the other parent's line
+  holds a visit entered on it alone (which commit ends that visit); whether a relabelled visit's
+  gate is read under its old name or its last; an even count's median at a rounding edge; the
+  JSON rows' field names and the Markdown's heading texts (the tests match the words state,
+  gate, SLE, held); `--since` given an option-like value (2 or 3).
