@@ -35,47 +35,58 @@ free on every branch when this plan was added.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
-1. **The task** (`tooling-delivery` 7, `pack: ""`, `release: "n/a — a tooling task"`): `npm run
-   -s measures -- [--since <rev>] [--until <rev>] [--format md|json]`.
+1. **The task** (`tooling-delivery` 7, `pack: ""`, `release: not-applicable` as the template writes
+   it and task-114 … task-118 carry it, task-115 D5 on dl-055 Q4): `npm run -s measures -- [--since
+   <rev>] [--until <rev>] [--format md|json]`, `--since` defaulting to the root (all the history)
+   and `--until` to `HEAD`.
    - **Code:** `src/measures-history.ts` reads the histories from git (tested on repositories);
      `src/measures.ts` computes the measures from them (pure); `src/measures-cli.ts` parses the
      arguments and prints. The types, their paths and their gated states come from `memory.yaml`
      (`path`, `gates:`), never from hard-coded directories.
    - **History:** for each element file, `git log --topo-order --reverse --full-history` up to
-     `--until` (merged branches included: `--first-parent` hides a task's `in-progress`,
-     `in-review` and `approved`, which live on its branch), each commit's blob read by `readBlobs`,
-     the `status:` at each commit that changes it, ordered by ancestry, never by time (two commits
-     may share a second). A commit whose file has no readable `status:` (a broken frontmatter,
-     `c9e52832`) continues the visit; a deletion ends it, the element not held (dl-043 and dl-044
-     renumbered by delete and re-add). The time of a commit is its committer time, in UTC: only
-     three transition commits differ from their author time, one by more than 20 s.
+     `--until` (merged branches included: `--first-parent` hides a task's `in-progress`, `in-review`
+     and `approved`, which live on its branch), each commit's blob read by `readBlobs`, ordered by
+     ancestry, never by time (two commits may share a second). A transition is defined by ancestry:
+     a commit changes the status only when its status differs from the status at every parent, so a
+     merge equal to one parent changes nothing (a merge of `main` into a branch that carries an
+     older copy, as at `21c51a11`, `610c26f6` and `66b783fb`, is no return); a visit runs from its
+     entering commit to the first descendant commit that leaves it. A commit whose file has no
+     readable `status:` (a broken frontmatter, `c9e52832`) continues the visit; a deletion ends it,
+     the element not held, and a visit ended by deletion is dropped, never counted (dl-043 and
+     dl-044 renumbered by delete and re-add, their `pending` never decided). The time of a commit is
+     its committer time, in UTC: only three transition commits differ from their author time, one by
+     more than 20 s.
    - **Gates of the time:** a visit's gated states are read from `memory.yaml` at the commit that
      enters it, so that the decision-logs', bugs' and ADRs' `pending` before the adoption counts as
      their gate. task-115's state migration (`4b8cdf14`, `8ca6fc86`, `ee608a76`) is declared by id
      in the code as relabelling commits: a status changed there continues the visit under its new
-     name, never a transition (`repository-practice` rule 7).
+     name, never a transition (`repository-practice` rule 7). The visit is reported under its last
+     name; whether it is gated comes from the entering commit's `memory.yaml`, and whether its
+     element is held at `--until` from `--until`'s.
    - **Range:** a visit counts, with its whole duration, when the commit that leaves it is in
      `since..until` (git's range); each visit is counted on its own (a `returns:` edge or a revert,
      such as plan-073's `61bc7836`, makes two); an element is held when its last status at `--until`
      is a gated state, its wait measured to `--until`'s committer time (default `HEAD`), never the
      wall clock. The SLE counts the tasks whose `done` commit is in the range.
-   - **Report:** per type and state, and per gated state, the count, the median (the mean of the
-     two middle values for an even count), the 85th percentile (nearest rank) and the maximum, in
-     hours with one decimal, rounded half up (the waits are short: a task's `pending` has a median
-     of a few minutes); the Kanban SLE (85% of work items within 10 days, the `kanban` directive),
-     read as a task's time from its first `in-progress` to `done`, compared on exact seconds, with
-     the share within it and the tasks over it, in days; the elements held, with their wait. Sorted,
+   - **Report:** per type and state, and per gated state, the count, the median (the mean of the two
+     middle values for an even count), the 85th percentile (nearest rank) and the maximum, in hours
+     with one decimal, rounded half up (the waits are short: a task's `pending` has a median of a
+     few minutes); the Kanban SLE (85% of work items within 10 days, the `kanban` directive), read
+     as a task's time from its first `in-progress` to `done`, compared on exact seconds, with the
+     share within it and the tasks over it, in days; the elements held, with their wait. Sorted,
      deterministic for a given range. Markdown by default, JSON with `--format json`, on stdout;
      exit 0, 2 for a bad argument, 3 for a revision git cannot resolve, as the other CLIs.
 2. **Red and green** (dl-018, dl-058): the tester, a separate agent, writes `tests/measures.test.ts`
    first, on repositories built by `tests/support/git-repo.ts` with fixed commit times (a helper
    under `tests/` setting `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE`): a state entered and left; a
-   state held at `--until`; a `returns:` edge and a revert, two visits; a merged branch whose
-   states are on the branch; two commits in the same second; a commit with no `status:`; a deleted
-   element; a gate read from the `memory.yaml` of its time; a relabelling commit; a visit entered
-   before `--since` and left in the range, and one left before it; a type with no gates; the
-   median, the percentile and the rounding; the SLE's share and its threshold; the exit codes; the
-   JSON's shape and the Markdown's order; then the code until they pass.
+   state held at `--until`; a `returns:` edge and a revert, two visits; a merged branch whose states
+   are on the branch; a merge of `main` into a branch that carries an older status, and two lines
+   editing the same file, neither a transition; two commits in the same second; a commit with no
+   `status:`; a deleted element, its last visit dropped; a gate read from the `memory.yaml` of its
+   time; a relabelling commit; a visit entered before `--since` and left in the range, and one left
+   before it; a type with no gates; the median, the percentile and the rounding; the SLE's share and
+   its threshold; the exit codes; the JSON's shape and the Markdown's order; then the code until
+   they pass.
 3. **Out of scope:** no change under `packs/`, `.wingfoil/` or the CI; no check bound to the
    script; the retrospective's reading of the output stays in plan-098; times of a state kept
    before the frontmatter held `status:` are not reconstructed. Gates that are not states are not
@@ -127,7 +138,8 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   read as noise until this plan's close, and taken to plan-098's inventory as a candidate (the
   known-noise row, or `tooling-change` plans kept off the engine's reading).
 - 2026-12-08: independent review (dl-017) of `21c9272a`, the history sampled (1518 status changes
-  over 317 elements, every one forward, none outside a `wf(` commit but the cases below): approve
+  over 317 elements, none outside a `wf(` commit but the cases below; the re-review found four
+  backward moves at merges, read file by file): approve
   after amendments; no blocker, three major (the gates read from today's `memory.yaml` and
   task-115's migration read as transitions: the gates of the time and the relabelling commits
   declared by id; times in days showing the waits as 0.0: hours; the range undefined: a visit
@@ -139,3 +151,10 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   the list; "free on every branch", the WIP limits and the task's `release`; the reason for
   committer time, and `--until`'s history). All applied in the commit that records this note.
   Findings 1 … 3 change the outline's design: a re-review follows (`engine-practice` rule 6).
+- 2026-12-08: re-review (`engine-practice` rule 6) of `d56dfcd0`: approve after amendments; the
+  eleven findings fixed; no blocker, one major (the per-file reading makes false transitions at
+  merges, four backward moves in the history: a transition defined by ancestry, the merge cases
+  tested), three minor (a visit ended by deletion dropped; the task's `release` as task-115 D5 sets
+  it, `not-applicable`, like task-114 … task-118; the relabelled visit's name and its gated and
+  held readings) and one nit (`--since`'s default). All applied in the commit that records this
+  note; the major's fix is checked by the same reviewer before the approver rules the outline.
