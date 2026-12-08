@@ -112,7 +112,38 @@ integer seconds.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+Three modules, their interfaces committed as stubs before `in-progress` (`src/measures-history.ts`,
+`src/measures.ts`, `src/measures-cli.ts`, and `package.json`'s `measures` script):
+- `readMemoryTypes(repo, commit)`: the types of `.wingfoil/memory.yaml` at a commit, each with its
+  `path`, its `sequence` and its gated states (the keys of `gates`), a type with no `states:` of
+  its own taking `defaults`';
+- `readVisits(repo, until, relabellings = MIGRATION_RELABELLINGS)`: criterion 2's visits (`id`,
+  `type`, `state` under its last name, `enter`, `enterTime`, `leave`, `leaveTime`, `gated` from the
+  entering commit's `memory.yaml`), a visit ended by a deletion left out, sorted by type, id and
+  the entering commit's topological order; `MIGRATION_RELABELLINGS` holds the three full shas;
+- `computeMeasures({ visits, inRange, since, until, untilTime, types })`: pure, criterion 3's
+  report (`states`, `gates`, `sle`, `held`, `visits` with `seconds` and `counted`); `summarize`,
+  `formatHours` and `formatDays` exported for their rules; `renderMarkdown` and `renderJson`;
+- `runMeasures(argv, cwd)`: criterion 4's CLI over the repository at `cwd`, returning `{ code,
+  stdout, stderr }` as `runDigest` does, so that the tests call it without a process.
+
+The red steps, the tester's (`tests/measures.test.ts` and a helper under `tests/support/` that
+commits with fixed `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` on a `TestRepo` holding a
+`.wingfoil/memory.yaml` of its own):
+1. `readMemoryTypes`: a type's own states and gates; a type taking `defaults`.
+2. `readVisits`, one test per case of criterion 5's history rules: entered and left; held; a
+   `returns:` edge and a revert; a merged branch's states; a merge of `main` carrying an older
+   status; two lines editing one file; a merge differing from both parents; two lines leaving one
+   visit; two lines entering one state; the same second; no readable `status:` and its
+   restoring commit; a merge with no readable `status:`; a deletion; a gate of its time; a
+   relabelling commit passed as the parameter; the sort order.
+3. `summarize`, `formatHours`, `formatDays`: the even-count median, the nearest-rank percentile,
+   half-up rounding from integer seconds.
+4. `computeMeasures`: the range (a visit entered before `since` and left in it, one left before
+   it), a type with no gates, the held elements at `until`, the SLE's share and its threshold on
+   exact seconds.
+5. `runMeasures`: the defaults, the exit codes 0, 2 and 3 with stderr, two runs printing the same
+   bytes, the JSON's shape, the Markdown's sections and order.
 
 ## Execution Notes
 
