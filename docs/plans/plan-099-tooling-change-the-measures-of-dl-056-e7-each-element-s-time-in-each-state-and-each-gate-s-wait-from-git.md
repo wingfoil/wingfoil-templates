@@ -30,31 +30,57 @@ history today; the retrospectives counted by hand (plan-061's inventory).
 **`main`'s CI before this plan** (dl-038 C3): CI 48080236497 on `60563756`, `success`, its longest
 job 20 min 16 s (plan-098's notes); no change merged since.
 
-**Numbers** (`repository-practice` rule 4): the task is named by its purpose; expected task-119.
+**Numbers** (`repository-practice` rule 4): the task is named by its purpose; expected task-119,
+free on every branch when this plan was added.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
-1. **The task** (`tooling-delivery` 7, `pack: ""`): `npm run -s measures -- [--since <rev>]
-   [--until <rev>] [--format md|json]`, in `src/measures.ts` (pure: element histories in,
-   measures out) and `src/measures-cli.ts`. It reads, for every element file under `docs/memory/`
-   and `docs/plans/`, the `status:` at each commit that changes it, in all of `HEAD`'s history
-   (merged branches included), with the commit's committer time; an element's time in a state runs
-   from the commit that enters it to the one that leaves it, a state still held measured to
-   `--until`'s time (default `HEAD`), never the wall clock. A gate's wait is the time in a state
-   `memory.yaml` lists in its type's `gates:`. The report, for the transitions inside the range:
-   per type and state, and per gate, the count, the median, the 85th percentile and the maximum, in
-   days with one decimal; the Kanban SLE (85% of work items within 10 days, the `kanban`
-   directive), read as a task's time from its first `in-progress` to `done`, with the share within
-   it and the tasks over it; the elements still in a gated state at `--until`, with their wait. The
-   output is sorted and deterministic for a given range.
+1. **The task** (`tooling-delivery` 7, `pack: ""`, `release: "n/a — a tooling task"`): `npm run
+   -s measures -- [--since <rev>] [--until <rev>] [--format md|json]`.
+   - **Code:** `src/measures-history.ts` reads the histories from git (tested on repositories);
+     `src/measures.ts` computes the measures from them (pure); `src/measures-cli.ts` parses the
+     arguments and prints. The types, their paths and their gated states come from `memory.yaml`
+     (`path`, `gates:`), never from hard-coded directories.
+   - **History:** for each element file, `git log --topo-order --reverse --full-history` up to
+     `--until` (merged branches included: `--first-parent` hides a task's `in-progress`,
+     `in-review` and `approved`, which live on its branch), each commit's blob read by `readBlobs`,
+     the `status:` at each commit that changes it, ordered by ancestry, never by time (two commits
+     may share a second). A commit whose file has no readable `status:` (a broken frontmatter,
+     `c9e52832`) continues the visit; a deletion ends it, the element not held (dl-043 and dl-044
+     renumbered by delete and re-add). The time of a commit is its committer time, in UTC: only
+     three transition commits differ from their author time, one by more than 20 s.
+   - **Gates of the time:** a visit's gated states are read from `memory.yaml` at the commit that
+     enters it, so that the decision-logs', bugs' and ADRs' `pending` before the adoption counts as
+     their gate. task-115's state migration (`4b8cdf14`, `8ca6fc86`, `ee608a76`) is declared by id
+     in the code as relabelling commits: a status changed there continues the visit under its new
+     name, never a transition (`repository-practice` rule 7).
+   - **Range:** a visit counts, with its whole duration, when the commit that leaves it is in
+     `since..until` (git's range); each visit is counted on its own (a `returns:` edge or a revert,
+     such as plan-073's `61bc7836`, makes two); an element is held when its last status at `--until`
+     is a gated state, its wait measured to `--until`'s committer time (default `HEAD`), never the
+     wall clock. The SLE counts the tasks whose `done` commit is in the range.
+   - **Report:** per type and state, and per gated state, the count, the median (the mean of the
+     two middle values for an even count), the 85th percentile (nearest rank) and the maximum, in
+     hours with one decimal, rounded half up (the waits are short: a task's `pending` has a median
+     of a few minutes); the Kanban SLE (85% of work items within 10 days, the `kanban` directive),
+     read as a task's time from its first `in-progress` to `done`, compared on exact seconds, with
+     the share within it and the tasks over it, in days; the elements held, with their wait. Sorted,
+     deterministic for a given range. Markdown by default, JSON with `--format json`, on stdout;
+     exit 0, 2 for a bad argument, 3 for a revision git cannot resolve, as the other CLIs.
 2. **Red and green** (dl-018, dl-058): the tester, a separate agent, writes `tests/measures.test.ts`
-   first, on repositories built by `tests/support/git-repo.ts` with fixed commit times: a state
-   entered and left, a state still held at `--until`, a reject's return (`returns:`), a merged
-   branch, an element added in the range and one before it, a type with no gates, the SLE's share,
-   the JSON's shape and the Markdown's order; then the code until they pass.
+   first, on repositories built by `tests/support/git-repo.ts` with fixed commit times (a helper
+   under `tests/` setting `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE`): a state entered and left; a
+   state held at `--until`; a `returns:` edge and a revert, two visits; a merged branch whose
+   states are on the branch; two commits in the same second; a commit with no `status:`; a deleted
+   element; a gate read from the `memory.yaml` of its time; a relabelling commit; a visit entered
+   before `--since` and left in the range, and one left before it; a type with no gates; the
+   median, the percentile and the rounding; the SLE's share and its threshold; the exit codes; the
+   JSON's shape and the Markdown's order; then the code until they pass.
 3. **Out of scope:** no change under `packs/`, `.wingfoil/` or the CI; no check bound to the
    script; the retrospective's reading of the output stays in plan-098; times of a state kept
-   before the frontmatter held `status:` are not reconstructed.
+   before the frontmatter held `status:` are not reconstructed. Gates that are not states are not
+   measured: a plan's outline ruling (a plan has no gated state), an engine checkpoint such as
+   `additional-points`, a merge's OK; plan-098's inventory says so where it reads the measures.
 4. **Checks** (dl-039): the build review; the branch CI on the frozen commit, every job's duration
    recorded (R3); from a clean worktree on Node.js 22.21.0 after `npm ci` and `npm run build`:
    `validate:publication`, the golden tree in publication mode, `workflow list`.
@@ -71,9 +97,10 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
 
 1. **This plan:** `main`'s CI read; an independent review (dl-017), amended; the outline ruled;
    submitted (`draft → active`).
-2. **The task's `plan`:** added (`memory add --type task`), its body (Context, Acceptance with the
-   commands), an independent review, amended while pending; submitted (`draft → pending`); the
-   approver's `pending → backlog`.
+2. **The task's `plan`:** within the WIP limits (`tooling-delivery`'s 1 `in-progress` and 1
+   `in-review`, stricter than `memory.yaml`'s 2 and 2); added (`memory add --type task`), its body
+   (Context, Acceptance with the commands), an independent review, amended while pending;
+   submitted (`draft → pending`); the approver's `pending → backlog`.
 3. **`design`, `red`, `build`, `review`:** as `tooling-delivery` 7 says; the approver's
    `in-review → approved` (SA-1 when it applies) and the merge's OK.
 4. **`deliver` and close:** merged `--no-ff`, `main`'s CI read, the task `done`, the register's
@@ -95,6 +122,20 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   every past tooling task's `tooling-delivery.plan` on the frontier (W-22, F-056: no status filter
   in `tooling-change` v4, entered iterations not filtered). It is not on the known-noise list: the
   first hand-run `tooling-change` plan since the adoption (plan-092 closed before it). The list is
-  not changed here (a change of `engine-practice` is a `governance-evolution` run): the entry is
+  not changed here (an addition to the list goes through governance, as the `governance-evolution`
+  row did by task-118, the transient plan-094 row being the precedent of a row until a close): it is
   read as noise until this plan's close, and taken to plan-098's inventory as a candidate (the
   known-noise row, or `tooling-change` plans kept off the engine's reading).
+- 2026-12-08: independent review (dl-017) of `21c9272a`, the history sampled (1518 status changes
+  over 317 elements, every one forward, none outside a `wf(` commit but the cases below): approve
+  after amendments; no blocker, three major (the gates read from today's `memory.yaml` and
+  task-115's migration read as transitions: the gates of the time and the relabelling commits
+  declared by id; times in days showing the waits as 0.0: hours; the range undefined: a visit
+  counted by the commit that leaves it, each visit on its own, held, deletion, the SLE's tasks),
+  five minor (the broken frontmatter, the revert, the deletion, the same second and the git
+  command; the median, the percentile and the rounding; a tested git-reading module, the types'
+  paths from `memory.yaml`, a commit-time helper; the CLI's default, stream, exit codes and UTC;
+  the gates that are not states, not measured) and three nits (the open-run note: an addition to
+  the list; "free on every branch", the WIP limits and the task's `release`; the reason for
+  committer time, and `--until`'s history). All applied in the commit that records this note.
+  Findings 1 … 3 change the outline's design: a re-review follows (`engine-practice` rule 6).
