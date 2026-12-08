@@ -3,7 +3,7 @@
 import { parse } from 'yaml';
 
 import { readFrontmatter } from './frontmatter';
-import { resolveCommit, runGit } from './git';
+import { GitError, readBlobs, resolveCommit, runGit } from './git';
 
 /** task-115's state migration: statuses relabelled, never transitions (task-119 criterion 2). */
 export const MIGRATION_RELABELLINGS: readonly string[] = [
@@ -66,8 +66,16 @@ function machine(value: unknown): StateMachine | undefined {
   return { sequence, gates };
 }
 
-function parseMemory(text: string): MemoryDocument {
-  const root = record(parse(text)) ?? {};
+/** `memory.yaml`'s text, read at `commit`: a file YAML cannot parse is a `GitError` (exit 2). */
+function parseMemory(text: string, commit: string): MemoryDocument {
+  let data: unknown;
+  try {
+    data = parse(text);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new GitError(`${MEMORY_FILE} at ${commit} is not valid YAML: ${message}`);
+  }
+  const root = record(data) ?? {};
   const defaults = machine(record(root['defaults'])?.['states']);
   const types: MemoryType[] = [];
   for (const [name, value] of Object.entries(record(root['types']) ?? {})) {
@@ -93,28 +101,19 @@ function blobIds(repo: string, path: string, commits: string[]): (string | null)
   });
 }
 
-/** The text of each distinct blob. */
+/** The text of each distinct blob, read by `readBlobs`. */
 function blobTexts(repo: string, shas: string[]): Map<string, string> {
-  const texts = new Map<string, string>();
   const distinct = [...new Set(shas)];
-  if (distinct.length === 0) return texts;
-  const input = Buffer.from(distinct.map((sha) => `${sha}\n`).join(''));
-  const output = runGit(repo, ['cat-file', '--batch'], input);
-  let offset = 0;
-  for (const sha of distinct) {
-    const end = output.indexOf(0x0a, offset);
-    const size = Number(output.subarray(offset, end).toString('utf8').split(' ')[2]);
-    texts.set(sha, output.subarray(end + 1, end + 1 + size).toString('utf8'));
-    offset = end + 1 + size + 1;
-  }
-  return texts;
+  const blobs = readBlobs(repo, distinct);
+  return new Map(distinct.map((sha, index) => [sha, blobs[index]?.toString('utf8') ?? '']));
 }
 
-/** The Memory types of `.wingfoil/memory.yaml` at a commit (none when it has no such file). */
+/** The Memory types of `.wingfoil/memory.yaml` at a commit; a commit without it is a `GitError`. */
 export function readMemoryTypes(repo: string, commit: string): MemoryType[] {
-  const [blob] = blobIds(repo, MEMORY_FILE, [resolveCommit(repo, commit)]);
-  if (blob === undefined || blob === null) return [];
-  return parseMemory(blobTexts(repo, [blob]).get(blob) ?? '').types;
+  const sha = resolveCommit(repo, commit);
+  const [blob] = blobIds(repo, MEMORY_FILE, [sha]);
+  if (blob === undefined || blob === null) throw new GitError(`no ${MEMORY_FILE} at ${sha}`);
+  return parseMemory(blobTexts(repo, [blob]).get(blob) ?? '', sha).types;
 }
 
 /** A status, null when the frontmatter cannot be read or holds none. */
@@ -156,8 +155,8 @@ interface Node {
 /** One file's visits over its path-limited history (parents rewritten, merges kept). */
 function fileVisits(repo: string, until: string, path: string, id: string, type: string,
   relabellings: ReadonlySet<string>): Open[] {
-  const nodes: Node[] = runGit(repo, ['log', '--full-history', '--parents', '--topo-order',
-    '--reverse', '--format=%H %ct %P', until, '--', path]).toString('utf8').split('\n')
+  const nodes: Node[] = runGit(repo, ['--literal-pathspecs', 'log', '--full-history', '--parents',
+    '--topo-order', '--reverse', '--format=%H %ct %P', until, '--', path]).toString('utf8').split('\n')
     .filter((line) => line !== '').map((line) => {
       const [sha = '', time = '0', ...parents] = line.split(' ');
       return { sha, time: Number(time), parents: [...new Set(parents)] };
@@ -183,6 +182,7 @@ function fileVisits(repo: string, until: string, path: string, id: string, type:
     if (blob === null) own = ABSENT;
     else {
       const read = statusOf(texts.get(blob) ?? '', path);
+      // A merge takes its first parent's status among the parents that hold the file.
       const first = parents[0];
       own = read ?? (first === undefined ? ABSENT : parentStatus(first));
     }
@@ -234,8 +234,8 @@ export function readVisits(repo: string, until: string,
   relabellings: readonly string[] = MIGRATION_RELABELLINGS): Visit[] {
   const head = resolveCommit(repo, until);
   const types = readMemoryTypes(repo, head).map((type) => ({ type, pattern: patternOf(type.path) }));
-  const files = new Set(runGit(repo, ['log', '-m', '--no-renames', '--name-only', '--format=',
-    head]).toString('utf8').split('\n').filter((line) => line !== ''));
+  const files = new Set(runGit(repo, ['log', '-z', '-m', '--no-renames', '--name-only',
+    '--format=', head]).toString('utf8').split(/[\0\n]/).filter((line) => line !== ''));
   const relabel = new Set(relabellings);
   const visits: Open[] = [];
   for (const file of [...files].sort()) {
@@ -261,7 +261,7 @@ export function readVisits(repo: string, until: string,
     }
     let document = documents.get(blob);
     if (document === undefined) {
-      document = parseMemory(memoryTexts.get(blob) ?? '');
+      document = parseMemory(memoryTexts.get(blob) ?? '', enter);
       documents.set(blob, document);
     }
     documentAt.set(enter, document);

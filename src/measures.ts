@@ -194,13 +194,13 @@ function summaryTable(rowsOf: StateRow[]): string[] {
 
 /** The Markdown report: per state, per gate, the SLE, the held elements with their wait. */
 export function renderMarkdown(report: Report): string {
-  const since = report.since === null ? 'the root' : `\`${report.since}\``;
+  const since = report.since === null ? 'the root' : `\`${report.since.slice(0, 12)}\``;
   const share = report.sle.share === null ? 'none'
     : `${tenths(report.sle.within * 1000, report.sle.count * 10)}%`;
   const lines = [
     '# Measures (dl-056 E7)',
     '',
-    `From ${since} to \`${report.until}\`; times in hours, committer times (UTC).`,
+    `From ${since} to \`${report.until.slice(0, 12)}\`; times in hours, committer times (UTC).`,
     '',
     '## Time in each state',
     '',
