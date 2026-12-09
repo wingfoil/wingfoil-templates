@@ -221,3 +221,9 @@ wingfoil -- workflow status` is read against the known-noise table. Files staged
   min 12 s, `validate (22.12.0, 2)` 5 min 31 s, `validate (22.21.0, 2)` 5 min 17 s; Pages
   48261345758 `success`. Shard 1 at 12 min, against 19 … 20 min on the two runs before
   (48254935762, 48080236497): one run, read by dl-059 D3's row as it stands.
+- 2026-12-09: step 1 done: the outline ruled, this plan submitted (`4952f668`), `assess` finalized
+  (`ababe041`). Step 2, `propose`: dl-060 added bound to the run (`f465c265`), its body
+  (`15eca328`), submitted `draft → in-discussion` (`d3d462fe`); its review and re-review recorded
+  in its notes (`0c1cc58a`, `d5b272e3`). One departure from the ruled outline, for the approver's
+  `approve`: Q4's no-bump replaced by a patch bump and the Date, as `doc-versioning`
+  (`foundation`, stricter) asks (dl-060 › Context).
