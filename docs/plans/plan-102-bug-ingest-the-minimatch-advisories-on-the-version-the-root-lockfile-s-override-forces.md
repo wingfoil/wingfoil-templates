@@ -15,8 +15,8 @@ the whole root tree (dl-035), of advisories through `eslint` and `typescript-esl
 `minimatch`; read in plan-101's step 1. The warning is older: on every run of `main` since
 46727714557 (`e052648d`, 2026-12-01), read by plan-097 as covered by the register's `minimatch` row,
 which `repository-practice` rule 3 does not allow (only an open bug, or an approver's ruling
-recorded in one); the bug comes eight days past the rule's day (bug-018 › Observed). Rule 3 opens a
-bug for such a warning; the approver asked on 2026-12-09 that it be opened through `bug-ingest`.
+recorded in one); the bug comes a week past the rule's day (bug-018 › Observed). Rule 3 opens a bug
+for such a warning; the approver asked on 2026-12-09 that it be opened through `bug-ingest`.
 `bug-ingest` runs on the engine (`engine-practice` rule 1); this is its first run since the
 adoption. `workflow start bug-ingest` leaves `workflow` and `phase` empty (its `--dry-run` read on
 `bfd95a5a`, F-038), so this plan was added with `memory add` and those fields edited by hand (rule
@@ -101,3 +101,9 @@ name.
   note, with the register's `minimatch` row extended (Source bug-018, trigger its fixing task).
   The major and the medium change a fact and a scope: a re-review follows (`engine-practice` rule
   6).
+- 2026-12-09: re-review (`engine-practice` rule 6) of `b537d2f6`: approve after amendments; the
+  major, the medium and the row fixed; one minor (two amendments the note above called applied
+  were not, the severity's reason and the CI's npm line: applied now, the claim corrected here,
+  `repository-practice` rule 6) and two nits ("a week past the rule's day"; plan-101's correction
+  naming its cause, kept: the earlier read took the first job's annotations, a shard-2 job). All
+  applied in the commit that records this note; no further re-review, wording and citations.

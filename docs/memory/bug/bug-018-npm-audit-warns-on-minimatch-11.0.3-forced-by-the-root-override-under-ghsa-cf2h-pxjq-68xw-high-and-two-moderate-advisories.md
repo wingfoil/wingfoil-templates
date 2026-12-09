@@ -42,7 +42,9 @@ GHSA-c859-jr93-m5j4 7.4.0 … 11.0.7, GHSA-hqmv-qgp3-jx75 11.0.3 … 11.0.7; 11.
 (11.0.12 the latest), and no 10.x is (10.2.6 the latest, inside GHSA-c859-jr93-m5j4's range). The
 newer dependents ask 11: `eslint` 10.16.0 and `@eslint/config-array` 0.23.7 `^11.0.5`,
 `@typescript-eslint/typescript-estree` 8.75.0 `^11.0.1`. `npm audit --omit=dev` exits 0: the lint's
-development dependencies only, so `minor` by `repository-practice` rule 3's default.
+development dependencies only; the high advisory is a quadratic compile time on long wildcard
+patterns, and the only patterns `minimatch` compiles here are the repository's own lint
+configuration, not untrusted input; so `minor` by `repository-practice` rule 3's default.
 
 ## Expected
 
@@ -59,7 +61,7 @@ ruling against that row. The choice and its pins are the fixing task's. `npm run
 On a clean checkout of `main` at `f6816dfd` (any commit since 2026-12-01, the advisories'
 publication), after `npm ci`, with npm 11.19.1 on Node.js 24.22.3: `npm audit` in the root (exit 1,
 the warning step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridden"); `npm audit
---omit=dev` (exit 0).
+--omit=dev` (exit 0). The same exits with npm 10.9 on Node.js 22, the CI's npm line.
 
 ## Execution Notes
 
@@ -68,3 +70,6 @@ the warning step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridd
   plan-101's step 1 (`main`'s CI on plan-100's last push).
 - 2026-12-09: reviewed with plan-102 (its note): approve after amendments, all applied; the
   register's `minimatch` row now names this bug (Source and trigger).
+- 2026-12-09: re-review (`engine-practice` rule 6) with plan-102 (its note): two amendments the
+  first note called applied were not (the severity's reason from the advisory; the CI's npm line):
+  applied now.
