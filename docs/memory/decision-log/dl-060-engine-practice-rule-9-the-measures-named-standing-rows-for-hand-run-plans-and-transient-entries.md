@@ -32,11 +32,12 @@ What it answers (plan-100 › Context, read on `0a5a8058`):
   ungated row with no bump.
 - No `custom/` directive carries the `Precedence: <class>` line `AGENTS.md` asks of each.
 
-**A departure from the ruled outline (dl-019):** plan-100's Q4 recommended that a transient entry
-and a removal change no version; `doc-versioning` (`Precedence: foundation`, stricter, and
-`engine-practice` carries a Version and a Date) asks a bump on every edit of a committed document.
-Q4's Option 1 below is restated to keep it: a patch bump and the Date for those edits, the minor
-bump and the header line for a standing row. The approver's `approve` rules it.
+**A departure from the ruled outline** (as dl-019 does for an acceptance): plan-100's Q4 recommended
+that a transient entry and a removal change no version; `doc-versioning` (`Precedence: foundation`,
+stricter, and `engine-practice` carries a Version and a Date) asks a bump on the first edit after
+each commit of a versioned document. Q4's Option 1 below is restated to keep it: a patch bump and
+the Date for those edits, the minor bump and the header line for a standing row added or a
+conditional row removed. The approver's `approve` rules it.
 
 ## Options
 
@@ -78,13 +79,13 @@ bump and the header line for a standing row. The approver's `approve` rules it.
 2. As today: every entry by a governance change, a transient one read in the plan's notes.
 
 **Q4, the table's versions:**
-1. **A standing row added or removed** bumps `engine-practice`'s minor version, its Date and the
-   table's header line; any other change of the table (a transient entry, an entry removed when it
-   disappears) bumps the patch version and the Date, not the header line, as `doc-versioning` asks
-   of every edit; a plan's addition and removal of one transient entry are one change, bumped once.
-   `938dd325`'s change with no bump was against `doc-versioning`; `7e5ad7cd`'s minor bump for two
-   removals becomes a patch bump.
-2. Every change of the table bumps the version.
+1. **A standing row added, or a conditional row removed under R3,** bumps `engine-practice`'s minor
+   version (1.3 → 1.4), its Date and the table's header line; a non-conditional entry removed when
+   it disappears, or a transient entry added or removed, bumps the patch version (1.3 → 1.3.1) and
+   the Date, not the header line, as `doc-versioning` asks; a transient entry's addition and its
+   removal are each bumped, unless both fall in the same commit. `938dd325`'s change with no bump
+   was against `doc-versioning`.
+2. Every change of the table bumps the minor version and the header line.
 
 **Q5, the subs:** settled by the tries, no option: `pack-cycle`, `templates-inception` and
 `kanban-delivery` are `kind: sub`, never listed; W17's `pack-cycle` plans bring no entry; no row.
@@ -152,3 +153,11 @@ The points below are **proposed**; they become rulings when the approver approve
   closing) and three nits (the line its own paragraph; R4's two reasons; dl-056's note). All
   applied in the commit that records this note. Q4 and R3 change: a re-review follows
   (`engine-practice` rule 6).
+- 2026-12-09: re-review (`engine-practice` rule 6) of `0c1cc58a`: approve after amendments; nine of
+  the ten findings fixed, the first in part; one major (Q4's two clauses both claiming a removal of
+  a standing non-conditional row: the minor bump for a standing row added or a conditional row
+  removed, the patch bump for the others), one minor (`doc-versioning` quoted as one bump per
+  commit, not per edit, so a transient entry's addition and removal are each bumped), one minor
+  (Q4's Option 2 restated as a real alternative) and two nits (dl-019 an analogy; the patch form
+  1.3.1). All applied in the commit that records this note. No further re-review: the fixes take
+  the reviewer's wording and settle the bump rule the approver rules at `approve`.
