@@ -2,7 +2,7 @@
 id: plan-102-bug-ingest-the-minimatch-advisories-on-the-version-the-root-lockfile-s-override-forces
 type: plan
 title: "bug-ingest: the minimatch advisories on the version the root lockfile's override forces"
-status: draft
+status: active
 workflow: "bug-ingest"
 phase: "capture"
 tags: ["bug","tooling","dependencies"]
