@@ -2,7 +2,7 @@
 id: plan-101-governance-evolution-assess-the-staged-checks-enforced-by-a-pre-commit-hook-and-the-check-evidence-kept-in-its-element
 type: plan
 title: "governance-evolution assess: the staged checks enforced by a pre-commit hook and the check evidence kept in its element"
-status: active
+status: done
 workflow: "governance-evolution"
 phase: "assess"
 tags: ["governance","checks","privacy"]
