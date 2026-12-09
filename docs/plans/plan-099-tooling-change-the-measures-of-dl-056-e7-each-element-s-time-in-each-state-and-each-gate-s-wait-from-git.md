@@ -2,7 +2,7 @@
 id: plan-099-tooling-change-the-measures-of-dl-056-e7-each-element-s-time-in-each-state-and-each-gate-s-wait-from-git
 type: plan
 title: "tooling-change: the measures of dl-056 E7, each element's time in each state and each gate's wait from git"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","measures","retrospective"]
