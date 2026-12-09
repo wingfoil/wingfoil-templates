@@ -139,7 +139,70 @@ plan-101's close, not this task's.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**The interfaces first** (`design`, committed before the red tests): `src/region-markers.ts`
+holds `REGION_BEGIN` and `REGION_END`, re-exported by `src/output.ts` (its callers unchanged), so
+that the check no longer imports `output.ts`'s closure; `src/check-texts-paths.ts` exports
+`PATH_PATTERNS` (each `{ name, regex }`), `pathFindings(text)` (each `{ line, column, name }`) and
+`messageText(raw)` (the message as checked), stubbed to return nothing; `checkTexts(repo, args,
+env = process.env)` and the `--message <file>` mode parsed, stubbed. The check's sources are then
+`src/check-texts-cli.ts`, `src/check-texts.ts`, `src/check-texts-paths.ts`, `src/git.ts`,
+`src/markdown-lines.ts` and `src/region-markers.ts` (a test computes the closure from the imports
+and compares it with the hook's list).
+
+**The path rule** (criterion 3): a local or scratch path is a match of one of `PATH_PATTERNS`,
+written so that a path segment is a run of `[A-Za-z0-9._-]` and a pattern written in backticks or
+as a regular expression (`/home/<name>/`, `/home/[^/]+/`) never matches:
+- `home-unix`: `/home/<segment>/`; `home-macos`: `/Users/<segment>/`; `home-windows`:
+  `<drive>:\Users\<segment>` or with `/`;
+- `scratch-agent`: `/tmp/claude-` followed by a digit; `scratch-macos`: `/var/folders/<segment>/`;
+  `runtime-user`: `/run/user/<digits>/`.
+`/tmp/x` (the repository's redaction, task-026, F-021) and other `/tmp/<segment>` paths are not
+matched (the tests' fictive trees). It reads every file a diff adds lines to whose new blob holds
+no NUL byte, `tests/fixtures/` included; exempt, by path: `src/check-texts-paths.ts` and the
+tests of the rule (`tests/check-texts-paths.test.ts`, `tests/hooks.test.ts`). A finding prints
+`<path>:<line>:<column>: a local path (<name>, dl-061)`, never the matched text; the total line
+`check:texts: <n> local paths`. On the frozen commit a test runs the rule over every line of the
+files `git ls-files` lists in its scope: no finding expected (none on `d5370e0e`, `git grep`).
+
+**The messages** (criterion 4): `--message <file>` checks the file: `messageText` cuts git's own
+verbose block only (the scissors line `# ------------------------ >8 ------------------------`,
+then git's two `#` lines, then a `diff --git` line), every other line checked, comments included;
+a finding prints `<file>:<line>:<column>: …`. In `--base <ref>` mode the messages of
+`<ref>..HEAD` (resolved commits, the two-dot range), in `--range <a>..<b>` those of `a..b`, read
+with `git log --format=%H%x00%B%x00`; a finding prints `commit <first 12 hex>:<line>:<column>: …`.
+The staged mode reads no message.
+
+**The hook's index** (criterion 2): in the staged mode only, the `git diff --cached` call adds
+`GIT_INDEX_FILE`, `GIT_DIR` and `GIT_WORK_TREE` from `env` when set, each made absolute against
+the process's working directory (git gives a hook `.git/index` relative); `readBlobs` and every
+other call keep `gitEnvironment` (the blobs are already in the object database).
+
+**The hooks** (criterion 5): `.githooks/pre-commit` (`check.sh`), `.githooks/commit-msg`
+(`check.sh --message "$1"`) and `.githooks/check.sh`, POSIX `sh`, mode 100755. `check.sh`, from
+the top of the working tree (`git rev-parse --show-toplevel`): refuses naming `node` when `command
+-v node` fails; `npm ci` when `node_modules/` is missing; `npm run build` when
+`dist/src/check-texts-cli.js` is missing; `npm ci && npm run build` when `package-lock.json` is
+newer than it; `npm run build` when `find -L` lists one of the sources or `tsconfig.json` newer
+than it; then runs `node dist/src/check-texts-cli.js "$@"`, its output passed on, any non-zero exit
+refusing (exit 1 a finding, another exit naming the check's failure). `npm run hooks:install`:
+`git config core.hooksPath .githooks`, then one line saying so.
+
+**The CI** (criterion 6): the two `check:texts` steps keep their commands and positions, the
+messages read by the modes themselves (`fetch-depth: 0` already gives the history); their names
+gain "lines and messages (dl-061)", which `tests/ci-workflow.test.ts` asserts.
+
+**Red steps** (the `tester`, dl-058): `tests/check-texts-paths.test.ts` (each pattern matched and
+not matched, the column, no echo, binary skipped, exemptions, the full scan, the message file and
+git's verbose block, a forged scissors line refused, comments under `--cleanup=whitespace`, the
+messages of `--base` and `--range`, the two-dot range), `tests/hooks.test.ts` (scratch
+repositories: a real `pre-commit` running the built CLI under `commit --only` with another path
+staged, `commit -- <path>`, `commit -a`, `--allow-empty` and a linked worktree; `check.sh`'s
+refusals on a stub layout; the hooks' mode; the sources' list against the import closure), and
+`tests/ci-workflow.test.ts`'s step names.
+
+**Order of commits:** this Design and the start; the interfaces; the red tests and the red run;
+the code; the hooks and `hooks:install`; the CI and the README; `repository-practice` 1.7 and the
+register's row; the notes.
 
 ## Execution Notes
 
