@@ -178,3 +178,7 @@ The points below are **proposed**; they become rulings when the approver approve
   a branch's messages read over `origin/main..HEAD`, not the three-dot symmetric difference),
   applied in the commit that records this note; no further re-review, wording and precision within
   the scope already re-read.
+- 2026-12-09: the review's amendments (`e76f0a62`) were written over a copy of the body taken
+  while `draft`, so they set `status` back to `draft` by hand, against the rule that a state
+  changes only through the CLI (`AGENTS.md`); kept in `c5c3408e`. Restored by a second `memory
+  submit` (`draft → in-discussion`), the commit before this note; the body's text is as reviewed.
