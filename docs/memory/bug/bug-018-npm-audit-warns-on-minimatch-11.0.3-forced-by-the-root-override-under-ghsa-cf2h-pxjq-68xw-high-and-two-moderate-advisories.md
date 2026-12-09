@@ -11,13 +11,18 @@ tags: ["tooling","ci","dependencies"]
 ## Observed
 
 The CI's "Audit the whole root tree, warning only (dl-035)" step warns on `main` since the
-advisories were published: first in run 48278797711 on `f6816dfd` (plan-100's last push,
-2026-12-09), both shard-1 jobs, the conclusion `success`; the run before, 48261345536 on `0a5a8058`,
-had no warning. Its annotation: "advisories in the root tree: @eslint/config-array (high),
-@typescript-eslint/eslint-plugin (high), @typescript-eslint/parser (high),
-@typescript-eslint/type-utils (high), @typescript-eslint/typescript-estree (high),
-@typescript-eslint/utils (high), eslint (high), minimatch (high), typescript-eslint (high); dl-035".
-Locally, `npm audit` in the root reports (abridged):
+advisories were published (2026-12-01, 18:00 … 18:07 UTC): first on run 46727714557 (`e052648d`,
+plan-093's submit, 2026-12-01, 19:33 UTC; the cancelled run 46726208214 on `03da6760` already
+carried it), on both shard-1 jobs of every run of `main` since, the conclusion `success`; run
+46722194817 (`be049db3`) and those before have none. plan-097 read it on run 47143260467 as covered
+by the register's `minimatch` row (plan-097 › Context), which `repository-practice` rule 3 does not
+allow (only an open bug, or an approver's ruling recorded in one), so no bug was opened within the
+day the rule asks; plan-101 found it on run 48278797711 (`f6816dfd`). Its annotation: "advisories in
+the root tree: @eslint/config-array (high), @typescript-eslint/eslint-plugin (high),
+@typescript-eslint/parser (high), @typescript-eslint/type-utils (high),
+@typescript-eslint/typescript-estree (high), @typescript-eslint/utils (high), eslint (high),
+minimatch (high), typescript-eslint (high); dl-035". Locally, `npm audit` in the root reports
+(abridged):
 
 ```
 minimatch  7.4.0 - 11.0.7
@@ -41,21 +46,25 @@ development dependencies only, so `minor` by `repository-practice` rule 3's defa
 
 ## Expected
 
-The root tree's audit no longer warns, by one of: the override raised to a fixed 11.0.x (11.0.8 or
-later); or `eslint`, `@eslint/config-array` and `typescript-eslint` moved to versions that ask
-`minimatch` 11 at a fixed version and the override removed, as the register's row foresees; the
-choice and its pins are the fixing task's. `npm run check:pins` passes, `npm audit signatures`
-verifies, the lint's result is unchanged, and the matrix lockfiles' audit stays green.
+The root tree's audit no longer warns, with `minimatch` at a fixed version (11.0.8 or later): either
+within every dependent's range (`eslint`, `@eslint/config-array` and `typescript-eslint` moved to
+versions asking `minimatch` 11, the override removed or kept as an exact pin they accept), as the
+register's row foresees; or by an exact override past their ranges, which needs the approver's
+ruling against that row. The choice and its pins are the fixing task's. `npm run check:pins` passes,
+`npm audit signatures` verifies, `npm run lint` passes, and the matrix lockfiles' audit stays green
+(they hold no `minimatch`).
 
 ## Reproduction
 
-On a clean checkout of `main` at `f6816dfd` (any commit since the advisories reached the registry),
-after `npm ci`, with npm 11.19.1 on Node.js 24.22.3: `npm audit` in the root (exit 1, the warning
-step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridden"); `npm audit --omit=dev`
-(exit 0).
+On a clean checkout of `main` at `f6816dfd` (any commit since 2026-12-01, the advisories'
+publication), after `npm ci`, with npm 11.19.1 on Node.js 24.22.3: `npm audit` in the root (exit 1,
+the warning step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridden"); `npm audit
+--omit=dev` (exit 0).
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-09: captured under plan-102 (`bug-ingest`), as the approver asked on 2026-12-09, found by
   plan-101's step 1 (`main`'s CI on plan-100's last push).
+- 2026-12-09: reviewed with plan-102 (its note): approve after amendments, all applied; the
+  register's `minimatch` row now names this bug (Source and trigger).

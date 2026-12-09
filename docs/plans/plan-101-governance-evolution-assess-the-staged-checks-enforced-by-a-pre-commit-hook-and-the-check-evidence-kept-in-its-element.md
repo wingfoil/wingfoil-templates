@@ -255,3 +255,8 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   Context for the approver's `approve`: the CI's message check on a branch's range too, and rule
   9's evidence allowed in the section an element's type gives it. Beside this run, plan-102
   (`bug-ingest`, bug-018) runs on the audit warning of step 1's note, as the approver asked.
+- 2026-12-09: correction (`repository-practice` rule 6) of step 1's note: the audit warning is not
+  "new since run 48261345536"; that run and every run of `main` since 46727714557 (`e052648d`,
+  2026-12-01) carry it, the earlier read having looked at one job's annotations only (plan-102's
+  review); plan-097 had read it as covered by the register's `minimatch` row, which rule 3 does
+  not allow (bug-018 › Observed).

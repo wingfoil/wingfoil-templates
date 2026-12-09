@@ -12,13 +12,16 @@ tags: ["bug","tooling","dependencies"]
 
 `main`'s CI on plan-100's last push (`f6816dfd`, run 48278797711, `success`) warned, in its audit of
 the whole root tree (dl-035), of advisories through `eslint` and `typescript-eslint` down to
-`minimatch`, a warning not in the run before (48261345536); read in plan-101's step 1.
-`repository-practice` rule 3 opens a bug within a day for such a warning not covered by an open bug
-or a ruling recorded in one; the approver asked on 2026-12-09 that it be opened through
-`bug-ingest`. `bug-ingest` runs on the engine (`engine-practice` rule 1); this is its first run
-since the adoption. `workflow start bug-ingest` leaves `workflow` and `phase` empty (its `--dry-run`
-read on `bfd95a5a`, F-038), so this plan was added with `memory add` and those fields edited by hand
-(rule 1), as plan-100's. It runs beside plan-101 (`propose` current), touching none of its files.
+`minimatch`; read in plan-101's step 1. The warning is older: on every run of `main` since
+46727714557 (`e052648d`, 2026-12-01), read by plan-097 as covered by the register's `minimatch` row,
+which `repository-practice` rule 3 does not allow (only an open bug, or an approver's ruling
+recorded in one); the bug comes eight days past the rule's day (bug-018 › Observed). Rule 3 opens a
+bug for such a warning; the approver asked on 2026-12-09 that it be opened through `bug-ingest`.
+`bug-ingest` runs on the engine (`engine-practice` rule 1); this is its first run since the
+adoption. `workflow start bug-ingest` leaves `workflow` and `phase` empty (its `--dry-run` read on
+`bfd95a5a`, F-038), so this plan was added with `memory add` and those fields edited by hand (rule
+1), as plan-100's. It runs beside plan-101 (`propose` current); plan-101's step-1 note ("new since
+run 48261345536") is corrected there by a dated note (`repository-practice` rule 6).
 
 **The inventory** (read on `bfd95a5a`, with npm 11.19.1 on Node.js 24.22.3):
 - `npm audit` in the root: `minimatch` 11.0.3 under GHSA-cf2h-pxjq-68xw (high, `>=11.0.0 <=11.0.6`),
@@ -47,10 +50,11 @@ read on `bfd95a5a`, F-038), so this plan was added with `memory add` and those f
    approve` (`open → triaged`) completes `triage`, a reject closing the bug; this plan then closes
    by `memory submit` (W-21).
 2. **The bug:** `minor`, a tooling bug (`pack` empty); Observed, Expected and Reproduction as the
-   inventory; Expected: the root tree's audit no longer warns, with the override raised to a fixed
-   11.0.x every dependent's range accepts, or removed if the dependents' ranges then resolve to a
-   fixed version, `npm run check:pins` passing and `npm audit signatures` verifying. The fix is not
-   chosen here.
+   inventory; Expected: the root tree's audit no longer warns, `minimatch` at a fixed version,
+   within every dependent's range (the dependents moved, the override removed or kept as an exact
+   pin they accept, as the register's row foresees) or by an exact override past their ranges (the
+   approver's ruling against that row), `npm run check:pins`, `npm audit signatures` and `npm run
+   lint` passing. The fix is not chosen here.
 3. **The fix:** a `tooling-change` plan of its own after the triage (one run per plan,
    `engine-practice` rule 2), with its tooling task, as bug-017's plan-092 and task-113; its first
    case of `engine-practice` rule 9's `tooling-change` row.
@@ -84,3 +88,16 @@ name.
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-09: step 1 done: this plan's body (`478322df`), submitted (`4e82cdb9`). Step 2: bug-018
+  added bound to the run (`7694295c`), its body (`1bbf0af8`).
+- 2026-12-09: independent review (dl-017, `1bbf0af8`) of bug-018 with this plan, the CI's runs on
+  `main` read back to 2026-11-28 and the audit re-run with npm 10.9 on Node.js 22: approve after
+  amendments; no blocker, one major (the warning not new: on every run since 46727714557,
+  2026-12-01, misread by plan-097 as covered by the register's row: bug-018's Observed, this
+  Context, and a correction note on plan-101), one medium (Expected neutral between a fix within
+  the dependents' ranges and an exact override past them, as this plan and the row), two minor
+  (the reproduction's date and the CI's npm line; the severity's reason from the advisory too) and
+  one nit (`npm run lint` passes, not "unchanged"). All applied in the commit that records this
+  note, with the register's `minimatch` row extended (Source bug-018, trigger its fixing task).
+  The major and the medium change a fact and a scope: a re-review follows (`engine-practice` rule
+  6).
