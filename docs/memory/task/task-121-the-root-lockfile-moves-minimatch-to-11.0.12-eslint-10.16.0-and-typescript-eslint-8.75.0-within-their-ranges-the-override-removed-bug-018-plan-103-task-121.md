@@ -160,3 +160,18 @@ invocation; the red steps are the commands' runs.
   note on whose ranges ask `minimatch` 11; "published by GitHub Actions" rather than an OIDC claim
   `npm view` does not show). All applied in the commit that records this note; no re-review: facts
   and wording, no scope changed.
+- 2026-12-09: criterion 5, checks on the frozen code (`b5c2eb4f`; the commits after it change the
+  task's notes and adr-004's note only). Branch CI: run 48383391176 on `b5c2eb4f` `cancelled` by the
+  push of `74f22f67` (the branch's concurrency group), before its audit steps; run 48384738419 on
+  `74f22f67` `success`, `validate (22.12.0, 1)` 13 min 44 s, `(22.21.0, 1)` 17 min 11 s, `(22.12.0,
+  2)` 6 min 9 s, `(22.21.0, 2)` 5 min 38 s, none over 25 minutes; "Audit the root lockfile", "Audit
+  the whole root tree, warning only (dl-035)" and "Audit every matrix release's lockfile" `success`
+  on both shard-1 jobs, and no job carries any annotation, so no "advisories in the root tree"
+  warning. dl-039's local list from a clean worktree of `b5c2eb4f` on Node.js 22.21.0, after `npm
+  ci` and `npm run build`: `npm run validate:publication` 32 runs, 0 failed; the golden tree in
+  publication mode 26 runs, 0 failed; `workflow list` exit 0. The pre-commit hook ran on every
+  commit of the branch (one refusal, recorded under criterion 2).
+- 2026-12-09: privacy check (`repository-practice` rule 2) of `git diff main...HEAD` (the lockfile
+  aside, its entries registry URLs and hashes) and of the branch's commit messages: no local or
+  temporary path, no mention of other work or tools' sessions, no private project named.
+  `in-progress → in-review` next, with bug-018 `in-progress → in-review` by `submit`.
