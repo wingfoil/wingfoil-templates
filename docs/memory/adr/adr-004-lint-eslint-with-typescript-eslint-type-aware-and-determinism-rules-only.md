@@ -31,9 +31,9 @@ no style rules.**
 
 | Package | Version |
 |---|---|
-| `eslint` | 10.12.0 |
+| `eslint` | 10.16.0 |
 | `@eslint/js` | 10.0.1 |
-| `typescript-eslint` | 8.71.1 |
+| `typescript-eslint` | 8.75.0 |
 
 All three are development dependencies, pinned exact (adr-002); the runtime dependencies of
 adr-003 do not change.
@@ -51,7 +51,7 @@ adr-003 do not change.
 - **Script:** `npm run lint` runs `eslint --max-warnings 0 .`, so that a warning fails too. It runs
   locally and in CI (task 10), next to `build` and `test`.
 - **The Node.js floor.** `eslint` 10 declares Node.js `^22.13.0`, above the floor of adr-002
-  (22.12.0, WingFoil's), and `typescript-eslint` 8.71.1 does too through `eslint-visitor-keys` 5.
+  (22.12.0, WingFoil's), and `typescript-eslint` 8.75.0 does too through `eslint-visitor-keys` 5.
   The lint is static and its result does not depend on the Node.js running it, so it runs on the
   newest Node.js 22.x only. On the floor, `npm ci` prints `EBADENGINE` warnings for these
   development packages and exits 0; the build and the tests still run there. This holds as long as
@@ -88,7 +88,7 @@ adr-003 do not change.
   `tests/`.
 - From that task on, every tooling task's Acceptance includes `npm run lint`.
 - The `tooling-delivery` review checks lint as part of `code-quality`.
-- `typescript-eslint` 8.71.1 accepts `typescript <6.1.0`. If it lags a TypeScript upgrade (6.1,
+- `typescript-eslint` 8.75.0 accepts `typescript <6.1.0`. If it lags a TypeScript upgrade (6.1,
   or 7), the upgrade waits for it or the lint is pinned to the previous TypeScript; that is decided
   in the upgrade's task.
 
@@ -97,3 +97,10 @@ adr-003 do not change.
 - 2026-10-07: amended while `pending`, before the approver's review, after an independent review
   (plan-019): the floor claim was tried with the decided versions; `--max-warnings 0`; more
   determinism rules, and why `tests/` is outside them; the `typescript-eslint` peer range.
+- 2026-12-09: the version table and the sentences on the Node.js floor and the `typescript` peer
+  range amended by task-121 (plan-103, bug-018): `eslint` moved to 10.16.0 and `typescript-eslint`
+  to 8.75.0 from the versions decided on 2026-10-07, within their ranges, which ask `minimatch` 11;
+  the root `minimatch` override removed. Both sentences still hold with 8.75.0
+  (`eslint-visitor-keys` 5 asks `^22.13.0`; the `typescript` peer range `>=4.8.4 <6.1.0`).
+  `@eslint/js` 10.0.1 unchanged; the rejected `eslint` 9.39.5 alternative keeps its version of
+  `typescript-eslint`, as decided then. No rule changed.
