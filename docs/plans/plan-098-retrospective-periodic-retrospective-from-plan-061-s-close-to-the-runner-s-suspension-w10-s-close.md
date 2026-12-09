@@ -185,3 +185,9 @@ workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Fil
   13 min 14 s, `validate (22.21.0, 2)` 6 min 16 s, `validate (22.12.0, 2)` 4 min 32 s; Pages
   48080236548 `success`. The run on `f165a8a8` (48079752653) was cancelled by that push; its Pages
   run 48079752633 `success`.
+- 2026-12-09: step 2 done: plan-099 (`tooling-change`) delivered task-119, `npm run measures`,
+  merged at `8468e9ed`, and closed (`0c404312`); the register's row of dl-056 E7's measures closed
+  (`c9ae4476`). `main`'s CI on `8468e9ed`: 48113201671 `success`.
+- 2026-12-09: step 3, `explore`: the inventory
+  `docs/retrospectives/2026-12-09-periodic-friction-inventory.md`, from three read-only strands
+  and the measures over the period (`npm run -s measures -- --since 40e3f4f9 --until 60563756`).
