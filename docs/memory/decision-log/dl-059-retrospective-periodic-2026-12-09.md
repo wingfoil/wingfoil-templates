@@ -148,3 +148,7 @@ Each change of governance takes effect only when its own decision-log is approve
   ruling.
 - Owed to plan-098's close: D1 … D3 applied to `docs/owed-items.md`, and E1 (`repository-practice`
   rule 4).
+- 2026-12-09, plan-100: C1 settled by dl-060 (`engine-practice` 1.3, `473f7326`, `5510b26c`): rule
+  9's measures named, the `tooling-change` and `pack-release` rows, the transient entries and the
+  table's bumps; no register row was open for it (D3). Next, C2's `governance-evolution` plan (E2).
+  The body stays as approved.

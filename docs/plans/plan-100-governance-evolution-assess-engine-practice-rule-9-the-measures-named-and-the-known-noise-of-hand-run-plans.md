@@ -240,3 +240,7 @@ wingfoil -- workflow status` is read against the known-noise table. Files staged
   sorted among the `dl-` rows whose first id is plan-096: left to the register's next edit by a
   retrospective. `workflow list` (11 warnings), `lint`, `check:composition` exit 0; `workflow
   status` matches rule 9's table (this run listed complete, plan-010, dl-007).
+- 2026-12-09: step 5, close: dl-059's note (C1 settled). Stage-close log: gates done, the outline
+  (`d1e19cba`) and dl-060's approval (`36312d36`); none waiting; none open. Next plan: dl-059 C2's
+  `governance-evolution` (the pre-commit hook and the evidence in the element, GOV-2 with GOV-5),
+  then W17's charter of `pack-governance-pull-request-merge` (dl-059 E2).
