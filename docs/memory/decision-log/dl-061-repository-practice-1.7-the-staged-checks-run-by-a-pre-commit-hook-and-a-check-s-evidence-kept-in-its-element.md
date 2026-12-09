@@ -2,7 +2,7 @@
 id: dl-061-repository-practice-1.7-the-staged-checks-run-by-a-pre-commit-hook-and-a-check-s-evidence-kept-in-its-element
 type: decision-log
 title: "repository-practice 1.7: the staged checks run by a pre-commit hook and a check's evidence kept in its element"
-status: draft
+status: in-discussion
 tags: ["governance","checks","privacy"]
 ---
 
