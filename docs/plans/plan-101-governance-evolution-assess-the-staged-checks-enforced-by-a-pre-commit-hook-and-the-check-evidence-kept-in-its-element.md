@@ -205,8 +205,7 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
 - **The approver:** rules the outline (Q1 … Q7's recommendations); rules the decision-log
   (`approve`); the task's `in-review → approved` (SA-1); the merge's OK; pushes `main`.
 - **Gates:** the outline (done, `e0dd631e`), the decision-log (open), the task's approval (open),
-  the merge
-  (open).
+  the merge (open).
 - **Done when:** the decision-log is ruled and applied, the hook merged and installed, dl-059's note
   written, this plan `done`, the next plan named.
 
@@ -264,3 +263,22 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   the run read complete at once (W-20). Step 4, `apply`: task-120 added, its Context and
   Acceptance (`f3aba4e5`), reviewed and re-reviewed (its notes, `42746da1`, `0d5eda60`), submitted
   `draft → pending` (`5be4a80e`); the backlog gate is the approver's.
+- 2026-12-09: step 4 done. task-120's backlog approved by the approver (`d5370e0e`); its Design
+  (`bfb19474`), started (`4b3c9ace`), the interfaces stubbed (`69bc724b`), red by the tester
+  (`32ddd42d`, `fd57a912`, `ec2da43c`), built (`d7316a63` … `fd7d0169`), its build reviewed and
+  re-reviewed with the amendments red first (`dcee11d5` … `316cc42a`), dl-039's checks (branch CI
+  run 48307428007 `success`, `validate:publication` and the golden tree on Node.js 22.21.0),
+  `in-review` (`3e117169`), the approver's SA-1 (`708cc043`), merged with the approver's OK
+  (`b03168e5`), `main`'s CI run 48312894994 `success`, `done` (`657e68ea`); the evidence in
+  task-120's notes (rule 9). The hooks are installed in this clone and its main checkout built. One
+  proposal beyond criterion 5 handed to the approver at SA-1, not applied: a `pre-merge-commit`
+  hook, for the lines of a merge git completes by itself.
+- 2026-12-09: a register trigger met. The row of the CI's shards rebalanced (`docs/owed-items.md`,
+  dl-059 C3, owner claude) is triggered by "the next tooling task touching `ci.yml`": task-120
+  touched it (two step names), without rebalancing; its shard 1 stayed under the row's 22 minutes
+  (19 min 12 s at most, run 48312894994). Reported to the approver at this close: the rebalancing is
+  owed as a `tooling-change` plan.
+- 2026-12-09, close: dl-059's note written (C2 settled, Q7). The next plans: W17's charter of
+  `pack-governance-pull-request-merge` (dl-059 E2, the sequencer's order); beside it, as the
+  approver orders them, bug-018's fix and the shards' rebalancing, each a `tooling-change` plan of
+  its own (`engine-practice` rule 2).

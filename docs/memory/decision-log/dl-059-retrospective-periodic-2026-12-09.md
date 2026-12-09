@@ -152,3 +152,8 @@ Each change of governance takes effect only when its own decision-log is approve
   9's measures named, the `tooling-change` and `pack-release` rows, the transient entries and the
   table's bumps; no register row was open for it (D3). Next, C2's `governance-evolution` plan (E2).
   The body stays as approved.
+- 2026-12-09, plan-101: C2 settled by dl-061 (`repository-practice` 1.7, applied by task-120, merged
+  as `b03168e5`): the staged checks run by the `pre-commit` and `commit-msg` hooks installed by `npm
+  run hooks:install`, `check:texts`' path rule on lines and messages, the CI reading a range's
+  messages, and a check's evidence kept in its element (rule 9); no register row was open for it
+  (D3). Next, W17's charter (E2). The body stays as approved.
