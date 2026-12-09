@@ -2,7 +2,7 @@
 id: task-120-the-staged-checks-run-by-a-pre-commit-hook-the-path-rule-the-hook-s-index-repository-practice-1.7-plan-101-task-120
 type: task
 title: "The staged checks run by a pre-commit hook: the path rule, the hook's index, repository-practice 1.7 (plan-101 task-120)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-101 task-120
 depends_on: []
@@ -139,7 +139,79 @@ plan-101's close, not this task's.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**The interfaces first** (`design`, committed before the red tests): `src/region-markers.ts`
+holds `REGION_BEGIN` and `REGION_END`, re-exported by `src/output.ts` (its callers unchanged), so
+that the check no longer imports `output.ts`'s closure; `src/check-texts-paths.ts` exports
+`PATH_PATTERNS` (each `{ name, regex }`), `pathFindings(text)` (each `{ line, column, name }`) and
+`messageText(raw)` (the message as checked), stubbed to return nothing; `checkTexts(repo, args,
+env = process.env)` and the `--message <file>` mode parsed, stubbed. The check's sources are then
+`src/check-texts-cli.ts`, `src/check-texts.ts`, `src/check-texts-paths.ts`, `src/git.ts`,
+`src/markdown-lines.ts` and `src/region-markers.ts` (a test computes the closure from the imports
+and compares it with the hook's list).
+
+**The path rule** (criterion 3): a local or scratch path is a match of one of `PATH_PATTERNS`,
+written so that a path segment is a run of `[A-Za-z0-9._-]` and a pattern written in backticks or as
+a regular expression (`/home/<name>/`, `/home/[^/]+/`) never matches:
+- `home-unix`: `/home/<segment>`; `home-macos`: `/Users/<segment>`; `home-windows`:
+  `<drive>:\Users\<segment>` or with `/`;
+- `scratch-agent`: `/tmp/claude-` followed by a digit; `scratch-macos`: `/var/folders/<segment>/`;
+  `runtime-user`: `/run/user/<digits>`.
+No pattern asks for a slash after the user's segment (the build review: `/home/<user>` alone names
+the user); a bare `/home/` has no segment and passes. `/tmp/x` (the repository's redaction,
+task-026, F-021) and other `/tmp/<segment>` paths are not matched (the tests' fictive trees). It
+reads every file a diff adds lines to whose new blob holds no NUL byte, `tests/fixtures/` included;
+exempt, by path: `src/check-texts-paths.ts` and the tests of the rule
+(`tests/check-texts-paths.test.ts`, `tests/hooks.test.ts`). A finding prints
+`<path>:<line>:<column>: a local path (<name>, dl-061)`, never the matched text; the total line
+`check:texts: <n> local paths`. On the frozen commit a test runs the rule over every line of the
+files `git ls-files` lists in its scope: no finding expected (none on `d5370e0e`, `git grep`). Known
+edges, left as they are: `/home/` followed by a `.` or `..` segment, and a `/home/<segment>` or
+`/Users/<segment>` inside a longer path or a URL, match (no pattern has a left boundary); an escaped
+form (`\/home\/x`, a doubled backslash) and a non-ASCII user name do not.
+
+**The messages** (criterion 4): `--message <file>` checks the file: `messageText` cuts git's own
+verbose block only (the scissors line `# ------------------------ >8 ------------------------`,
+then git's two `#` lines, then a `diff --git` line), every other line checked, comments included;
+a finding prints `<file>:<line>:<column>: …`. In `--base <ref>` mode the messages of
+`<ref>..HEAD` (resolved commits, the two-dot range), in `--range <a>..<b>` those of `a..b`, read
+with `git log --format=%H%x00%B%x00`; a finding prints `commit <first 12 hex>:<line>:<column>: …`.
+The staged mode reads no message. Under a `core.commentChar` other than `#` git's block is not
+recognised and its diff is checked (the build review): this repository sets none, and a refusal
+there names the line to fix.
+
+**The hook's index** (criterion 2): in the staged mode only, the `git diff --cached` call adds
+`GIT_INDEX_FILE`, `GIT_DIR` and `GIT_WORK_TREE` from `env` when set, each made absolute against
+the process's working directory (git gives a hook `.git/index` relative); `readBlobs` and every
+other call keep `gitEnvironment` (the blobs are already in the object database).
+
+**The hooks** (criterion 5): `.githooks/pre-commit` (`check.sh`), `.githooks/commit-msg` (`check.sh
+--message "$1"`) and `.githooks/check.sh`, POSIX `sh`, mode 100755. `check.sh`, from the top of the
+working tree (`git rev-parse --show-toplevel`): refuses naming `node` when `command -v node` fails;
+`npm ci` when `node_modules/` is missing; `npm run build` when `dist/src/check-texts-cli.js` is
+missing; `npm ci && npm run build` when `package-lock.json` is newer than it; `npm run build` when
+`find -L` lists one of the sources or `tsconfig.json` newer than it; then runs `node
+dist/src/check-texts-cli.js "$@"`, its output passed on, any non-zero exit refusing (exit 1 its
+findings or its error, worded so; another exit naming the check's failure). A merge git completes by
+itself runs `pre-merge-commit`, not `pre-commit`: its message is checked by `commit-msg`, its lines
+read by `main`'s CI range; a merge completed by `git commit` runs both hooks. `npm run
+hooks:install`: `git config core.hooksPath .githooks`, then one line saying so.
+
+**The CI** (criterion 6): the two `check:texts` steps keep their commands and positions, the
+messages read by the modes themselves (`fetch-depth: 0` already gives the history); their names
+gain "lines and messages (dl-061)", which `tests/ci-workflow.test.ts` asserts.
+
+**Red steps** (the `tester`, dl-058): `tests/check-texts-paths.test.ts` (each pattern matched and
+not matched, the column, no echo, binary skipped, exemptions, the full scan, the message file and
+git's verbose block, a forged scissors line refused, comments under `--cleanup=whitespace`, the
+messages of `--base` and `--range`, the two-dot range), `tests/hooks.test.ts` (scratch
+repositories: a real `pre-commit` running the built CLI under `commit --only` with another path
+staged, `commit -- <path>`, `commit -a`, `--allow-empty` and a linked worktree; `check.sh`'s
+refusals on a stub layout; the hooks' mode; the sources' list against the import closure), and
+`tests/ci-workflow.test.ts`'s step names.
+
+**Order of commits:** this Design and the start; the interfaces; the red tests and the red run;
+the code; the hooks and `hooks:install`; the CI and the README; `repository-practice` 1.7 and the
+register's row; the notes.
 
 ## Execution Notes
 
@@ -171,3 +243,86 @@ plan-101's close, not this task's.
   repository's precedent; a pattern written as a regular expression passing). All applied in the
   commit that records this note; no further re-review: the fixes take the reviewer's wording and
   narrow criteria 1, 3, 4 and 5 as the reviewer set them.
+- 2026-12-09, red (the tester): three commits, each with its `Role: tester` trailer:
+  `32ddd42d` test(check-texts): the path rule and the messages red (task-120), `fd57a912`
+  test(hooks): the pre-commit hook's index and check.sh red (task-120), `ec2da43c` test(ci): the
+  check:texts steps' names red (task-120). After `npm run -s build`, Node v24.22.3 (fnm):
+  `node --test dist/tests/check-texts-paths.test.js` 49 tests, 32 failing (the stubbed patterns,
+  `pathFindings`, `messageText` and modes; 17 pass: the cases a stub returning nothing already
+  meets); `node --test dist/tests/hooks.test.js` 17 tests, 15 failing (the hook reading
+  `.git/index`: `commit --only`, `commit -- <path>`, `commit -a`, a linked worktree; no
+  `.githooks/`), 2 pass (`--allow-empty`, the closure without `src/output.ts`); `node --test
+  dist/tests/ci-workflow.test.js` 22 tests, 1 failing (the steps' names); the three together 88
+  tests, 48 failing. The existing suite `node --test dist/tests/check-texts.test.js` 46 tests, all
+  pass. `npm run -s lint` exit 0. `check.sh`'s sources are read from one `SOURCES="…"` line (paths
+  from the top, separated by spaces, the TypeScript closure only), as the test's header says.
+- 2026-12-09, build (the developer): `d7316a63` the path rule, the messages and the hook's index in
+  `check:texts` (its six patterns; a column counted in code points, several matches on a line each
+  reported in order; `--message` reads the path rule only, its path printed as given; the range's
+  messages read through `git log` over the two-dot range; the staged mode passing `GIT_INDEX_FILE`,
+  `GIT_DIR` and `GIT_WORK_TREE`, made absolute, to the diff call only); `7714f782`
+  `.githooks/pre-commit`, `commit-msg` and `check.sh` (POSIX, mode 100755, refusals on stderr with
+  exit 1, never building) and `npm run hooks:install`; `e1807d91` the CI's two step names;
+  `cbd8eb42` the README; `fd7d0169` `repository-practice` 1.7 and the register's dl-060 R6 row (five
+  directives left). Green: `node --test` on the three red files 88 tests, 0 failing; `npm test` 1735
+  tests, 0 failing, exit 0 (Node v24.22.3, on `e1807d91`; `readme-rules` and `agent-path` rerun on
+  `fd7d0169`, 37 pass); `npm run -s lint` exit 0; `workflow list`, `check:composition` exit 0;
+  `check:texts -- --base origin/main` exit 0, no finding. The directive's date is the merge's:
+  2026-12-09, changed at the merge if it falls later. dl-039's checks on Node 22.21.0 follow the
+  build review.
+- 2026-12-09: build review (dl-017) of `6ed53566`, end to end on a scratch clone: approve after
+  amendments; two major, three minor, seven nits. Applied: the patterns ask no slash after the
+  user's segment (`/home/<user>`, `/Users/<user>`, `/run/user/<digits>` alone named the user; the
+  full scan with them finds nothing, 1199 files), the Design and the tests changed by the tester;
+  `npm run hooks:install` run in this task's clone, the hooks running on this note's commit and the
+  following ones, `workflow status` and `workflow list`'s warnings recorded below (criterion 9);
+  `check.sh`'s exit-1 refusal worded for findings or an error (a crash read as findings); rule 5 and
+  the README say git runs no `pre-commit` on a merge, its lines read by `main`'s CI range; the
+  register's row reads "the last of the five"; `diffArgs`' dead `message` branch removed; the new
+  code lines kept within 100 characters; the README says each worktree needs its own `npm ci && npm
+  run build` and that a refusal may name `node`; the known edges of the patterns and of
+  `core.commentChar` written in the Design. Not applied: a `pre-merge-commit` hook (criterion 5
+  names two hooks: proposed to the approver at SA-1, dl-019); git's block under another comment
+  character (documented: the repository sets none); the CI steps' wording (the test pins `lines and
+  messages (dl-061)`); the base name of a message file in findings (local output only, never
+  committed or logged; the test pins the path as given). The pattern and the merge's wording change
+  a rule: a re-review follows (`engine-practice` rule 6).
+- 2026-12-09, red (the tester), the build review's amendment: `d2f67dbc` in
+  `tests/check-texts-paths.test.ts`: the home-unix sample without a trailing slash moved from the
+  passing lines to the matches, beside a home-macos one and a runtime-user one (`1000`) without it;
+  seven matches ended by punctuation or a quote with their columns (`cd `, `"…"`, a final `.`,
+  `HOME=`, backticks, `'…',`, `(…)`); a bare home folder in backticks added to the passing lines,
+  every other passing line kept. `npm run -s build && node --test
+  dist/tests/check-texts-paths.test.js` 59 tests, 10 failing (the ten new matches: the current
+  patterns still ask a slash after the segment), 49 pass; `npm run -s lint` exit 0.
+- 2026-12-09: re-review (`engine-practice` rule 6) of `173f125f`, every hook logged on a scratch
+  repository: approve after amendments; one major, one minor, two nits. Correction
+  (`repository-practice` rule 6) of the build review's note above: its claim that git runs no
+  `pre-commit` on a merge, and that rule 5 and the README should say so, is false: a merge git
+  completes by itself runs `pre-merge-commit`, `prepare-commit-msg` and `commit-msg`, not
+  `pre-commit`; a merge completed by `git commit` (a conflict, `--no-commit`) runs `pre-commit` too;
+  `commit-msg` runs on every merge. Rule 5, the README and the Design now say so (the major).
+  Applied too: a `/home/<segment>` or `/Users/<segment>` inside a longer path or a URL written among
+  the Design's known edges, the patterns kept without a left boundary (the minor; the full scan
+  still finds nothing); rule 5's continuation line indented by three spaces (a nit). The other nit:
+  the `pre-merge-commit` hook is not a dl-019 deviation (criterion 5 holds as written, two hooks
+  shipped) but a proposal beyond criterion 5, put to the approver at SA-1. No further re-review: the
+  fixes take the reviewer's wording and change no code.
+- 2026-12-09, the checks (dl-039, criterion 9) on the frozen commit `316cc42a` (the code frozen at
+  `99bb4079`; the commits after it touch only Markdown): the branch CI run 48307428007 `success`,
+  its jobs `validate (22.21.0, 1)` 12 min 4 s, `validate (22.12.0, 1)` 12 min 25 s, `validate
+  (22.21.0, 2)` 5 min 30 s, `validate (22.12.0, 2)` 8 min 25 s (none over the row's 22 minutes), the
+  step "Texts, the lines and messages (dl-061) this branch adds (dl-046)" `success`; its only
+  annotations the audit warning bug-018 covers, once per shard-1 job. From a clean worktree of
+  `316cc42a` on Node.js 22.21.0, after `npm ci` (exit 0) and `npm run build` (exit 0): `npm run
+  validate:publication` exit 0 (32 runs, 0 failed), the golden tree in publication mode exit 0 (26
+  runs, 0 failed), `workflow list` exit 0 with `engine-practice`'s 11 known diagnostics; the
+  worktree left clean. On the task's worktree (Node v24.22.3): `workflow status` read against rule
+  9's table: plan-101 complete, plan-010 and dl-007 known, bug-018 ungated at `triaged` (the
+  register's row); `npm run lint` exit 0; `check:texts -- --base origin/main` exit 0. The hooks,
+  installed in this clone by `npm run hooks:install` after the build review, ran on every commit
+  from `dcee11d5` on, the tester's included; they refused one commit (two local paths in a Design
+  line and a line of 118 characters), fixed before it was made. A full `npm test` on the worktree
+  after the amendments counted 20 failures from a concurrent rebuild of `dist/` by the re-review (a
+  missing `dist/src/compose-cli.js`), not a finding; the branch CI's run above is the suite's
+  evidence. This note is documentation-only after the checks and needs no new run (dl-039 R2).

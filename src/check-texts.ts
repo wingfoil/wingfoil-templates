@@ -4,10 +4,17 @@
 // lines already in a file stay as they are (dl-046 P3). A line's length is its count of Unicode
 // code points without its line ending; the exemptions (dl-046 P1) are read from the whole file as
 // the diff's side holds it. The `built-in/` folders of `.wingfoil/` and WingFoil's generated
-// region, which the packs' composition writes, are exempt too (task-115 D1).
+// region, which the packs' composition writes, are exempt too (task-115 D1). The path rule
+// (task-120, dl-061 R2, `check-texts-paths.ts`) reads the same diff's added lines in every text
+// file, the commit messages of a `--base` or `--range` mode, and a message file (`--message`, the
+// `commit-msg` hook's input); in the staged mode the diff reads the index git gives a hook.
+import { readFileSync } from 'node:fs';
+import { resolve as resolvePath } from 'node:path';
+
+import { messageText, pathFindings } from './check-texts-paths';
 import { GitError, readBlobs, resolveCommit, runGit } from './git';
 import { MARKER, scanMarkdown } from './markdown-lines';
-import { REGION_BEGIN, REGION_END } from './output';
+import { REGION_BEGIN, REGION_END } from './region-markers';
 
 export const LIMIT = 100;
 
@@ -20,9 +27,10 @@ export interface TextsResult {
 }
 
 type Mode = { kind: 'staged' } | { kind: 'base'; ref: string } | { kind: 'range'; a: string;
-  b: string };
+  b: string } | { kind: 'message'; file: string };
 
-const USAGE = 'usage: npm run check:texts [-- --base <ref> | -- --range <a>..<b>]';
+const USAGE = 'usage: npm run check:texts '
+  + '[-- --base <ref> | -- --range <a>..<b> | -- --message <file>]';
 const ZEROS = /^0{40}$|^0{64}$/;
 
 class UsageError extends Error {}
@@ -31,7 +39,7 @@ class UsageError extends Error {}
 export function parseArgs(args: string[]): Mode {
   if (args.length === 0) return { kind: 'staged' };
   const [flag = '', value, ...rest] = args;
-  if (flag !== '--base' && flag !== '--range') {
+  if (flag !== '--base' && flag !== '--range' && flag !== '--message') {
     throw new UsageError(`check:texts: unknown argument ${flag}: ${USAGE}`);
   }
   if (rest.length > 0) throw new UsageError(`check:texts: one mode at most: ${USAGE}`);
@@ -39,6 +47,7 @@ export function parseArgs(args: string[]): Mode {
     throw new UsageError(`check:texts: ${flag} needs a value: ${USAGE}`);
   }
   if (flag === '--base') return { kind: 'base', ref: value };
+  if (flag === '--message') return { kind: 'message', file: value };
   const ends = value.split('..');
   const [a, b] = ends;
   if (value.includes('...') || ends.length !== 2 || a === undefined || a === ''
@@ -73,7 +82,7 @@ function mergeBase(repo: string, ref: string, head: string, name: string): strin
  * repository's own configuration and attributes (`diff.noprefix`, `diff.relative`,
  * `diff.interHunkContext`, `diff.external`, a `binary` or `-diff` attribute) change nothing parsed.
  */
-function diffArgs(repo: string, mode: Mode): string[] {
+function diffArgs(repo: string, mode: Exclude<Mode, { kind: 'message' }>): string[] {
   const options = ['diff', '-M', '-U0', '--inter-hunk-context=0', '--text', '--full-index',
     '--no-color', '--no-ext-diff', '--no-textconv', '--no-relative', '--src-prefix=a/',
     '--dst-prefix=b/'];
@@ -285,20 +294,114 @@ function compare(a: Breach, b: Breach): number {
   return a.line - b.line;
 }
 
-/** Runs the check on the repository at `repo`. */
-export function checkTexts(repo: string, args: string[]): TextsResult {
+/** The files the path rule does not read: its own source and tests (task-120 criterion 3). */
+const PATH_EXEMPT = new Set(['src/check-texts-paths.ts', 'tests/check-texts-paths.test.ts',
+  'tests/hooks.test.ts']);
+
+/** The variables git gives a hook that name the index and repository it commits (task-120). */
+const HOOK_VARIABLES = ['GIT_INDEX_FILE', 'GIT_DIR', 'GIT_WORK_TREE'];
+
+/** The hook's variables found in `env`, each made absolute against the process's directory. */
+function hookEnvironment(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const extra: NodeJS.ProcessEnv = {};
+  for (const name of HOOK_VARIABLES) {
+    const value = env[name];
+    if (value !== undefined && value !== '') extra[name] = resolvePath(value);
+  }
+  return extra;
+}
+
+/** The commits of `a..b` (two-dot), each with its message, oldest last as `git log` gives them. */
+function rangeMessages(repo: string, a: string, b: string): { sha: string; text: string }[] {
+  const raw = runGit(repo, ['log', '--no-color', '--format=%H%x00%B%x00', `${a}..${b}`])
+    .toString('utf8');
+  const parts = raw.split('\0');
+  const messages: { sha: string; text: string }[] = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    messages.push({ sha: (parts[i] ?? '').trim(), text: parts[i + 1] ?? '' });
+  }
+  return messages;
+}
+
+/** The commits whose messages a mode reads: `<ref>..HEAD` for `--base`, `a..b` for `--range`. */
+function messageRange(repo: string, mode: Mode): [string, string] | undefined {
+  if (mode.kind === 'base') return [resolve(repo, mode.ref), resolve(repo, 'HEAD')];
+  if (mode.kind === 'range') return [resolve(repo, mode.a), resolve(repo, mode.b)];
+  return undefined;
+}
+
+function pathLine(where: string, line: number, column: number, name: string): string {
+  return `${where}:${line}:${column}: a local path (${name}, dl-061)`;
+}
+
+/** The path rule's lines for a text read as `where`. */
+function pathLines(where: string, text: string): string[] {
+  return pathFindings(text).map((found) => pathLine(where, found.line, found.column, found.name));
+}
+
+/** The result of the findings: each breach and its total, each local path and its total. */
+function result(breaches: Breach[], paths: string[]): TextsResult {
+  if (breaches.length === 0 && paths.length === 0) return { code: 0, out: [], err: [] };
+  const out: string[] = [];
+  if (breaches.length > 0) {
+    out.push(...breaches.map((breach) =>
+      `${breach.path}:${breach.line}: ${breach.length} characters (at most ${LIMIT}, dl-046)`));
+    out.push(`check:texts: ${breaches.length} lines over ${LIMIT} characters`);
+  }
+  if (paths.length > 0) {
+    out.push(...paths);
+    out.push(`check:texts: ${paths.length} local paths`);
+  }
+  return { code: 1, out, err: [] };
+}
+
+/** The path rule on a message file, the `commit-msg` hook's input (task-120 criterion 4). */
+function checkMessage(file: string): TextsResult {
+  let raw: string;
+  try {
+    raw = readFileSync(file, 'utf8');
+  } catch (error) {
+    throw new UsageError(`check:texts: the message ${file} cannot be read: ${
+      (error as Error).message}`);
+  }
+  return result([], pathLines(file, messageText(raw)));
+}
+
+/**
+ * Runs the check on the repository at `repo`. `env` is the caller's environment, read in the staged
+ * mode only for the index git gives a hook (task-120 criterion 2).
+ */
+export function checkTexts(repo: string, args: string[], env: NodeJS.ProcessEnv = process.env):
+TextsResult {
   try {
     const mode = parseArgs(args);
-    const patch = runGit(repo, diffArgs(repo, mode)).toString('utf8');
-    const files = addedLines(patch).filter((file) => inScope(file.path));
-    const blobs = readBlobs(repo, files.map((file) => file.blob));
-    const breaches = files.flatMap((file, i) =>
-      fileBreaches(file.path, blobs[i]?.toString('utf8') ?? '', file.lines)).sort(compare);
-    if (breaches.length === 0) return { code: 0, out: [], err: [] };
-    const out = breaches.map((breach) =>
-      `${breach.path}:${breach.line}: ${breach.length} characters (at most ${LIMIT}, dl-046)`);
-    out.push(`check:texts: ${breaches.length} lines over ${LIMIT} characters`);
-    return { code: 1, out, err: [] };
+    if (mode.kind === 'message') return checkMessage(mode.file);
+    const extra = mode.kind === 'staged' ? hookEnvironment(env) : {};
+    const patch = runGit(repo, diffArgs(repo, mode), undefined, extra).toString('utf8');
+    const changed = addedLines(patch);
+    const blobs = readBlobs(repo, changed.map((file) => file.blob));
+    const breaches: Breach[] = [];
+    const paths: string[] = [];
+    changed.forEach((file, i) => {
+      const bytes = blobs[i] ?? Buffer.alloc(0);
+      const text = bytes.toString('utf8');
+      if (inScope(file.path)) breaches.push(...fileBreaches(file.path, text, file.lines));
+      if (PATH_EXEMPT.has(file.path) || bytes.includes(0)) return;
+      const added = new Set(file.lines);
+      for (const found of pathFindings(text)) {
+        if (added.has(found.line)) {
+          paths.push(pathLine(file.path, found.line, found.column, found.name));
+        }
+      }
+    });
+    breaches.sort(compare);
+    const range = messageRange(repo, mode);
+    if (range !== undefined) {
+      for (const { sha, text } of rangeMessages(repo, range[0], range[1])) {
+        paths.push(...pathLines(`commit ${sha.slice(0, 12)}`, text));
+      }
+    }
+    return result(breaches, paths);
   } catch (error) {
     if (error instanceof UsageError || error instanceof GitError) {
       return { code: 2, out: [], err: [error.message.replace(/\s*\n\s*/g, ' ')] };

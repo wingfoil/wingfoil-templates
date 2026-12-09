@@ -60,10 +60,10 @@ jobs:
       - name: Lint (ESLint)
         if: matrix.shard == 1
         run: npm run lint
-      - name: Texts, the lines this branch adds (dl-046)
+      - name: Texts, the lines and messages (dl-061) this branch adds (dl-046)
         if: matrix.shard == 1 && github.ref_type != 'tag' && github.ref != 'refs/heads/main'
         run: npm run check:texts -- --base origin/main
-      - name: Texts, the lines this push adds to main (dl-046)
+      - name: Texts, the lines and messages (dl-061) this push adds to main (dl-046)
         if: matrix.shard == 1 && github.ref == 'refs/heads/main'
         env:
           BEFORE: ${{ github.event.before }}

@@ -14,6 +14,7 @@ import { CompositionError } from './composition-error';
 import { checkFormat } from './formats';
 import { readFrontmatter } from './frontmatter';
 import { conditionalEntries } from './pack-rules';
+import { REGION_BEGIN, REGION_END } from './region-markers';
 import type { ResolvedPack } from './resolve';
 import { BUILTIN_DIRECTIVE_IDS } from './wingfoil-builtins';
 import type { LoadedYaml } from './yaml-load';
@@ -30,9 +31,8 @@ export interface OutputFile {
 /** The output directory cannot be written: it exists and is not empty, or a write failed. */
 export class OutputError extends Error {}
 
-/** The provisional markers of spec-001 §10 (feedback notes T14). */
-export const REGION_BEGIN = '<!-- wingfoil:generated:begin -->';
-export const REGION_END = '<!-- wingfoil:generated:end -->';
+/** The provisional markers of spec-001 §10 (feedback notes T14), in `region-markers.ts`. */
+export { REGION_BEGIN, REGION_END } from './region-markers';
 
 const TEMPLATES_FOLDER = 'memory/templates/built-in/';
 
