@@ -260,3 +260,7 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   2026-12-01) carry it, the earlier read having looked at one job's annotations only (plan-102's
   review); plan-097 had read it as covered by the register's `minimatch` row, which rule 3 does
   not allow (bug-018 › Observed).
+- 2026-12-09: dl-061 approved by the approver (`4d0cafaa`, `in-discussion → ready`): step 3 done;
+  the run read complete at once (W-20). Step 4, `apply`: task-120 added, its Context and
+  Acceptance (`f3aba4e5`), reviewed and re-reviewed (its notes, `42746da1`, `0d5eda60`), submitted
+  `draft → pending` (`5be4a80e`); the backlog gate is the approver's.
