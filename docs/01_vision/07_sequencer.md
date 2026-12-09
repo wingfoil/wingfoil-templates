@@ -94,8 +94,8 @@ Starts when the approver confirms that the v0.3 formats are final.
 
 ## M3 — First catalog (MVP)
 
-W17 runs after W10's close and after the two `governance-evolution` plans dl-059 C1 and C2 open,
-which open no wave, before W11 (see Notes); it is listed last by its id, as W14 is within M1, and
+W17 runs after W10's close and after the `governance-evolution` plans of dl-059 C1 and C2, which
+open no wave, still before W11 (see Notes); it is listed last by its id, as W14 is within M1, and
 "first catalog complete" at W12 assumes it done.
 
 | Wave | Features | High unc. | Ends with |
