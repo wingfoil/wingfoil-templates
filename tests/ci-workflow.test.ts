@@ -185,24 +185,28 @@ describe('the CI workflow (task-013)', () => {
     assert.ok(!Object.hasOwn(warning, 'continue-on-error'));
   });
 
-  it('checks the lines a branch or a push to main adds to Markdown, after the lint (task-102)',
-    () => {
-      const lint = stepRunning('npm run lint');
-      assert.ok(lint !== undefined, 'the lint step');
-      const at = steps.indexOf(lint);
-      const [branch, main] = [steps[at + 1], steps[at + 2]];
-      assert.deepEqual(branch, {
-        name: 'Texts, the lines this branch adds (dl-046)',
-        if: `${SHARD_ONE} && github.ref_type != 'tag' && github.ref != 'refs/heads/main'`,
-        run: 'npm run check:texts -- --base origin/main',
-      });
-      assert.deepEqual(main, {
-        name: 'Texts, the lines this push adds to main (dl-046)',
-        if: `${SHARD_ONE} && github.ref == 'refs/heads/main'`,
-        env: { BEFORE: '${{ github.event.before }}', AFTER: '${{ github.sha }}' },
-        run: 'npm run check:texts -- --range "$BEFORE..$AFTER"',
-      });
+  it('checks the lines and the messages a branch or a push to main adds, after the lint '
+    + '(task-102, task-120)', () => {
+    const lint = stepRunning('npm run lint');
+    assert.ok(lint !== undefined, 'the lint step');
+    const at = steps.indexOf(lint);
+    const [branch, main] = [steps[at + 1], steps[at + 2]];
+    assert.ok(branch !== undefined && main !== undefined, 'two steps after the lint');
+    const { name: branchName, ...branchStep } = branch;
+    const { name: mainName, ...mainStep } = main;
+    for (const name of [branchName, mainName]) {
+      assert.ok(name?.includes('lines and messages (dl-061)'), `the step's name: ${name}`);
+    }
+    assert.deepEqual(branchStep, {
+      if: `${SHARD_ONE} && github.ref_type != 'tag' && github.ref != 'refs/heads/main'`,
+      run: 'npm run check:texts -- --base origin/main',
     });
+    assert.deepEqual(mainStep, {
+      if: `${SHARD_ONE} && github.ref == 'refs/heads/main'`,
+      env: { BEFORE: '${{ github.event.before }}', AFTER: '${{ github.sha }}' },
+      run: 'npm run check:texts -- --range "$BEFORE..$AFTER"',
+    });
+  });
 });
 
 const WARNING_STEP = 'Audit the whole root tree, warning only (dl-035)';
