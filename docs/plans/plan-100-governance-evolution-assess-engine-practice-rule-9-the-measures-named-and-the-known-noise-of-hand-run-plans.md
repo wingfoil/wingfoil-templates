@@ -146,6 +146,14 @@ Each point with a recommendation.
 4. **The checks** (dl-017, dl-039): this plan's review before the outline's gate; the
    decision-log's before `approve`; the application's and the close's before `memory submit`.
 
+## The approver's rulings
+
+On 2026-12-09, on `d1e19cba`, "come raccomandi" (as recommended): points 1 … 4 as recommended;
+the decision-log's questions proposed as recommended: Q1 the measures named; Q2 (a) the standing
+conditional rows for `tooling-change` and `pack-release`; Q3 (a) the removal clause restated and a
+transient entry; Q4 the versions; Q5 settled; Q6; Q7 `Precedence: governance`, the six others in a
+register row; point 3 applied under this plan with no task.
+
 ## Steps
 
 On `main`. Before every commit, the privacy check (`repository-practice` rule 2) and `npm run -s
