@@ -247,3 +247,17 @@ register's row; the notes.
   tests, 48 failing. The existing suite `node --test dist/tests/check-texts.test.js` 46 tests, all
   pass. `npm run -s lint` exit 0. `check.sh`'s sources are read from one `SOURCES="…"` line (paths
   from the top, separated by spaces, the TypeScript closure only), as the test's header says.
+- 2026-12-09, build (the developer): `d7316a63` the path rule, the messages and the hook's index in
+  `check:texts` (its six patterns; a column counted in code points, several matches on a line each
+  reported in order; `--message` reads the path rule only, its path printed as given; the range's
+  messages read through `git log` over the two-dot range; the staged mode passing `GIT_INDEX_FILE`,
+  `GIT_DIR` and `GIT_WORK_TREE`, made absolute, to the diff call only); `7714f782`
+  `.githooks/pre-commit`, `commit-msg` and `check.sh` (POSIX, mode 100755, refusals on stderr with
+  exit 1, never building) and `npm run hooks:install`; `e1807d91` the CI's two step names;
+  `cbd8eb42` the README; `fd7d0169` `repository-practice` 1.7 and the register's dl-060 R6 row (five
+  directives left). Green: `node --test` on the three red files 88 tests, 0 failing; `npm test` 1735
+  tests, 0 failing, exit 0 (Node v24.22.3, on `e1807d91`; `readme-rules` and `agent-path` rerun on
+  `fd7d0169`, 37 pass); `npm run -s lint` exit 0; `workflow list`, `check:composition` exit 0;
+  `check:texts -- --base origin/main` exit 0, no finding. The directive's date is the merge's:
+  2026-12-09, changed at the merge if it falls later. dl-039's checks on Node 22.21.0 follow the
+  build review.
