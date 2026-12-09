@@ -107,3 +107,10 @@ name.
   `repository-practice` rule 6) and two nits ("a week past the rule's day"; plan-101's correction
   naming its cause, kept: the earlier read took the first job's annotations, a shard-2 job). All
   applied in the commit that records this note; no further re-review, wording and citations.
+- 2026-12-09: step 2 done: bug-018 submitted `draft → open` (`de9df328`), completing `capture`. Step
+  3: triaged by the approver (`eef3acfe`, `open → triaged`), completing `triage`; the run listed
+  `complete` until this plan's close, as a `bug-ingest` run reads once triaged (no known-noise
+  entry: it disappears at this plan's `done`). Step 4, close. Stage-close log: gates done, the
+  triage (`eef3acfe`); none waiting; none open. Next: bug-018's fix, a `tooling-change` plan of its
+  own with its tooling task (outline point 3), after plan-101's run, which holds the next slot
+  (dl-059 E2), unless the approver orders it first.

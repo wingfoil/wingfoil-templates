@@ -73,3 +73,5 @@ the warning step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridd
 - 2026-12-09: re-review (`engine-practice` rule 6) with plan-102 (its note): two amendments the
   first note called applied were not (the severity's reason from the advisory; the CI's npm line):
   applied now.
+- 2026-12-09: triaged by the approver (`eef3acfe`); its fix to a `tooling-change` plan of its own
+  (plan-102 › close).
