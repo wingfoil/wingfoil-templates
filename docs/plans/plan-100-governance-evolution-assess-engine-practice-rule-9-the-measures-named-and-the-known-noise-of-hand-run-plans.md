@@ -2,7 +2,7 @@
 id: plan-100-governance-evolution-assess-engine-practice-rule-9-the-measures-named-and-the-known-noise-of-hand-run-plans
 type: plan
 title: "governance-evolution assess: engine-practice rule 9, the measures named and the known noise of hand-run plans"
-status: active
+status: done
 workflow: "governance-evolution"
 phase: "assess"
 tags: ["governance","engine","known-noise"]
