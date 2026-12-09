@@ -50,10 +50,13 @@ add` and its `workflow` and `phase` edited by hand (F-038, rule 1). `main` at `f
   directives, each at its next change) names `repository-practice`, which this change touches.
 - **Commits through WingFoil 0.3.2:** `memory add`, `submit`, `approve` and `reject` commit with
   `git commit --only` on the element's paths, and `workflow finalize` with `--only --allow-empty`,
-  never `--no-verify`: a `pre-commit` and a `commit-msg` hook run for them, the hook seeing a
-  temporary index of exactly the committed paths (an empty diff for `finalize`); a refusal fails the
-  command (`E_COMMIT_FAILED`) and WingFoil undoes its write. So a hook in the approver's clone runs
-  on every approval, and blocks it if it cannot run.
+  never `--no-verify`: a `pre-commit` and a `commit-msg` hook run for them, git giving the hook a
+  temporary index of exactly the committed paths (`GIT_INDEX_FILE`; an empty diff for `finalize`);
+  today's `check:texts` does not read it: `src/git.ts`'s `gitEnvironment` drops every `GIT_*`
+  variable, so it reads `.git/index`, refusing a `commit --only` for an unrelated line already
+  staged and missing the lines of a `commit -a` or of a `commit -- <path>` not added first (tried on
+  a scratch repository); a refusal fails the command (`E_COMMIT_FAILED`) and WingFoil undoes its
+  write. So a hook in the approver's clone runs on every approval, and blocks it if it cannot run.
 - **Where a hook path lives:** `core.hooksPath` is in a clone's shared config, so once set it
   applies to every worktree of the clone, each resolving a relative path from its own root (tried on
   a scratch repository); a worktree on a commit from before `.githooks/` runs no hook, silently;
@@ -82,29 +85,43 @@ Each point with a recommendation.
      documented in the README's "Working in this repository"; no dependency added (the built-in
      `security` directive's review of a dependency before adding it, rule 3's audit), the path
      shared by every worktree of the clone. *Alternatives:* (a′) the same folder, set by `npm`'s
-     `prepare` script (guarded outside a git checkout and in the CI), which installs itself on `npm
-     ci` but changes the clone's git config unasked, in every throwaway worktree's `npm ci` too; (b)
-     a hook manager as a development dependency (a new dependency to review, pin and audit); (c) no
-     hook, the rule kept by discipline (the twelve slips).
+     `prepare` script (guarded outside a git checkout and in the CI), which installs the hook with
+     no step to forget, the approver's clone included, at the cost of `npm ci` changing the clone's
+     git config as a side effect and a guard for the CI (the value is the same each time, the config
+     shared by the clone); (a) is recommended for keeping a change of git config a visible step,
+     Q3's duty then resting on that step; (b) a hook manager as a development dependency (a new
+     dependency to review, pin and audit); (c) no hook, the rule kept by discipline (the twelve
+     slips).
    - **Q2, what the hook checks.** Recommended: (a) `pre-commit` runs `check:texts` on the staged
-     diff, which gains a second rule, local and scratch paths in the lines a diff adds to any text
-     file (the patterns, their exemptions and tests set by the task's Design, the private names left
-     to rule 2's check by hand); `commit-msg` runs the same path rule on the message (added beyond
-     C2, which names the staged `check:texts` and a privacy check); the CI runs both rules on its
-     ranges, the commit messages of `main`'s pushed range included (`git log $BEFORE..$AFTER`; added
-     beyond C2): on a branch it prevents a leak reaching `main`, on `main` it only detects one
-     already published, answered by a correction commit, the leak staying in history, so the hook is
-     the only prevention for `main`'s direct commits; the hook rebuilds (`npm run build`) when the
-     compiled check is missing or older than its sources, so that neither a missing nor a stale
-     `dist/` lets it skip or run old rules. *Alternatives:* (b) the hook as a shell `grep` beside
+     diff, reading the index git gives the hook (its staged mode keeping `GIT_INDEX_FILE`, and
+     `GIT_DIR` and `GIT_WORK_TREE` when git sets them; the task's tests covering `commit --only`
+     with another path staged, `commit -- <path>`, `commit -a` and `--allow-empty`), and gains a
+     second rule, local and scratch paths in the lines a diff adds to any text file (the patterns,
+     their exemptions and tests set by the task's Design, the private names left to rule 2's check
+     by hand); `commit-msg` runs the same path rule on the message (added beyond C2, which names the
+     staged `check:texts` and a privacy check); the CI runs both rules on its ranges, the commit
+     messages of `main`'s pushed range included (`git log $BEFORE..$AFTER`; added beyond C2): on a
+     branch it prevents a leak reaching `main`, on `main` it only detects one already published,
+     answered by a correction commit, the leak staying in history, so the hook is the only
+     prevention for `main`'s direct commits; the hook never builds: when the compiled check is
+     missing, or older than its sources (the newest file under `src/`, `tsconfig.json` and
+     `package-lock.json`), it refuses the commit, naming `npm run build`, so that a refusal is
+     always about the commit or a missing build, never about unrelated work in progress (a build
+     compiles the working tree, starts by deleting `dist/`, and writes output even when it fails);
+     it needs `node` on the PATH (through fnm in this repository's shells). *Alternatives on the
+     build:* (ii) a separate compile of the checker and its imports only, with no clean, into its
+     own folder, its failure refusing the commit and saying so; (iii) the hook running `npm run
+     build`, refused for the reasons above. *Alternatives:* (b) the hook as a shell `grep` beside
      `check:texts`, not run by the CI; (c) only the staged `check:texts`, privacy left by hand.
    - **Q3, the duty.** Recommended: rule 5 and rule 2 name the hook as the way their checks run
      before a commit: every role that commits here installs it in every clone it commits from, the
-     approver's included, where it then runs on every `memory approve`, `reject` and `finalize` (its
-     rebuild keeps a missing `dist/` from blocking them); no commit skips it (`--no-verify`) except
-     by the approver's ruling recorded in the plan; the check by hand of rule 2's names stays; a
-     worktree on a commit from before the hook runs none and its commits are checked by hand.
-     *Alternative:* the hook recommended, not required.
+     approver's included, where it then runs on every `memory approve`, `reject` and `finalize`:
+     that clone needs `npm ci`, Node through fnm and `npm run build` after each pull that changes
+     `src/`, and otherwise an approval fails with `E_COMMIT_FAILED`, WingFoil undoing its write,
+     until the build is run; no commit skips it (`--no-verify`) except by the approver's ruling
+     recorded in the plan; the check by hand of rule 2's names stays; a worktree on a commit from
+     before the hook runs none and its commits are checked by hand. *Alternative:* the hook
+     recommended, not required.
    - **Q4, the plans' Steps.** Recommended: a sentence in rule 5: a plan's or a task's Steps cite
      rules 2 and 5 rather than restating their commands (plan-097's misquote the case; rule 2 added
      beyond C2, which names rule 5). *Alternative:* no rule; the next plans simply do it.
@@ -197,3 +214,11 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   reconciled with plan-100's expectation; Q6's split alternative) and two nits (dl-039 R1's local
   checks not recorded; "seconds or minutes"). All applied in the commit that records this note.
   Q2, Q3 and Q5 change: a re-review follows (`engine-practice` rule 6).
+- 2026-12-09: re-review (`engine-practice` rule 6) of `9c9133a0`, the checker run as a hook and the
+  build tried on a scratch repository and a throwaway worktree: approve after amendments; the
+  twelve findings fixed; two major (the staged check reads `.git/index`, not the index git gives
+  the hook: Q2 keeps `GIT_INDEX_FILE`, the task's tests named; rebuilding inside the hook compiles
+  the working tree and deletes `dist/` first: Q2's hook never builds, refusing a missing or stale
+  check, two alternatives listed, Q3 naming what the approver's clone needs), three minor (Q1's
+  (a′) restated on the facts; the hook's need of `node` on the PATH; this record). All applied in
+  the commit that records this note. Q2 and Q3 change again: a second re-review follows (rule 6).
