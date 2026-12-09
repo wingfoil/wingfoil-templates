@@ -204,8 +204,8 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   an amendment changes a decision, a rule or a scope (rule 6).
 - **The approver:** rules the outline (Q1 … Q7's recommendations); rules the decision-log
   (`approve`); the task's `in-review → approved` (SA-1); the merge's OK; pushes `main`.
-- **Gates:** the outline (done, `e0dd631e`), the decision-log (open), the task's approval (open),
-  the merge (open).
+- **Gates:** the outline (done, `e0dd631e`), the decision-log (done, `4d0cafaa`), the task's
+  approval (done, `708cc043`), the merge (done, `b03168e5`).
 - **Done when:** the decision-log is ruled and applied, the hook merged and installed, dl-059's note
   written, this plan `done`, the next plan named.
 
@@ -282,3 +282,16 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   `pack-governance-pull-request-merge` (dl-059 E2, the sequencer's order); beside it, as the
   approver orders them, bug-018's fix and the shards' rebalancing, each a `tooling-change` plan of
   its own (`engine-practice` rule 2).
+- 2026-12-09: close review (dl-017) of `63c547c6`: approve after amendments; four minor, two nits,
+  none changing a decision, a rule or a scope. Applied in the commit that records this note: the
+  Handoff's gates logged done; the register's shards row records its trigger met by task-120 (Source
+  and Trigger); a row for the `pre-merge-commit` proposal, which the approver did not rule at SA-1
+  (owner approver); the privacy check of the branch's diff recorded below; step 2's second submit
+  added: dl-061's status set back by hand and submitted again (`1c54cc68`, recorded at `8df57e4b`).
+  Not applied: a note of application on dl-061 (optional; dl-059's note carries it, as dl-060's
+  precedent). No re-review (`engine-practice` rule 6).
+- 2026-12-09: the privacy check (`repository-practice` rule 2) of task-120's branch diff
+  (`b03168e5^1..b03168e5^2`) and of this plan's commits on `main` (`f6816dfd..HEAD`), lines and
+  messages: no local path (the only matches are the rule's own patterns and placeholders such as
+  `/home/<segment>` and `/tmp/x`), no session or transcript, no private or coordinating project; the
+  approver's identity only in WingFoil's `Approver:` trailers of its approve commits.
