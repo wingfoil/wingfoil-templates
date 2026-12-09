@@ -2,7 +2,7 @@
 id: plan-098-retrospective-periodic-retrospective-from-plan-061-s-close-to-the-runner-s-suspension-w10-s-close
 type: plan
 title: "retrospective-periodic retrospective: from plan-061's close to the runner's suspension, W10's close"
-status: active
+status: done
 workflow: "retrospective-periodic"
 phase: "retrospective"
 tags: ["process","retrospective","periodic"]
