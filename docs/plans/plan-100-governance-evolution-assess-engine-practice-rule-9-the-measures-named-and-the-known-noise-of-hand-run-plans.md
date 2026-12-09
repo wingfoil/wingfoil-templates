@@ -13,13 +13,12 @@ tags: ["governance","engine","known-noise"]
 dl-059 C1, the first of the next plans the periodic retrospective named (dl-059 E2; the approver's
 order of 2026-12-09, "come raccomandi" (as recommended); the order kept, not postponed while the
 runner's adoption is suspended, asked by the approver on 2026-12-09): `engine-practice` rule 9
-restated. A change of this repository's
-`.wingfoil/` is a governance change, so it runs through `base`'s `governance-evolution`
-(`engine-practice` rule 1): `assess` (this plan), `propose` (the decision-log), `approve` (the
-approver), `apply`. `workflow start governance-evolution` leaves `workflow` and `phase` empty on
-0.3.2 (its `--dry-run` read on `0a5a8058`, F-038), so this plan was added with `memory add` and
-those fields edited by hand (rule 1), as plan-095's. `main` at `0a5a8058` (plan-098's `active →
-done`), pushed by the approver; its CI read in step 1.
+restated. A change of this repository's `.wingfoil/` is a governance change, so it runs through
+`base`'s `governance-evolution` (`engine-practice` rule 1): `assess` (this plan), `propose` (the
+decision-log), `approve` (the approver), `apply`. `workflow start governance-evolution` leaves
+`workflow` and `phase` empty on 0.3.2 (its `--dry-run` read on `0a5a8058`, F-038), so this plan was
+added with `memory add` and those fields edited by hand (rule 1), as plan-095's. `main` at
+`0a5a8058` (plan-098's `active → done`), pushed by the approver; its CI read in step 1.
 
 **The inventory** (read on `0a5a8058`):
 - **Rule 9 today** (`engine-practice` 1.2): `workflow list` and `workflow status` are read against
@@ -63,9 +62,10 @@ done`), pushed by the approver; its CI read in step 1.
   `first-release`).
 - **Rule 9's removal clause** reads "an entry that disappears is removed": a row for a kind of
   plan disappears whenever no such plan is open, so a standing row needs that clause restated.
-- **The directive's first line:** `engine-practice` has no `Precedence: <class>` line, which
-  `AGENTS.md` asks of every `custom/` directive; `repository-practice` has none either;
-  `pack-authoring` has one.
+- **The directive's first line:** no `custom/` directive has a `Precedence: <class>` line, which
+  `AGENTS.md` asks of every one: the seven (`engine-practice`, `inbox-sync`, `pack-authoring`,
+  `pack-compatibility`, `pack-semver`, `repository-practice`, `schema-notes`); `pack-authoring` only
+  describes it, the first line after the `# ` title, as the built-ins carry it (`doc-versioning`).
 
 **No wave opens here** (dl-020): no tech-spec is built on.
 
@@ -88,28 +88,31 @@ Each point with a recommendation.
      `retrospective`'s practice.
    - **Q2, the hand-run plans' entries.** Recommended: (a) standing conditional rows in the
      `workflow status` table, "while such a plan is open", from the plan's `add` to its `done`:
-     `tooling-change` (`deliver` current, every tooling task eligible; W-22, F-056),
-     `pack-release` (`release` current, no role, missing `record`; W-17) and `pack-deprecation`
-     (`decide` current; rule 3's mapping); each row's "Why" names the known behaviour and the
-     rule (rule 3's mapping keeps the facts in the plan's stage-close log); `templates-life-cycle`
-     left to Q3, no plan having used it; the `governance-evolution` row's "before its task runs"
-     reworded "before its application". *Alternatives:* (b) no standing row, each such plan adding
-     a transient entry (Q3); (c) the hand-run plans' `workflow` left empty so that the engine does
-     not read them, against rule 1's "read by `workflow status` like a started one" and rule 3's
-     mapping.
-   - **Q3, the removal clause and a transient entry.** Recommended: rule 9 restated: a
-     conditional row is removed when its cause is answered (the known behaviour gone with a
-     WingFoil release), not when no plan shows it; any other entry is removed when it disappears,
-     as today. And (a) a plan that meets an entry not on the list, caused by a known behaviour
-     (`W-`) or an open feedback note (`F-`) and lasting only while the plan runs, adds it to the
-     table as transient, in the commit of the note that records the finding, its "Why" naming the
-     behaviour and the plan, and removes it at its close: rule 9 authorises that edit of
-     `.wingfoil/` outside a governance run, as it does for removals (task-115's plan-094 row the
-     precedent). Any other new entry stays a finding: to the next retrospective, or to a
-     governance change if it lasts. This does not loosen a pack's rule: rule 9's "finding" is the
-     repository's own (dl-056 E7, W-16), changed here by its own governance, and the entry is still
-     recorded in the note of the finding. *Alternative:* (b) as today, every entry by a governance
-     change, a transient one read in the plan's notes as plan-099 did.
+     `tooling-change` (`deliver` current, every tooling task eligible; W-22, F-056) and
+     `pack-release` (`release` current, no role, missing `record`; W-17); each row's "Why" names the
+     known behaviour and the rule (rule 3's mapping keeps the facts in the plan's stage-close log);
+     `pack-deprecation` and `templates-life-cycle` left to Q3, no plan of theirs due
+     (`pack-deprecation`'s first plan tries the engine run first, `workflow start pack-deprecation
+     --element pack:<id>` succeeding on 0.3.2 with only F-038's fields left empty); the
+     `governance-evolution` row's "before its task runs" reworded "before its application".
+     *Alternatives:* (b) no standing row, each such plan adding a transient entry (Q3); (c) the
+     hand-run plans' `workflow` left empty so that the engine does not read them, against rule 1's
+     "read by `workflow status` like a started one" and rule 3's mapping.
+   - **Q3, the removal clause and a transient entry.** Recommended: rule 9 restated: a conditional
+     row (the `governance-evolution` row, W-20, included) is removed when its `W-` entry is closed
+     in `docs/wingfoil-known-behaviours.md`, or when a plan of its kind is open and the entry does
+     not appear, or when a decision moves its workflow to the engine; not when no such plan is open;
+     any other entry is removed when it disappears, as today. And (a) a plan that meets an entry not
+     on the list, caused by a known behaviour (`W-`) or an open feedback note (`F-`) and lasting
+     only while the plan runs, adds it to the table as transient, in the commit of the note that
+     records the finding, its "Why" naming the behaviour and the plan, and removes it at its close:
+     rule 9 authorises that edit of `.wingfoil/` outside a governance run, as it does for removals
+     (task-115's plan-094 row the precedent of a transient entry). Any other new entry stays a
+     finding: to the next retrospective, or to a governance change if it lasts. This does not loosen
+     a pack's rule: rule 9's "finding" is the repository's own (dl-056 E7, W-16), changed here by
+     its own governance, and the entry is still recorded in the note of the finding. *Alternative:*
+     (b) as today, every entry by a governance change, a transient one read in the plan's notes as
+     plan-099 did.
    - **Q4, the table's versions.** Recommended: a standing row added or removed bumps
      `engine-practice`'s minor version and the table's header line; a transient entry (Q3) and an
      entry removed when it disappears change neither, the plan's note recording them: `938dd325`'s
@@ -121,16 +124,22 @@ Each point with a recommendation.
    - **Q6, the register and dl-059.** dl-059 C1 settled by this plan's close (an Execution Note on
      dl-059); no register row exists for it (dl-059 D3) and none is added.
    - **Q7, the Precedence line.** Recommended: `engine-practice` 1.3 gains `Precedence: governance`
-     (it governs how workflows run and gates are handed, a class below `foundation`, adding or
-     tightening only); `repository-practice`'s line in a register row (owner approver, trigger its
-     next change). *Alternative:* both lines left to a decision-log of their own, a row now.
+     as its first line after the `# ` title, before `**Version:**`. A custom directive may take a
+     class from 4 to 7 (spec-001 §10.1; `AGENTS.md`), and the class decides only between rules not
+     comparable by strictness: under `governance` it yields to the `foundation` directives of
+     `base`, `software` and WingFoil's built-ins (`code-review`, `testing`, `doc-versioning`, …),
+     ties with the governance packs' (`feedback`, `wingfoil-cli`, `wingfoil-channel`), a tie being
+     escalated by a decision-log, and ranks above `method` (`kanban`, `definition-of-workflow`). The
+     six other `custom/` directives' lines in a register row (owner approver, trigger each one's
+     next change). *Alternative:* `foundation`, which would put this repository's engine rules above
+     the governance packs' rules (for example `wingfoil-cli`).
 3. **The application** (`apply`), after the ruling. Recommended: applied under this plan with no
    task, as `governance-evolution` › `apply` allows (only "a change too large for one session
-   becomes tasks"): one directive file, no code; no test reads it, so the checks are `lint`,
-   `check:composition` and `check:texts` (dl-018 R2's checks of a content change), unlike plan-095,
-   whose `apply` was task-118. Content: `engine-practice` 1.3 (Q7's line; rule 9 as Q1, Q3 and Q4;
-   the table with Q2's rows; the header's line); `docs/wingfoil-known-behaviours.md`'s W-17 and
-   W-22 pointing to the rows; the register row of Q7. Checks after it: `workflow list`, `lint`,
+   becomes tasks"): one directive file, no code; no test reads it, so dl-018 R2 has nothing to check
+   and the checks are `lint`, `check:composition` and `check:texts`, unlike plan-095, whose `apply`
+   was task-118. Content: `engine-practice` 1.3 (Q7's line; rule 9 as Q1, Q3 and Q4; the table with
+   Q2's rows; the header's line); `docs/wingfoil-known-behaviours.md`'s W-17 and W-22 pointing to
+   the rows; the register row of Q7 for the six others. Checks after it: `workflow list`, `lint`,
    `check:composition` and `check:texts` exit 0; `workflow status` read against the new table.
    *Alternative:* a tooling task under `tooling-change`, which would itself be the first case of
    Q2's `tooling-change` row.
@@ -190,3 +199,17 @@ wingfoil -- workflow status` is read against the known-noise table. Files staged
   read in step 1; rules 4 and 6 in the Handoff). All applied in the commit that records this note.
   The amendments add Q7 and change Q2, Q3 and point 3: a re-review follows (`engine-practice` rule
   6).
+- 2026-12-09: re-review (`engine-practice` rule 6) of `adeecac1`, the first review's eleven findings
+  applied there: approve after amendments; no blocker, two major (no `custom/` directive has a
+  `Precedence:` line, the first review's fact wrong: the seven named, Q7's row for the six others
+  and the line's place; `pack-deprecation`'s row with no known behaviour and possibly no noise:
+  left to Q3, its first plan trying the engine run), three minor (Q3's removal clause made
+  precise; Q7's class explained with `foundation` as the alternative; dl-018 R2 cited rightly) and
+  two nits (Q3's precedent a transient entry's; short lines reflowed). All applied in the commit
+  that records this note. No further re-review: the fixes take the reviewer's own wording and
+  narrow Q2's scope; the approver rules the recommendations next.
+- 2026-12-09: `main`'s CI on plan-098's last push (`repository-practice` rule 3): CI 48261345536 on
+  `0a5a8058`, `success`, its jobs `validate (22.12.0, 1)` 12 min 16 s, `validate (22.21.0, 1)` 12
+  min 12 s, `validate (22.12.0, 2)` 5 min 31 s, `validate (22.21.0, 2)` 5 min 17 s; Pages
+  48261345758 `success`. Shard 1 at 12 min, against 19 … 20 min on the two runs before
+  (48254935762, 48080236497): one run, read by dl-059 D3's row as it stands.
