@@ -308,3 +308,21 @@ register's row; the notes.
   the `pre-merge-commit` hook is not a dl-019 deviation (criterion 5 holds as written, two hooks
   shipped) but a proposal beyond criterion 5, put to the approver at SA-1. No further re-review: the
   fixes take the reviewer's wording and change no code.
+- 2026-12-09, the checks (dl-039, criterion 9) on the frozen commit `316cc42a` (the code frozen at
+  `99bb4079`; the commits after it touch only Markdown): the branch CI run 48307428007 `success`,
+  its jobs `validate (22.21.0, 1)` 12 min 4 s, `validate (22.12.0, 1)` 12 min 25 s, `validate
+  (22.21.0, 2)` 5 min 30 s, `validate (22.12.0, 2)` 8 min 25 s (none over the row's 22 minutes), the
+  step "Texts, the lines and messages (dl-061) this branch adds (dl-046)" `success`; its only
+  annotations the audit warning bug-018 covers, once per shard-1 job. From a clean worktree of
+  `316cc42a` on Node.js 22.21.0, after `npm ci` (exit 0) and `npm run build` (exit 0): `npm run
+  validate:publication` exit 0 (32 runs, 0 failed), the golden tree in publication mode exit 0 (26
+  runs, 0 failed), `workflow list` exit 0 with `engine-practice`'s 11 known diagnostics; the
+  worktree left clean. On the task's worktree (Node v24.22.3): `workflow status` read against rule
+  9's table: plan-101 complete, plan-010 and dl-007 known, bug-018 ungated at `triaged` (the
+  register's row); `npm run lint` exit 0; `check:texts -- --base origin/main` exit 0. The hooks,
+  installed in this clone by `npm run hooks:install` after the build review, ran on every commit
+  from `dcee11d5` on, the tester's included; they refused one commit (two local paths in a Design
+  line and a line of 118 characters), fixed before it was made. A full `npm test` on the worktree
+  after the amendments counted 20 failures from a concurrent rebuild of `dist/` by the re-review (a
+  missing `dist/src/compose-cli.js`), not a finding; the branch CI's run above is the suite's
+  evidence. This note is documentation-only after the checks and needs no new run (dl-039 R2).
