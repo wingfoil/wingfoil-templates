@@ -7,7 +7,7 @@
 // region, which the packs' composition writes, are exempt too (task-115 D1).
 import { GitError, readBlobs, resolveCommit, runGit } from './git';
 import { MARKER, scanMarkdown } from './markdown-lines';
-import { REGION_BEGIN, REGION_END } from './output';
+import { REGION_BEGIN, REGION_END } from './region-markers';
 
 export const LIMIT = 100;
 
@@ -20,9 +20,9 @@ export interface TextsResult {
 }
 
 type Mode = { kind: 'staged' } | { kind: 'base'; ref: string } | { kind: 'range'; a: string;
-  b: string };
+  b: string } | { kind: 'message'; file: string };
 
-const USAGE = 'usage: npm run check:texts [-- --base <ref> | -- --range <a>..<b>]';
+const USAGE = 'usage: npm run check:texts [-- --base <ref> | -- --range <a>..<b> | -- --message <file>]';
 const ZEROS = /^0{40}$|^0{64}$/;
 
 class UsageError extends Error {}
@@ -31,7 +31,7 @@ class UsageError extends Error {}
 export function parseArgs(args: string[]): Mode {
   if (args.length === 0) return { kind: 'staged' };
   const [flag = '', value, ...rest] = args;
-  if (flag !== '--base' && flag !== '--range') {
+  if (flag !== '--base' && flag !== '--range' && flag !== '--message') {
     throw new UsageError(`check:texts: unknown argument ${flag}: ${USAGE}`);
   }
   if (rest.length > 0) throw new UsageError(`check:texts: one mode at most: ${USAGE}`);
@@ -39,6 +39,7 @@ export function parseArgs(args: string[]): Mode {
     throw new UsageError(`check:texts: ${flag} needs a value: ${USAGE}`);
   }
   if (flag === '--base') return { kind: 'base', ref: value };
+  if (flag === '--message') return { kind: 'message', file: value };
   const ends = value.split('..');
   const [a, b] = ends;
   if (value.includes('...') || ends.length !== 2 || a === undefined || a === ''
@@ -77,7 +78,7 @@ function diffArgs(repo: string, mode: Mode): string[] {
   const options = ['diff', '-M', '-U0', '--inter-hunk-context=0', '--text', '--full-index',
     '--no-color', '--no-ext-diff', '--no-textconv', '--no-relative', '--src-prefix=a/',
     '--dst-prefix=b/'];
-  if (mode.kind === 'staged') return [...options, '--cached'];
+  if (mode.kind === 'staged' || mode.kind === 'message') return [...options, '--cached'];
   if (mode.kind === 'base') {
     const ref = resolve(repo, mode.ref);
     const head = resolve(repo, 'HEAD');
@@ -285,8 +286,13 @@ function compare(a: Breach, b: Breach): number {
   return a.line - b.line;
 }
 
-/** Runs the check on the repository at `repo`. */
-export function checkTexts(repo: string, args: string[]): TextsResult {
+/**
+ * Runs the check on the repository at `repo`. `env` is the caller's environment, read in the staged
+ * mode only for the index git gives a hook (task-120, stubbed).
+ */
+export function checkTexts(repo: string, args: string[], env: NodeJS.ProcessEnv = process.env):
+TextsResult {
+  void env;
   try {
     const mode = parseArgs(args);
     const patch = runGit(repo, diffArgs(repo, mode)).toString('utf8');
