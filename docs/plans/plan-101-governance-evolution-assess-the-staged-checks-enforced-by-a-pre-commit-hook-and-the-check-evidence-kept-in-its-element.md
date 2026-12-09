@@ -104,24 +104,25 @@ Each point with a recommendation.
      branch it prevents a leak reaching `main`, on `main` it only detects one already published,
      answered by a correction commit, the leak staying in history, so the hook is the only
      prevention for `main`'s direct commits; the hook never builds: when the compiled check is
-     missing, or older than its sources (the newest file under `src/`, `tsconfig.json` and
-     `package-lock.json`), it refuses the commit, naming `npm run build`, so that a refusal is
-     always about the commit or a missing build, never about unrelated work in progress (a build
-     compiles the working tree, starts by deleting `dist/`, and writes output even when it fails);
-     it needs `node` on the PATH (through fnm in this repository's shells). *Alternatives on the
-     build:* (ii) a separate compile of the checker and its imports only, with no clean, into its
-     own folder, its failure refusing the commit and saying so; (iii) the hook running `npm run
-     build`, refused for the reasons above. *Alternatives:* (b) the hook as a shell `grep` beside
-     `check:texts`, not run by the CI; (c) only the staged `check:texts`, privacy left by hand.
+     missing, or older than its sources (the checker's own files and those it imports,
+     `tsconfig.json` and `package-lock.json`, the list set by the task's Design), it refuses the
+     commit, naming `npm run build`, so that a refusal is about the commit or a build not yet run,
+     and an edit elsewhere in `src/` asks for none (a build compiles the working tree, starts by
+     deleting `dist/`, and writes output even when it fails); it needs `node` on the PATH (through
+     fnm in this repository's shells). *Alternatives on the build:* (ii) a separate compile of the
+     checker and its imports only, with no clean, into its own folder, its failure refusing the
+     commit and saying so; (iii) the hook running `npm run build`, refused for the reasons above.
+     *Alternatives:* (b) the hook as a shell `grep` beside `check:texts`, not run by the CI; (c)
+     only the staged `check:texts`, privacy left by hand.
    - **Q3, the duty.** Recommended: rule 5 and rule 2 name the hook as the way their checks run
      before a commit: every role that commits here installs it in every clone it commits from, the
      approver's included, where it then runs on every `memory approve`, `reject` and `finalize`:
-     that clone needs `npm ci`, Node through fnm and `npm run build` after each pull that changes
-     `src/`, and otherwise an approval fails with `E_COMMIT_FAILED`, WingFoil undoing its write,
-     until the build is run; no commit skips it (`--no-verify`) except by the approver's ruling
-     recorded in the plan; the check by hand of rule 2's names stays; a worktree on a commit from
-     before the hook runs none and its commits are checked by hand. *Alternative:* the hook
-     recommended, not required.
+     that clone needs `npm ci`, Node through fnm and `npm run build` when the hook asks for it, and
+     otherwise an approval fails with `E_COMMIT_FAILED`, WingFoil undoing its write, until the build
+     is run; no commit skips it (`--no-verify`) except by the approver's ruling recorded in the
+     plan; the check by hand of rule 2's names stays; a worktree on a commit from before the hook
+     runs none and its commits are checked by hand. *Alternative:* the hook recommended, not
+     required.
    - **Q4, the plans' Steps.** Recommended: a sentence in rule 5: a plan's or a task's Steps cite
      rules 2 and 5 rather than restating their commands (plan-097's misquote the case; rule 2 added
      beyond C2, which names rule 5). *Alternative:* no rule; the next plans simply do it.
@@ -222,3 +223,9 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   check, two alternatives listed, Q3 naming what the approver's clone needs), three minor (Q1's
   (a′) restated on the facts; the hook's need of `node` on the PATH; this record). All applied in
   the commit that records this note. Q2 and Q3 change again: a second re-review follows (rule 6).
+- 2026-12-09: second re-review (rule 6) of `7e1c4e02`: approve; the five findings fixed; the
+  staleness test by modification time sound after a checkout or a pull (a changed source is
+  always newer); one minor (any `src/` edit read as stale: the sources narrowed to the checker's
+  files and imports, the claim reworded) and one nit (the approver's build "when the hook asks for
+  it"), applied in the commit that records this note; no further re-review, wording and scope
+  clarifications that change no decision.
