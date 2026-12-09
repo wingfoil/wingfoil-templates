@@ -2,7 +2,7 @@
 id: task-120-the-staged-checks-run-by-a-pre-commit-hook-the-path-rule-the-hook-s-index-repository-practice-1.7-plan-101-task-120
 type: task
 title: "The staged checks run by a pre-commit hook: the path rule, the hook's index, repository-practice 1.7 (plan-101 task-120)"
-status: approved
+status: done
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-101 task-120
 depends_on: []
