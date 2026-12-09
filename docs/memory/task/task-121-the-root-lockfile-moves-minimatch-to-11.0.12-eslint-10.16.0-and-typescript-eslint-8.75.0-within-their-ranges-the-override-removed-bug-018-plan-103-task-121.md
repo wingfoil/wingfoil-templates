@@ -81,7 +81,26 @@ the commands' outputs, recorded by the developer in the Execution Notes.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+A dependency change with no code (Acceptance's preamble): no test, so no red commit and no tester
+invocation; the red steps are the commands' runs.
+1. **Red:** on `task/task-121-minimatch-in-range`, from `main` at `7ba9966d`, in a worktree of its
+   own, after `npm ci` and `npm run build`: `npm audit` (exit 1, its summary line), `npm ls
+   minimatch` and `npm audit --omit=dev` (criterion 1), recorded.
+2. **Fix:** with `/usr/local/bin` first in `PATH`, `node -v` and `npm -v` recorded; `package.json`
+   edited (two pins, `overrides` removed); `npm install --ignore-scripts`; the lockfile's moved
+   entries listed against `main`'s, the `peer` and `dev` lines counted, `src/matrix` diffed
+   (criterion 2). One commit: `package.json` and `package-lock.json`, staged by name.
+3. **The pins named elsewhere:** `.wingfoil/dna.yaml` (two versions, `version: 12.4`),
+   `composition.yaml` (two versions), adr-004 (table, two sentences, dated note);
+   `check:composition` and the `git grep` (criterion 3). One commit.
+4. **Green and adr-003:** `npm ci`, `npm audit`, `npm ls minimatch`, `npm audit --omit=dev`, `npm
+   audit signatures`, the licences from the lockfile, `npm view` for the three packages' publisher
+   and date; `npm run build`, `lint`, `check:pins`, `npm test` (criterion 4), recorded with the
+   notes.
+5. **Checks:** the build review (dl-017); on the frozen commit, the branch pushed and its CI read
+   (jobs' durations, annotations); dl-039's local list from a clean worktree on Node.js 22.21.0
+   (criterion 5); the privacy check; `in-progress → in-review`, bug-018 `in-progress → in-review` by
+   `submit`.
 
 ## Execution Notes
 
