@@ -2,7 +2,7 @@
 id: task-121-the-root-lockfile-moves-minimatch-to-11.0.12-eslint-10.16.0-and-typescript-eslint-8.75.0-within-their-ranges-the-override-removed-bug-018-plan-103-task-121
 type: task
 title: "The root lockfile moves minimatch to 11.0.12: eslint 10.16.0 and typescript-eslint 8.75.0 within their ranges, the override removed (bug-018, plan-103 task-121)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-103 task-121
 depends_on: []
@@ -81,7 +81,26 @@ the commands' outputs, recorded by the developer in the Execution Notes.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+A dependency change with no code (Acceptance's preamble): no test, so no red commit and no tester
+invocation; the red steps are the commands' runs.
+1. **Red:** on `task/task-121-minimatch-in-range`, from `main` at `7ba9966d`, in a worktree of its
+   own, after `npm ci` and `npm run build`: `npm audit` (exit 1, its summary line), `npm ls
+   minimatch` and `npm audit --omit=dev` (criterion 1), recorded.
+2. **Fix:** with `/usr/local/bin` first in `PATH`, `node -v` and `npm -v` recorded; `package.json`
+   edited (two pins, `overrides` removed); `npm install --ignore-scripts`; the lockfile's moved
+   entries listed against `main`'s, the `peer` and `dev` lines counted, `src/matrix` diffed
+   (criterion 2). One commit: `package.json` and `package-lock.json`, staged by name.
+3. **The pins named elsewhere:** `.wingfoil/dna.yaml` (two versions, `version: 12.4`),
+   `composition.yaml` (two versions), adr-004 (table, two sentences, dated note);
+   `check:composition` and the `git grep` (criterion 3). One commit.
+4. **Green and adr-003:** `npm ci`, `npm audit`, `npm ls minimatch`, `npm audit --omit=dev`, `npm
+   audit signatures`, the licences from the lockfile, `npm view` for the three packages' publisher
+   and date; `npm run build`, `lint`, `check:pins`, `npm test` (criterion 4), recorded with the
+   notes.
+5. **Checks:** the build review (dl-017); on the frozen commit, the branch pushed and its CI read
+   (jobs' durations, annotations); dl-039's local list from a clean worktree on Node.js 22.21.0
+   (criterion 5); the privacy check; `in-progress → in-review`, bug-018 `in-progress → in-review` by
+   `submit`.
 
 ## Execution Notes
 
@@ -97,3 +116,62 @@ the commands' outputs, recorded by the developer in the Execution Notes.
   and the close commit) and two nits (sources of the red's `--omit=dev` and of `npm test`). All
   applied in the commit that records this note; no re-review: wording and verifiability, no scope
   changed (`engine-practice` rule 6).
+- 2026-12-09: started (`0d5b37c9`, `backlog → in-progress`) on `task/task-121-minimatch-in-range`
+  from `main` at `7ba9966d`, in a worktree of its own; bug-018 `planned → in-progress` by the
+  approver (`7ba9966d`) just before, with the approver's `backlog` (`db87f269`), as plan-103
+  foresees; Design `cf28cac5`. `red`: this task changes no test (Acceptance's preamble), so no
+  tester invocation and no red commit.
+- 2026-12-09: criterion 1, the red (Node.js 22.21.0, npm 11.6.2, after `npm ci` and `npm run
+  build`): `npm audit` exit 1, "9 high severity vulnerabilities", `minimatch` 7.4.0 - 11.0.7 under
+  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75; `npm ls minimatch` one
+  `minimatch@11.0.3`, "overridden"; `npm audit --omit=dev` exit 0, "found 0 vulnerabilities".
+- 2026-12-09: criterion 2, the fix (`fca05ed1`): `node -v` v22.21.0, `npm -v` 11.6.2
+  (`/usr/local/bin` first); `package.json`'s two pins and its `overrides` removed, nothing else;
+  `npm install --ignore-scripts`. `git diff main -- package-lock.json` moves the seventeen entries
+  of plan-103's probe and no other: `eslint` 10.12.0 → 10.16.0, `@eslint/config-array` 0.23.5 →
+  0.23.7, `typescript-eslint` and its ten `@typescript-eslint/*` packages 8.71.1 → 8.75.0,
+  `minimatch` 11.0.3 → 11.0.12, `brace-expansion` 5.0.12 → 5.1.4, `@isaacs/nonrecursive-glob-match`
+  1.0.3 → 1.1.0, `ignore` 7.0.12 → 7.0.17 under `@typescript-eslint/eslint-plugin`; no `"peer":
+  true` or `"dev": true` line removed or added; `git diff --stat main -- src/matrix` empty; beside
+  the moves, `@typescript-eslint/typescript-estree` 8.75.0 declares an optional peer,
+  `@typescript/native`, which installs nothing, and `eslint` 10.16.0 asks `@humanfs/node ^0.16.8`,
+  met by the locked 0.16.8. The first commit attempt was refused by the pre-commit hook
+  ("package-lock.json is newer than the build"): `npm ci` and `npm run build`, then committed, as
+  the hook asks (dl-061).
+- 2026-12-09: criterion 3 (`b5c2eb4f`): `dna.yaml` `version: 12.4`, its ESLint 10.16.0 and
+  typescript-eslint 8.75.0; `composition.yaml` the same; adr-004's table, its two sentences and a
+  dated note; `check:composition` "5 packs, the configuration matches", exit 0; the `git grep` of
+  the old pins matches only adr-004's line 76 (the rejected `eslint` 9.39.5 alternative). The note
+  was first written naming the old versions, which the `git grep` matched, and reworded before the
+  commit.
+- 2026-12-09: criterion 4, green and adr-003's review (after `npm ci`): `npm audit` exit 0, "found 0
+  vulnerabilities"; `npm ls minimatch` `minimatch@11.0.12` only, deduped twice; `npm audit
+  --omit=dev` exit 0; `npm audit signatures` 190 packages with verified registry signatures, 44 with
+  verified attestations; the moved packages' licences unchanged against `main`'s lockfile (MIT;
+  `@eslint/config-array` Apache-2.0; `minimatch` and `@isaacs/nonrecursive-glob-match`
+  BlueOak-1.0.0, as before); `eslint` 10.16.0 published 2026-11-27 by eslintbot, `typescript-eslint`
+  8.75.0 on 2026-12-07 and `minimatch` 11.0.12 on 2026-12-08, both published by GitHub Actions; `npm
+  run build`, `npm run lint` (`eslint.config.mjs` unchanged) and `npm run check:pins` exit 0.
+- 2026-12-09: criterion 4, the suite: `npm test` on `3933181c` (code as `b5c2eb4f`), Node.js
+  22.21.0, exit 0: 1745 tests in 294 suites, 1745 passed, 0 failed, 0 skipped, in 386 s.
+- 2026-12-09: build review (dl-017, `3933181c`): approve after amendments; no blocker, major or
+  medium; one minor (`npm test`'s result not yet recorded: recorded above) and three nits (the
+  optional peer `@typescript/native` and `@humanfs/node`'s range named beside the moves; adr-004's
+  note on whose ranges ask `minimatch` 11; "published by GitHub Actions" rather than an OIDC claim
+  `npm view` does not show). All applied in the commit that records this note; no re-review: facts
+  and wording, no scope changed.
+- 2026-12-09: criterion 5, checks on the frozen code (`b5c2eb4f`; the commits after it change the
+  task's notes and adr-004's note only). Branch CI: run 48383391176 on `b5c2eb4f` `cancelled` by the
+  push of `74f22f67` (the branch's concurrency group), before its audit steps; run 48384738419 on
+  `74f22f67` `success`, `validate (22.12.0, 1)` 13 min 44 s, `(22.21.0, 1)` 17 min 11 s, `(22.12.0,
+  2)` 6 min 9 s, `(22.21.0, 2)` 5 min 38 s, none over 25 minutes; "Audit the root lockfile", "Audit
+  the whole root tree, warning only (dl-035)" and "Audit every matrix release's lockfile" `success`
+  on both shard-1 jobs, and no job carries any annotation, so no "advisories in the root tree"
+  warning. dl-039's local list from a clean worktree of `b5c2eb4f` on Node.js 22.21.0, after `npm
+  ci` and `npm run build`: `npm run validate:publication` 32 runs, 0 failed; the golden tree in
+  publication mode 26 runs, 0 failed; `workflow list` exit 0. The pre-commit hook ran on every
+  commit of the branch (one refusal, recorded under criterion 2).
+- 2026-12-09: privacy check (`repository-practice` rule 2) of `git diff main...HEAD` (the lockfile
+  aside, its entries registry URLs and hashes) and of the branch's commit messages: no local or
+  temporary path, no mention of other work or tools' sessions, no private project named.
+  `in-progress → in-review` next, with bug-018 `in-progress → in-review` by `submit`.
