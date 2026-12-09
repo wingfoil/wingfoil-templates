@@ -2,7 +2,7 @@
 id: dl-059-retrospective-periodic-2026-12-09
 type: decision-log
 title: "Retrospective periodic 2026-12-09"
-status: draft
+status: in-discussion
 tags: ["process","retrospective","periodic"]
 ---
 
