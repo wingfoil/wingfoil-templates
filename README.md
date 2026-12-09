@@ -49,6 +49,15 @@ After `npm ci` and `npm run build`, the main commands are:
   outside the repository, at `validate` (dl-054);
 - `npm run publish:pack`: publishes a pack version, after its release is approved.
 
+Once per clone, after `npm ci` and `npm run build`, `npm run hooks:install` sets git's
+`core.hooksPath` to `.githooks/`, for every worktree of the clone: before each commit the hooks run
+`check:texts` on what the commit records, the 100-character lines of Markdown and the local or
+scratch paths in any text file, and the path rule on its message ([dl-061][dl-061]). They never
+build: a missing or stale build refuses the commit, naming `npm ci` or `npm run build`. A commit
+skips them (`--no-verify`) only by the approver's ruling.
+
+[dl-061]: docs/memory/decision-log/dl-061-repository-practice-1.7-the-staged-checks-run-by-a-pre-commit-hook-and-a-check-s-evidence-kept-in-its-element.md
+
 The work follows the repository's own process:
 
 - the vision, features and sequencer: [`docs/01_vision/`](docs/01_vision/);
