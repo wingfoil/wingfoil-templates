@@ -14,12 +14,13 @@ const SEGMENT = '[A-Za-z0-9._-]+';
 
 /** The patterns, in the order a line is read (the Design of task-120). */
 export const PATH_PATTERNS: PathPattern[] = [
-  { name: 'home-unix', regex: new RegExp(`/home/${SEGMENT}/`, 'g') },
-  { name: 'home-macos', regex: new RegExp(`/Users/${SEGMENT}/`, 'g') },
+  { name: 'home-unix', regex: new RegExp(`/home/${SEGMENT}`, 'g') },
+  // A drive letter before `/Users/` is `home-windows`'s match, not this one's.
+  { name: 'home-macos', regex: new RegExp(`(?<![A-Za-z]:)/Users/${SEGMENT}`, 'g') },
   { name: 'home-windows', regex: new RegExp(`[A-Za-z]:[\\\\/]Users[\\\\/]${SEGMENT}`, 'g') },
   { name: 'scratch-agent', regex: /\/tmp\/claude-[0-9]/g },
   { name: 'scratch-macos', regex: new RegExp(`/var/folders/${SEGMENT}/`, 'g') },
-  { name: 'runtime-user', regex: /\/run\/user\/[0-9]+\//g },
+  { name: 'runtime-user', regex: /\/run\/user\/[0-9]+/g },
 ];
 
 /** A finding: the 1-based line and column of a match, and the pattern's name. */
@@ -49,7 +50,7 @@ export function pathFindings(text: string): PathFinding[] {
   return findings;
 }
 
-/** git's scissors line, and the two lines it writes below it in the verbose block of `commit -v`. */
+/** git's scissors line, and the two lines below it in the verbose block of `commit -v`. */
 const SCISSORS = '# ------------------------ >8 ------------------------';
 const GIT_LINES = ['# Do not modify or remove the line above.',
   '# Everything below it will be ignored.'];

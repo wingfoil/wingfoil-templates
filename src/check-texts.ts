@@ -5,8 +5,8 @@
 // code points without its line ending; the exemptions (dl-046 P1) are read from the whole file as
 // the diff's side holds it. The `built-in/` folders of `.wingfoil/` and WingFoil's generated
 // region, which the packs' composition writes, are exempt too (task-115 D1). The path rule
-// (task-120, dl-061 R2, `check-texts-paths.ts`) reads the same diff's added lines in every text file,
-// the commit messages of a `--base` or `--range` mode, and a message file (`--message`, the
+// (task-120, dl-061 R2, `check-texts-paths.ts`) reads the same diff's added lines in every text
+// file, the commit messages of a `--base` or `--range` mode, and a message file (`--message`, the
 // `commit-msg` hook's input); in the staged mode the diff reads the index git gives a hook.
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
@@ -29,7 +29,8 @@ export interface TextsResult {
 type Mode = { kind: 'staged' } | { kind: 'base'; ref: string } | { kind: 'range'; a: string;
   b: string } | { kind: 'message'; file: string };
 
-const USAGE = 'usage: npm run check:texts [-- --base <ref> | -- --range <a>..<b> | -- --message <file>]';
+const USAGE = 'usage: npm run check:texts '
+  + '[-- --base <ref> | -- --range <a>..<b> | -- --message <file>]';
 const ZEROS = /^0{40}$|^0{64}$/;
 
 class UsageError extends Error {}
@@ -81,11 +82,11 @@ function mergeBase(repo: string, ref: string, head: string, name: string): strin
  * repository's own configuration and attributes (`diff.noprefix`, `diff.relative`,
  * `diff.interHunkContext`, `diff.external`, a `binary` or `-diff` attribute) change nothing parsed.
  */
-function diffArgs(repo: string, mode: Mode): string[] {
+function diffArgs(repo: string, mode: Exclude<Mode, { kind: 'message' }>): string[] {
   const options = ['diff', '-M', '-U0', '--inter-hunk-context=0', '--text', '--full-index',
     '--no-color', '--no-ext-diff', '--no-textconv', '--no-relative', '--src-prefix=a/',
     '--dst-prefix=b/'];
-  if (mode.kind === 'staged' || mode.kind === 'message') return [...options, '--cached'];
+  if (mode.kind === 'staged') return [...options, '--cached'];
   if (mode.kind === 'base') {
     const ref = resolve(repo, mode.ref);
     const head = resolve(repo, 'HEAD');
