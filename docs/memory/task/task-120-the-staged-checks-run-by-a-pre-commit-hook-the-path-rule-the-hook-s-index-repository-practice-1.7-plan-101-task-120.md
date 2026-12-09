@@ -150,19 +150,24 @@ env = process.env)` and the `--message <file>` mode parsed, stubbed. The check's
 and compares it with the hook's list).
 
 **The path rule** (criterion 3): a local or scratch path is a match of one of `PATH_PATTERNS`,
-written so that a path segment is a run of `[A-Za-z0-9._-]` and a pattern written in backticks or
-as a regular expression (`/home/<name>/`, `/home/[^/]+/`) never matches:
-- `home-unix`: `/home/<segment>/`; `home-macos`: `/Users/<segment>/`; `home-windows`:
+written so that a path segment is a run of `[A-Za-z0-9._-]` and a pattern written in backticks or as
+a regular expression (`/home/<name>/`, `/home/[^/]+/`) never matches:
+- `home-unix`: `/home/<segment>`; `home-macos`: `/Users/<segment>`; `home-windows`:
   `<drive>:\Users\<segment>` or with `/`;
 - `scratch-agent`: `/tmp/claude-` followed by a digit; `scratch-macos`: `/var/folders/<segment>/`;
-  `runtime-user`: `/run/user/<digits>/`.
-`/tmp/x` (the repository's redaction, task-026, F-021) and other `/tmp/<segment>` paths are not
-matched (the tests' fictive trees). It reads every file a diff adds lines to whose new blob holds
-no NUL byte, `tests/fixtures/` included; exempt, by path: `src/check-texts-paths.ts` and the
-tests of the rule (`tests/check-texts-paths.test.ts`, `tests/hooks.test.ts`). A finding prints
+  `runtime-user`: `/run/user/<digits>`.
+No pattern asks for a slash after the user's segment (the build review: `/home/<user>` alone names
+the user); a bare `/home/` has no segment and passes. `/tmp/x` (the repository's redaction,
+task-026, F-021) and other `/tmp/<segment>` paths are not matched (the tests' fictive trees). It
+reads every file a diff adds lines to whose new blob holds no NUL byte, `tests/fixtures/` included;
+exempt, by path: `src/check-texts-paths.ts` and the tests of the rule
+(`tests/check-texts-paths.test.ts`, `tests/hooks.test.ts`). A finding prints
 `<path>:<line>:<column>: a local path (<name>, dl-061)`, never the matched text; the total line
 `check:texts: <n> local paths`. On the frozen commit a test runs the rule over every line of the
-files `git ls-files` lists in its scope: no finding expected (none on `d5370e0e`, `git grep`).
+files `git ls-files` lists in its scope: no finding expected (none on `d5370e0e`, `git grep`). Known
+edges, left as they are: `/home/` followed by a `.` or `..` segment, and a URL's path under
+`/Users/`, match; an escaped form (`\/home\/x`, a doubled backslash) and a non-ASCII user name do
+not.
 
 **The messages** (criterion 4): `--message <file>` checks the file: `messageText` cuts git's own
 verbose block only (the scissors line `# ------------------------ >8 ------------------------`,
@@ -170,22 +175,25 @@ then git's two `#` lines, then a `diff --git` line), every other line checked, c
 a finding prints `<file>:<line>:<column>: …`. In `--base <ref>` mode the messages of
 `<ref>..HEAD` (resolved commits, the two-dot range), in `--range <a>..<b>` those of `a..b`, read
 with `git log --format=%H%x00%B%x00`; a finding prints `commit <first 12 hex>:<line>:<column>: …`.
-The staged mode reads no message.
+The staged mode reads no message. Under a `core.commentChar` other than `#` git's block is not
+recognised and its diff is checked (the build review): this repository sets none, and a refusal
+there names the line to fix.
 
 **The hook's index** (criterion 2): in the staged mode only, the `git diff --cached` call adds
 `GIT_INDEX_FILE`, `GIT_DIR` and `GIT_WORK_TREE` from `env` when set, each made absolute against
 the process's working directory (git gives a hook `.git/index` relative); `readBlobs` and every
 other call keep `gitEnvironment` (the blobs are already in the object database).
 
-**The hooks** (criterion 5): `.githooks/pre-commit` (`check.sh`), `.githooks/commit-msg`
-(`check.sh --message "$1"`) and `.githooks/check.sh`, POSIX `sh`, mode 100755. `check.sh`, from
-the top of the working tree (`git rev-parse --show-toplevel`): refuses naming `node` when `command
--v node` fails; `npm ci` when `node_modules/` is missing; `npm run build` when
-`dist/src/check-texts-cli.js` is missing; `npm ci && npm run build` when `package-lock.json` is
-newer than it; `npm run build` when `find -L` lists one of the sources or `tsconfig.json` newer
-than it; then runs `node dist/src/check-texts-cli.js "$@"`, its output passed on, any non-zero exit
-refusing (exit 1 a finding, another exit naming the check's failure). `npm run hooks:install`:
-`git config core.hooksPath .githooks`, then one line saying so.
+**The hooks** (criterion 5): `.githooks/pre-commit` (`check.sh`), `.githooks/commit-msg` (`check.sh
+--message "$1"`) and `.githooks/check.sh`, POSIX `sh`, mode 100755. `check.sh`, from the top of the
+working tree (`git rev-parse --show-toplevel`): refuses naming `node` when `command -v node` fails;
+`npm ci` when `node_modules/` is missing; `npm run build` when `dist/src/check-texts-cli.js` is
+missing; `npm ci && npm run build` when `package-lock.json` is newer than it; `npm run build` when
+`find -L` lists one of the sources or `tsconfig.json` newer than it; then runs `node
+dist/src/check-texts-cli.js "$@"`, its output passed on, any non-zero exit refusing (exit 1 its
+findings or its error, worded so; another exit naming the check's failure). git runs no `pre-commit`
+on a merge: a merge's lines are read by `main`'s CI range. `npm run hooks:install`: `git config
+core.hooksPath .githooks`, then one line saying so.
 
 **The CI** (criterion 6): the two `check:texts` steps keep their commands and positions, the
 messages read by the modes themselves (`fetch-depth: 0` already gives the history); their names
@@ -261,3 +269,20 @@ register's row; the notes.
   `check:texts -- --base origin/main` exit 0, no finding. The directive's date is the merge's:
   2026-12-09, changed at the merge if it falls later. dl-039's checks on Node 22.21.0 follow the
   build review.
+- 2026-12-09: build review (dl-017) of `6ed53566`, end to end on a scratch clone: approve after
+  amendments; two major, three minor, seven nits. Applied: the patterns ask no slash after the
+  user's segment (`/home/<user>`, `/Users/<user>`, `/run/user/<digits>` alone named the user; the
+  full scan with them finds nothing, 1199 files), the Design and the tests changed by the tester;
+  `npm run hooks:install` run in this task's clone, the hooks running on this note's commit and the
+  following ones, `workflow status` and `workflow list`'s warnings recorded below (criterion 9);
+  `check.sh`'s exit-1 refusal worded for findings or an error (a crash read as findings); rule 5 and
+  the README say git runs no `pre-commit` on a merge, its lines read by `main`'s CI range; the
+  register's row reads "the last of the five"; `diffArgs`' dead `message` branch removed; the new
+  code lines kept within 100 characters; the README says each worktree needs its own `npm ci && npm
+  run build` and that a refusal may name `node`; the known edges of the patterns and of
+  `core.commentChar` written in the Design. Not applied: a `pre-merge-commit` hook (criterion 5
+  names two hooks: proposed to the approver at SA-1, dl-019); git's block under another comment
+  character (documented: the repository sets none); the CI steps' wording (the test pins `lines and
+  messages (dl-061)`); the base name of a message file in findings (local output only, never
+  committed or logged; the test pins the path as given). The pattern and the merge's wording change
+  a rule: a re-review follows (`engine-practice` rule 6).
