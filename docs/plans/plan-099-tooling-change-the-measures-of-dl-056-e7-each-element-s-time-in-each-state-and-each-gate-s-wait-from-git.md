@@ -199,3 +199,5 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   read in plan-098) and one nit (the task's branch kept locally too, its removal not asked), all
   applied in the commit that records this note. dl-020's ruling is the approver's, asked at this
   close.
+- 2026-12-09: dl-020: the approver confirmed in chat ("Confermo, niente") that this plan has nothing
+  to fold back into a tech-spec. `active → done`.
