@@ -248,3 +248,10 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   and GHSA-hqmv-qgp3-jx75 (moderate), fixed in 11.0.8 and later (11.0.12 the latest; `eslint`
   10.16.0 and `@eslint/config-array` 0.23.7 ask `^11.0.5`). No open bug covers it: a bug is due
   within a day (`repository-practice` rule 3), through `bug-ingest`, reported to the approver.
+- 2026-12-09: step 1 done: the outline ruled (`0e9636c8`), this plan submitted (`e26ba53e`),
+  `assess` finalized (`bfd95a5a`). Step 2, `propose`: dl-061 added bound to the run, its body
+  (`848dab73`), submitted `draft → in-discussion` (`59e7ebc7`); its review and re-review recorded
+  in its notes (`e76f0a62`, `c5c3408e`). Two points beyond the ruled outline, flagged in dl-061's
+  Context for the approver's `approve`: the CI's message check on a branch's range too, and rule
+  9's evidence allowed in the section an element's type gives it. Beside this run, plan-102
+  (`bug-ingest`, bug-018) runs on the audit warning of step 1's note, as the approver asked.
