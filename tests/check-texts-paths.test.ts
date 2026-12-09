@@ -40,6 +40,21 @@ const MORE: [string, string][] = [
   ['home-unix', p(SLASH, 'home', SLASH, 'a.b_c-1', SLASH, 'x')],
   ['scratch-agent', p(SLASH, 'tmp', SLASH, 'claude-', '0', SLASH, 'x')],
   ['runtime-user', p(SLASH, 'run', SLASH, 'user', SLASH, '0', SLASH)],
+  // No pattern asks for a slash after the user's segment (the build review).
+  ['home-unix', p(SLASH, 'home', SLASH, USER)],
+  ['home-macos', p(SLASH, 'Users', SLASH, USER)],
+  ['runtime-user', p(SLASH, 'run', SLASH, 'user', SLASH, '1000')],
+];
+
+/** Matches ended by punctuation or a quote: the line, the match's column and its pattern. */
+const ENDED: [string, number, string][] = [
+  [p('cd ', SLASH, 'home', SLASH, USER), 4, 'home-unix'],
+  [p('"', SLASH, 'home', SLASH, USER, '"'), 2, 'home-unix'],
+  [p('see ', SLASH, 'home', SLASH, USER, '.'), 5, 'home-unix'],
+  [p('HOME=', SLASH, 'home', SLASH, USER), 6, 'home-unix'],
+  [p('`', SLASH, 'home', SLASH, USER, '`'), 2, 'home-unix'],
+  [p("'", SLASH, 'Users', SLASH, USER, "',"), 2, 'home-macos'],
+  [p('(', SLASH, 'run', SLASH, 'user', SLASH, '1000', ')'), 2, 'runtime-user'],
 ];
 
 /** Lines that name a pattern or hold the repository's redaction: none is a finding. */
@@ -55,7 +70,7 @@ const PASSING: string[] = [
   p(SLASH, 'tmp', SLASH, 'claude-', 'x'),
   p(SLASH, 'tmp', SLASH, 'x'),
   p(SLASH, 'tmp', SLASH, 'm', SLASH, 'tree'),
-  p(SLASH, 'home', SLASH, USER),
+  p('`', SLASH, 'home', '`'),
 ];
 
 const [, HOME] = SAMPLES[0] ?? ['', ''];
@@ -125,6 +140,12 @@ describe('the path rule, its patterns (task-120 criterion 3)', () => {
     it(`matches ${name} (sample ${i + 1})`, () => {
       assert.deepEqual(pathFindings(`see ${sample} here`), [{ line: 1, column: 5, name }]);
       assert.deepEqual(pathFindings(sample), [{ line: 1, column: 1, name }]);
+    });
+  });
+
+  ENDED.forEach(([line, column, name], i) => {
+    it(`matches ${name} ended by punctuation or a quote (line ${i + 1})`, () => {
+      assert.deepEqual(pathFindings(line), [{ line: 1, column, name }]);
     });
   });
 
