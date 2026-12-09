@@ -326,3 +326,15 @@ register's row; the notes.
   after the amendments counted 20 failures from a concurrent rebuild of `dist/` by the re-review (a
   missing `dist/src/compose-cli.js`), not a finding; the branch CI's run above is the suite's
   evidence. This note is documentation-only after the checks and needs no new run (dl-039 R2).
+- 2026-12-09, delivery: the approver's SA-1 (`708cc043`, `in-review → approved`); merged into `main`
+  with the approver's OK as `b03168e5` (`git merge --no-ff --no-commit`, then `npm run build` and
+  `git commit`, so that the merge ran `pre-commit` and `commit-msg` on a current build); on `main`
+  after the merge `workflow list`, `npm run lint`, `check:composition` and `check:texts -- --base
+  origin/main` exit 0, the hooks' tests 76 pass; the branch's worktree removed and its local branch
+  deleted. The approver pushed `main`; its CI run 48312894994 on `b03168e5` `success`, its jobs
+  `validate (22.21.0, 1)` 12 min 14 s, `validate (22.12.0, 1)` 19 min 12 s, `validate (22.21.0, 2)`
+  5 min 43 s, `validate (22.12.0, 2)` 5 min 55 s (none over 22 minutes), the step "Texts, the lines
+  and messages (dl-061) this push adds to main (dl-046)" `success`, its only annotations the audit
+  warning bug-018 covers. The hooks are installed in this clone (`core.hooksPath`) and its main
+  checkout is built: the approver's `memory approve` and `reject` there run them.
+  `repository-practice` 1.7 in force since 2026-12-09, the merge's date.
