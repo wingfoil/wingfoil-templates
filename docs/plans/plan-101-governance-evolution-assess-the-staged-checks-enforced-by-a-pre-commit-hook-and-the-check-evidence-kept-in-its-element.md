@@ -161,6 +161,16 @@ Each point with a recommendation.
    before `approve`; the task's body, build and close reviews; this plan's close review before
    `memory submit`.
 
+## The approver's rulings
+
+On 2026-12-09, on `e0dd631e`, "come raccomandi" (as recommended): points 1 … 4 as recommended;
+the decision-log's questions proposed as recommended: Q1 (a) `.githooks/` and `hooks:install`; Q2
+(a) the staged check on the hook's index, the path rule, `commit-msg`, the CI's ranges and
+messages, the hook never building; Q3 the duty in every clone, the approver's included; Q4 the
+Steps citing rules 2 and 5; Q5 rule 9, the evidence in the element; Q6 1.7 and `Precedence:
+governance`; Q7; point 3 (a), one tooling task under this plan. The approver also asked, on the
+same day, that the bug of the audit warning (step 1's note) be opened through `bug-ingest`.
+
 ## Steps
 
 On `main` for this plan's and the decision-log's commits; on the task's branch for its work. Before
@@ -194,7 +204,8 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   an amendment changes a decision, a rule or a scope (rule 6).
 - **The approver:** rules the outline (Q1 … Q7's recommendations); rules the decision-log
   (`approve`); the task's `in-review → approved` (SA-1); the merge's OK; pushes `main`.
-- **Gates:** the outline (open), the decision-log (open), the task's approval (open), the merge
+- **Gates:** the outline (done, `e0dd631e`), the decision-log (open), the task's approval (open),
+  the merge
   (open).
 - **Done when:** the decision-log is ruled and applied, the hook merged and installed, dl-059's note
   written, this plan `done`, the next plan named.
