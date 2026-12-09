@@ -62,14 +62,15 @@ What it answers (plan-101 › Context, read on `f6816dfd`):
    `--allow-empty`), and `check:texts` gains a second rule: local and scratch paths in the lines a
    diff adds to any text file, its patterns, exemptions and tests set by the task's Design, private
    names left to rule 2's check by hand. `commit-msg` runs the path rule on the message. The CI runs
-   both rules on its ranges, the commit messages of `main`'s pushed range included: on a branch it
-   prevents a leak reaching `main`; on `main` it detects one already published, answered by a
-   correction commit, the leak staying in history, so the hook is the only prevention for `main`'s
-   direct commits. The hook never builds: when the compiled check is missing, or older than its
-   sources (the checker's files and those it imports, `tsconfig.json`, `package-lock.json`, the list
-   set by the task's Design), it refuses the commit, naming `npm run build`, so that a refusal is
-   about the commit or a build not yet run; an edit elsewhere in `src/` asks for no build. It needs
-   `node` on the PATH. The `commit-msg` hook and the CI's message check are added beyond dl-059 C2.
+   both rules on its ranges, the commit messages of every range included (a branch's beyond
+   plan-101, see Context): on a branch it prevents a leak reaching `main`; on `main` it detects one
+   already published, answered by a correction commit, the leak staying in history, so the hook is
+   the only prevention for `main`'s direct commits. The hook never builds: when the compiled check
+   is missing, or older than its sources (the checker's files and those it imports, `tsconfig.json`,
+   `package-lock.json`, the list set by the task's Design), it refuses the commit, naming `npm run
+   build`, so that a refusal is about the commit or a build not yet run; an edit elsewhere in `src/`
+   asks for no build. It needs `node` on the PATH. The `commit-msg` hook and the CI's message check
+   are added beyond dl-059 C2.
 2. As 1, the hook compiling the checker and its imports alone, with no clean, into its own folder,
    its failure refusing the commit and saying so.
 3. As 1, the hook running `npm run build` (it compiles the working tree, deletes `dist/` first, and
@@ -138,9 +139,10 @@ The points below are **proposed**; they become rulings when the approver approve
     build`;
   - `check:texts`: the staged mode on the hook's index, the path rule, the message check, with tests
     written red first (dl-018 R2);
-  - `.github/workflows/ci.yml`: the path rule on the lines and the commit messages of every range
-    the CI checks (`origin/main...HEAD` on a branch, `$BEFORE..$AFTER` on `main`), with
-    `tests/ci-workflow.test.ts`, which asserts the CI's `check:texts` steps;
+  - `.github/workflows/ci.yml`: the path rule on the lines and the commit messages the CI checks: on
+    a branch the lines from the merge base (`--base origin/main`) and the messages of
+    `origin/main..HEAD`; on `main` both over `$BEFORE..$AFTER`, with `tests/ci-workflow.test.ts`,
+    which asserts the CI's `check:texts` steps;
   - `src/git.ts`'s `gitEnvironment` kept for the other tooling, `GIT_INDEX_FILE` kept in
     `check:texts`'s staged mode only;
   - `repository-practice` 1.7 as R2 … R6, rule 2 naming the hook's and the CI's path and message
@@ -171,3 +173,8 @@ The points below are **proposed**; they become rulings when the approver approve
   All applied in the commit that records this note; the branch's messages and rule 9's section are
   beyond plan-101, flagged in the Context for the approver's `approve`. They change R8's scope: a
   re-review follows (`engine-practice` rule 6).
+- 2026-12-09: re-review (`engine-practice` rule 6) of `e76f0a62`: approve after amendments; the
+  findings applied; two minor (Q2's Option 1 naming the messages of every range, as R8 applies it;
+  a branch's messages read over `origin/main..HEAD`, not the three-dot symmetric difference),
+  applied in the commit that records this note; no further re-review, wording and precision within
+  the scope already re-read.
