@@ -114,3 +114,12 @@ name.
   triage (`eef3acfe`); none waiting; none open. Next: bug-018's fix, a `tooling-change` plan of its
   own with its tooling task (outline point 3), after plan-101's run, which holds the next slot
   (dl-059 E2), unless the approver orders it first.
+- 2026-12-09: close review (dl-017, `41b18bb5`): approve after amendments; no blocker, no major,
+  one medium (`workflow status` now lists bug-018 as ungated at `triaged`, its `planned` gate
+  routed to the approver: an entry not on `engine-practice` rule 9's table and not transient, since
+  it outlasts this plan, so a finding: recorded here and in the register's row on it, owned by the
+  fix's `tooling-change` plan, which carries the gate, or the next retrospective; the stage-close
+  log's "none waiting" reads: bug-018's `planned` gate waits, owned by the fix's plan), one minor
+  (the reviews' fixing commits: the review applied in `b537d2f6`, the re-review in `33f2d434`) and
+  one nit (this record). All applied in the commit that records this note; no re-review, no
+  decision or scope changed.

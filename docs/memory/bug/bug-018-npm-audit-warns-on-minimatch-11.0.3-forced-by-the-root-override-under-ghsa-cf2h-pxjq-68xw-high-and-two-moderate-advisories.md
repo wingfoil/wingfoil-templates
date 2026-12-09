@@ -75,3 +75,6 @@ the warning step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridd
   applied now.
 - 2026-12-09: triaged by the approver (`eef3acfe`); its fix to a `tooling-change` plan of its own
   (plan-102 › close).
+- 2026-12-09: once triaged, `workflow status` lists this bug as ungated, its `planned` gate routed
+  to the approver; a finding of `engine-practice` rule 9, in the register until the fix's plan
+  carries it (plan-102 › close).
