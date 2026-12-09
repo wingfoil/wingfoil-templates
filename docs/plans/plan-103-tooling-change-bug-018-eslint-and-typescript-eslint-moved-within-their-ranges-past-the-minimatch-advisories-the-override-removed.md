@@ -14,8 +14,8 @@ tags: ["tooling","ci","dependencies"]
 bug-018 (`minor`, tooling, `triaged` by the approver at `eef3acfe`): since 2026-12-01 the CI's
 whole-tree audit (dl-035) warns on every run of `main`, the conclusion `success`, because the root
 `overrides` forces `minimatch` 11.0.3 on the tree, under GHSA-cf2h-pxjq-68xw (high) and two
-moderate advisories. plan-102 (`bug-ingest`) named the fix a `tooling-change` plan of its own; the
-approver ordered it on 2026-12-09, before W17's charter of `pack-governance-pull-request-merge`
+moderate advisories. plan-102 (`bug-ingest`) named the fix a `tooling-change` plan of its own; asked
+by the approver on 2026-12-09, before W17's charter of `pack-governance-pull-request-merge`
 (dl-059 E2), and before the CI shards' rebalancing, owed as its own `tooling-change` plan. This is
 `engine-practice` rule 9's first `tooling-change` case. `workflow start` leaves `workflow` and
 `phase` empty (F-038), so this plan was added with `memory add` and those fields edited by hand
@@ -54,13 +54,20 @@ register's `minimatch` row are needed; the row is settled by removing the overri
    other move to the approver (dl-019). The matrix lockfiles (`src/matrix/*`) hold no
    `minimatch` and stay unchanged.
 2. **The pins named elsewhere,** in the same task: `.wingfoil/dna.yaml`'s and `composition.yaml`'s
-   ESLint and typescript-eslint stack versions (adr-003: an upgrade updates the stack, as
-   task-112's `cf93cb64`; `check:composition` reads them together); adr-004's version table and
-   its two sentences naming 8.71.1 (the Node.js floor; the `typescript` peer range) amended, with a
-   dated note naming task-121 (adr-004 is `amendable`). `tests/check-pins.test.ts`'s fixtures keep
-   their literal versions: they test the rule, not this tree.
+   ESLint and typescript-eslint stack versions, and `dna.yaml`'s `version` 12.3 → 12.4
+   (doc-versioning). It stays a tooling task, not `governance-evolution`: adr-003 gives the stack
+   versions to the task that upgrades a dependency ("updates `dna.yaml` `stacks.technologies`"),
+   as task-112's `cf93cb64`; the edit is data, no rule, role or Memory type changes, and
+   `composition.yaml` is edited in step (`check:composition` reads them together). adr-004
+   (`amendable`): its version table and two sentences naming 8.71.1, the Node.js floor (still
+   true: 8.75.0 pulls `eslint-visitor-keys` 5, which asks `^22.13.0`) and the `typescript` peer
+   range, amended, with a dated note naming task-121; the rejected `eslint` 9.39.5 alternative
+   keeps 8.71.1 as history. `tests/check-pins.test.ts`'s fixtures keep their literal versions:
+   they test the rule, not this tree; `check-pins` reads an absent `overrides` as none.
 3. **Red and green, as task-091 and task-113:** a dependency-only change with no code, so no new
-   test: the red is `npm audit`'s exit 1 and `npm ls minimatch` (11.0.3, "overridden") on the
+   test: task-121 records under `tooling-delivery` › `red` that it changes no test, so no tester
+   invocation and no red commit; the developer records the commands' output in its notes. The red
+   is `npm audit`'s exit 1 and `npm ls minimatch` (11.0.3, "overridden") on the
    branch before the fix; the green is `npm audit` exit 0, `npm ls minimatch` 11.0.12 deduped, and
    `npm audit --omit=dev` still 0.
 4. **adr-003's review of the moved packages:** `npm audit signatures` after `npm ci` (counts
@@ -69,6 +76,7 @@ register's `minimatch` row are needed; the row is settled by removing the overri
    the lint's own results unchanged (`npm run lint` exit 0 with `--max-warnings 0`, no rule
    disabled or added).
 5. **Checks** (dl-039): the branch CI green, its "Audit the whole root tree" step with no warning,
+   "Audit the root lockfile" exit 0 and "Audit every matrix release's lockfile" green,
    every job's duration recorded (R3, G12); dl-039's local list on Node.js 22.21.0 from a clean
    worktree after `npm ci` and `npm run build`: `validate:publication`, the golden tree in
    publication mode, `workflow list`; the pre-commit hook passes on every commit (dl-061).
@@ -77,12 +85,21 @@ register's `minimatch` row are needed; the row is settled by removing the overri
    `lint` and `check:composition`; the approver pushes `main`; `main`'s CI green with no audit
    warning, its run and jobs' durations recorded in bug-018's and this plan's notes.
 
-**bug-018 through its gates** (`memory.yaml`: `triaged`, `planned`, `in-review` and `resolved` are
-the approver's): `triaged → planned` by the approver at this plan's `submit`, this plan carrying it
-(it settles the register's row on bug-018 listed as ungated); `planned → in-progress` by the
+**bug-018 through its gates** (`memory.yaml`: leaving `triaged`, `planned`, `in-review` and
+`resolved` takes the approver's `approve`; `in-progress → in-review` is a `submit`): `triaged →
+planned` by the approver at this plan's `submit`; `planned → in-progress` by the
 approver when task-121 starts; `in-progress → in-review` by claude's `submit` when task-121 goes
 `in-review`; `in-review → resolved` by the approver with task-121's approval; `resolved → closed`
 by the approver once `main`'s CI after the merge shows no audit warning.
+
+**`workflow status` and bug-018** (`engine-practice` rule 9): `tooling-change` is hand-run and its
+`iterate_over: task` binds no bug, so the engine is expected to keep listing bug-018 as ungated at
+`planned`, `in-progress`, `in-review` and `resolved`, though this plan carries it. Read after each
+of its moves. If it persists, it is caused by the hand-run loop (W-22, F-056): a transient entry
+with its cause is added to rule 9's table by a patch bump (1.3 → 1.3.1, dl-060) through its own
+`governance-evolution` change, or, if the approver prefers, kept as a finding for the next
+retrospective. The register's row on bug-018 listed as ungated is settled by that outcome, as its
+trigger allows, not by this plan alone.
 
 Not in this plan: any other dependency update (`@types/node`, `typescript`, the runtime libraries,
 the WingFoil pin); the CI shards' rebalancing; a change to dl-035's or rule 3's text.
@@ -96,14 +113,17 @@ name.
 
 1. **This plan:** its body committed; its independent review (dl-017), recorded here; the approver
    rules the outline and moves bug-018 `triaged → planned`; this plan `submit` (`draft → active`).
-2. **task-121:** added bound to this plan, its body reviewed, `backlog` by the approver; started
-   (bug-018 `planned → in-progress`); red, fix, green, adr-003's review; the build's review; the
-   branch CI and dl-039's local list on the frozen tip; `in-review` (bug-018 `→ in-review`); the
-   approver's approval (bug-018 `→ resolved`) and merge OK; merged as outline point 6; `main`'s CI
-   read; task-121 `done`; bug-018 `→ closed` by the approver.
-3. **Close:** bug-018's and this plan's notes; the register's `minimatch` row and its row on
-   bug-018 settled; dl-020 (no tech-spec erratum expected), the approver's ruling recorded; the
-   close review; this plan `active → done`.
+2. **task-121:** added bound to this plan, its body reviewed, `submit` (`draft → pending`),
+   `backlog` by the approver; started (bug-018 `planned → in-progress`); red, fix, green, adr-003's
+   review; the build's review; the branch CI and dl-039's local list on the frozen tip; `in-review`
+   (bug-018 `→ in-review`); the approver's approval, `in-review → approved`, which may rest on SA-1
+   (bug-018 `→ resolved`), and the merge OK; merged as outline point 6, the register's `minimatch`
+   row moved to the closed section in task-121's merge commit, citing task-121
+   (`repository-practice` rule 4); `main`'s CI read; task-121 `done`; bug-018 `→ closed` by the
+   approver.
+3. **Close:** bug-018's and this plan's notes; the `minimatch` row's settlement confirmed; the row
+   on bug-018 listed as ungated settled as above; dl-020 (no tech-spec erratum expected), the
+   approver's ruling recorded; the close review; this plan `active → done`.
 
 ## Handoff
 
@@ -121,3 +141,14 @@ name.
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-09: independent review of this plan (dl-017, `3a67e555`): approve after amendments; no
+  blocker; one major (`tooling-change` is hand-run and binds no bug, so `workflow status` is
+  expected to keep listing bug-018 as ungated: the expected entry and rule 9's two ways out named,
+  the register's row settled by that outcome, not by "carrying"), two medium (`dna.yaml`'s
+  `version` 12.3 → 12.4 and why the edit stays a tooling task; `tooling-delivery` › `red`'s "changes
+  no test" record), four minor (adr-004's third mention of 8.71.1 kept as history, the floor
+  sentence still true; the matrix and root lockfile audit steps in the checks; the `minimatch`
+  row moved by task-121's merge commit; the gates' wording) and two nits (task-121's `submit`
+  before `backlog`; "asked by the approver"). All applied in the commit that records this note.
+  The major and a medium change a scope and a rule's handling: a re-review follows
+  (`engine-practice` rule 6).
