@@ -229,3 +229,11 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
   files and imports, the claim reworded) and one nit (the approver's build "when the hook asks for
   it"), applied in the commit that records this note; no further re-review, wording and scope
   clarifications that change no decision.
+- 2026-12-09, step 1: `main`'s CI on plan-100's last push (`f6816dfd`): run 48278797711 `success`,
+  `validate (22.12.0, 1)` 18 min 43 s, `(22.21.0, 1)` 11 min 57 s, `(22.12.0, 2)` 5 min 28 s,
+  `(22.21.0, 2)` 6 min 23 s (none over the shards row's 22 minutes); Pages 48278797873 `success`.
+  One warning of the root tree's audit (dl-035), new since run 48261345536: `minimatch` 11.0.3,
+  forced by the override of bug-009's row, under GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4
+  and GHSA-hqmv-qgp3-jx75 (moderate), fixed in 11.0.8 and later (11.0.12 the latest; `eslint`
+  10.16.0 and `@eslint/config-array` 0.23.7 ask `^11.0.5`). No open bug covers it: a bug is due
+  within a day (`repository-practice` rule 3), through `bug-ingest`, reported to the approver.
