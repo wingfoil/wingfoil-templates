@@ -318,3 +318,20 @@ inside the SLE, the flow's gates in hours.
 - dl-007 and plan-010: rule, close or keep (§10), and row 21's wording.
 - Rows 4, 8 (with 10, 17, 19 merged), 16, 20, 24, 31 as §11 proposes; every other row kept.
 - No `WF` note proposed.
+
+## 14. The approver's points (`additional-points`, 2026-12-09)
+
+The approver ruled the checkpoint "come raccomandi" (as recommended), as §13 proposes, and added
+no point:
+- **P1 —** GOV-1 becomes a decision-log, the first `governance-evolution` plan after this one;
+  GOV-2 and GOV-5 become one decision-log, the second; GOV-3 becomes a register row and a tooling
+  task rebalancing the shards (owner claude), not a decision-log; GOV-4 is observed, no change.
+- **P2 —** dl-007 and plan-010 kept with row 21's trigger, its "stays `pending`" corrected to
+  `in-discussion`.
+- **P3 —** The register as §11 proposes: row 4 assigned to the approver; rows 8, 10, 17 and 19
+  merged into one row owned by the approver; rows 12, 16 and 24 dropped (settled); row 20 assigned
+  to `base`'s next minor; row 31 assigned to the next change of `src/markdown-lines.ts`; every
+  other row kept.
+- **P4 —** No WingFoil-side note: F-053 … F-056 stay in the inbox for the next sync.
+- **P5 —** The next plans in order: GOV-1's, GOV-2's, then W17's charter for
+  `pack-governance-pull-request-merge`.
