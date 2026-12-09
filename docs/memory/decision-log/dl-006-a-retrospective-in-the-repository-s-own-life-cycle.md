@@ -112,3 +112,8 @@ Configuration changes this decision implies, applied after approval:
   intake close (2026-11-04), by the first periodic retrospective an intake's close started (dl-029
   T1): inventory `docs/retrospectives/2026-11-04-periodic-friction-inventory.md`, decision-log
   dl-038.
+- 2026-12-09, plan-098: R3 met for the period from plan-061's close (2026-11-04, `40e3f4f9`) to
+  plan-097's close (2026-12-08, `60563756`), by the periodic retrospective that closes W10, the
+  first one run on WingFoil's engine: inventory
+  `docs/retrospectives/2026-12-09-periodic-friction-inventory.md`, decision-log dl-059. The body
+  stays as approved.

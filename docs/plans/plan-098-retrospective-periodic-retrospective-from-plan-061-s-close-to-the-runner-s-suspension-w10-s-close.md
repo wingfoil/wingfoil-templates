@@ -212,3 +212,19 @@ workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Fil
   body (`5090554d`), submitted `draft → in-discussion` (`1a94119a`); its independent review
   recorded in its notes, applied in the commit that records this note. No WingFoil-side note
   (P4).
+- 2026-12-09: step 5, `approve`: dl-059 approved by the approver (`ea1ad7a0`, `in-discussion →
+  ready`); the run reads complete in `workflow status`.
+- 2026-12-09: step 6, the close. The register as dl-059 rules (D1 … D3): row 4 to owner approver;
+  the four charter text drifts merged into one row, the other three to Closed; the runner's asks'
+  row to Closed, settled by the runner's 1.2.16 tag of 2026-12-09, which includes 1.2.15 and
+  carries the four asks (the runner's maintainers' message of 2026-12-09: neutral names in the
+  common files, guarded by a test; `lines.<name>.not_owned`; `workflow end` filtered; 1.2.14's
+  fixes), and the runner's row reduced to F-056 (D2); "W10: …" to Closed; `scrum`'s open point 2
+  to `base`'s next minor; dl-007's row worded `in-discussion`, kept; the `markdown-lines.ts` row to
+  the next change of its file; one new row, the CI's shards rebalanced (D3): 27 rows open, from
+  31. Point 8 (E1): the sequencer 1.11, W10 `done`, W17 after dl-059 C1's and C2's plans; the
+  notes on dl-006 (R3 met) and dl-056 (the first periodic retrospective after the adoption). No
+  WingFoil-side note (P4). After `active → done` this plan's run leaves `workflow status` (W-21).
+  Next (point 9, dl-059 E2): dl-059 C1's `governance-evolution` plan, `engine-practice` rule 9;
+  then C2's; then W17's charter for `pack-governance-pull-request-merge`. Next free: plan-100,
+  task-120, bug-018, dl-060, F-057, W-23, spec-004, prel-013.

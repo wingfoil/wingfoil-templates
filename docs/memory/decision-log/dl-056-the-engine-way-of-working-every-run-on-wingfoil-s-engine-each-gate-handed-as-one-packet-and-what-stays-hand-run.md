@@ -161,3 +161,9 @@ The points below are **proposed**; they become rulings when the approver approve
   each state and each gate's wait from git, with the Kanban SLE and the elements held at the end of
   the range; merged at `8468e9ed`, the register's row closed. `engine-practice` rule 9's "to be
   scripted" is left to plan-098's inventory. The body stays as approved.
+- 2026-12-09, plan-098: the first periodic retrospective after the adoption, run on the engine
+  (`retrospective-periodic`): `explore` read complete at once (rule 10), the approver's
+  `additional-points` finalize and dl-059's approval the two gates; E7's measures read over its
+  period with `npm run measures` (the inventory's §1). Its rule-9 findings (the stale "to be
+  scripted", a hand-run `tooling-change` plan's open run) go to dl-059 C1's `governance-evolution`
+  plan. The body stays as approved.

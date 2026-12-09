@@ -1,7 +1,7 @@
 # Sequencer — WingFoil-Templates
 
-**Version:** 1.10
-**Date:** 2026-12-08
+**Version:** 1.11
+**Date:** 2026-12-09
 **Status:** Approved
 **Traces to:** [06_features.md](06_features.md), [05_journeys.md](05_journeys.md), [04_personas.md](04_personas.md)
 
@@ -40,7 +40,7 @@ review and is not sequenced.
 
 ## State of the waves
 
-On 2026-12-08 (amendment 1.10). M0, M1 and M2 are reached; M3 is open.
+On 2026-12-09 (amendment 1.11). M0, M1 and M2 are reached; M3 is open.
 
 | Wave | State | Closed by |
 |---|---|---|
@@ -49,7 +49,7 @@ On 2026-12-08 (amendment 1.10). M0, M1 and M2 are reached; M3 is open.
 | W14 | done | plan-024 |
 | W8 | done | plan-046, closing plan-041 … plan-047 |
 | W9 | done | plan-052: `base` 2.0.1, `software` 1.0.0, `methodology/scrum` 1.0.0 (prel-003 … prel-005) |
-| W10 | in progress | `methodology/kanban` 1.0.0 (plan-058, prel-006); the presets `classic-scrum` and `classic-kanban` (plan-070); `governance/feedback` 1.0.0 (plan-077, prel-007) and `governance/wingfoil-dogfood` 1.0.0 (plan-087, prel-008), their charters `active`; the pack release round, `base` 2.1.0 and `software`, `methodology/scrum`, `methodology/kanban` 1.1.0 (plan-090, prel-009 … prel-012); the WingFoil pin raised to 0.3.2 and the first inbox sync (plan-091); this repository's adoption of its packs (dl-055 … dl-057, plan-094) and the `tester` role (dl-058, plan-095): all done. Within the adoption: dl-049's `pack-ingest` run done (plan-096); the runner's adoption suspended (plan-097, F-056); the periodic retrospective, which closes W10, not started |
+| W10 | done | plan-098 (dl-059), the periodic retrospective: `methodology/kanban` 1.0.0 (plan-058, prel-006); the presets `classic-scrum` and `classic-kanban` (plan-070); `governance/feedback` 1.0.0 (plan-077, prel-007) and `governance/wingfoil-dogfood` 1.0.0 (plan-087, prel-008), their charters `active`; the pack release round, `base` 2.1.0 and `software`, `methodology/scrum`, `methodology/kanban` 1.1.0 (plan-090, prel-009 … prel-012); the WingFoil pin raised to 0.3.2 and the first inbox sync (plan-091); this repository's adoption of its packs (dl-055 … dl-057, plan-094) and the `tester` role (dl-058, plan-095): all done. Within the adoption: dl-049's `pack-ingest` run done (plan-096); the runner's adoption suspended (plan-097, F-056), out of W10; the periodic retrospective done (plan-098, dl-059) |
 | W11 … W13, W15 … W17 | not started | — |
 
 Two releases fall outside a wave's close: `base` 1.0.0 within W8 (plan-044, prel-001) and `base`
@@ -94,8 +94,9 @@ Starts when the approver confirms that the v0.3 formats are final.
 
 ## M3 — First catalog (MVP)
 
-W17 runs right after W10's close, before W11 (see Notes); it is listed last by its id, as W14
-is within M1, and "first catalog complete" at W12 assumes it done.
+W17 runs after W10's close and after the two `governance-evolution` plans dl-059 C1 and C2 open,
+which open no wave, before W11 (see Notes); it is listed last by its id, as W14 is within M1, and
+"first catalog complete" at W12 assumes it done.
 
 | Wave | Features | High unc. | Ends with |
 |---|---|---|---|
@@ -149,9 +150,11 @@ Ordered between M3 and M4; its id comes after M4's by number, as W14 is ordered 
   (the approver, 2026-12-08, plan-097): WingFoil 0.3.2 cannot run a tooling task through the include
   the runner needs (F-056), and the approver chose the suspension over the runner for the ingests
   only (plan-097's Q3 (c)); it is planned anew on the register's trigger, and the periodic
-  retrospective closes W10 without it. The cycles of the two pull-request packs, W17's features,
-  follow W10's close, before W11 (the approver, 2026-12-03, moving them out of W10's order); they
-  are authored here, not adopted (dl-049 D10).
+  retrospective closes W10 without it. W10 closed with the periodic retrospective on 2026-12-09
+  (plan-098, dl-059). The cycles of the two pull-request packs, W17's features, follow W10's close,
+  before W11 (the approver, 2026-12-03, moving them out of W10's order), after the
+  `governance-evolution` plans of dl-059 C1 and C2 (the approver, 2026-12-09, dl-059 E2); they are
+  authored here, not adopted (dl-049 D10).
 
 ## Open questions for the sequencer review
 
@@ -202,3 +205,7 @@ of the waves brought to 2026-12-03 (the register's row on W10's state).
 
 Amendment 1.10 (2026-12-08, plan-097): the runner's adoption suspended, out of W10's order, and
 the periodic retrospective closing W10 next (the approver, 2026-12-08); the state of the waves.
+
+Amendment 1.11 (2026-12-09, plan-098): W10 closed by the periodic retrospective (dl-059); W17 after
+the `governance-evolution` plans of dl-059 C1 and C2, still before W11 (the approver, 2026-12-09,
+dl-059 E2); the state of the waves.
