@@ -116,3 +116,37 @@ invocation; the red steps are the commands' runs.
   and the close commit) and two nits (sources of the red's `--omit=dev` and of `npm test`). All
   applied in the commit that records this note; no re-review: wording and verifiability, no scope
   changed (`engine-practice` rule 6).
+- 2026-12-09: started (`0d5b37c9`, `backlog → in-progress`) on `task/task-121-minimatch-in-range`
+  from `main` at `7ba9966d`, in a worktree of its own; bug-018 `planned → in-progress` by the
+  approver (`7ba9966d`) just before, with the approver's `backlog` (`db87f269`), as plan-103
+  foresees; Design `cf28cac5`. `red`: this task changes no test (Acceptance's preamble), so no
+  tester invocation and no red commit.
+- 2026-12-09: criterion 1, the red (Node.js 22.21.0, npm 11.6.2, after `npm ci` and `npm run
+  build`): `npm audit` exit 1, "9 high severity vulnerabilities", `minimatch` 7.4.0 - 11.0.7 under
+  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75; `npm ls minimatch` one
+  `minimatch@11.0.3`, "overridden"; `npm audit --omit=dev` exit 0, "found 0 vulnerabilities".
+- 2026-12-09: criterion 2, the fix (`fca05ed1`): `node -v` v22.21.0, `npm -v` 11.6.2
+  (`/usr/local/bin` first); `package.json`'s two pins and its `overrides` removed, nothing else;
+  `npm install --ignore-scripts`. `git diff main -- package-lock.json` moves the seventeen entries
+  of plan-103's probe and no other: `eslint` 10.12.0 → 10.16.0, `@eslint/config-array` 0.23.5 →
+  0.23.7, `typescript-eslint` and its ten `@typescript-eslint/*` packages 8.71.1 → 8.75.0,
+  `minimatch` 11.0.3 → 11.0.12, `brace-expansion` 5.0.12 → 5.1.4, `@isaacs/nonrecursive-glob-match`
+  1.0.3 → 1.1.0, `ignore` 7.0.12 → 7.0.17 under `@typescript-eslint/eslint-plugin`; no `"peer":
+  true` or `"dev": true` line removed or added; `git diff --stat main -- src/matrix` empty. The
+  first commit attempt was refused by the pre-commit hook ("package-lock.json is newer than the
+  build"): `npm ci` and `npm run build`, then committed, as the hook asks (dl-061).
+- 2026-12-09: criterion 3 (`b5c2eb4f`): `dna.yaml` `version: 12.4`, its ESLint 10.16.0 and
+  typescript-eslint 8.75.0; `composition.yaml` the same; adr-004's table, its two sentences and a
+  dated note; `check:composition` "5 packs, the configuration matches", exit 0; the `git grep` of
+  the old pins matches only adr-004's line 76 (the rejected `eslint` 9.39.5 alternative). The note
+  was first written naming the old versions, which the `git grep` matched, and reworded before the
+  commit.
+- 2026-12-09: criterion 4, green and adr-003's review (after `npm ci`): `npm audit` exit 0, "found 0
+  vulnerabilities"; `npm ls minimatch` `minimatch@11.0.12` only, deduped twice; `npm audit
+  --omit=dev` exit 0; `npm audit signatures` 190 packages with verified registry signatures, 44 with
+  verified attestations; the moved packages' licences unchanged against `main`'s lockfile (MIT;
+  `@eslint/config-array` Apache-2.0; `minimatch` and `@isaacs/nonrecursive-glob-match`
+  BlueOak-1.0.0, as before); `eslint` 10.16.0 published 2026-11-27 by eslintbot, `typescript-eslint`
+  8.75.0 on 2026-12-07 and `minimatch` 11.0.12 on 2026-12-08, both through GitHub Actions trusted
+  publishing (OIDC); `npm run build`, `npm run lint` (`eslint.config.mjs` unchanged) and `npm run
+  check:pins` exit 0.
