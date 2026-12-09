@@ -286,3 +286,11 @@ register's row; the notes.
   messages (dl-061)`); the base name of a message file in findings (local output only, never
   committed or logged; the test pins the path as given). The pattern and the merge's wording change
   a rule: a re-review follows (`engine-practice` rule 6).
+- 2026-12-09, red (the tester), the build review's amendment: `d2f67dbc` in
+  `tests/check-texts-paths.test.ts`: the home-unix sample without a trailing slash moved from the
+  passing lines to the matches, beside a home-macos one and a runtime-user one (`1000`) without it;
+  seven matches ended by punctuation or a quote with their columns (`cd `, `"…"`, a final `.`,
+  `HOME=`, backticks, `'…',`, `(…)`); a bare home folder in backticks added to the passing lines,
+  every other passing line kept. `npm run -s build && node --test
+  dist/tests/check-texts-paths.test.js` 59 tests, 10 failing (the ten new matches: the current
+  patterns still ask a slash after the segment), 49 pass; `npm run -s lint` exit 0.
