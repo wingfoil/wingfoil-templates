@@ -191,3 +191,14 @@ workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Fil
 - 2026-12-09: step 3, `explore`: the inventory
   `docs/retrospectives/2026-12-09-periodic-friction-inventory.md`, from three read-only strands
   and the measures over the period (`npm run -s measures -- --since 40e3f4f9 --until 60563756`).
+- 2026-12-09: independent review (dl-017) of the inventory (`7018e3d2`), the measures rerun, the
+  register recounted at `60563756`, about 45 shas and the CI durations checked: approve after
+  amendments; no blocker, two major (the CI runs counted by calendar date: 157 runs by head sha in
+  the period; rule 5's slips counted seven: at least twelve rewrap fix-ups after `25b1af51`, listed)
+  and seven minor (§1's table a selection, said; dl-007's relabelling; row 16's sha after the
+  period; a job time rounded; row 24's trigger; point 3's candidates each disposed of, F-054 and the
+  two packs' cycles added; the tech-spec amendments of the period read). All applied in the commit
+  that records this note, with row 16's trigger met after the period: the runner's 1.2.16 tag of
+  2026-12-09, including 1.2.15, carries the four asks, so row 16 is proposed settled and row 15
+  waits only on F-056. No re-review: the amendments correct counts and sources and change no
+  finding's direction; the proposals stay the approver's at `additional-points`.

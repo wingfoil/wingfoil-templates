@@ -7,8 +7,9 @@ after this repository's adoption of its released packs (plan-094), run on WingFo
 - **Period:** 2026-11-04 (plan-061's close, `40e3f4f9`) → 2026-12-08 (plan-097's close and the asks
   of the runner sent, `60563756`).
 - **Sources read:** plan-062 … plan-072, plan-075, plan-079 … plan-081 and plan-089 … plan-097,
-  their tasks (task-076 … task-118), bug-011 … bug-017 and prel-009 … prel-012; dl-041 … dl-058
-  as written and ruled, and dl-035 … dl-040's actions as plan-062 applied them; the register
+  their tasks (task-076 … task-118), bug-011 … bug-017 and prel-009 … prel-012; dl-041 … dl-058 as
+  written and ruled, and dl-035 … dl-040's actions as plan-062 applied them; spec-001 and spec-002's
+  amendments in place in the period (§7), spec-003 cited with its cycle; the register
   (`docs/owed-items.md`) at both ends of the period; W-15 … W-22 and F-043 … F-056; the inbox's
   first sync (plan-091, dl-057) and WingFoil UI's adoption feedback (plan-064); the git log; the
   public CI runs of `main`; the measures of dl-056 E7 over the period (§1).
@@ -30,7 +31,9 @@ are this inventory's; register rows are numbered as in §11, at `60563756`.
 
 `npm run -s measures -- --since 40e3f4f9 --until 60563756` (task-119, merged at `8468e9ed` after
 the period): hours, median and 85th percentile (nearest rank); a visit counted by the commit that
-leaves it, so a visit entered before the period counts whole.
+leaves it, so a visit entered before the period counts whole. Selected rows, the gates and the long
+states; the `draft` and `backlog` states, `pack` `proposed` (a gate, 0.2 h), the tech-spec's and
+`plan` `done` are left out.
 
 | Type | State | Count | Median | 85th percentile | Maximum |
 |---|---|---|---|---|---|
@@ -55,17 +58,19 @@ leaves it, so a visit entered before the period counts whole.
   (`d46da723`), counted whole; plan-020 `active` 815.8 h with them; dl-049 `in-discussion` 246.4 h
   (`1645370a` → `b8b3e7c8`), held by the approver's order until after the intake (plan-096 ›
   Context); plan-097's outline in `draft` 117.7 h (`6a8432dd` → `e9ec7944`).
-- `DEBT` **Held at the end of the period:** dl-007 `in-discussion`, 1511.7 h since `e7b2de3f`
-  (2026-10-06) (§10, point for the approver).
+- `DEBT` **Held at the end of the period:** dl-007, 1511.7 h since its submit `e7b2de3f`
+  (2026-10-06), its `pending` relabelled `in-discussion` by `4b8cdf14` (task-115) (§10, point for
+  the approver).
 - `?` A task's `approved` reaches 29.9 h (task-111) and 22.3 h (task-114): the wait for the merge's
   OK and `main`'s push, which no gate measures.
 
 ## 2. Reviews, red-first and the checks of a tooling task
 
 - `+` **Every element of the period was reviewed (dl-017):** plans' bodies and closes, tasks' body,
-  re-review and build, pack-releases at `prepare`, `validate` and Publication (plan-062 … plan-097
-  › notes; prel-009 … prel-012 › notes). Late once: plan-079's import, its review owed 2026-11-20,
-  done 2026-11-23 (plan-079 › notes).
+  re-review and build, pack-releases at `prepare`, `validate` and Publication (plan-062 … plan-097 ›
+  notes; prel-009 … prel-012 › notes); the engine runs' reviews reproduced the tries on throwaway
+  branches, plan-097's close review included (plan-097 › note 2026-12-08, close review). Late once:
+  plan-079's import, its review owed 2026-11-20, done 2026-11-23 (plan-079 › notes).
 - `+` **Body reviews caught what builds would have paid for:** 13 of 21 tasks of plan-062 …
   plan-081 record a blocking body finding (task-076, task-078 … task-081, task-083 … task-090 ›
   notes); plan-064's review asked for changes (a pack check impossible without `bindings.yaml`);
@@ -96,12 +101,14 @@ leaves it, so a visit entered before the period counts whole.
 - `+` **dl-035 … dl-040 were applied in one day** (plan-062, merged `3cfc7fa4` on 2026-11-05, CI
   42055196047 `success`); dl-042 … dl-058 each record their application, dl-041's G1 later part and
   G3 waiting in rows 6 and 7 for their triggers.
-- `−` **The engine's gaps were met only by trying:** plan-095's re-review found `apply` complete at
-  once and `workflow end` refused (W-20, W-21, F-055); plan-096's review found `finalize --step`
-  refused and `vision`'s skip impossible on 0.3.2; plan-097's try found an `iterate_over` include
-  that cannot take a new element (W-22, F-056), which suspended a ruled adoption (plan-097 ›
-  rulings, note 2026-12-08). `+` The suspension was clean: `propose` not run, no decision-log, the
-  row re-triggered (plan-097 › close, `50db0b94`).
+- `−` **The engine's gaps were met only by trying:** the pin bump found that a main bound to the
+  element its own run creates cannot be started (W-17, F-054; task-112), so `pack-release` and
+  `pack-cycle` › `first-release` run `pack-release-cycle` by hand; plan-095's re-review found
+  `apply` complete at once and `workflow end` refused (W-20, W-21, F-055); plan-096's review found
+  `finalize --step` refused and `vision`'s skip impossible on 0.3.2; plan-097's try found an
+  `iterate_over` include that cannot take a new element (W-22, F-056), which suspended a ruled
+  adoption (plan-097 › rulings, note 2026-12-08). `+` The suspension was clean: `propose` not run,
+  no decision-log, the row re-triggered (plan-097 › close, `50db0b94`).
 - `−` **`explore` reads complete at once** (rule 10 accepts it): the engine records nothing as the
   inventory, the real wait being `additional-points` (plan-098 › Context). It is the weak evidence
   `scrum`'s open point 2 and `kanban`'s point 4 name (row 20).
@@ -116,16 +123,17 @@ leaves it, so a visit entered before the period counts whole.
   `tooling-delivery.plan` on the frontier (W-22, F-056); not on the list, read as noise until its
   close, gone at its `done` (`0c404312`). Every later hand-run `tooling-change` plan will do the
   same until WingFoil answers F-056 (GOV-1).
-- `−` **Rule 9's "to be scripted" is stale:** the measures are `npm run measures` (task-119) and
-  their row is closed (`c9ae4476`), yet `engine-practice` 1.2 rule 9 still says "to be scripted"
-  (GOV-1).
+- `−` **Rule 9's "to be scripted" is stale:** the measures are `npm run measures` (task-119,
+  plan-099) and their row is closed (`c9ae4476`), yet `engine-practice` 1.2 rule 9 still says "to be
+  scripted" (GOV-1). The outline's `GOV` candidate "the measures of dl-056 E7" is so settled by
+  task-119 and dropped as a candidate (plan-098 point 4).
 - `?` **SA-2 was never exercised:** no pack-release after the adoption (plan-090's round came
   before it).
 
 ## 5. CI and G12
 
-`main`, workflow CI, 2026-11-04 … 2026-12-08: 164 runs, all on push; 150 `success`, 6 `failure`,
-8 `cancelled` (`gh run list`).
+`main`, workflow CI, the runs whose head is a commit of `40e3f4f9..60563756` (`gh run list`, by head
+sha against `git rev-list`): 157 runs, all on push; 143 `success`, 6 `failure`, 8 `cancelled`.
 
 - `−` **`main` red twice from advisories published overnight**, each failing only the step "Audit
   every matrix release's lockfile": 43390069004 on `c7ea0e33` (bug-016, green again at `c2f455c8`
@@ -133,7 +141,7 @@ leaves it, so a visit entered before the period counts whole.
   (bug-017, green at `5336d433` after about 1 h 30 min, plan-092). `+` Each fixed the same day
   through `bug-ingest` and a `tooling-change` plan; dl-035 A1's warning step fired as designed
   (root warns, matrix blocks; bug-017 › Observed).
-- `−` **plan-066's wave spent G12's margin:** `main`'s jobs at 23 … 24 min (42579992333), task-087's
+- `−` **plan-066's wave spent G12's margin:** `main`'s jobs at 22 … 24 min (42579992333), task-087's
   first branch run 25 min 34 s (42601353833), task-088's 3 s under (42629824600) (plan-066,
   plan-067 › notes). `+` plan-068 sharded the jobs: its merge run 43185136126 at most 10 min 8 s;
   the median run went from 20.7 min to 12.6 min.
@@ -151,12 +159,13 @@ leaves it, so a visit entered before the period counts whole.
 
 ## 6. `check:texts` and the records
 
-- `−` **`repository-practice` rule 5's staged `check:texts` was not run before seven commits:**
-  `8ee541f3` → `edb8a182` (task-109), `bfbb5af8` → `346268a0` (prel-010), `53839748` → `622f8178`
-  (task-113, plan-092, four lines up to 156 characters), `d0432a31` → `95a74227` (plan-096),
-  `c9e52832` → `a371b358` (plan-097, a rewrap touching a frontmatter), each fixed minutes later;
-  plan-097's Steps even prescribe the `--base` run "before every commit" (plan-097 › Steps)
-  (GOV-2).
+- `−` **`repository-practice` rule 5's staged `check:texts` was not run before a commit at least
+  twelve times** after rule 5 came into force (`25b1af51`, 2026-11-23), each fixed by a rewrap
+  within seconds or minutes: `f43d568b` (task-107), `edb8a182` (task-109), `542b9c55` (task-110),
+  `346268a0` (prel-010), `b1570f22` (plan-091), `fe74d450` and `622f8178` (task-113, plan-092, four
+  lines up to 156 characters), `e8123cdd` (task-112), `4ee940de` and `d2c5f659` (task-118),
+  `95a74227` (plan-096), `a371b358` (plan-097, a rewrap that had touched a frontmatter, `c9e52832`);
+  plan-097's Steps even prescribe the `--base` run "before every commit" (plan-097 › Steps) (GOV-2).
 - `−` **A decision-log number taken twice:** dl-043 added on `main` at `8d8c0d2f` (2026-11-23)
   while the retrospective's dl-043 (`a1429a8d`) sat on its branch; renumbered (`985df12f`,
   `c6515e82`), the rewrite refused by `main`'s rules (plan-079, plan-080 › notes). `?` Why
@@ -168,12 +177,21 @@ leaves it, so a visit entered before the period counts whole.
 - `−` **dl-036 R2 slipped once:** plan-063's ruling rows added with row 7, not with `59b2166`
   (plan-063 › notes).
 
-## 7. Pack releases and bugs
+## 7. Pack releases, tech-specs and bugs
 
+- `+` **Two packs cycled, published and retrospected:** `governance/feedback` 1.0.0 (prel-007,
+  plan-077) and `governance/wingfoil-dogfood` 1.0.0 (prel-008, plan-087), each with its own
+  retrospective (plan-078, dl-043; plan-088, dl-052); their points are in the F- and D-inventories.
 - `+` **The release round under `check:release`:** one head `7e244ce4` for prel-009 … prel-012,
   `check:release` passed the first time on both Node.js legs, digest and range compared at
   `publish`, all `released` on 2026-11-30 (`5fd1cbf5` … `38a3fb08`, CI 46453778316) (prel-009 …
   prel-012 › notes; plan-089, plan-090).
+- `+` **spec-001 and spec-002 amended in place as their rules ask:** dl-024 and dl-025's amendments
+  on 2026-11-05 (`6df2e954` … `72f0e5cf`), spec-001 §12 with dl-042 I2 (`e6ecdd4c`, task-079),
+  plan-066's wave close listing the errata and rulings per tech-spec (`5e8cfae9`, dl-020) and
+  plan-067 folding them back (`571e5f46`, `4e0118a3`, its review's nits after), spec-001 §15 and §18
+  (`648436b4`, task-090), spec-001 from spec-003 §10.1 (`170413c5`, plan-074). Read, no friction
+  found beyond plan-066's wave, whose cost is §5's.
 - `+` **plan-064 reproduced every point of WingFoil UI's feedback on 0.3.2** in
   `pack-compatibility`'s form (dl-037 E2): bug-011 … bug-015 triaged and F-043 … F-046 written the
   same day (plan-064 › notes 2026-11-05). `−` Their fixes waited for the packs' next minors:
@@ -219,8 +237,8 @@ kept one is a `governance-evolution` run of its own plan after this one (plan-09
   its first case (W-22, F-056). Neither the adoption nor the pin fixes it.
 - **GOV-2 — The staged `check:texts` before each commit, enforced** (§6): a pre-commit hook kept in
   the repository (the staged `check:texts`, a privacy grep for local paths), installed by a
-  documented command, and plans' Steps citing rule 5 rather than restating it. Seven fix-ups in the
-  period; neither fixes it. A tooling task under the decision-log.
+  documented command, and plans' Steps citing rule 5 rather than restating it. At least twelve
+  fix-ups in the period (§6); neither fixes it. A tooling task under the decision-log.
 - **GOV-3 — Shard 1's duration watched on `main`** (§5): a threshold (for example 20 min, crossed on
   `60563756`) that opens a tooling task rebalancing the shards; today G12 is read per task branch
   only (dl-039 R3). Possibly a register row and a tooling task rather than a rule: for the
@@ -262,7 +280,7 @@ order.
 | 13 | `intake.yml` detects a new `retro-*` record | claude | WingFoil's next minor | keep | no 0.4 yet |
 | 14 | `tester` in `software`'s catalogue | approver | `software`'s next minor | keep | no minor since dl-058 |
 | 15 | The runner's adoption (suspended) | claude | F-056 fixed and a runner tag | keep | F-056 open |
-| 16 | Q1 (b)'s asks of the runner's maintainers | approver | the runner's 1.2.15 tag | keep | answered in part (`7b1ca3b4`) |
+| 16 | Q1 (b)'s asks of the runner's maintainers | approver | the runner's 1.2.15 tag | drop (settled) | after the period: answered in part on 2026-12-08 (`7b1ca3b4`), then 1.2.16 tagged on 2026-12-09, including 1.2.15, all four asks in, no project name left in the common files; row 15 waits only on F-056 |
 | 17 | `software`'s charter text drift | W10 | the pack's next cycle | merged into 8 | as 8 |
 | 18 | `kanban`'s open point 3 (parallel release lines) | approver | a `release` template with `id`, or an adopter | keep | trigger unmet |
 | 19 | `kanban`'s charter text drift | W10 | the pack's next cycle | merged into 8 | as 8 |
@@ -280,7 +298,8 @@ order.
 | 31 | `markdown-lines.ts`'s nested-list fence | approver | next change of the file, or this retrospective | assign: next change of the file | untouched; no such fence in the repository |
 | 32 | `governance/feedback`'s README `reported_by` | approver | the pack's next release | keep | no release |
 
-Due here: rows 12, 20, 24, 31 (the retrospective's trigger) and the W10 rows 4, 8, 10, 17, 19. New
+Due here: rows 12, 20, 31 (the retrospective's trigger), row 24 (W10's close), the W10 rows 4, 8,
+10, 17, 19, and row 16, whose trigger was met after the period. New
 rows proposed: GOV-3's rebalancing of shard 1 if the approver makes it a row (owner claude,
 trigger: the next tooling task touching `ci.yml`, or shard 1 over 22 min). None kept by default.
 
@@ -297,5 +316,5 @@ inside the SLE, the flow's gates in hours.
 - GOV-1, GOV-2 with GOV-5, GOV-3: which become decision-logs (each its own `governance-evolution`
   plan), and in which order before W17's charter (plan-098 point 9); GOV-4 observed.
 - dl-007 and plan-010: rule, close or keep (§10), and row 21's wording.
-- Rows 4, 8 (with 10, 17, 19 merged), 20, 24, 31 as §11 proposes; every other row kept.
+- Rows 4, 8 (with 10, 17, 19 merged), 16, 20, 24, 31 as §11 proposes; every other row kept.
 - No `WF` note proposed.
