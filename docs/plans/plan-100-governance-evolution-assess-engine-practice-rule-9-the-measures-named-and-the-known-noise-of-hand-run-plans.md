@@ -11,14 +11,15 @@ tags: ["governance","engine","known-noise"]
 ## Context
 
 dl-059 C1, the first of the next plans the periodic retrospective named (dl-059 E2; the approver's
-order of 2026-12-09, "come raccomandi", kept against postponing the plans while the runner's
-adoption is suspended): `engine-practice` rule 9 restated. A change of this repository's
+order of 2026-12-09, "come raccomandi" (as recommended); the order kept, not postponed while the
+runner's adoption is suspended, asked by the approver on 2026-12-09): `engine-practice` rule 9
+restated. A change of this repository's
 `.wingfoil/` is a governance change, so it runs through `base`'s `governance-evolution`
 (`engine-practice` rule 1): `assess` (this plan), `propose` (the decision-log), `approve` (the
 approver), `apply`. `workflow start governance-evolution` leaves `workflow` and `phase` empty on
 0.3.2 (its `--dry-run` read on `0a5a8058`, F-038), so this plan was added with `memory add` and
 those fields edited by hand (rule 1), as plan-095's. `main` at `0a5a8058` (plan-098's `active →
-done`), pushed by the approver; its CI read below (Execution Notes).
+done`), pushed by the approver; its CI read in step 1.
 
 **The inventory** (read on `0a5a8058`):
 - **Rule 9 today** (`engine-practice` 1.2): `workflow list` and `workflow status` are read against
@@ -34,25 +35,37 @@ done`), pushed by the approver; its CI read below (Execution Notes).
 - **How entries were added:** each by a governance change or a tooling task under one: the table
   measured by task-115 (`9b069870`); the `governance-evolution` row by task-118 under dl-058;
   plan-079 and plan-094 removed after their close and the version 1.2 by plan-096's step 1
-  (`7e5ad7cd`); dl-049 moved off the ungated row with no version bump (`938dd325`). A plan can
+  (`7e5ad7cd`, a version bump for two removals); dl-049 moved off the ungated row with no version
+  bump (`938dd325`). task-115's plan-094 row ("it leaves the list at its close") was the first
+  transient entry, removed by `7e5ad7cd`. A plan can
   remove an entry; nothing lets it add one, so plan-099 read its own open run as noise in a note
   until its close (plan-099 › Execution Notes 2026-12-08).
-- **What `workflow status` shows for a hand-run plan,** tried on a throwaway branch of `0a5a8058`
-  (a plan added, its `workflow` and `phase` set, submitted; the branch removed):
-  - `tooling-change`: listed as an open run from its `submit`, `deliver` current with every
-    tooling task eligible (94 at `0a5a8058`), the frontier `tooling-delivery.plan@task:task-001…`
-    (W-22, F-056: no status filter in `tooling-change` v4, entered iterations not filtered); gone
-    at the plan's `done` (plan-099, `0c404312`);
-  - `pack-release`: listed, `release` current, "`pack-release.release` (no role; missing:
-    record)", its sub run by hand (W-17);
-  - `pack-cycle` at `charter`: not listed (`submit` asks for `phase`; with it set, the plan is
-    `active` and not listed); its later phases (`author`'s `iterate_over: task` with
-    `kanban-delivery`) not tried.
-  `templates-life-cycle` › `pack-delivery`, `pack-deprecation` and `templates-inception` were not
-  tried: no plan of theirs is due.
+- **What `workflow status` shows for a hand-run plan,** tried on throwaway branches of `0a5a8058`
+  and `72639ede` (a plan added with `memory add`, its `workflow` and `phase` set; the branches
+  removed); a main is listed from its `add`, while `draft`, to its `done`; a `kind: sub` never:
+  - `tooling-change` (main): `deliver` current with every tooling task eligible (94 at
+    `0a5a8058`), the frontier `tooling-delivery.plan@task:task-001…` (W-22, F-056: no status
+    filter in `tooling-change` v4, entered iterations not filtered); plan-099 listed from its
+    `add` (`aea23bd5`), gone at its `done` (`0c404312`);
+  - `pack-release` (main): `release` current, "`pack-release.release` (no role; missing: record)",
+    its sub run by hand (W-17);
+  - `pack-deprecation` (main): `decide` current, "`pack-deprecation.decide` (product-owner;
+    missing: record)";
+  - `templates-life-cycle` (main), with `phase: pack-delivery`: `inception` current, the frontier
+    `templates-inception.pack-model`, the frontmatter's `phase` not read; no plan has used it
+    since the adoption;
+  - `pack-cycle`, `templates-inception` and `kanban-delivery` (`kind: sub`): not listed, at any
+    phase or state (`pack-cycle` tried at `charter` and at `author`).
+  This plan, a `governance-evolution` main, is listed too, `assess` current.
 - **What is due next:** dl-059 C2's plan (this plan's successor) runs a tooling task through a
-  hand-run `tooling-change` plan (the hook); W17's `pack-cycle` plans follow, then a `pack-release`
-  for each first release. Each would meet the entries above.
+  hand-run `tooling-change` plan (the hook); W17's `pack-cycle` plans bring no entry (a sub); a
+  `pack-release` comes only for a later release of a pack (a first release runs `pack-cycle` ›
+  `first-release`).
+- **Rule 9's removal clause** reads "an entry that disappears is removed": a row for a kind of
+  plan disappears whenever no such plan is open, so a standing row needs that clause restated.
+- **The directive's first line:** `engine-practice` has no `Precedence: <class>` line, which
+  `AGENTS.md` asks of every `custom/` directive; `repository-practice` has none either;
+  `pack-authoring` has one.
 
 **No wave opens here** (dl-020): no tech-spec is built on.
 
@@ -73,37 +86,54 @@ Each point with a recommendation.
      -- --since <rev> --until <rev>` (task-119), read by every periodic retrospective's `explore`
      over its period (dl-059 K5). *Alternative:* the sentence deleted, the script named only in
      `retrospective`'s practice.
-   - **Q2, the hand-run plans' entries.** Recommended: (a) standing rows in the `workflow status`
-     table, one per hand-run workflow the engine lists, from the plan's `submit` to its `done`:
-     `tooling-change` (`deliver` current, every tooling task eligible; W-22, F-056) and
-     `pack-release` (`release` current, no role, missing `record`; W-17); each row's "Why" names
-     the known behaviour and the rule (rule 3's mapping keeps the facts in the plan's
-     stage-close log), and each row is removed when the behaviour disappears (rule 9 as today).
-     *Alternatives:* (b) no standing row, each such plan adding a transient entry (Q3); (c) the
-     hand-run plans' `workflow` left empty so that the engine does not read them, against rule 1's
-     "read by `workflow status` like a started one" and rule 3's mapping.
-   - **Q3, a transient entry.** Recommended: (a) a plan that meets an entry not on the list,
-     caused by a known behaviour (`W-`) or an open feedback note (`F-`) and lasting only while
-     the plan runs, adds it to the table as transient, in the commit of the note that records the
-     finding, its "Why" naming the behaviour and the plan; it removes it at its close. Any other
-     new entry stays a finding: to the next retrospective, or to a governance change if it lasts.
-     *Alternative:* (b) as today, every entry by a governance change, a transient one read in the
-     plan's notes as plan-099 did.
+   - **Q2, the hand-run plans' entries.** Recommended: (a) standing conditional rows in the
+     `workflow status` table, "while such a plan is open", from the plan's `add` to its `done`:
+     `tooling-change` (`deliver` current, every tooling task eligible; W-22, F-056),
+     `pack-release` (`release` current, no role, missing `record`; W-17) and `pack-deprecation`
+     (`decide` current; rule 3's mapping); each row's "Why" names the known behaviour and the
+     rule (rule 3's mapping keeps the facts in the plan's stage-close log); `templates-life-cycle`
+     left to Q3, no plan having used it; the `governance-evolution` row's "before its task runs"
+     reworded "before its application". *Alternatives:* (b) no standing row, each such plan adding
+     a transient entry (Q3); (c) the hand-run plans' `workflow` left empty so that the engine does
+     not read them, against rule 1's "read by `workflow status` like a started one" and rule 3's
+     mapping.
+   - **Q3, the removal clause and a transient entry.** Recommended: rule 9 restated: a
+     conditional row is removed when its cause is answered (the known behaviour gone with a
+     WingFoil release), not when no plan shows it; any other entry is removed when it disappears,
+     as today. And (a) a plan that meets an entry not on the list, caused by a known behaviour
+     (`W-`) or an open feedback note (`F-`) and lasting only while the plan runs, adds it to the
+     table as transient, in the commit of the note that records the finding, its "Why" naming the
+     behaviour and the plan, and removes it at its close: rule 9 authorises that edit of
+     `.wingfoil/` outside a governance run, as it does for removals (task-115's plan-094 row the
+     precedent). Any other new entry stays a finding: to the next retrospective, or to a
+     governance change if it lasts. This does not loosen a pack's rule: rule 9's "finding" is the
+     repository's own (dl-056 E7, W-16), changed here by its own governance, and the entry is still
+     recorded in the note of the finding. *Alternative:* (b) as today, every entry by a governance
+     change, a transient one read in the plan's notes as plan-099 did.
    - **Q4, the table's versions.** Recommended: a standing row added or removed bumps
      `engine-practice`'s minor version and the table's header line; a transient entry (Q3) and an
-     entry removed when it disappears change neither, the plan's note recording them (`938dd325`'s
-     case so made a rule). *Alternative:* every change of the table bumps the version.
-   - **Q5, `pack-cycle`'s later phases.** Not tried (the inventory): recommended read at W17's
-     first `pack-cycle` plan and handled by Q3 if listed, a standing row only by a later change.
+     entry removed when it disappears change neither, the plan's note recording them: `938dd325`'s
+     practice made the rule, reversing `7e5ad7cd`'s bump for two removals. *Alternative:* every
+     change of the table bumps the version.
+   - **Q5, the subs.** Settled by the inventory: `pack-cycle`, `templates-inception` and
+     `kanban-delivery` are `kind: sub` and never listed, so W17's `pack-cycle` plans bring no
+     entry; no row.
    - **Q6, the register and dl-059.** dl-059 C1 settled by this plan's close (an Execution Note on
      dl-059); no register row exists for it (dl-059 D3) and none is added.
-3. **The application** (`apply`), after the ruling. Recommended: content only, applied under this
-   plan with no task (one directive file, no code or test: dl-018's exception, as plan-096's
-   step 1 applied `engine-practice` 1.2): `engine-practice` 1.3 (rule 9 as Q1, Q3 and Q4; the
-   table with Q2's rows; the header's line); `docs/wingfoil-known-behaviours.md`'s W-17 and W-22
-   pointing to the rows. Checks after it: `workflow list`, `lint`, `check:composition` and
-   `check:texts` exit 0; `workflow status` read against the new table. *Alternative:* a tooling
-   task under `tooling-change`, which would itself be the first case of Q2's `tooling-change` row.
+   - **Q7, the Precedence line.** Recommended: `engine-practice` 1.3 gains `Precedence: governance`
+     (it governs how workflows run and gates are handed, a class below `foundation`, adding or
+     tightening only); `repository-practice`'s line in a register row (owner approver, trigger its
+     next change). *Alternative:* both lines left to a decision-log of their own, a row now.
+3. **The application** (`apply`), after the ruling. Recommended: applied under this plan with no
+   task, as `governance-evolution` › `apply` allows (only "a change too large for one session
+   becomes tasks"): one directive file, no code; no test reads it, so the checks are `lint`,
+   `check:composition` and `check:texts` (dl-018 R2's checks of a content change), unlike plan-095,
+   whose `apply` was task-118. Content: `engine-practice` 1.3 (Q7's line; rule 9 as Q1, Q3 and Q4;
+   the table with Q2's rows; the header's line); `docs/wingfoil-known-behaviours.md`'s W-17 and
+   W-22 pointing to the rows; the register row of Q7. Checks after it: `workflow list`, `lint`,
+   `check:composition` and `check:texts` exit 0; `workflow status` read against the new table.
+   *Alternative:* a tooling task under `tooling-change`, which would itself be the first case of
+   Q2's `tooling-change` row.
 4. **The checks** (dl-017, dl-039): this plan's review before the outline's gate; the
    decision-log's before `approve`; the application's and the close's before `memory submit`.
 
@@ -112,7 +142,8 @@ Each point with a recommendation.
 On `main`. Before every commit, the privacy check (`repository-practice` rule 2) and `npm run -s
 check:texts` on the staged diff (rule 5); after it, `npm run -s check:texts -- --base origin/main`;
 after every commit under `.wingfoil/`, `docs/memory/` or `docs/plans/`, `npm run -s wingfoil --
-workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Files staged by name.
+workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0, and `npm run -s
+wingfoil -- workflow status` is read against the known-noise table. Files staged by name.
 
 1. **`assess`, this plan:** `main`'s CI on plan-098's last push read; an independent review
    (dl-017), amended; the outline ruled by the approver; submitted (`draft → active`) and `assess`
@@ -133,7 +164,9 @@ workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Fil
 - **Reviewers (subagents):** this plan; the decision-log; the application; the close. Each
   record: the verdict, the count per severity, what was applied, or not and why (`engine-practice`
   rule 5).
-- **The approver:** rules the outline (Q1 … Q6's recommendations); rules the decision-log
+- **Gates as packets** (`engine-practice` rule 4): each gate handed as one packet; a re-review
+  when an amendment changes a decision, a rule or a scope (rule 6).
+- **The approver:** rules the outline (Q1 … Q7's recommendations); rules the decision-log
   (`approve`); pushes `main`.
 - **Gates:** the outline (open), the decision-log (open).
 - **Done when:** the decision-log is ruled and applied, dl-059's note written, this plan `done`,
@@ -146,3 +179,14 @@ workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Fil
      rulings recorded in the wave, and the element the approver names to fold them back, or the
      ruling that none is needed (dl-020).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-09: independent review (dl-017) of `72639ede`, its tries reproduced on a throwaway
+  worktree: approve after amendments; no blocker, three major (a main listed from its `add`, not
+  its `submit`; the inventory and Q5 incomplete: `pack-deprecation` and `templates-life-cycle`
+  listed, the subs never, Q5 settled; a standing row for a kind of plan against rule 9's removal
+  clause: Q3 restates it), five minor (Q4 reversing `7e5ad7cd`'s bump; point 3 based on `apply`'s
+  text, not dl-018's exception; Q3's edit of `.wingfoil/` and its precedence stated, task-115's
+  plan-094 row its precedent; the missing `Precedence:` line, Q7; `workflow status` read after a
+  commit) and three nits (the approver's words glossed and the order asked by the approver; the CI
+  read in step 1; rules 4 and 6 in the Handoff). All applied in the commit that records this note.
+  The amendments add Q7 and change Q2, Q3 and point 3: a re-review follows (`engine-practice` rule
+  6).
