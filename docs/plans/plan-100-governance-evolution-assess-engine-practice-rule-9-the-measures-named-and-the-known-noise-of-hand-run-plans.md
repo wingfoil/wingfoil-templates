@@ -185,7 +185,7 @@ wingfoil -- workflow status` is read against the known-noise table. Files staged
   when an amendment changes a decision, a rule or a scope (rule 6).
 - **The approver:** rules the outline (Q1 … Q7's recommendations); rules the decision-log
   (`approve`); pushes `main`.
-- **Gates:** the outline (open), the decision-log (open).
+- **Gates:** the outline (done, `d1e19cba`), the decision-log (done, `36312d36`).
 - **Done when:** the decision-log is ruled and applied, dl-059's note written, this plan `done`,
   the next plan named.
 
@@ -227,20 +227,27 @@ wingfoil -- workflow status` is read against the known-noise table. Files staged
   in its notes (`0c1cc58a`, `d5b272e3`). One departure from the ruled outline, for the approver's
   `approve`: Q4's no-bump replaced by a patch bump and the Date, as `doc-versioning`
   (`foundation`, stricter) asks (dl-060 › Context).
-- 2026-12-09: dl-060 approved by the approver (`36312d36`, `in-discussion → ready`); the run read
-  complete at once (W-20). Step 3, `apply`, under this plan with no task (dl-060 R7): `473f7326`,
-  `engine-practice` 1.3 (Precedence line, rule 9 restated, the `tooling-change` and `pack-release`
-  rows, the `governance-evolution` row reworded), W-17 and W-22 pointing to their rows, the
-  register row for the six other `custom/` directives' Precedence lines, dl-056's note.
-  Independent review of `473f7326`: approve after amendments; no blocker, one major (rule 9's
-  conditional-row sentence had lost Q3's "(the `governance-evolution` row, W-20, included)":
-  restored), two nits (Q3's "a class … as rule 9's removals are by dl-056 E7" restored; dl-056's
-  note opened "2026-12-09, plan-100:"); all applied in the commit that records this note. No
-  re-review: the fixes restore the approved wording (rule 6). Out of this change, a register row
-  sorted among the `dl-` rows whose first id is plan-096: left to the register's next edit by a
-  retrospective. `workflow list` (11 warnings), `lint`, `check:composition` exit 0; `workflow
-  status` matches rule 9's table (this run listed complete, plan-010, dl-007).
+- 2026-12-09: dl-060 approved by the approver (`36312d36`, `in-discussion → ready`): step 3,
+  `approve`, done; the run read complete at once (W-20). Step 4, `apply`, under this plan with no
+  task (dl-060 R7): `473f7326`, `engine-practice` 1.3 (Precedence line, rule 9 restated, the
+  `tooling-change` and `pack-release` rows, the `governance-evolution` row reworded), W-17 and W-22
+  pointing to their rows, the register row for the six other `custom/` directives' Precedence lines,
+  dl-056's note. Independent review of `473f7326`: approve after amendments; no blocker, one major
+  (rule 9's conditional-row sentence had lost Q3's "(the `governance-evolution` row, W-20,
+  included)": restored), two nits (Q3's "a class … as rule 9's removals are by dl-056 E7" restored;
+  dl-056's note opened "2026-12-09, plan-100:"); all applied in the commit that records this note.
+  No re-review: the fixes restore the approved wording (rule 6). No version bump: the same change as
+  `473f7326` (`doc-versioning`). Out of this change, a register row sorted among the `dl-` rows
+  whose first id is plan-096: left to the register's next edit by a retrospective. `workflow list`
+  (11 warnings), `lint`, `check:composition` exit 0; `workflow status` matches rule 9's table (this
+  run listed complete, plan-010, dl-007).
 - 2026-12-09: step 5, close: dl-059's note (C1 settled). Stage-close log: gates done, the outline
   (`d1e19cba`) and dl-060's approval (`36312d36`); none waiting; none open. Next plan: dl-059 C2's
   `governance-evolution` (the pre-commit hook and the evidence in the element, GOV-2 with GOV-5),
   then W17's charter of `pack-governance-pull-request-merge` (dl-059 E2).
+- 2026-12-09: independent close review (dl-017, `acdb6cf7`): approve after amendments; no blocker,
+  no major, two minor (steps 3 and 4 mislabelled in the apply note: fixed; this record owed before
+  the submit: this note), three nits (the Handoff's gates marked done; the application's no-bump
+  reading stated; W-20's "How to work with it" still saying "`apply`'s task runs under the run's
+  plan", outside R7: not applied, left to W-20's next edit, the behaviour unchanged). Applied in the
+  commit that records this note; no re-review, no ruling or scope changed (rule 6).
