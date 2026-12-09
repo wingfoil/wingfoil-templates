@@ -64,9 +64,10 @@ plan-101's close, not this task's.
    staged (only the committed path read), `commit -- <path>` not added first, `commit -a`,
    `--allow-empty` (an empty diff, exit 0) and a commit from a linked worktree (`GIT_DIR` set,
    `GIT_INDEX_FILE` absolute); the path rule on the lines a diff adds, a line naming a pattern and
-   the redacted form passing; a commit message, a `commit -v` message (its scissors line and the
-   diff below it) and a `#` line kept under `--cleanup=whitespace`; a range's commit messages; the
-   hooks' refusals (criterion 5).
+   the redacted form passing; a commit message, a `commit -v` message (git's verbose block: its
+   scissors line and the diff below it), a `-m` message with a scissors line and a path below it
+   (refused) and a `#` line kept under `--cleanup=whitespace`; a range's commit messages; the hooks'
+   refusals (criterion 5).
 2. **The hook's index** (dl-061 R2): in its staged mode `check:texts` keeps the caller's
    `GIT_INDEX_FILE`, and `GIT_DIR` and `GIT_WORK_TREE` when set, so that it reads what the commit
    records; `gitEnvironment` is unchanged for every other caller and mode.
@@ -74,26 +75,34 @@ plan-101's close, not this task's.
    any text file, beside the 100-character rule of Markdown; its patterns, its exemptions (at least
    this rule's own source and tests) and their tests are set by the Design and reviewed; private
    names are not listed (rule 2's check by hand); how a text file is told from a binary one (for
-   example by a NUL byte) set by the Design. Run over every line of every file in its scope on
-   `main` as if added, the rule reports nothing, or only findings the Design lists and the review
-   accepts; a line naming a pattern (a bare `/home/` in backticks) and the redacted form dl-061 R5
-   allows (for example `/tmp/x`) pass. Each finding names the file, the line, the column and the
-   pattern's name, never echoing the matched text (the CI's logs are public); exit 1 on a finding.
+   example by a NUL byte) set by the Design. Run on the frozen commit over every line of the files
+   `git ls-files` lists in its scope as if added, as a test or a run recorded in the notes, the rule
+   reports nothing, or only findings the Design lists, each either an exemption (tested) or a known
+   refusal for a future edit of that line, said as such; a line naming a pattern (a bare `/home/` in
+   backticks, or a pattern written as a regular expression, as the Design and rule 2 will) and the
+   redacted form of the repository's precedent (`/tmp/x`, task-026, F-021) pass. Each finding names
+   the file, the line, the column and the pattern's name, never echoing the matched text (the CI's
+   logs are public); exit 1 on a finding.
 4. **The messages** (R2): `check:texts` checks a commit message file for the path rule (the
-   `commit-msg` hook's input) as git records it: everything from the scissors line on ignored,
-   comment lines checked too (WingFoil's `--cleanup=whitespace` and a `--cleanup=verbatim` record
-   them), and the commit messages of a range: on a branch `origin/main..HEAD` (the two-dot range,
-   not the symmetric difference), on `main` `$BEFORE..$AFTER`; a range's lines keep their current
-   reading (`--base` from the merge base, `--range`).
+   `commit-msg` hook's input) whole, except git's own verbose block (the scissors line followed by
+   git's two lines "# Do not modify or remove the line above." and "# Everything below it will be
+   ignored.", then a `diff --git` line), ignored from its scissors line on; comment lines checked
+   whatever the cleanup mode (WingFoil's `whitespace` and a `verbatim` record them; git's own
+   comment block holds no absolute path); the CI's range check reads the recorded messages, so a
+   forged block is still caught on a branch; and the commit messages of a range: on a branch
+   `origin/main..HEAD` (the two-dot range, not the symmetric difference), on `main`
+   `$BEFORE..$AFTER`; a range's lines keep their current reading (`--base` from the merge base,
+   `--range`).
 5. **The hooks** (R1, R2): `.githooks/pre-commit` and `.githooks/commit-msg`, POSIX `sh`,
    executable, committed with that mode: each runs the compiled check with `node`, refuses the
-   commit naming `npm run build` when the compiled check is missing or older than its sources (the
-   transitive imports of `src/check-texts-cli.ts`, `tsconfig.json`, `package-lock.json`, the list in
-   the Design, which may move the constants `check-texts.ts` takes from `src/output.ts` into a small
-   module to narrow them), naming `npm ci` when `node_modules` is missing, naming `node` when it is
-   not on the PATH, and on any other non-zero exit of the check; it never builds; each refusal
-   tested; `npm run hooks:install` (`package.json`) runs `git config core.hooksPath .githooks` and
-   says so; no dependency added, `package-lock.json` unchanged.
+   commit naming `npm run build` when the compiled check is missing or older than its sources
+   (`src/check-texts-cli.ts` and its transitive imports, `tsconfig.json`, `package-lock.json`, the
+   list in the Design, which may move the constants `check-texts.ts` takes from `src/output.ts` into
+   a small module to narrow them), naming `npm ci` when `node_modules` is missing, `npm ci && npm
+   run build` when `package-lock.json` is the newer source, naming `node` when it is not on the
+   PATH, and on any other non-zero exit of the check; it never builds; each refusal tested; `npm run
+   hooks:install` (`package.json`) runs `git config core.hooksPath .githooks` and says so; no
+   dependency added, `package-lock.json` unchanged.
 6. **The CI** (R8): `ci.yml` runs the path rule on the lines and the messages of its ranges (a
    branch: the lines from the merge base, the messages of `origin/main..HEAD`; `main`: both over
    `$BEFORE..$AFTER`), the messages' step reading the history `fetch-depth: 0` gives;
@@ -152,3 +161,13 @@ plan-101's close, not this task's.
   three nits (R7 out of scope and no pull request; a finding naming the pattern and the column,
   never the match; text told from binary). All applied in the commit that records this note;
   criteria 1, 3, 4 and 5 change: a re-review follows (`engine-practice` rule 6).
+- 2026-12-09: re-review (`engine-practice` rule 6) of `42746da1`, the scissors line under `-m` and
+  each cleanup mode tried on a scratch repository: approve after amendments; the eleven fixes
+  applied; one major (a scissors line in a `-m` message hid the text below it: only git's own
+  verbose block is ignored, a red test for the forged one, the CI reading recorded messages),
+  three minor (comment lines checked whatever the cleanup; the full scan on the frozen commit over
+  `git ls-files`, each listed finding an exemption or a known refusal; the CLI itself among the
+  sources, `npm ci && npm run build` for a newer lockfile) and two nits (`/tmp/x` cited as the
+  repository's precedent; a pattern written as a regular expression passing). All applied in the
+  commit that records this note; no further re-review: the fixes take the reviewer's wording and
+  narrow criteria 1, 3, 4 and 5 as the reviewer set them.
