@@ -24,10 +24,10 @@ add` and its `workflow` and `phase` edited by hand (F-038, rule 1). `main` at `f
   decision-log; plans' Steps citing `repository-practice` rule 5 rather than restating it; a check's
   evidence copied into its element before the review, not left in a scratch folder".
 - **Why (the inventory of 2026-12-09):** rule 5's staged `check:texts` was skipped before a commit
-  at least twelve times after it came into force (§6), each fixed by a rewrap commit within minutes,
-  and plan-097's Steps prescribed the `--base` run "before every commit", a misquote of rule 5 (§6,
-  GOV-2); a machine restart lost scratch evidence twice, task-089's list digest and first local run
-  and task-105's inventory (§2, GOV-5).
+  at least twelve times after it came into force (§6), each fixed by a rewrap commit within seconds
+  or minutes, and plan-097's Steps prescribed the `--base` run "before every commit", a misquote of
+  rule 5 (§6, GOV-2); a machine restart lost scratch evidence twice, task-089's list digest and
+  first local run and task-105's inventory (§2, GOV-5).
 - **The rules today** (`repository-practice` 1.6): rule 2, the privacy check, by hand on the staged
   diff's added lines and the commit message, before every commit (no local or scratch path, no
   private repository or project, no intermediary session); rule 5, `npm run check:texts` on the
@@ -42,15 +42,25 @@ add` and its `workflow` and `phase` edited by hand (F-038, rule 1). `main` at `f
 - **The privacy check is by hand:** private project names cannot be listed in the repository without
   naming them, so only the generic part (local and scratch paths) can be scripted; the names stay
   the human and agent check of rule 2.
-- **Evidence today:** dl-039 R1 asks the branch CI's run ids and job durations and the local checks'
-  exits in the task's notes; `check:release` writes its report outside the repository (dl-054), read
-  into the pack-release's Validation; nothing says a check's output a review relies on is in the
-  element before the review.
+- **Evidence today:** dl-039 R1 asks the branch CI's run ids and job durations in the task's notes,
+  and of the local checks only that each exits 0, not that its output is recorded; `check:release`
+  writes its report outside the repository (dl-054), read into the pack-release's Validation;
+  nothing says a check's output a review relies on is in the element before the review.
 - **The register:** dl-060 R6's row (the `Precedence: <class>` line in the six other `custom/`
   directives, each at its next change) names `repository-practice`, which this change touches.
-- **Commits through WingFoil:** `memory add`, `submit` and the approver's `approve` and `reject`
-  commit with git; whether a pre-commit hook runs for them (and so for the approver's own commits)
-  is to be tried by the task.
+- **Commits through WingFoil 0.3.2:** `memory add`, `submit`, `approve` and `reject` commit with
+  `git commit --only` on the element's paths, and `workflow finalize` with `--only --allow-empty`,
+  never `--no-verify`: a `pre-commit` and a `commit-msg` hook run for them, the hook seeing a
+  temporary index of exactly the committed paths (an empty diff for `finalize`); a refusal fails the
+  command (`E_COMMIT_FAILED`) and WingFoil undoes its write. So a hook in the approver's clone runs
+  on every approval, and blocks it if it cannot run.
+- **Where a hook path lives:** `core.hooksPath` is in a clone's shared config, so once set it
+  applies to every worktree of the clone, each resolving a relative path from its own root (tried on
+  a scratch repository); a worktree on a commit from before `.githooks/` runs no hook, silently;
+  `dist/` is per worktree.
+- **`main` takes direct commits:** plans, decision-logs and approvals commit to `main` with no
+  branch CI before them, and `main` refuses a force-push: a path the CI finds there is already
+  published and stays in history.
 
 **No wave opens here** (dl-020): no tech-spec is built on.
 
@@ -67,45 +77,54 @@ Each point with a recommendation.
 2. **One decision-log** (the next number `memory add` gives), through `propose`, its body committed
    before `submit`, reviewed and amended while `in-discussion`. Its questions, with the proposal
    recommended:
-   - **Q1, the hook's mechanism.** Recommended: (a) a versioned `.githooks/` folder, activated per
-     clone by `git config core.hooksPath .githooks` run by a script (`npm run hooks:install`),
-     documented in the README's "Working in this repository"; no dependency added
-     (`repository-practice` rule 7's pinned, declared tooling), the path read per worktree (a
-     relative `core.hooksPath` is resolved from each working tree's root). *Alternatives:* (b) a
-     hook manager as a development dependency installed by `npm`'s `prepare` (a new dependency to
-     pin and audit, run in the CI's `npm ci` too); (c) no hook, the rule kept by discipline (the
-     twelve slips).
+   - **Q1, the hook's mechanism.** Recommended: (a) a versioned `.githooks/` folder, activated once
+     per clone by `git config core.hooksPath .githooks` run by a script (`npm run hooks:install`),
+     documented in the README's "Working in this repository"; no dependency added (the built-in
+     `security` directive's review of a dependency before adding it, rule 3's audit), the path
+     shared by every worktree of the clone. *Alternatives:* (a′) the same folder, set by `npm`'s
+     `prepare` script (guarded outside a git checkout and in the CI), which installs itself on `npm
+     ci` but changes the clone's git config unasked, in every throwaway worktree's `npm ci` too; (b)
+     a hook manager as a development dependency (a new dependency to review, pin and audit); (c) no
+     hook, the rule kept by discipline (the twelve slips).
    - **Q2, what the hook checks.** Recommended: (a) `pre-commit` runs `check:texts` on the staged
      diff, which gains a second rule, local and scratch paths in the lines a diff adds to any text
      file (the patterns, their exemptions and tests set by the task's Design, the private names left
-     to rule 2's check by hand); `commit-msg` runs the same path rule on the message; the CI runs
-     both rules on its ranges, the commit messages of `main`'s pushed range included, so a commit
-     made without the hook is still caught; the hook fails, naming `npm run build`, when the
-     compiled check is missing. *Alternatives:* (b) the hook as a shell `grep` beside `check:texts`,
-     not run by the CI; (c) only the staged `check:texts`, privacy left by hand.
+     to rule 2's check by hand); `commit-msg` runs the same path rule on the message (added beyond
+     C2, which names the staged `check:texts` and a privacy check); the CI runs both rules on its
+     ranges, the commit messages of `main`'s pushed range included (`git log $BEFORE..$AFTER`; added
+     beyond C2): on a branch it prevents a leak reaching `main`, on `main` it only detects one
+     already published, answered by a correction commit, the leak staying in history, so the hook is
+     the only prevention for `main`'s direct commits; the hook rebuilds (`npm run build`) when the
+     compiled check is missing or older than its sources, so that neither a missing nor a stale
+     `dist/` lets it skip or run old rules. *Alternatives:* (b) the hook as a shell `grep` beside
+     `check:texts`, not run by the CI; (c) only the staged `check:texts`, privacy left by hand.
    - **Q3, the duty.** Recommended: rule 5 and rule 2 name the hook as the way their checks run
-     before a commit: every role that commits here (the agent included, in every clone and worktree
-     it commits from) installs it, and no commit skips it (`--no-verify`) except by the approver's
-     ruling recorded in the plan; the check by hand of rule 2's names stays. *Alternative:* the hook
-     recommended, not required.
+     before a commit: every role that commits here installs it in every clone it commits from, the
+     approver's included, where it then runs on every `memory approve`, `reject` and `finalize` (its
+     rebuild keeps a missing `dist/` from blocking them); no commit skips it (`--no-verify`) except
+     by the approver's ruling recorded in the plan; the check by hand of rule 2's names stays; a
+     worktree on a commit from before the hook runs none and its commits are checked by hand.
+     *Alternative:* the hook recommended, not required.
    - **Q4, the plans' Steps.** Recommended: a sentence in rule 5: a plan's or a task's Steps cite
-     rules 2 and 5 rather than restating their commands (plan-097's misquote the case).
-     *Alternative:* no rule; the next plans simply do it.
+     rules 2 and 5 rather than restating their commands (plan-097's misquote the case; rule 2 added
+     beyond C2, which names rule 5). *Alternative:* no rule; the next plans simply do it.
    - **Q5, the evidence (GOV-5).** Recommended: a new `repository-practice` rule 9: a check's
      evidence a review or a gate relies on (each command, its exit, the counts, run ids, digests and
      the decisive output lines, or the report when the check writes one) is written into the
-     element's Execution Notes, or committed beside it, before the review; a scratch folder holds
-     nothing a review needs (the restarts of task-089 and task-105). *Alternatives:* (b) a sentence
-     in `engine-practice` rule 5 (the review's record); (c) in `tooling-delivery`'s and
-     `kanban-delivery`'s `review` phase beside dl-039 R1.
+     element's Execution Notes, or committed beside it, before the review, its local and scratch
+     paths made relative or redacted as rule 2 asks (so the path rule of Q2 passes); a scratch
+     folder holds nothing a review needs (the restarts of task-089 and task-105). *Alternatives:*
+     (b) a sentence in `engine-practice` rule 5 (the review's record); (c) in `tooling-delivery`'s
+     and `kanban-delivery`'s `review` phase beside dl-039 R1.
    - **Q6, the version and the Precedence line.** Recommended: `repository-practice` 1.6 → 1.7
      (rules 2, 5 and 9; its Date; its opening paragraph naming rule 9), and its `Precedence:
      governance` line (dl-060 R6's row: this directive's next change), its own paragraph after the
      `# ` title, as `engine-practice`'s: the class decides only between rules not comparable by
      strictness, and rule 2's privacy obligations, which only add, are never loosened by it; the
-     register row drops `repository-practice`, five left. *Alternative:* `Precedence: security`, for
-     rule 2, though the directive's other rules (origin, CI, register, lines, corrections,
-     determinism, chain) are not security.
+     register row drops `repository-practice`, five left. *Alternatives:* (b) rule 2 split into a
+     `custom/` directive of its own with `Precedence: security`, since classes 1 … 3 follow the
+     subject (`AGENTS.md`), the rest `governance`; (c) the whole directive `security`, though its
+     other rules (origin, CI, register, lines, corrections, determinism, chain) are not security.
    - **Q7, the register and dl-059.** No option: dl-059 C2 settled by this plan's close (a note on
      dl-059); no register row exists for it (dl-059 D3).
 3. **The application** (`apply`), after the ruling. Recommended: (a) one tooling task (the next
@@ -115,8 +134,11 @@ Each point with a recommendation.
    1.7 with the register row, in one branch, so that the rules come into force with the hook
    (`--no-ff` merge with the approver's OK, no pull request); its flow as `tooling-delivery`'s steps
    hand-run under this plan, its review and dl-039's checks before `in-review`, SA-1 for `in-review
-   → approved`. *Alternative:* (b) the directive applied under this plan first, the task after, the
-   rule then in force before its hook exists.
+   → approved`. plan-100's inventory expected C2's task in a hand-run `tooling-change` plan;
+   plan-095's precedent keeps it under this plan, so no `tooling-change` plan opens and `workflow
+   status` shows no new entry (only this run, `engine-practice` rule 9's `governance-evolution` row
+   from `approve`). *Alternative:* (b) the directive applied under this plan first, the task after,
+   the rule then in force before its hook exists.
 4. **The checks** (dl-017, dl-039): this plan's review before the outline's gate; the decision-log's
    before `approve`; the task's body, build and close reviews; this plan's close review before
    `memory submit`.
@@ -162,3 +184,16 @@ every commit, `repository-practice` rules 2 and 5; after every commit under `.wi
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-09: the body's first commit (`448c727b`) wrapped the frontmatter's `id` and `title`
+  (the rewrap of a long line), unwrapped at once; neither `lint` nor `check:texts` reads a broken
+  frontmatter, `workflow status` showed it (the plan not listed).
+- 2026-12-09: independent review (dl-017) of `448c727b` and its fix, WingFoil 0.3.2's commits and
+  a relative `core.hooksPath` tried on a scratch repository: approve after amendments; no blocker,
+  three major (WingFoil's commits run the hook, the approver's approvals included, now stated and
+  Q3 covering the approver's clone; on `main` the CI only detects a published leak, now stated in
+  Q2; copied evidence redacted of local paths, Q5), seven minor (Q1's dependency cited to
+  `security` and rule 3, not rule 7; the `prepare` alternative added; a stale `dist/` rebuilt by
+  the hook; the hook path shared by a clone's worktrees; the additions beyond C2 marked; point 3
+  reconciled with plan-100's expectation; Q6's split alternative) and two nits (dl-039 R1's local
+  checks not recorded; "seconds or minutes"). All applied in the commit that records this note.
+  Q2, Q3 and Q5 change: a re-review follows (`engine-practice` rule 6).
