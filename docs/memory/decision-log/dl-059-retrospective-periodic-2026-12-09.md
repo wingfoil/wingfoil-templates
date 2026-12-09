@@ -40,8 +40,8 @@ Each change of governance takes effect only when its own decision-log is approve
   task-117 merged into the plan's branch first, `main` never half-adopted; `workflow list` on the
   known-noise table.
 - **K2 — Every element reviewed, red first, dl-039's checks** (§2): body reviews caught blocking
-  findings in 13 of 21 tasks before their builds; the reviews of the engine runs reproduced their
-  tries; the `tester` role first used on task-119.
+  findings in 13 of the 21 tasks of plan-062 … plan-081 before their builds; the reviews of the
+  engine runs reproduced their tries; the `tester` role first used on task-119.
 - **K3 — An engine gap found by trying stops the run, not the repository** (§3): plan-097's
   suspension left no decision-log and no half-done adoption, its row re-triggered.
 - **K4 — `bug-ingest` and a `tooling-change` plan the same day for a red `main`** (§5): bug-016 and
@@ -61,8 +61,8 @@ Each change of governance takes effect only when its own decision-log is approve
   citing `repository-practice` rule 5 rather than restating it; a check's evidence copied into its
   element before the review, not left in a scratch folder. The second `governance-evolution` plan.
 - **C3 — GOV-3, no decision-log** (§5, P1): a register row and a tooling task (`tooling-change`,
-  owner claude) rebalancing the CI's shards, shard 1 at 20 min 16 s on `60563756` and 19 min 6 s on
-  `0c404312`, against dl-039 R3's 25 minutes (D3).
+  owner claude) rebalancing the CI's shards, shard 1 at 20 min 16 s on `60563756` and, after the
+  period, 19 min 6 s on `0c404312` (CI 48254935762), against dl-039 R3's 25 minutes (D3).
 
 ### Change: WingFoil-side points
 
@@ -74,38 +74,51 @@ Each change of governance takes effect only when its own decision-log is approve
 
 - **D1 —** The register's table (inventory §11), as P3 rules it, is approved as a backlog:
   - row 4 to owner approver, trigger unchanged;
-  - rows 8, 10, 17 and 19 merged into one row, the charter text drifts of `governance/feedback`,
-    `governance/wingfoil-dogfood`, `software` and `methodology/kanban`, owner approver, trigger
-    each pack's next cycle; rows 10, 17 and 19 to Closed, merged into it;
-  - row 12 already Closed (task-119, `c9ae4476`); rows 16 and 24 to Closed, settled: row 16 by the
-    runner's 1.2.16 tag (after the period, including 1.2.15, the four asks in), row 24 by W10's
-    close with plan-098;
+  - rows 8, 10, 17 and 19 merged into one row: its Item "The charter text drifts of
+    `governance/feedback`, `governance/wingfoil-dogfood`, `software` and `methodology/kanban`", each
+    part as its row says; its Source the union of the four rows' Sources and dl-059 D1, so it stays
+    sorted with row 8; owner approver; trigger each pack's next cycle, which amends its own part,
+    the row closing with the last part; rows 10, 17 and 19 to Closed, settled by "dl-059 D1 (merged
+    into the charter text drifts' row)";
+  - row 12 already Closed (task-119, `c9ae4476`); row 16 to Closed, settled by "dl-059 D1
+    (plan-098): the runner's 1.2.16 tag of 2026-12-09, including 1.2.15, with the four asks", the
+    tag recorded in plan-098's close note as evidence; row 24 to Closed, settled by "plan-098 (W10's
+    close, dl-059 E1)";
   - row 20 to the trigger `base`'s next minor, `retrospective` being `base`'s, owner unchanged;
-  - row 21's "dl-007 stays `pending`" corrected to `in-discussion`, owner and trigger unchanged
-    (P2);
+  - row 21: dl-007 and plan-010 kept, its owner and trigger unchanged (P2); its "dl-007 stays
+    `pending`" corrected to `in-discussion` (since `4b8cdf14`, task-115);
   - row 31 to the trigger the next change of `src/markdown-lines.ts`;
   - every other row kept.
-- **D2 —** Row 15 (the runner's adoption) keeps its trigger; its runner half is met by the 1.2.16
-  tag, so it waits only on a WingFoil release fixing F-056.
-- **D3 —** New rows at plan-098's close, their Source dl-059: the CI's shards rebalanced, shard 1
-  near 20 minutes (owner claude, trigger shard 1 over 22 minutes on `main` or the next tooling task
-  touching `ci.yml`, whichever first; C3); the `governance-evolution` plans of C1 and C2, in that
-  order, before W17's charter (owner claude, trigger plan-098's close; P5), each settled by its
-  plan's close.
+- **D2 —** Row 15 (the runner's adoption): its trigger reduced to its WingFoil half, a WingFoil
+  release fixing F-056; its runner half recorded as met ("the runner's 1.2.16 tag, dl-059 D2"), so
+  it no longer points to row 16; its Source gains dl-059 D2.
+- **D3 —** One new row at plan-098's close: the CI's shards rebalanced, shard 1 near 20 minutes;
+  owner claude; trigger the job `validate (22.21.0, 1)`, or either Node.js leg's shard 1, over 22
+  minutes on `main`, or the next tooling task touching `ci.yml`, whichever first; Source dl-059 C3,
+  D3 (inventory §5, GOV-3). The order of C1's and C2's plans needs no row: E2, the sequencer (E1)
+  and plan-098's close carry it.
 
 ### W10's close and the next plans
 
-- **E1 —** At plan-098's close (plan-098 point 8): the sequencer 1.11, W10 `done` and W17 next,
-  before W11; an Execution Note on dl-006 (R3 met for the period) and one on dl-056 (the first
-  periodic retrospective after the adoption, E7's measures read).
+- **E1 —** At plan-098's close (plan-098 point 8), `docs/01_vision/07_sequencer.md` at 1.11:
+  - its version 1.11 and its date;
+  - the state of the waves: W10 `done`, "Closed by" plan-098 (dl-059), the periodic retrospective
+    done, and the line on the state's date;
+  - W10's order note: closed by the periodic retrospective, the runner's adoption out of it (1.10);
+  - M3's lead line and the Notes: W17 after the `governance-evolution` plans of C1 and C2, which
+    open no wave, still before W11;
+  - an "Amendment 1.11" paragraph (2026-12-09, plan-098): W10 closed by the periodic retrospective,
+    dl-059; W17 after C1's and C2's plans.
+  And an Execution Note on dl-006 (R3 met for the period) and one on dl-056 (the first periodic
+  retrospective after the adoption, E7's measures read).
 - **E2 —** The next plans in order (P5): C1's `governance-evolution` plan, C2's, then W17's first
   `pack-cycle` › `charter`, for `pack-governance-pull-request-merge` (dl-049 D8).
 
 ### Observed, no change proposed
 
-- **N1 —** The long waits are the approver's queue of decisions, not the flow (§1): dl-011 …
-  dl-013 and plan-020 815.8 h, dl-049 246.4 h by the approver's order, plan-097's outline 117.7 h;
-  dl-007 held 1511.7 h, kept by P2.
+- **N1 —** The long waits are the approver's queue of decisions, not the flow (§1): dl-011 … dl-013
+  `pending` and plan-020 `active`, 815.8 h each; dl-049 246.4 h by the approver's order, plan-097's
+  outline 117.7 h; dl-007 held 1511.7 h, kept by P2.
 - **N2 —** GOV-4, who closes a fixed bug in `software`'s `closed` (§6, P1): not yet observed after
   the adoption; read again at the first bug fixed on the engine.
 - **N3 —** `main`'s CI read by the next plan (dl-038 C3), two runs cancelled by the next push and
@@ -114,10 +127,24 @@ Each change of governance takes effect only when its own decision-log is approve
   `scrum`'s open point 2 and `kanban`'s point 4 confirmed, row 20 (D1).
 - **N5 —** Smaller points with no change: dl-036 R2's slip once (§6); SA-2 not exercised, no
   pack-release after the adoption (§4); a task's `approved` waiting up to 29.9 h for the merge's OK
-  and the push, which no gate measures (§1).
+  and the push, which no gate measures (§1); plan-070's four blocking reviews (§2); the UI's fixes
+  waiting for the packs' next minors (§7); WingFoil's answers missing from its table (F-003, F-008,
+  F-033, F-042), read again at the next sync (§8).
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-09: written under plan-098 (`capture`), from the inventory and the approver's points
   P1 … P5.
+- 2026-12-09: independent review (dl-017, `1a94119a`): approve after amendments; no blocker, three
+  major (row 15's trigger pointing to row 16 once it closes: D2 reduces it to F-056; the rows for
+  C1's and C2's plans not ruled by P3: dropped, E2 and the sequencer carry the order; E1's "W17
+  next" contradicting E2: E1 names each edit of the sequencer, W17 after C1's and C2's plans), six
+  minor (the merged row's Item, Source and settling; rows 16 and 24's "Settled by" and the 1.2.16
+  tag recorded at the close; GOV-3's trigger naming the job; P2's ruling explicit; K2's scope;
+  C3's second run cited and dated) and three nits (this note's line on the close; N5's smaller
+  points; N1's wording). All applied in the commit that records this note. No re-review: the
+  amendments make the ruled points executable and remove one unruled addition; they change no
+  ruling.
+- Owed to plan-098's close: D1 … D3 applied to `docs/owed-items.md`, and E1 (`repository-practice`
+  rule 4).

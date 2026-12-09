@@ -202,3 +202,13 @@ workflow list`, `npm run -s lint` and `npm run -s check:composition` exit 0. Fil
   2026-12-09, including 1.2.15, carries the four asks, so row 16 is proposed settled and row 15
   waits only on F-056. No re-review: the amendments correct counts and sources and change no
   finding's direction; the proposals stay the approver's at `additional-points`.
+- 2026-12-09: `main`'s CI on plan-099's close push (`0c404312`): CI 48254935762 `success`, its jobs
+  `validate (22.21.0, 1)` 19 min 6 s, `validate (22.12.0, 1)` 12 min 18 s, `validate (22.12.0, 2)`
+  8 min 25 s, `validate (22.21.0, 2)` 5 min 25 s; Pages 48254935782 `success`.
+- 2026-12-09: the `additional-points` checkpoint: the approver's points recorded in the inventory's
+  §14 (`aecf0de4`), "come raccomandi" (as recommended), no point added; the approver's finalize
+  `c0e8e514`.
+- 2026-12-09: step 4, `capture`: dl-059 added bound to `retrospective.capture` (`5ab9d932`), its
+  body (`5090554d`), submitted `draft → in-discussion` (`1a94119a`); its independent review
+  recorded in its notes, applied in the commit that records this note. No WingFoil-side note
+  (P4).
