@@ -2,7 +2,7 @@
 id: dl-060-engine-practice-rule-9-the-measures-named-standing-rows-for-hand-run-plans-and-transient-entries
 type: decision-log
 title: "engine-practice rule 9: the measures named, standing rows for hand-run plans and transient entries"
-status: draft
+status: in-discussion
 tags: ["governance","engine","known-noise"]
 ---
 
