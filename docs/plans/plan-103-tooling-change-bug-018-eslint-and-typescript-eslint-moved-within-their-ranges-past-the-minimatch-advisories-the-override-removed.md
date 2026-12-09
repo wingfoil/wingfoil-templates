@@ -94,12 +94,12 @@ by the approver once `main`'s CI after the merge shows no audit warning.
 
 **`workflow status` and bug-018** (`engine-practice` rule 9): `tooling-change` is hand-run and its
 `iterate_over: task` binds no bug, so the engine is expected to keep listing bug-018 as ungated at
-`planned`, `in-progress`, `in-review` and `resolved`, though this plan carries it. Read after each
-of its moves. If it persists, it is caused by the hand-run loop (W-22, F-056): a transient entry
-with its cause is added to rule 9's table by a patch bump (1.3 → 1.3.1, dl-060) through its own
-`governance-evolution` change, or, if the approver prefers, kept as a finding for the next
-retrospective. The register's row on bug-018 listed as ungated is settled by that outcome, as its
-trigger allows, not by this plan alone.
+its gated states (`planned`, `in-review`, `resolved`), though this plan carries it; read after each
+of its moves. If it persists, it is a finding (rule 9): no `W-` or `F-` entry covers a bug carried
+by a hand-run plan, and the entry predates this plan, so it is not a transient entry. It stays in
+the register's row on bug-018 to the next retrospective, which rules whether it becomes a standing
+row (a governance change), unless bug-018 is `closed` first, when it disappears and the row is
+settled with this plan's close.
 
 Not in this plan: any other dependency update (`@types/node`, `typescript`, the runtime libraries,
 the WingFoil pin); the CI shards' rebalancing; a change to dl-035's or rule 3's text.
@@ -152,3 +152,11 @@ name.
   before `backlog`; "asked by the approver"). All applied in the commit that records this note.
   The major and a medium change a scope and a rule's handling: a re-review follows
   (`engine-practice` rule 6).
+- 2026-12-09: re-review (`engine-practice` rule 6) of `241b2929`: approve after amendments; findings
+  2 … 9 fixed; one major in the new paragraph on `workflow status` (the entry is not transient: no
+  `W-` or `F-` entry covers a bug carried by a hand-run plan and it predates this plan, so it is a
+  finding kept in the register's row to the next retrospective, or settled when bug-018 is
+  `closed`; a transient entry would be the plan's own, in its note's commit, not a
+  `governance-evolution` change) and one nit (`in-progress` has no gate). Both applied with the
+  reviewer's wording in the commit that records this note; no further re-review: the amendment
+  takes the reviewer's text and returns to rule 9's default.
