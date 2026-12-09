@@ -167,7 +167,7 @@ The points below are **proposed**; they become rulings when the approver approve
   period with `npm run measures` (the inventory's §1). Its rule-9 findings (the stale "to be
   scripted", a hand-run `tooling-change` plan's open run) go to dl-059 C1's `governance-evolution`
   plan. The body stays as approved.
-- 2026-12-09: E7's rule 9 changed by dl-060 (plan-100, `engine-practice` 1.3), as dl-058 T8 changed
+- 2026-12-09, plan-100: E7's rule 9 changed by dl-060 (`engine-practice` 1.3), as dl-058 T8 changed
   E1: its removal clause narrowed for standing rows (a conditional row removed when its `W-` entry
   closes, when its condition holds and the entry does not appear, or when its workflow moves to the
   engine), a clause new on a plan's transient entries, the bumps of the table and the measures

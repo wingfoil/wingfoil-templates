@@ -77,15 +77,16 @@ dl-060 (1.3).
 9. **Known noise.** `workflow list` and `workflow status` are read against the list below; an entry
    that is not on it is a finding (W-16, dl-056 E7). A standing row is one added by a governance
    change, conditional or not; a transient entry is one a plan adds under this rule. A conditional
-   row is removed when its `W-` entry is closed in `docs/wingfoil-known-behaviours.md`, or when the
-   row's condition holds (a plan of its kind open at the phases the row names) and the entry does
-   not appear, or, for a hand-run workflow, when a decision moves it to the engine; not when the
-   condition does not hold; any other entry is removed when it disappears. A plan that meets an
-   entry not on the list, caused by a known behaviour (`W-`) or an open feedback note (`F-`) and
-   lasting only while the plan runs, adds it to the table as transient, in the commit of the note
-   that records the finding, its "Why" naming the behaviour and the plan, and removes it at its
-   close: an edit of `.wingfoil/` bounded and pre-authorised by dl-060, so `governance-evolution` is
-   not bypassed. Any other new entry stays a finding, to the next retrospective, or to a governance
+   row (the `governance-evolution` row, W-20, included) is removed when its `W-` entry is closed in
+   `docs/wingfoil-known-behaviours.md`, or when the row's condition holds (a plan of its kind open
+   at the phases the row names) and the entry does not appear, or, for a hand-run workflow, when a
+   decision moves it to the engine; not when the condition does not hold; any other entry is removed
+   when it disappears. A plan that meets an entry not on the list, caused by a known behaviour
+   (`W-`) or an open feedback note (`F-`) and lasting only while the plan runs, adds it to the table
+   as transient, in the commit of the note that records the finding, its "Why" naming the behaviour
+   and the plan, and removes it at its close: an edit of `.wingfoil/` of a class bounded and
+   pre-authorised by dl-060, as rule 9's removals are by dl-056 E7, so `governance-evolution` is not
+   bypassed. Any other new entry stays a finding, to the next retrospective, or to a governance
    change if it lasts. A standing row added, or a conditional row removed, bumps this directive's
    minor version, its Date and the table's header line; a non-conditional entry removed when it
    disappears, or a transient entry added or removed, bumps the patch version (1.3 → 1.3.1) and the

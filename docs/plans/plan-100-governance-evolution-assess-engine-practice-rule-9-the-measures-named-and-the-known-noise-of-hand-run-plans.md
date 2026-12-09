@@ -227,3 +227,16 @@ wingfoil -- workflow status` is read against the known-noise table. Files staged
   in its notes (`0c1cc58a`, `d5b272e3`). One departure from the ruled outline, for the approver's
   `approve`: Q4's no-bump replaced by a patch bump and the Date, as `doc-versioning`
   (`foundation`, stricter) asks (dl-060 › Context).
+- 2026-12-09: dl-060 approved by the approver (`36312d36`, `in-discussion → ready`); the run read
+  complete at once (W-20). Step 3, `apply`, under this plan with no task (dl-060 R7): `473f7326`,
+  `engine-practice` 1.3 (Precedence line, rule 9 restated, the `tooling-change` and `pack-release`
+  rows, the `governance-evolution` row reworded), W-17 and W-22 pointing to their rows, the
+  register row for the six other `custom/` directives' Precedence lines, dl-056's note.
+  Independent review of `473f7326`: approve after amendments; no blocker, one major (rule 9's
+  conditional-row sentence had lost Q3's "(the `governance-evolution` row, W-20, included)":
+  restored), two nits (Q3's "a class … as rule 9's removals are by dl-056 E7" restored; dl-056's
+  note opened "2026-12-09, plan-100:"); all applied in the commit that records this note. No
+  re-review: the fixes restore the approved wording (rule 6). Out of this change, a register row
+  sorted among the `dl-` rows whose first id is plan-096: left to the register's next edit by a
+  retrospective. `workflow list` (11 warnings), `lint`, `check:composition` exit 0; `workflow
+  status` matches rule 9's table (this run listed complete, plan-010, dl-007).
