@@ -99,8 +99,8 @@ adr-003 do not change.
   determinism rules, and why `tests/` is outside them; the `typescript-eslint` peer range.
 - 2026-12-09: the version table and the sentences on the Node.js floor and the `typescript` peer
   range amended by task-121 (plan-103, bug-018): `eslint` moved to 10.16.0 and `typescript-eslint`
-  to 8.75.0 from the versions decided on 2026-10-07, within their ranges, which ask `minimatch` 11;
-  the root `minimatch` override removed. Both sentences still hold with 8.75.0
-  (`eslint-visitor-keys` 5 asks `^22.13.0`; the `typescript` peer range `>=4.8.4 <6.1.0`).
+  to 8.75.0 from the versions decided on 2026-10-07, versions whose own dependencies ask `minimatch`
+  `^11.0.5` or `^11.0.1`; the root `minimatch` override removed. Both sentences still hold with
+  8.75.0 (`eslint-visitor-keys` 5 asks `^22.13.0`; the `typescript` peer range `>=4.8.4 <6.1.0`).
   `@eslint/js` 10.0.1 unchanged; the rejected `eslint` 9.39.5 alternative keeps its version of
   `typescript-eslint`, as decided then. No rule changed.

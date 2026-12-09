@@ -132,9 +132,12 @@ invocation; the red steps are the commands' runs.
   0.23.7, `typescript-eslint` and its ten `@typescript-eslint/*` packages 8.71.1 → 8.75.0,
   `minimatch` 11.0.3 → 11.0.12, `brace-expansion` 5.0.12 → 5.1.4, `@isaacs/nonrecursive-glob-match`
   1.0.3 → 1.1.0, `ignore` 7.0.12 → 7.0.17 under `@typescript-eslint/eslint-plugin`; no `"peer":
-  true` or `"dev": true` line removed or added; `git diff --stat main -- src/matrix` empty. The
-  first commit attempt was refused by the pre-commit hook ("package-lock.json is newer than the
-  build"): `npm ci` and `npm run build`, then committed, as the hook asks (dl-061).
+  true` or `"dev": true` line removed or added; `git diff --stat main -- src/matrix` empty; beside
+  the moves, `@typescript-eslint/typescript-estree` 8.75.0 declares an optional peer,
+  `@typescript/native`, which installs nothing, and `eslint` 10.16.0 asks `@humanfs/node ^0.16.8`,
+  met by the locked 0.16.8. The first commit attempt was refused by the pre-commit hook
+  ("package-lock.json is newer than the build"): `npm ci` and `npm run build`, then committed, as
+  the hook asks (dl-061).
 - 2026-12-09: criterion 3 (`b5c2eb4f`): `dna.yaml` `version: 12.4`, its ESLint 10.16.0 and
   typescript-eslint 8.75.0; `composition.yaml` the same; adr-004's table, its two sentences and a
   dated note; `check:composition` "5 packs, the configuration matches", exit 0; the `git grep` of
@@ -147,6 +150,13 @@ invocation; the red steps are the commands' runs.
   verified attestations; the moved packages' licences unchanged against `main`'s lockfile (MIT;
   `@eslint/config-array` Apache-2.0; `minimatch` and `@isaacs/nonrecursive-glob-match`
   BlueOak-1.0.0, as before); `eslint` 10.16.0 published 2026-11-27 by eslintbot, `typescript-eslint`
-  8.75.0 on 2026-12-07 and `minimatch` 11.0.12 on 2026-12-08, both through GitHub Actions trusted
-  publishing (OIDC); `npm run build`, `npm run lint` (`eslint.config.mjs` unchanged) and `npm run
-  check:pins` exit 0.
+  8.75.0 on 2026-12-07 and `minimatch` 11.0.12 on 2026-12-08, both published by GitHub Actions; `npm
+  run build`, `npm run lint` (`eslint.config.mjs` unchanged) and `npm run check:pins` exit 0.
+- 2026-12-09: criterion 4, the suite: `npm test` on `3933181c` (code as `b5c2eb4f`), Node.js
+  22.21.0, exit 0: 1745 tests in 294 suites, 1745 passed, 0 failed, 0 skipped, in 386 s.
+- 2026-12-09: build review (dl-017, `3933181c`): approve after amendments; no blocker, major or
+  medium; one minor (`npm test`'s result not yet recorded: recorded above) and three nits (the
+  optional peer `@typescript/native` and `@humanfs/node`'s range named beside the moves; adr-004's
+  note on whose ranges ask `minimatch` 11; "published by GitHub Actions" rather than an OIDC claim
+  `npm view` does not show). All applied in the commit that records this note; no re-review: facts
+  and wording, no scope changed.
