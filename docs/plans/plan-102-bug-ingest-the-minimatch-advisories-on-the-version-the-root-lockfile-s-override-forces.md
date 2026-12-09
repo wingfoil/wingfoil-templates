@@ -3,33 +3,84 @@ id: plan-102-bug-ingest-the-minimatch-advisories-on-the-version-the-root-lockfil
 type: plan
 title: "bug-ingest: the minimatch advisories on the version the root lockfile's override forces"
 status: draft
-workflow: ""
-phase: ""
+workflow: "bug-ingest"
+phase: "capture"
 tags: ["bug","tooling","dependencies"]
 ---
 
 ## Context
 
-<!-- Why this phase runs now, its preconditions, and what it produces. Keep it coherent with the
-     workflow definition's phases, roles and produces. A plan that opens a wave names the
-     tech-specs its work builds on and their errata not yet folded back; the wave starts after
-     their amendment, or after the approver rules it may start without (dl-020). -->
+`main`'s CI on plan-100's last push (`f6816dfd`, run 48278797711, `success`) warned, in its audit of
+the whole root tree (dl-035), of advisories through `eslint` and `typescript-eslint` down to
+`minimatch`, a warning not in the run before (48261345536); read in plan-101's step 1.
+`repository-practice` rule 3 opens a bug within a day for such a warning not covered by an open bug
+or a ruling recorded in one; the approver asked on 2026-12-09 that it be opened through
+`bug-ingest`. `bug-ingest` runs on the engine (`engine-practice` rule 1); this is its first run
+since the adoption. `workflow start bug-ingest` leaves `workflow` and `phase` empty (its `--dry-run`
+read on `bfd95a5a`, F-038), so this plan was added with `memory add` and those fields edited by hand
+(rule 1), as plan-100's. It runs beside plan-101 (`propose` current), touching none of its files.
+
+**The inventory** (read on `bfd95a5a`, with npm 11.19.1 on Node.js 24.22.3):
+- `npm audit` in the root: `minimatch` 11.0.3 under GHSA-cf2h-pxjq-68xw (high, `>=11.0.0 <=11.0.6`),
+  GHSA-c859-jr93-m5j4 (moderate, `>=7.4.0 <=11.0.7`) and GHSA-hqmv-qgp3-jx75 (moderate, `>=11.0.3
+  <=11.0.7`); `eslint`, `@eslint/config-array` and the `typescript-eslint` packages flagged through
+  it; a fix available.
+- `minimatch` 11.0.3 is the version `package.json`'s `overrides` forces on the whole tree (bug-009,
+  task-071; the register's row: removed once `eslint`, `@eslint/config-array` and
+  `typescript-eslint` accept 11, otherwise raised to a version every dependent's range accepts). The
+  installed `eslint` 10.12.0, `@eslint/config-array` 0.23.5 and `typescript-eslint` 8.71.1 resolve
+  to it.
+- The fixed versions: 11.0.8 and later; 11.0.12 the latest. `eslint` 10.16.0 and
+  `@eslint/config-array` 0.23.7 ask `^11.0.5`; `@typescript-eslint/typescript-estree` 8.75.0 asks
+  `^11.0.1`.
+- A development dependency only (the lint), so the severity is `minor` by rule 3's default, the CI
+  staying green.
+- bug-009 is `closed`; no open bug and no recorded ruling covers these advisories.
+
+**No wave opens here** (dl-020): no tech-spec is built on.
+
+## Proposed outline
+
+1. **The run, on the engine:** this plan carries the `bug-ingest` run; the bug is added bound to it
+   (`memory add --type bug --workflow <this plan's id> --step bug-ingest.capture`), its body
+   committed, reviewed, and submitted (`draft → open`), completing `capture`; the approver's `memory
+   approve` (`open → triaged`) completes `triage`, a reject closing the bug; this plan then closes
+   by `memory submit` (W-21).
+2. **The bug:** `minor`, a tooling bug (`pack` empty); Observed, Expected and Reproduction as the
+   inventory; Expected: the root tree's audit no longer warns, with the override raised to a fixed
+   11.0.x every dependent's range accepts, or removed if the dependents' ranges then resolve to a
+   fixed version, `npm run check:pins` passing and `npm audit signatures` verifying. The fix is not
+   chosen here.
+3. **The fix:** a `tooling-change` plan of its own after the triage (one run per plan,
+   `engine-practice` rule 2), with its tooling task, as bug-017's plan-092 and task-113; its first
+   case of `engine-practice` rule 9's `tooling-change` row.
+4. **The checks** (dl-017): the bug's and this plan's review before the bug's `submit`; the close
+   review before this plan's `submit`.
 
 ## Steps
 
-<!-- The ordered steps, with the role of each and the artifact it produces. -->
+On `main`. Before every commit, `repository-practice` rules 2 and 5; after every commit under
+`.wingfoil/`, `docs/memory/` or `docs/plans/`, `engine-practice` rule 9's reads. Files staged by
+name.
+
+1. **This plan:** its body committed, submitted (`draft → active`).
+2. **`capture`:** the bug added bound to the run, its body committed, the bug and this plan reviewed
+   and amended, the bug submitted (`draft → open`).
+3. **`triage`:** the approver given the `memory approve` command (with `cd`, `--reason` and the full
+   id) or `memory reject`.
+4. **Close:** the close review; `memory submit` (this plan `active → done`, the run closed); the
+   fix's `tooling-change` plan named.
 
 ## Handoff
 
-<!-- What needs the approver and what the agent does alone; checkpoints and completion criteria.
-     Every element the plan creates, and the plan itself, gets an independent review before the
-     approver's gate (dl-017), and its record (dl-017 R3): the verdict, the count per severity, the
-     fixing commit, what was applied, or not and why. -->
+- **claude (developer of `capture`):** steps 1, 2 and 4; never `memory approve` or `memory reject`.
+  No pull request.
+- **Reviewers (subagents):** the bug with this plan; the close. Each record: the verdict, the count
+  per severity, what was applied, or not and why (`engine-practice` rule 5).
+- **The approver:** triages the bug (`approve` or `reject`); pushes `main`.
+- **Gates:** the triage (open).
+- **Done when:** the bug is triaged or closed, this plan `done`, the fix's plan named.
 
 ## Execution Notes
 
-<!-- Filled while the plan runs: deviations, blockers, decisions taken, WingFoil friction
-     (also recorded in docs/wingfoil-feedback/). At wave close: per tech-spec, the errata and
-     rulings recorded in the wave, and the element the approver names to fold them back, or the
-     ruling that none is needed (dl-020).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+<!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
