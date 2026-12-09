@@ -9,12 +9,16 @@ tags: [custom, wingfoil, engine, governance, review]
 
 # Directive — Engine practice: runs, gates, reviews, identity and standing approvals
 
-**Version:** 1.2 · **Date:** 2026-12-03 · **Checked against:** `wingfoil@0.3.2`
+Precedence: governance
+
+**Version:** 1.3 · **Date:** 2026-12-09 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that runs a workflow, reviews, or hands a gate to the
 approver (dl-056 E2). Its rules are the approver's decisions of 2026-11-16 for this repository's
-adoption of its released packs (dl-056 E1), numbered so that a standing approval cites one;
-rules 1 and 2 amended by dl-058 T8 (1.1); the known noise kept by rule 9 (1.2).
+adoption of its released packs (dl-056 E1), numbered so that a standing approval cites one; rules 1
+and 2 amended by dl-058 T8 (1.1); the known noise kept by rule 9 (1.2); rule 9 restated, its
+standing rows for hand-run plans and its transient entries, and this directive's precedence class by
+dl-060 (1.3).
 
 ## Rules
 
@@ -70,10 +74,26 @@ rules 1 and 2 amended by dl-058 T8 (1.1); the known noise kept by rule 9 (1.2).
      review approves and `main`'s CI is green on the frozen commit. `publish:pack --report`, the
      approval commit's push and the tags stay case by case.
    Anything else, an intake report included, is ruled case by case.
-9. **Known noise.** `workflow list` and `workflow status` are read against the list below; an
-   entry that is not on it is a finding, and an entry that disappears is removed from it (W-16,
-   dl-056 E7). The measures (each element's time in each state, each gate's wait) are to be
-   scripted from git for the periodic retrospective after the adoption (`docs/owed-items.md`).
+9. **Known noise.** `workflow list` and `workflow status` are read against the list below; an entry
+   that is not on it is a finding (W-16, dl-056 E7). A standing row is one added by a governance
+   change, conditional or not; a transient entry is one a plan adds under this rule. A conditional
+   row is removed when its `W-` entry is closed in `docs/wingfoil-known-behaviours.md`, or when the
+   row's condition holds (a plan of its kind open at the phases the row names) and the entry does
+   not appear, or, for a hand-run workflow, when a decision moves it to the engine; not when the
+   condition does not hold; any other entry is removed when it disappears. A plan that meets an
+   entry not on the list, caused by a known behaviour (`W-`) or an open feedback note (`F-`) and
+   lasting only while the plan runs, adds it to the table as transient, in the commit of the note
+   that records the finding, its "Why" naming the behaviour and the plan, and removes it at its
+   close: an edit of `.wingfoil/` bounded and pre-authorised by dl-060, so `governance-evolution` is
+   not bypassed. Any other new entry stays a finding, to the next retrospective, or to a governance
+   change if it lasts. A standing row added, or a conditional row removed, bumps this directive's
+   minor version, its Date and the table's header line; a non-conditional entry removed when it
+   disappears, or a transient entry added or removed, bumps the patch version (1.3 → 1.3.1) and the
+   Date, not the header line (`doc-versioning`); a transient entry's addition and its removal are
+   each bumped, unless both fall in the same commit (dl-060 R3, R4). The measures (each element's
+   time in each state, each gate's wait) are `npm run measures -- --since <rev> --until <rev>`
+   (task-119), read by every periodic retrospective's `explore` over its period (dl-059 K5, dl-060
+   R1).
 10. **Retrospectives.** A retrospective's friction inventory is
     `docs/retrospectives/{date}-{scope}-friction-inventory.md`, its scope `periodic` or the pack
     element's id (`pack-<axis>-<name>`); `base`'s `retrospective_path` stays at its default and
@@ -92,7 +112,8 @@ rules 1 and 2 amended by dl-058 T8 (1.1); the known noise kept by rule 9 (1.2).
 
 Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-life-cycle`; the
 `governance-evolution` row added on 2026-12-03 (task-118); plan-079 and plan-094 removed on
-2026-12-03, after their close, and dl-049 from the ungated row once plan-096's run carries it.
+2026-12-03, after their close, and dl-049 from the ungated row once plan-096's run carries it; the
+`tooling-change` and `pack-release` rows added on 2026-12-09 (dl-060).
 
 `npm run -s wingfoil -- workflow list`: exit 0, 11 warnings.
 
@@ -108,4 +129,6 @@ Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-
 |---|---|
 | plan-010 listed as an open `decision-log-ingest` run, `capture` missing `record` | A plan `active` and held by hand since before the adoption, written for this repository's `decision-log-ingest`, which the packs' replaced |
 | dl-007 listed as ungated, `in-discussion`, routed to the approver | A real pending ruling, held by the approver, carried by no open run |
-| A `governance-evolution` run listed `complete` from `approve` until its plan's close | `apply` has no action and its `produces` (`.wingfoil/`, `AGENTS.md`) exist, so the engine reads it complete before its task runs (W-20, dl-058 T8) |
+| A `governance-evolution` run listed `complete` from `approve` until its plan's close | `apply` has no action and its `produces` (`.wingfoil/`, `AGENTS.md`) exist, so the engine reads it complete before its application (W-20, dl-058 T8) |
+| A `tooling-change` plan listed while open, `deliver` current, every tooling task eligible | The tooling loops are hand-run (rule 3's mapping keeps the facts in the plan's stage-close log): an `iterate_over` include cannot take a new element, so the engine lists every task as eligible (W-22, F-056; dl-060 R2) |
+| A `pack-release` plan listed while open, `release` current, no role, missing `record` | `pack-release-cycle` runs by hand without an include (rule 3's mapping keeps the facts in the plan's stage-close log), so no step records the element (W-17; dl-060 R2) |
