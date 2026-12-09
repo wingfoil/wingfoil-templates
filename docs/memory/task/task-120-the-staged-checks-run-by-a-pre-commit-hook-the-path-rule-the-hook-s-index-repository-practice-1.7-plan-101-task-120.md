@@ -234,3 +234,16 @@ register's row; the notes.
   repository's precedent; a pattern written as a regular expression passing). All applied in the
   commit that records this note; no further re-review: the fixes take the reviewer's wording and
   narrow criteria 1, 3, 4 and 5 as the reviewer set them.
+- 2026-12-09, red (the tester): three commits, each with its `Role: tester` trailer:
+  `32ddd42d` test(check-texts): the path rule and the messages red (task-120), `fd57a912`
+  test(hooks): the pre-commit hook's index and check.sh red (task-120), `ec2da43c` test(ci): the
+  check:texts steps' names red (task-120). After `npm run -s build`, Node v24.22.3 (fnm):
+  `node --test dist/tests/check-texts-paths.test.js` 49 tests, 32 failing (the stubbed patterns,
+  `pathFindings`, `messageText` and modes; 17 pass: the cases a stub returning nothing already
+  meets); `node --test dist/tests/hooks.test.js` 17 tests, 15 failing (the hook reading
+  `.git/index`: `commit --only`, `commit -- <path>`, `commit -a`, a linked worktree; no
+  `.githooks/`), 2 pass (`--allow-empty`, the closure without `src/output.ts`); `node --test
+  dist/tests/ci-workflow.test.js` 22 tests, 1 failing (the steps' names); the three together 88
+  tests, 48 failing. The existing suite `node --test dist/tests/check-texts.test.js` 46 tests, all
+  pass. `npm run -s lint` exit 0. `check.sh`'s sources are read from one `SOURCES="…"` line (paths
+  from the top, separated by spaces, the TypeScript closure only), as the test's header says.
