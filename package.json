@@ -19,6 +19,7 @@
     "check:packs": "node dist/src/check-packs-cli.js",
     "check:runs": "node dist/src/runs-cli.js",
     "check:texts": "node dist/src/check-texts-cli.js",
+    "hooks:install": "git config core.hooksPath .githooks && node -e \"console.log('hooks: core.hooksPath set to .githooks (task-120, dl-061)')\"",
     "check:release": "node dist/src/check-release-cli.js",
     "check:composition": "node dist/src/check-composition-cli.js",
     "measures": "node dist/src/measures-cli.js",
