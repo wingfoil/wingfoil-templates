@@ -165,9 +165,9 @@ exempt, by path: `src/check-texts-paths.ts` and the tests of the rule
 `<path>:<line>:<column>: a local path (<name>, dl-061)`, never the matched text; the total line
 `check:texts: <n> local paths`. On the frozen commit a test runs the rule over every line of the
 files `git ls-files` lists in its scope: no finding expected (none on `d5370e0e`, `git grep`). Known
-edges, left as they are: `/home/` followed by a `.` or `..` segment, and a URL's path under
-`/Users/`, match; an escaped form (`\/home\/x`, a doubled backslash) and a non-ASCII user name do
-not.
+edges, left as they are: `/home/` followed by a `.` or `..` segment, and a `/home/<segment>` or
+`/Users/<segment>` inside a longer path or a URL, match (no pattern has a left boundary); an escaped
+form (`\/home\/x`, a doubled backslash) and a non-ASCII user name do not.
 
 **The messages** (criterion 4): `--message <file>` checks the file: `messageText` cuts git's own
 verbose block only (the scissors line `# ------------------------ >8 ------------------------`,
@@ -191,9 +191,10 @@ working tree (`git rev-parse --show-toplevel`): refuses naming `node` when `comm
 missing; `npm ci && npm run build` when `package-lock.json` is newer than it; `npm run build` when
 `find -L` lists one of the sources or `tsconfig.json` newer than it; then runs `node
 dist/src/check-texts-cli.js "$@"`, its output passed on, any non-zero exit refusing (exit 1 its
-findings or its error, worded so; another exit naming the check's failure). git runs no `pre-commit`
-on a merge: a merge's lines are read by `main`'s CI range. `npm run hooks:install`: `git config
-core.hooksPath .githooks`, then one line saying so.
+findings or its error, worded so; another exit naming the check's failure). A merge git completes by
+itself runs `pre-merge-commit`, not `pre-commit`: its message is checked by `commit-msg`, its lines
+read by `main`'s CI range; a merge completed by `git commit` runs both hooks. `npm run
+hooks:install`: `git config core.hooksPath .githooks`, then one line saying so.
 
 **The CI** (criterion 6): the two `check:texts` steps keep their commands and positions, the
 messages read by the modes themselves (`fetch-depth: 0` already gives the history); their names
@@ -294,3 +295,16 @@ register's row; the notes.
   every other passing line kept. `npm run -s build && node --test
   dist/tests/check-texts-paths.test.js` 59 tests, 10 failing (the ten new matches: the current
   patterns still ask a slash after the segment), 49 pass; `npm run -s lint` exit 0.
+- 2026-12-09: re-review (`engine-practice` rule 6) of `173f125f`, every hook logged on a scratch
+  repository: approve after amendments; one major, one minor, two nits. Correction
+  (`repository-practice` rule 6) of the build review's note above: its claim that git runs no
+  `pre-commit` on a merge, and that rule 5 and the README should say so, is false: a merge git
+  completes by itself runs `pre-merge-commit`, `prepare-commit-msg` and `commit-msg`, not
+  `pre-commit`; a merge completed by `git commit` (a conflict, `--no-commit`) runs `pre-commit` too;
+  `commit-msg` runs on every merge. Rule 5, the README and the Design now say so (the major).
+  Applied too: a `/home/<segment>` or `/Users/<segment>` inside a longer path or a URL written among
+  the Design's known edges, the patterns kept without a left boundary (the minor; the full scan
+  still finds nothing); rule 5's continuation line indented by three spaces (a nit). The other nit:
+  the `pre-merge-commit` hook is not a dl-019 deviation (criterion 5 holds as written, two hooks
+  shipped) but a proposal beyond criterion 5, put to the approver at SA-1. No further re-review: the
+  fixes take the reviewer's wording and change no code.

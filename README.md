@@ -51,11 +51,12 @@ After `npm ci` and `npm run build`, the main commands are:
 
 Once per clone, after `npm ci` and `npm run build`, `npm run hooks:install` sets git's
 `core.hooksPath` to `.githooks/`, for every worktree of the clone, each with its own `npm ci && npm
-run build`: before each commit but a merge's (its lines are read by `main`'s CI) the hooks run
-`check:texts` on what the commit records, the 100-character lines of Markdown and the local or
-scratch paths in any text file, and the path rule on its message ([dl-061][dl-061]). They never
-build: a missing or stale build refuses the commit, naming `node`, `npm ci` or `npm run build`. A
-commit skips them (`--no-verify`) only by the approver's ruling.
+run build`: before each commit the hooks run `check:texts` on what the commit records, the
+100-character lines of Markdown and the local or scratch paths in any text file, and the path rule
+on its message ([dl-061][dl-061]); a merge git completes by itself has its message checked and its
+lines read by `main`'s CI. They never build: a missing or stale build refuses the commit, naming
+`node`, `npm ci` or `npm run build`. A commit skips them (`--no-verify`) only by the approver's
+ruling.
 
 [dl-061]: docs/memory/decision-log/dl-061-repository-practice-1.7-the-staged-checks-run-by-a-pre-commit-hook-and-a-check-s-evidence-kept-in-its-element.md
 

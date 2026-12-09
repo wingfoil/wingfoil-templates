@@ -85,16 +85,17 @@ every role that runs a check or reviews (dl-061).
    2), on the staged diff, and the commit waits for its exit 0; the CI runs it on every branch
    against its merge base with `main` and, on `main`, on the pushed range. In force since 2026-11-22
    (dl-046 P1, P2); the composition's files exempt since 2026-12-02 (task-115 D1, ruled by the
-    approver). The check runs before every commit but a merge's (git runs no `pre-commit` there; a
-   merge's lines are read by `main`'s CI) by the hooks in `.githooks/`, installed once per clone by
-   `npm run hooks:install`: every role that commits here installs them in every clone it commits
-   from, the approver's included, where they run on every `memory add`, `submit`, `approve`,
-   `reject` and `workflow finalize` (that clone needs `npm ci`, Node.js through fnm and `npm run
-   build` when a hook asks for it, otherwise the command fails and WingFoil undoes its write); no
-   commit skips them (`--no-verify`) except by the approver's ruling recorded in the plan; a
-   worktree on a commit from before the hooks runs none, and its commits are checked by hand. A
-   plan's or a task's Steps cite rules 2 and 5 rather than restating their commands. In force since
-   2026-12-09 (dl-061 R1, R3, R4).
+   approver). The check runs before every commit by the hooks in `.githooks/` (a merge git completes
+   by itself runs `pre-merge-commit`, not `pre-commit`: its message is still checked by
+   `commit-msg`, its lines read by `main`'s CI), installed once per clone by `npm run
+   hooks:install`: every role that commits here installs them in every clone it commits from, the
+   approver's included, where they run on every `memory add`, `submit`, `approve`, `reject` and
+   `workflow finalize` (that clone needs `npm ci`, Node.js through fnm and `npm run build` when a
+   hook asks for it, otherwise the command fails and WingFoil undoes its write); no commit skips
+   them (`--no-verify`) except by the approver's ruling recorded in the plan; a worktree on a commit
+   from before the hooks runs none, and its commits are checked by hand. A plan's or a task's Steps
+   cite rules 2 and 5 rather than restating their commands. In force since 2026-12-09 (dl-061 R1,
+   R3, R4).
 6. **A claim found false.** A claim of an Execution Note found false is corrected by a new dated
    note that names the claim and its correction; the earlier note stays as written. In force since
    2026-11-23 (dl-047 P1).
