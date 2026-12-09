@@ -85,9 +85,10 @@ every role that runs a check or reviews (dl-061).
    2), on the staged diff, and the commit waits for its exit 0; the CI runs it on every branch
    against its merge base with `main` and, on `main`, on the pushed range. In force since 2026-11-22
    (dl-046 P1, P2); the composition's files exempt since 2026-12-02 (task-115 D1, ruled by the
-   approver). The check runs before every commit by the hooks in `.githooks/`, installed once per
-   clone by `npm run hooks:install`: every role that commits here installs them in every clone it
-   commits from, the approver's included, where they run on every `memory add`, `submit`, `approve`,
+    approver). The check runs before every commit but a merge's (git runs no `pre-commit` there; a
+   merge's lines are read by `main`'s CI) by the hooks in `.githooks/`, installed once per clone by
+   `npm run hooks:install`: every role that commits here installs them in every clone it commits
+   from, the approver's included, where they run on every `memory add`, `submit`, `approve`,
    `reject` and `workflow finalize` (that clone needs `npm ci`, Node.js through fnm and `npm run
    build` when a hook asks for it, otherwise the command fails and WingFoil undoes its write); no
    commit skips them (`--no-verify`) except by the approver's ruling recorded in the plan; a

@@ -4,7 +4,8 @@
 # never builds: a missing or stale build refuses the commit, naming the command to run.
 # Installed once per clone by `npm run hooks:install` (`core.hooksPath`).
 
-# The check's TypeScript sources, the import closure of src/check-texts-cli.ts (tests/hooks.test.ts).
+# The check's TypeScript sources: the import closure of src/check-texts-cli.ts, one line, read by
+# tests/hooks.test.ts.
 SOURCES="src/check-texts-cli.ts src/check-texts.ts src/check-texts-paths.ts src/git.ts src/markdown-lines.ts src/region-markers.ts"
 CLI=dist/src/check-texts-cli.js
 
@@ -31,5 +32,5 @@ fi
 node "$CLI" "$@"
 status=$?
 [ "$status" -eq 0 ] && exit 0
-[ "$status" -eq 1 ] && refuse "check:texts found the lines above"
+[ "$status" -eq 1 ] && refuse "check:texts exited 1: its findings or its error above"
 refuse "check:texts failed (exit $status)"
