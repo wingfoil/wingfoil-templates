@@ -3,21 +3,59 @@ id: bug-018-npm-audit-warns-on-minimatch-11.0.3-forced-by-the-root-override-unde
 type: bug
 title: "npm audit warns on minimatch 11.0.3, forced by the root override, under GHSA-cf2h-pxjq-68xw (high) and two moderate advisories"
 status: draft
-severity: ""        # critical | major | minor
+severity: "minor"        # critical | major | minor
 pack: ""            # the pack element id, or empty for tooling
 tags: ["tooling","ci","dependencies"]
 ---
 
 ## Observed
 
-<!-- What happens, with the command and its output. -->
+The CI's "Audit the whole root tree, warning only (dl-035)" step warns on `main` since the
+advisories were published: first in run 48278797711 on `f6816dfd` (plan-100's last push,
+2026-12-09), both shard-1 jobs, the conclusion `success`; the run before, 48261345536 on `0a5a8058`,
+had no warning. Its annotation: "advisories in the root tree: @eslint/config-array (high),
+@typescript-eslint/eslint-plugin (high), @typescript-eslint/parser (high),
+@typescript-eslint/type-utils (high), @typescript-eslint/typescript-estree (high),
+@typescript-eslint/utils (high), eslint (high), minimatch (high), typescript-eslint (high); dl-035".
+Locally, `npm audit` in the root reports (abridged):
+
+```
+minimatch  7.4.0 - 11.0.7
+Severity: high
+minimatch: Quadratic compile time for long wildcard patterns (regression in 11.0.0 `mergeRows`) - https://github.com/advisories/GHSA-cf2h-pxjq-68xw
+minimatch: minimatch.escape() output matches more or less than the literal input - https://github.com/advisories/GHSA-c859-jr93-m5j4
+minimatch: Global pattern cache retains large expansions, enabling memory exhaustion - https://github.com/advisories/GHSA-hqmv-qgp3-jx75
+fix available via `npm audit fix --force`
+Will install typescript-eslint@8.75.0, which is outside the stated dependency range
+```
+
+The tree holds one `minimatch`, 11.0.3, the version `package.json`'s `overrides` forces on every
+dependent (bug-009, task-071; the register's row on the override): `eslint` 10.12.0 (`^10.2.5`),
+`@eslint/config-array` 0.23.5 (`^10.2.4`) and `@typescript-eslint/typescript-estree` 8.71.1
+(`^10.2.2`), each forced past its range. GHSA-cf2h-pxjq-68xw covers 11.0.0 … 11.0.6,
+GHSA-c859-jr93-m5j4 7.4.0 … 11.0.7, GHSA-hqmv-qgp3-jx75 11.0.3 … 11.0.7; 11.0.8 and later are fixed
+(11.0.12 the latest), and no 10.x is (10.2.6 the latest, inside GHSA-c859-jr93-m5j4's range). The
+newer dependents ask 11: `eslint` 10.16.0 and `@eslint/config-array` 0.23.7 `^11.0.5`,
+`@typescript-eslint/typescript-estree` 8.75.0 `^11.0.1`. `npm audit --omit=dev` exits 0: the lint's
+development dependencies only, so `minor` by `repository-practice` rule 3's default.
 
 ## Expected
 
+The root tree's audit no longer warns, by one of: the override raised to a fixed 11.0.x (11.0.8 or
+later); or `eslint`, `@eslint/config-array` and `typescript-eslint` moved to versions that ask
+`minimatch` 11 at a fixed version and the override removed, as the register's row foresees; the
+choice and its pins are the fixing task's. `npm run check:pins` passes, `npm audit signatures`
+verifies, the lint's result is unchanged, and the matrix lockfiles' audit stays green.
+
 ## Reproduction
 
-<!-- Minimal steps on a clean checkout. -->
+On a clean checkout of `main` at `f6816dfd` (any commit since the advisories reached the registry),
+after `npm ci`, with npm 11.19.1 on Node.js 24.22.3: `npm audit` in the root (exit 1, the warning
+step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridden"); `npm audit --omit=dev`
+(exit 0).
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-09: captured under plan-102 (`bug-ingest`), as the approver asked on 2026-12-09, found by
+  plan-101's step 1 (`main`'s CI on plan-100's last push).
