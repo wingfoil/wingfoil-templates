@@ -104,6 +104,15 @@ settled with this plan's close.
 Not in this plan: any other dependency update (`@types/node`, `typescript`, the runtime libraries,
 the WingFoil pin); the CI shards' rebalancing; a change to dl-035's or rule 3's text.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-09, in chat: "Fatto, procedi", on the outline as reviewed and
+re-reviewed (`193ea1dc`), after moving bug-018 `triaged → planned` (`a00a8157`). Points 1 … 6 stand
+as proposed: task-121 moves `eslint` to 10.16.0 and `typescript-eslint` to 8.75.0 and removes the
+`minimatch` override, with npm 11.6.2 on Node.js 22.21.0; the pins named in `dna.yaml`,
+`composition.yaml` and adr-004 follow; red and green by `npm audit`; adr-003's review; dl-039's
+checks; the merge as point 6.
+
 ## Steps
 
 On `main` for the plan and the bug, on task-121's branch for the fix. Before every commit,
@@ -160,3 +169,11 @@ name.
   `governance-evolution` change) and one nit (`in-progress` has no gate). Both applied with the
   reviewer's wording in the commit that records this note; no further re-review: the amendment
   takes the reviewer's text and returns to rule 9's default.
+\n- 2026-12-09: `main`'s CI on plan-101's close push (`ca9ede97`): run 48363715336 `success`,
+  `validate (22.12.0, 1)` 12 min 38 s, `(22.21.0, 1)` 12 min 21 s, `(22.12.0, 2)` 8 min 11 s,
+  `(22.21.0, 2)` 5 min 36 s, none over 25 minutes; its only annotation bug-018's audit warning;
+  Pages 48363715404 `success`.
+- 2026-12-09: step 1: the approver's OK on the outline and bug-018 `triaged → planned` (`a00a8157`),
+  recorded above. `workflow status` read after the move: bug-018 listed as ungated at `planned`, "no
+  open workflow carries it", as the outline expected; the finding stays in the register's row on it
+  (its Source now names this read), to the next retrospective or bug-018 `closed`.
