@@ -310,3 +310,49 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   with `software`) and their mains `pull-request-loop` and `pull-request-bug-loop`, are free.
   spec-001 §7.6 (asset files copied whole, one owner per path) and §9 (slots) read as point 4 cites
   them. No finding changes a point.
+- 2026-12-10, step 2 (the run on the engine). The draft overlay under `tests/fixtures/`, untracked:
+  `pack.yaml` (format 2, 1.0.0; the roles fragment `global: [pull-request-merge]`, the directive,
+  `pull-request-loop` and `pull-request-integration`; with `software@^1`, `pull-request-bug-loop`
+  and `pull-request-bug-integration`), README, CHANGELOG, three compositions (`base` alone, with
+  `software` and `methodology/kanban`, with `software` and `methodology/scrum`). The sub's phases:
+  `open` (`forge.open_pr`), `gate` (`agent.execute`, no `approval:`), `merge` (`forge.merge_pr`).
+  - `npm run -s validate -- --overlay <draft>` exit 1: `matrix: self-test, 38 runs, 6 failed,
+    tolerance applied: none`. The six failures are `workflow list` on each composition, on 0.3.0
+    and 0.3.2, each line `W_WORKFLOW_UNBOUND_TOKEN` on `forge.open_pr` and `forge.merge_pr` and
+    nothing else: warnings, the only ones ruling 3 (a) accepts for this run. The leg with `base`
+    and `software` is skipped (`[+software]: skipped, no methodology`); WingFoil refuses that
+    composition (`preset-cardinality: … axis methodology is required with software`), so the
+    leg the step names cannot run: recorded, not a finding on the pack.
+  - Scratch repository A, WingFoil 0.3.2, composed with `software`, `methodology/kanban` and the
+    draft (`npm run compose` read the draft only once copied, for the compose, under `packs/`).
+    `workflow list` exit 0, its diagnostics the four forge warnings. `sw-life-cycle` driven to
+    `delivery` with a release `in-development` and three tasks; every gate the approver's, from
+    commands handed over; every other step by `workflow finalize` (exit 0 each), no forge called.
+  - Point 4 (a) holds on 0.3.2: `pull-request-loop`, started with no candidate, read `complete`
+    (W-22), then took each task live as it reached `in-review` (F-039's behaviour), while
+    `work-item` owned it; no ownership refusal, so option (b) was not needed and not tried. task-001
+    went `in-review → approved → done` with `open`, `gate` and `merge` credited to the main's run;
+    task-002 was rejected (`in-review → in-progress`), rebuilt (`work-item.build` re-entered),
+    resubmitted, approved, merged and done, its open pull request reused; task-003 joined the
+    `where` while the run was open (`eligible 1, complete 2`) and went to `done`. The run read
+    `complete 3`; `sw-life-cycle` then moved on to `release-submit`.
+  - The entry's main over `bug`: `pull-request-bug-loop` took both bugs at `in-review`, `open`,
+    `gate` and `merge` finalized for each after `in-review → resolved`; then `resolved → closed`.
+    Its plan was named after bug-002, and a second `bug-ingest` named its plan after bug-001 and
+    stayed open with no element: F-048, already filed.
+  - Scratch repository B, composed with `base` and the draft: `workflow list` exit 0 with the two
+    forge warnings; one task driven `draft → pending → backlog → in-progress → in-review →
+    approved → done`, the unconditional main taking it live at `in-review`, `open`, `gate` and
+    `merge` finalized; the run read `complete 1`.
+  - Findings for points 5 and 7. (i) The engine does not hold `merge` behind `gate`: both are
+    offered in turn and finalized on the record alone, so the gate is the check's own work (point
+    5). (ii) `work-item.done` was offered before the item's `merge`: nothing in the engine orders
+    `done` after the merge, so the directive must. (iii) Once an item has entered the iteration it
+    stays on its frontier after it leaves the `where`: with task-002 back `in-progress`, `gate` was
+    still offered and `workflow finalize --dry-run` on it exited 0; the check must refuse an item
+    no longer in the `where`. A WingFoil feedback note on (iii) is the design plan's (point 7).
+    (iv) A task or a bug the main carries at a gated state, with no methodology run or with its
+    `bug-ingest` closed, is listed by `workflow status` as ungated, "no open workflow carries it"
+    (F-045's neighbour; the register's row opened at plan-103's close names bugs only: widened to
+    tasks at this plan's close, step 6). `workflow status` after the runs: nothing ungated in A
+    once the bugs were closed; B's run complete.
