@@ -356,3 +356,14 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
     (F-045's neighbour; the register's row opened at plan-103's close names bugs only: widened to
     tasks at this plan's close, step 6). `workflow status` after the runs: nothing ungated in A
     once the bugs were closed; B's run complete.
+- 2026-12-10: the approver's ruling on step 2's findings (dl-019, dl-037 E1), in chat: "Come
+  raccomandi". Points 3, 4 (a) and 6 (a) stand as ruled, option (b) not needed; point 5 stands with
+  two additions the charter carries: the `gate` check refuses an item no longer in the main's
+  `where`, and the directive orders the methodology's `done` (a bug's `closed`) after the item's
+  `merge`. Finding (iii) goes to the `design` phase's WingFoil feedback note (point 7); the register
+  row of finding (iv) is widened to tasks at the close (step 6). Point 8's composition of `base` and
+  `software` is replaced in the charter by the compositions WingFoil accepts (`base` alone, and
+  `software` with each methodology), as step 2 records.
+- 2026-12-10, step 3: the charter `pack-governance-pull-request-merge` added (`f894bdc5`, the id as
+  expected), its body written from the outline, the rulings and step 2, `pack_path` and `requires`
+  filled by editing the draft (W-02).
