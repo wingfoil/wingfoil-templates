@@ -109,13 +109,16 @@ Each point with a recommendation.
      quoted scalar, and only parameters whose value is checked against a pattern with no `{`, `}`
      or space (§8.1 gains the constraint; §18 checks it).
    - **The project's own bindings.** The composed file is generated, as `workflows.yaml` is (§7.7),
-     and never edited. Recommended (ii): the composition input (the project's composition file or
-     preset) may carry a `bindings` map of its own, merged last: a project entry **replaces** a
-     pack's binding of the same token, as a `custom/` file stands over a pack's, and the composer
-     prints a notice naming each replaced token; a project may also bind a token no pack binds.
-     This is how a project adapts the pack to its forge (the charter's Adoption). (i), the composer
-     refusing to overwrite a `bindings.yaml` it did not write, would bar every project that binds a
-     token from adopting the pack, and §17 writes no lock to tell the files apart: not proposed.
+     and never edited. Recommended (ii): the composer takes a new input, the project's own
+     `bindings` map (§17 gains it; a preset never carries one, §15), which is merged last: a project
+     entry in `actions` **replaces** a pack's binding of the same token, as a `custom/` file stands
+     over a pack's, outside §7.2's merge of fragments, which spec-004 states as the one exception;
+     in `checks` a project may bind a token no pack binds but never replace a pack's binding, which
+     would loosen a gate; and the composer prints a notice naming each replaced token; a project may
+     also bind a token no pack binds. This is how a project adapts the pack to its forge (the
+     charter's Adoption). (i), the composer refusing to overwrite a `bindings.yaml` it did not
+     write, would bar every project that binds a token from adopting the pack, and §17 writes no
+     lock to tell the files apart: not proposed.
    - **`pack.yaml` format 3** (§5): `contents.fragments` gains `bindings` and `contents` gains
      `extras` (point 4), which a format-2 reader cannot read, so the bump is made for readers, as
      format 2's was; `schema/pack.v2.schema.json` frozen; `catalog.yaml`'s `pack_format` gains 3,
@@ -131,17 +134,20 @@ Each point with a recommendation.
    - **Recommended:** `forge.open_pr` and `forge.merge_pr` bound with `run` vectors over GitHub's
      `gh` (`gh pr create --base {to} --head {from} --title {title}`; `gh pr merge {pr} --merge`),
      each placeholder with its `args` pattern, so the warning disappears. The integration branch
-     reaches `{to}` through the workflow token (`to: "{{integration_branch}}"`); the item's branch,
-     its title and the pull request's number have no source in 0.3.2 and show as placeholders
-     until WingFoil's token family fills them (point 7). `--merge` is written in the vector, so no
-     `method` placeholder exists and a squash or rebase is never offered. WingFoil runs neither
-     before its v1.0 (dl-049 Q7): until then the phase's role runs the command and records the step
-     with `workflow finalize`, as plan-104 step 2 did.
+     reaches `{to}` through the workflow token (the action a double-quoted scalar,
+     `"forge.open_pr(to: {{integration_branch}})"`, §8.2; the token writes no `from:`, so `{from}`
+     shows as written: `author` amends the charter's token); the item's branch, its title and the
+     pull request's number have no source in 0.3.2 and show as placeholders until WingFoil's token
+     family fills them (point 7). `--merge` is written in the vector, so no `method` placeholder
+     exists and a squash or rebase is never offered. WingFoil runs neither before its v1.0 (dl-049
+     Q7): until then the phase's role runs the command and records the step with `workflow
+     finalize`, as plan-104 step 2 did.
    - **Parameters:** `integration_branch` (default `main`), a branch name checked against
-     `^[A-Za-z0-9._/-]+$`. The item branch's name, which the charter's Open point 1 lists, is
-     **not** a parameter: it differs for every item, so it is a run value, WingFoil's token family
-     (point 7). Another forge is a project's own binding set (point 2 (ii)) or a later version of
-     the pack's fragment; no parameter names the program, since the arguments are `gh`'s.
+     `^[A-Za-z0-9._/-]+$` (a value with `,`, `)` or a space would break the token's arguments). The
+     item branch's name, which the charter's Open point 1 lists, is **not** a parameter: it differs
+     for every item, so it is a run value, WingFoil's token family (point 7). Another forge is a
+     project's own binding set (point 2 (ii)) or a later version of the pack's fragment; no
+     parameter names the program, since the arguments are `gh`'s.
    - **(b):** both tokens bound `manual: true`: no warning, no command shown; the commands in the
      README. Simpler, but the binding then says nothing a v1.0 engine can run: not proposed.
 4. **The files a project adds** (Open point 2; dl-049 D2, D3).
@@ -179,11 +185,12 @@ Each point with a recommendation.
    - **dl-049 D4's requests:** the `forge.*` token family in WingFoil spec-003 (names, arguments,
      which run values the placeholders take); a test that the deduction and the governance check
      read a merge commit written by the forge as a local `--no-ff` merge; the composed
-     `bindings.yaml` written from packs' fragments; the provisional `forges/` kind and the
-     `handles` field (point 1). Recommended (b): they ride on the `--schema` note the tooling plan's
-     schema change produces (point 10), as D4 reads ("the amendment changes `schema/`, so it
-     produces a WingFoil feedback note, which also carries these requirements"). (a): a request
-     note now, F-058, and the schema note later without them: two notes for one change.
+     `bindings.yaml` written from packs' fragments; the provisional `forges/` kind and the `handles`
+     field (point 1). Recommended (b): they ride on the `--schema` note the tooling plan's schema
+     change produces (point 10), the generated note extended by hand with D4's requests, its digest
+     line and listing kept, as D4 reads ("the amendment changes `schema/`, so it produces a WingFoil
+     feedback note, which also carries these requirements"). (a): a request note now, F-058, and the
+     schema note later without them: two notes for one change.
 8. **The probes** (step 2), on WingFoil 0.3.0 and 0.3.2, by hand on a scratch repository composed
    from plan-104's draft with a hand-written `bindings.yaml`: the warning gone with `run` and with
    `manual: true`; what `workflow next` shows for each vector, with `to:` written in the token; the
@@ -193,15 +200,16 @@ Each point with a recommendation.
    history, and what commits with operation `null` after the approve do to the gate's reading.
    Their findings settle points 2 … 4 with the approver before step 3 (dl-019).
 9. **Fold-back** (dl-020): once spec-004 is approved, its "Amendments to spec-001" are applied to
-   spec-001 in this plan (§5, §6.1, §6.4, §7.6, a new §7.9 for `bindings`, §8.1, §8.2, §11, §12,
-   §16 O4 settled again, §17, §18), its version bumped (`doc-versioning`), and the charter gains an
-   Execution Note naming spec-004; the schema change itself (`schema/`, the composer, the lint) is
-   the tooling plan's (point 10).
+   spec-001 in this plan (§5, §6.1, §6.4, §7.6, a new §7.9 for `bindings`, §8.1, §8.2, §11, §12, §15
+   (a preset carries no `bindings`), §16 O4 settled again, §17, §18), its version bumped
+   (`doc-versioning`), and the charter gains an Execution Note naming spec-004; the schema change
+   itself (`schema/`, the composer, the lint) is the tooling plan's (point 10).
 10. **Rows owed** (`repository-practice` rule 4): a `tooling-change` plan before the pack's
     `author`: `schema/pack.schema.json` at format 3 with the v2 schema frozen; `catalog.schema.json`
     (`pack_format` gaining 3) and `compat.schema.json` with `compat.yaml` (`kinds`, `reads`:
     `bindings`) and the golden fixture's copy; the composer's merge of `bindings` and of the
-    project's own, its notice; the layout lint for `extras/` and the `run` parameter rule; the
+    project's own, its notice; the layout lint for `extras/`, the `run` parameter rule, the `args`
+    pattern per placeholder, and the parameters' value constraint in `pack.schema.json` (§8.1); the
     matrix reading the composed `bindings.yaml`; its `--schema` feedback note, carrying D4's
     requests (point 7). The pack's `author` plan after it. The CI shards' row stays where it is, in
     the order the approver gives.
@@ -251,11 +259,12 @@ orders it).
   spec-004's approval; the merge OK and the pushes of `main`; dl-020's ruling.
 - **Gates:** the outline (open); spec-004's approval (open); the merge (open).
 - **Done when:** spec-004 `approved` and folded back into spec-001 on `main`, F-057 filed (and D4's
-  note if point 7 (a) is ruled), the
-  probes recorded, the reviews applied, the owed rows added, the branch's privacy check recorded,
-  the branch CI and `main`'s CI `success`. The plan then goes `active → done` (`memory submit`).
+  note if point 7 (a) is ruled), the probes recorded, the reviews applied, the owed rows added, the
+  branch's privacy check recorded, the branch CI and `main`'s CI `success`. The plan then goes
+  `active → done` (`memory submit`).
 
 ## Execution Notes
+
 - 2026-12-10: independent review (dl-017) of `13502def`: approve after amendments; no blocker, six
   major (0.3.2 neither requires nor applies `args` patterns; `workflow next` fills only a token's
   written arguments, so the item's branch, title and pull request number stay placeholders and no
@@ -273,3 +282,12 @@ orders it).
   digest already hashes every file). All applied, with the reviewer's text, in the commit that
   records this note; a re-review is due (`engine-practice` rule 6): points 1, 2, 3, 6 and 7 changed
   their recommendations.
+- 2026-12-10: re-review (`engine-practice` rule 6) of `555f8bf5`: approve after amendments; every
+  first finding applied; no blocker or major; two medium (the project's map a new composer input,
+  §17, never a preset's, §15; in `checks` a project binds only tokens no pack binds, never
+  replacing a pack's, which would loosen a gate, and the `actions` replacement stated as the one
+  exception to §7.2), four minor (the token's quoting and its missing `from:`, for `author`; the
+  lint and schema rows of point 10; the generated `--schema` note extended by hand; the
+  `integration_branch` pattern guarding the token's arguments) and two nits (the Handoff's wrap; a
+  blank line). All applied, with the reviewer's text, in the commit that records this note; a
+  short re-review of point 2 follows, its recommendation narrowed for `checks`.
