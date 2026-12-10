@@ -2,7 +2,7 @@
 id: plan-105-pack-cycle-design-governance-pull-request-merge
 type: plan
 title: "pack-cycle design: governance/pull-request-merge"
-status: active
+status: done
 workflow: "pack-cycle"
 phase: "design"
 tags: ["packs","pull-requests","governance","spec","W17"]
