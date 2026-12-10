@@ -344,3 +344,12 @@ orders it).
     gate contract ("the approve … followed by the `gate` step's finalize", read from `memory
     history`) cannot be met from `memory history` alone; the finding goes to the approver before
     step 3 (dl-019).
+- 2026-12-10: the approver's ruling on step 2's finding (dl-019), in chat: "Come raccomandi", option
+  (a). Point 4's gate contract is amended: the script reads the approve to the type's approved
+  state from `memory history <id> --format json`, and the `gate` step's finalize from `git log` at
+  the pull request's head, a commit after the approve whose trailers read `WingFoil-Phase:
+  pull-request-integration.gate completed` (`pull-request-bug-integration` for a bug) and
+  `WingFoil-Element: <type>:<id>`; both remain required, as dl-049 D2 asks. Rejected: (b) the
+  approve alone, a departure from D2; (c) `workflow status --format json` at the head, which rests
+  on the deduction's output format. spec-004 carries the amended contract; the outline's text
+  stays as ruled, this note amending it.
