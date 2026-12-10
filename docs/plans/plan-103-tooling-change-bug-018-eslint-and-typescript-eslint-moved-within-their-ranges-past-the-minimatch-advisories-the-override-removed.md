@@ -187,21 +187,36 @@ name.
   the lines and messages (dl-061) this push adds to main (dl-046)" `success`; Pages 48496593307
   `success`.
 - 2026-12-10: step 2 done. task-121 `done` (`e87aca82`), its delivery and `main`'s CI in its notes
-  (rule 9); bug-018 `closed` by the approver (`372e422e`). `workflow status` after the close:
+  (Steps › 2); bug-018 `closed` by the approver (`372e422e`). `workflow status` after the close:
   bug-018 listed no more, the ungated elements down to dl-007 (known noise); task-121's
-  `tooling-delivery.plan` frontier entry joins those of task-116 … task-120, as rule 9's table
-  expects of a hand-run plan's task.
+  `tooling-delivery.plan` frontier entry joins those of every tooling task (deliver eligible 96), as
+  rule 9's `tooling-change` row expects. The read after bug-018's `resolved` (on `main` after the
+  merge `41b55c12`) listed it as ungated, as expected; not read after its `in-progress` and
+  `in-review` moves: the entry at `planned`, at `resolved` and its disappearance at `closed` are the
+  reads recorded.
 - 2026-12-10, close (step 3): the `minimatch` override's row settled in the Closed section by
   task-121 (`41b55c12`), as step 2 planned; the row on bug-018 listed as ungated moved to Closed in
-  the commit that records this note, settled by bug-018 `closed` (its trigger's first branch). The
-  general case (a triaged bug waiting for its fix listed as ungated) is not made a standing row: it
-  recurs only while a bug waits between `triaged` and its fix's plan, and the next retrospective
-  reads it from this plan and plan-102 if it rules on rule 9's table. Handoff's "done when" met:
-  `npm audit` exit 0 in the root, `main`'s CI run 48496593249 green with no audit warning and its
-  jobs' durations recorded, bug-018 `closed`, the override's row settled.
+  the commit that records this note, settled by bug-018 `closed`, the entry gone when it disappeared
+  (plan-103 › outline). The general case stays a finding of rule 9, to the next retrospective: a bug
+  at a gated state is listed as ungated while no engine-run workflow carries it, from `triaged` to
+  its fix's plan and, under a hand-run plan as `tooling-change`, until `closed` (bug-018 at
+  `planned`, above); its own row added to Open in the commit that records this note. Handoff's "done
+  when" met: `npm audit` exit 0 in the root, `main`'s CI run 48496593249 green with no audit warning
+  and its jobs' durations recorded, bug-018 `closed`, the override's row settled.
 - 2026-12-10: dl-020: no wave opened and no tech-spec built on, so no erratum to fold back; the
   approver's ruling that none is needed is asked at this close and recorded when given.
 - 2026-12-10: the privacy check (`repository-practice` rule 2) of task-121's branch diff
   (`41b55c12^1..41b55c12^2`, the lockfile aside) and of this plan's commits on `main`
   (`47b8b1ce^..HEAD`), lines and messages: no local or temporary path, no session or transcript, no
   private or coordinating project; the only match is the rule's own wording in task-121's note.
+- 2026-12-10: close review (dl-017) of `c6cc89f9`: approve after amendments; no blocker or major;
+  one medium (the general case's reasoning wrong: under a hand-run plan a bug stays listed until
+  `closed`, so it stays a finding with its own Open row in the register, the reviewer's text), two
+  minor (the closed row's Settled by and this note named the trigger's "first branch", where the
+  outline settles it by the entry's disappearance; the `workflow status` reads after bug-018's later
+  moves unrecorded: the `resolved` read recorded, the `in-progress` and `in-review` ones not run, so
+  said) and two nits (the frontier's extent; a rule cited for the notes). All applied in the commit
+  that records this note, with the reviewer's text; no re-review (`engine-practice` rule 6): the new
+  row takes the reviewer's wording and keeps rule 9's default for a finding. The review checked the
+  CI facts with `gh` and confirmed asking dl-020's ruling at the close; `active → done` waits for
+  it.
