@@ -169,7 +169,7 @@ name.
   `governance-evolution` change) and one nit (`in-progress` has no gate). Both applied with the
   reviewer's wording in the commit that records this note; no further re-review: the amendment
   takes the reviewer's text and returns to rule 9's default.
-\n- 2026-12-09: `main`'s CI on plan-101's close push (`ca9ede97`): run 48363715336 `success`,
+- 2026-12-09: `main`'s CI on plan-101's close push (`ca9ede97`): run 48363715336 `success`,
   `validate (22.12.0, 1)` 12 min 38 s, `(22.21.0, 1)` 12 min 21 s, `(22.12.0, 2)` 8 min 11 s,
   `(22.21.0, 2)` 5 min 36 s, none over 25 minutes; its only annotation bug-018's audit warning;
   Pages 48363715404 `success`.
@@ -177,3 +177,12 @@ name.
   recorded above. `workflow status` read after the move: bug-018 listed as ungated at `planned`, "no
   open workflow carries it", as the outline expected; the finding stays in the register's row on it
   (its Source now names this read), to the next retrospective or bug-018 `closed`.
+- 2026-12-10: step 2 delivered: task-121 approved (`6bd98f3a`) and bug-018 resolved (`f05369a7`) by
+  the approver, merged with the approver's OK as `41b55c12`, the register's `minimatch` override row
+  Closed in the merge. `main`'s CI after the approver's push: run 48496593249 on `41b55c12`
+  `success`, `validate (22.12.0, 1)` 14 min 38 s, `(22.21.0, 1)` 11 min 9 s, `(22.12.0, 2)` 5 min 40
+  s, `(22.21.0, 2)` 5 min 34 s, none over 25 minutes; "Audit the root lockfile", "Audit the whole
+  root tree, warning only (dl-035)" and "Audit every matrix release's lockfile" `success` on both
+  shard-1 jobs, no job carries any annotation, so no "advisories in the root tree" warning; "Texts,
+  the lines and messages (dl-061) this push adds to main (dl-046)" `success`; Pages 48496593307
+  `success`.

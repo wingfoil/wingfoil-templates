@@ -175,3 +175,15 @@ invocation; the red steps are the commands' runs.
   aside, its entries registry URLs and hashes) and of the branch's commit messages: no local or
   temporary path, no mention of other work or tools' sessions, no private project named.
   `in-progress → in-review` next, with bug-018 `in-progress → in-review` by `submit`.
+- 2026-12-10, delivery: the approver's approval (`6bd98f3a`, `in-review → approved`); merged into
+  `main` with the approver's OK as `41b55c12` (`git merge --no-ff --no-commit`, then `npm ci`, `npm
+  run build`, the register's `minimatch` override row moved to Closed, and `git commit`, so the
+  hooks ran on a current build); on `main` after the merge `npm audit` "found 0 vulnerabilities",
+  `workflow list`, `npm run lint`, `check:composition` and `check:texts -- --base origin/main` exit
+  0; the task's worktree removed. The approver pushed `main`; its CI run 48496593249 on `41b55c12`
+  `success`, `validate (22.12.0, 1)` 14 min 38 s, `(22.21.0, 1)` 11 min 9 s, `(22.12.0, 2)` 5 min 40
+  s, `(22.21.0, 2)` 5 min 34 s, none over 25 minutes; "Audit the root lockfile", "Audit the whole
+  root tree, warning only (dl-035)" and "Audit every matrix release's lockfile" `success` on both
+  shard-1 jobs, no job carries any annotation, so no "advisories in the root tree" warning; "Texts,
+  the lines and messages (dl-061) this push adds to main (dl-046)" `success`; Pages 48496593307
+  `success`. `approved → done` next.

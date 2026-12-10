@@ -78,3 +78,12 @@ the warning step's input); `npm ls minimatch` (one `minimatch@11.0.3`, "overridd
 - 2026-12-09: once triaged, `workflow status` lists this bug as ungated, its `planned` gate routed
   to the approver; a finding of `engine-practice` rule 9, in the register until the fix's plan
   carries it (plan-102 › close).
+- 2026-12-10: resolved by the approver (`f05369a7`); the fix merged into `main` as `41b55c12`
+  (task-121, plan-103). `main`'s CI after the approver's push: run 48496593249 on `41b55c12`
+  `success`, `validate (22.12.0, 1)` 14 min 38 s, `(22.21.0, 1)` 11 min 9 s, `(22.12.0, 2)` 5 min 40
+  s, `(22.21.0, 2)` 5 min 34 s, none over 25 minutes; "Audit the root lockfile", "Audit the whole
+  root tree, warning only (dl-035)" and "Audit every matrix release's lockfile" `success` on both
+  shard-1 jobs, no job carries any annotation, so no "advisories in the root tree" warning; "Texts,
+  the lines and messages (dl-061) this push adds to main (dl-046)" `success`; Pages 48496593307
+  `success`. `resolved → closed` is the approver's next, which also settles the register's row on
+  this bug listed as ungated.
