@@ -3,32 +3,220 @@ id: plan-105-pack-cycle-design-governance-pull-request-merge
 type: plan
 title: "pack-cycle design: governance/pull-request-merge"
 status: draft
-workflow: ""
-phase: ""
+workflow: "pack-cycle"
+phase: "design"
+tags: ["packs","pull-requests","governance","spec","W17"]
 ---
 
 ## Context
 
-<!-- Why this phase runs now, its preconditions, and what it produces. Keep it coherent with the
-     workflow definition's phases, roles and produces. A plan that opens a wave names the
-     tech-specs its work builds on and their errata not yet folded back; the wave starts after
-     their amendment, or after the approver rules it may start without (dl-020). -->
+The `design` phase of `pack-cycle` (v10) for `governance/pull-request-merge` (F4.12), whose charter
+`pack-governance-pull-request-merge` is `accepted` (plan-104, `1e673a2d`). The phase is optional in
+`pack-cycle` and **required** here (dl-049 D4): the pack needs mechanisms the format does not have,
+a bindings fragment (spec-001 O4, "a pack that needs bindings reopens it") and a kind for the files
+the project adds beside the README. No task of the pack is opened before the tech-spec is approved.
+It settles the register's row "The `design` phase of `governance/pull-request-merge`" (plan-104 ›
+close).
+
+**What this plan produces:**
+- a new tech-spec, `spec-004`, `approved`, answering the charter's Open points 1 … 5 and the kinds
+  dl-049 D4 asks for, with a section "Amendments to spec-001";
+- the probes on the engine that back its answers (step 2), recorded here;
+- dl-049 D4's WingFoil feedback note, with plan-104 step 2's finding (iii);
+- the amended text folded back into spec-001 once spec-004 is approved (dl-020);
+- the rows it leaves owed: the tooling that implements the amendment (the schema, the composer, the
+  lint), before the pack's `author` phase, as plan-075 was before `governance/feedback`'s.
+
+**Hosting.** `pack-cycle` stays hand-run (`engine-practice` rule 3, W-17): the plan is added with
+`memory add`, its fields edited, its stage-close log recording the phase, the evidence of each
+`produces` and the gate it waits on. The phase's role is `architect`; its actions are
+`memory.add(type: tech-spec)` and `memory.submit`, and the approver closes it (`approval: { by_role:
+approver }`). A tech-spec follows `defaults`: `draft → pending` (gate) `→ approved`. The plan runs
+on branch `pack/governance-pull-request-merge-design`, from `main` at the commit that submits it.
+
+**Preconditions, met.** The charter is `accepted`, with its Open points and plan-104's rulings and
+step 2 run. spec-001, spec-002 and spec-003 have no open erratum. A copy of plan-104's untracked
+draft overlay is kept outside the repository for step 2's probes (it is rebuilt from the charter if
+lost). WingFoil 0.3.0 and 0.3.2 are in the matrix cache.
+
+**`main`'s CI before this plan** (`repository-practice` rule 3): run 48586433311 on plan-104's merge
+(`7561b77d`) `success` (plan-104's note); the push of plan-104's close (`0fdd08f8`), run
+48597718193, read and recorded in the Execution Notes before `submit`.
+
+**What WingFoil 0.3.2 offers, read in its installed code** (`dist/workflow/bindings.js`):
+- `.wingfoil/workflows/bindings.yaml` is a WingFoil file kind at format 1 (WingFoil dl-153), read
+  by the loader: `actions` and `checks` map a token name to exactly one of `run` (an argument
+  vector, never passed to a shell; each `{…}` placeholder a whole element, each declared in `args`
+  with a pattern) or `manual: true`; `collections` holds named lists. A built-in token (`memory.*`,
+  `<type>.set_state`, `agent.*`, …) cannot be rebound.
+- An action bound `manual: true` or `run` resolves as bound: no `W_WORKFLOW_UNBOUND_TOKEN`. Nothing
+  runs a binding in v0.3 (`workflow show` and `workflow next` display it; the v1.0 engine executes,
+  dl-049 Q7).
+- The file is one per project; the composer writes none today, and this repository has none.
+- `wingfoil memory history <id> --format json` prints an element's audit trail (each commit's
+  operation, states, approver and reason): the gate script's input (dl-049 D5, Q4 (a)).
+- `pack.yaml`'s `contents.fragments` allows `dna`, `roles`, `memory` and `mcp` (`schema/`).
+
+**No wave opens here** (dl-020): the tech-spec this plan writes is approved inside it, and its
+amendments to spec-001 are folded back before the close (point 9).
+
+**Inputs read first.**
+- dl-049 (D2, D4 … D7, Q3, Q4, Q6, Q7); dl-012 D8 and plan-074 (the precedent: a tech-spec with
+  amendments to spec-001); dl-017 … dl-021; dl-024 (the `mcp` kind, a provisional fragment kind);
+  dl-032 E2 … E4; dl-037.
+- The charter `pack-governance-pull-request-merge` (Ships, Adaptations, Compatibility, Acceptance,
+  Open points); plan-104 (rulings, step 2).
+- spec-001 §5, §6.1, §6.4, §6.5, §7.2, §7.6 … §7.8, §8, §12, §13, §16 O4, §17, §18; spec-002 §2;
+  spec-003 (its shape).
+- WingFoil 0.3.2's bindings module and loader rows (`E_BINDING_*`); its spec-003 Layer 3 as the
+  module cites it.
+
+## Proposed outline (ruled by the approver before `submit`)
+
+Each point with a recommendation.
+
+1. **The element and its scope.** A new tech-spec, `spec-004` (proposed title: "Pack bindings and
+   the files a project adds"), with a section "Amendments to spec-001" folded back after approval
+   (point 9), as plan-074 did with spec-003. It answers the charter's Open points 1 … 5 and the
+   kinds dl-049 D4 asks for: D2's files (the gate's CI file, its script, the pull request template)
+   and D3's (the conversation pack's listener, a CI file, and its forge adapter manifests). For D3,
+   spec-004 settles **the kind only**: the listener's file is of the kind point 4 fixes; the forge
+   adapter manifests are a provisional fragment kind on the model of `mcp` (§7.8), named and read
+   by WingFoil, carried by the feedback note (point 7); the `handles` field of `team.members` is
+   WingFoil's `dna`, a requirement of the same note. Their content is the conversation pack's
+   charter (dl-049 D8). The alternative, an amendment of spec-001 alone, would put the GitHub
+   bindings and the gate's contract in the format: not proposed.
+2. **The bindings fragment** (Open point 1, spec-001 O4 reopened).
+   - **Recommended (a):** a pack may ship `fragments/bindings.yaml`, WingFoil's
+     `workflows/bindings.yaml` kind (format 1): `actions` and `checks` only, no `collections`. The
+     composer writes `.wingfoil/workflows/bindings.yaml` from the composed packs' fragments, in
+     composition order. **One owner per token:** a second pack binding the same token fails the
+     composition (§7.8's rule for `servers`); a pack may bind only tokens its own workflows use and
+     never a built-in one (WingFoil refuses it, `E_BINDING_BUILTIN_TOKEN`). `run` vectors follow
+     WingFoil's argument rule (whole placeholders, each in `args` with a pattern), and §8's
+     parameters may stand in a `run` element as a quoted whole scalar only.
+   - **The project's own bindings:** the composed file is generated, as `workflows.yaml` is (§7.7);
+     a project changes a pack's binding through the pack's parameters (point 3), never by editing
+     the file. A project that already keeps a `bindings.yaml`: (i) the composer refuses to
+     overwrite a file it did not write, and the README's procedure moves the project's entries
+     out first; (ii) the composer merges a project fragment beside the packs'. Recommended: (i),
+     the simpler; (ii) is a later format if a project needs it.
+   - **`pack.yaml` format 3** (§5): `contents.fragments` gains `bindings`, which a format-2 reader
+     cannot read, so the bump is made for readers, as format 2's was; `schema/pack.v2.schema.json`
+     frozen; `catalog.yaml` records the format; the change produces the feedback note (point 7). A
+     pack moves to format 3 only when it ships the fragment (a major for a published pack,
+     `pack-semver`); `governance/pull-request-merge`, unpublished, is written at format 3. The
+     alternative, the fragment in format 2, breaks §5's rule for every format-2 reader: not
+     proposed.
+   - **`formats`** gains the kind `bindings: 1`; §12's computed range takes the oldest release that
+     reads `workflows/bindings.yaml`, which step 2 checks on 0.3.0.
+3. **The pack's bindings** (Open point 1; dl-049 D7, Q6 (a)).
+   - **Recommended:** `forge.open_pr` and `forge.merge_pr` bound with `run` vectors over GitHub's
+     `gh` (`gh pr create --base {to} --head {from} --title {title}`; `gh pr merge {pr} --merge`),
+     each placeholder with its `args` pattern, so `workflow next` shows the exact command and the
+     warning disappears; a squash or rebase is never offered (no `--squash`, no `--rebase`, and the
+     `method` argument's pattern is `^merge$`). WingFoil runs neither before its v1.0 (dl-049 Q7):
+     until then the phase's role runs it and records the step with `workflow finalize`, as plan-104
+     step 2 did.
+   - **Parameters:** `integration_branch` (default `main`) and `forge_cli` (default `gh`), the
+     program of both vectors; another forge is another binding set, a later version of the pack's
+     fragment or a pack of its own (Q6 (a)); which values the placeholders take from the run (the
+     item's branch, its id for the title, the pull request's number) is WingFoil's token family,
+     asked by the feedback note (point 7).
+   - **(b):** both tokens bound `manual: true`: no warning, no command shown; the commands in the
+     README. Simpler, but the binding then says nothing a v1.0 engine can run: not proposed.
+4. **The files a project adds** (Open point 2; dl-049 D2, D3).
+   - **Recommended (a): an `extras/` directory** in the pack: files the composer **never writes**,
+     listed in `pack.yaml` (`contents.extras`, format 3), covered by the digest (§13) and by the
+     lint (paths, no secret, §18), each with a target path the README names
+     (`.github/workflows/<name>.yml`, `.github/pull_request_template.md`, a script path), copied by
+     the adopter following the README's procedure (spec-002 §2.3). The pack ships the gate's CI
+     file, its script and the pull request template there; the conversation pack's listener later.
+     WingFoil reads none of them, so no WingFoil kind and no `formats` entry.
+   - **(b):** the composer writes them to the project's paths: a composer that writes outside
+     `.wingfoil/`, into the project's own files (`custom/` is never a pack's, `pack-authoring`):
+     not proposed.
+   - **(c):** README excerpts only: no digest, no lint, no fixture can run them: not proposed.
+   - **The gate script's contract** (spec-004, not spec-001): input the pull request's head and
+     the item's id (from the title or the template's `Implements:` line); it reads `wingfoil memory
+     history <id> --format json` at the head and fails unless the last entries are the approve to
+     the type's approved state and its finalize, and unless the item is still in the main's
+     `where` (plan-104 step 2's ruling); the CI file also fails on a squash or rebase merge (D2).
+     Its language is `author`'s; it calls only the pinned CLI and `git`.
+5. **The governance check** (Open point 3, dl-049 D5): spec-004 records that the script moves to a
+   rule of WingFoil's governance-check verb (Q4 (b)) when a release ships it, the CI file then
+   calling the verb; nothing in the format changes. Recommended as stated.
+6. **Another forge** (Open point 5, Q6 (a)): spec-004 checks that the fragment's shape lets another
+   forge be another binding set (the same tokens, another `run` program and arguments), with no
+   schema change. Recommended as stated.
+7. **The WingFoil feedback note** (Open point 4, dl-049 D4; `schema-notes` rule 1). One note,
+   F-057, kind request: the `forge.*` token family in WingFoil spec-003 (names, arguments, which
+   run values the placeholders take); a test that the deduction and the governance check read a
+   merge commit written by the forge as a local `--no-ff` merge; plan-104 step 2's finding (iii)
+   (a sub's step stays finalizable on an item that has left its main's `where`, W-22); the
+   `bindings` fragment of `pack.yaml` format 3 and the composed `bindings.yaml`; the provisional
+   forge-adapter kind and the `handles` field (point 1). Written in step 4, through the inbox
+   rules (`docs/wingfoil-feedback/README.md`).
+8. **The probes** (step 2), on WingFoil 0.3.0 and 0.3.2, by hand on a scratch repository composed
+   from plan-104's draft with a hand-written `bindings.yaml`: the warning gone with `run` and with
+   `manual: true`; `workflow next` showing the vector; the refusals of a built-in token, of a
+   placeholder not whole, of a placeholder with no `args` pattern; `memory history --format json`
+   on an item through reject and approve. Their findings settle points 2 … 4 with the approver
+   before step 3 (dl-019).
+9. **Fold-back** (dl-020): once spec-004 is approved, its "Amendments to spec-001" are applied to
+   spec-001 in this plan (§5, §6.1, §6.4, §7.6, a new §7.9 for `bindings`, §12, §13, §16 O4 settled
+   again, §17, §18), its version bumped (`doc-versioning`), and the charter gains an Execution Note
+   naming spec-004; spec-001's schema change itself (`schema/`, the composer, the lint) is the
+   tooling plan's (point 10).
+10. **Rows owed** (`repository-practice` rule 4): a `tooling-change` plan before the pack's
+    `author`: `schema/pack.schema.json` at format 3 with the v2 schema frozen, the composer's merge
+    of `bindings`, the `extras/` listing and its digest, the lint rules, the matrix reading the
+    composed `bindings.yaml`; the pack's `author` plan after it. The CI shards' row stays where it
+    is, in the order the approver gives.
 
 ## Steps
 
-<!-- The ordered steps, with the role of each and the artifact it produces. -->
+On branch `pack/governance-pull-request-merge-design`; one commit per step that writes. Before
+every commit, the privacy check and `check:texts` (`repository-practice` rules 2, 5). At this plan's
+`submit` (`draft → active`, on `main`), `workflow status` is read against `engine-practice` rule 9.
+
+1. **Reads** (architect). The inputs above. Findings that change a point go to the approver before
+   step 2.
+2. **Probes** (architect), as point 8; recorded here with commands and exit codes, no local or
+   scratch path.
+3. **The tech-spec** (architect). `npm run -s wingfoil -- memory add --type tech-spec --title "Pack
+   bindings and the files a project adds"` (check the printed id: `spec-004-…`); its body as
+   spec-003's (Context, Decisions, the format's changes, the pack's answers, Amendments to
+   spec-001, Open points), committed before `submit` (W-04).
+4. **The feedback note** (architect): F-057 as point 7, beside the tech-spec.
+5. **Independent review** of spec-004 and F-057 by a subagent (dl-017), amended while `draft`; a
+   re-review when a fix changes a ruling (`engine-practice` rule 6). Then `memory submit` (`draft →
+   pending`); `workflow status` read; the tech-spec listed as ungated becomes a transient entry
+   (rule 9), removed once it is `approved`.
+6. **The approver's gate.** The approver approves spec-004 (`pending → approved`) with the command
+   handed over in full, or rejects it to `draft`.
+7. **Fold-back** (architect), as point 9, reviewed (dl-017).
+8. **Branch close.** As plan-104 step 6: branch CI on the frozen commit, durations recorded;
+   `workflow list` and `workflow status` against rule 9; `git diff main --stat`; the privacy check;
+   on the approver's OK, `--no-ff` merge, the push by the approver, `main`'s CI read; the register's
+   rows (point 10), the design row closed; the stage-close log; dl-020's ruling asked; `active →
+   done`.
+
+**Not in this plan:** the schema, composer and lint changes (the tooling plan, point 10); the pack's
+tasks (`author`); the conversation pack's charter (dl-049 D8, after this design: the approver
+orders it).
 
 ## Handoff
 
-<!-- What needs the approver and what the agent does alone; checkpoints and completion criteria.
-     Every element the plan creates, and the plan itself, gets an independent review before the
-     approver's gate (dl-017), and its record (dl-017 R3): the verdict, the count per severity, the
-     fixing commit, what was applied, or not and why. -->
+- **claude (drafting for the architect; facilitator):** steps 1 … 5, 7 and 8, except the approvals
+  and the merge OK. It never runs `memory approve` or `memory reject`: it gives the approver the
+  commands, with `cd`, `--reason` and the full id. No pull request. Files staged by name; reviews by
+  an independent subagent with no part in the text.
+- **Approver:** this outline before `submit`; any finding of steps 1 … 2 that changes a point;
+  spec-004's approval; the merge OK and the pushes of `main`; dl-020's ruling.
+- **Gates:** the outline (open); spec-004's approval (open); the merge (open).
+- **Done when:** spec-004 `approved` and folded back into spec-001 on `main`, F-057 filed, the
+  probes recorded, the reviews applied, the owed rows added, the branch's privacy check recorded,
+  the branch CI and `main`'s CI `success`. The plan then goes `active → done` (`memory submit`).
 
 ## Execution Notes
-
-<!-- Filled while the plan runs: deviations, blockers, decisions taken, WingFoil friction
-     (also recorded in docs/wingfoil-feedback/). At wave close: per tech-spec, the errata and
-     rulings recorded in the wave, and the element the approver names to fold them back, or the
-     ruling that none is needed (dl-020).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
