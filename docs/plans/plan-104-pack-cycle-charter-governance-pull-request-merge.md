@@ -16,10 +16,10 @@ first of W17's features (the sequencer 1.11). The request was captured and ruled
 charter's scope; its hand-off note (2026-12-03, reordered on 2026-12-08) names this plan first, the
 conversation pack's charter (F4.13) after this one is accepted (D8).
 
-**Why now.** W10 is closed (plan-098, dl-059) and dl-059 E2's order is met: C1's plan (plan-100)
-and C2's (plan-101) are done; bug-018's fix, which the approver ordered first, is done (plan-103).
-No row of `docs/owed-items.md` blocks a charter; the CI shards' rebalancing row, its trigger met,
-is a `tooling-change` plan in the order the approver gives, and does not block a charter.
+**Why now.** W10 is closed (plan-098, dl-059) and dl-059 E2's order is met: C1's plan (plan-100) and
+C2's (plan-101) are done; bug-018's fix, which the approver ordered first, is done (plan-103). No
+row of `docs/owed-items.md` blocks a charter: the CI shards' rebalancing row, its trigger met, is a
+`tooling-change` plan in the order the approver gives.
 
 **What this plan produces:** the charter `pack-governance-pull-request-merge`, `accepted`, with
 dl-049 D2 as its scope, D6 as its evidence and acceptance, and the questions D4 hands to the
@@ -40,8 +40,8 @@ workflows run beside; `compat.yaml` listing WingFoil 0.2.2 … 0.3.2, `workflow-
 `check:runs` and its scenarios under `tests/fixtures/runs/`.
 
 **`main`'s CI before this plan** (`repository-practice` rule 3): the push of `41b55c12` (plan-103),
-run 48496593249, `success` (plan-103's note); the push that carries plan-103's close and this
-plan's draft, read and recorded in the Execution Notes before `submit`.
+run 48496593249, `success` (plan-103's note); the push that carries plan-103's close and this plan's
+draft, read and recorded in the Execution Notes before `submit`.
 
 **No wave opens here** (dl-020): no tech-spec is built on. The `design` phase that follows (D4)
 amends spec-001; its plan names the errata then.
@@ -55,11 +55,10 @@ amends spec-001; its plan names the errata then.
   it names the item loops' phases.
 - The model charters `pack-governance-feedback` (a governance pack that ships workflows) and
   `pack-governance-wingfoil-dogfood`; plan-073 (its run on the engine) and plan-085.
-- The item loops the pack runs beside: `methodology/kanban`'s `work-item` and
-  `methodology/scrum`'s `backlog-item`, `software`'s `bug` machine, `base`'s `task` machine
-  (`memory.yaml`).
-- The names in use: WingFoil 0.3.2's built-in directives and workflows, this repository's
-  `custom/` files, the catalog's packs.
+- The item loops the pack runs beside: `methodology/kanban`'s `work-item` and `methodology/scrum`'s
+  `backlog-item`, `software`'s `bug` machine, `base`'s `task` machine (`memory.yaml`).
+- The names in use: WingFoil 0.3.2's built-in directives and workflows, this repository's `custom/`
+  files, the catalog's packs.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
@@ -69,141 +68,144 @@ Each point with a recommendation.
    `name: pull-request-merge`, `pack_path: packs/governance/pull-request-merge`, element
    `pack-governance-pull-request-merge` (dl-049 D1); `requires: [base@^2]`, `conflicts: []`, a
    conditional entry `with: software@^1` (D1) holding what reads `software`'s types (point 4);
-   `requires_capabilities: [workflow-engine]`, the pack shipping workflows; **`pack.yaml` format
-   2** (spec-001 §5, a new pack), no `tensions`. The v0.3 formats by kind, 0.3.0 the oldest
-   release of the matrix, the range computed from `compat.yaml`. The pack enters the official
-   catalog with a maintained line (dl-001 D7): the approver confirms the commitment here.
+   `requires_capabilities: [workflow-engine]`, the pack shipping workflows; **`pack.yaml` format 2**
+   (spec-001 §5, a new pack), no `tensions`. The v0.3 formats by kind, 0.3.0 the oldest release of
+   the matrix, the range computed from `compat.yaml`. The pack enters the official catalog with a
+   maintained line (dl-001 D7): the approver confirms the commitment here.
 2. **Scope: dl-049 D2 as approved.** It ships:
    - the sub `pull-request-integration` and its startable main, the phases `open` (the push and
-     `forge.open_pr(from: <item branch>, to: <integration branch>)`, after the item reaches
-     review), `gate` (point 5) and `merge` (`forge.merge_pr(method: merge)`, never squash or
-     rebase);
-   - the directive `pull-request-merge` (an item reaches its integration branch through a PR
-     merged with a merge commit; the PR's title names the item's id; a forge approval is a signal,
-     never a WingFoil approval), with a `roles.yaml` fragment binding it (point 6);
+     `forge.open_pr(from: <item branch>, to: <integration branch>)`, after the item reaches review),
+     `gate` (point 5) and `merge` (`forge.merge_pr(method: merge)`, never squash or rebase);
+   - the directive `pull-request-merge` (an item reaches its integration branch through a PR merged
+     with a merge commit; the PR's title names the item's id; a forge approval is a signal, never a
+     WingFoil approval), with a `roles.yaml` fragment binding it (point 6);
    - beside the README, files the project adds: the merge gate's CI file and its script over
      `wingfoil memory history <id> --format json` (D5, Q4 (a)), and a PR template whose
      `Implements:` line is the item's id; their kind is the `design` phase's (D4, point 7);
    - README and CHANGELOG; the branch protection described in the README, recorded as a `service`
-     element where the project has that type (D2).
-   No Memory type. Every name the pack ships is checked in step 1 against the names in use.
+     element where the project has that type (D2). No Memory type. Every name the pack ships is
+     checked in step 1 against the names in use.
 3. **The tokens without bindings until the design** (D4, Q3 (b)). `forge.open_pr` and
-   `forge.merge_pr` stay unbound, so WingFoil warns `W_WORKFLOW_UNBOUND_TOKEN` on every
-   composition holding the pack, and the bindings a project writes by hand ship as a file beside
-   the README. `pack-compatibility` asks every composed `.wingfoil/` to pass `workflow list` with
-   no diagnostic of severity warning (`src/matrix.ts` fails on one), and a charter cannot loosen
-   a directive. Options: (a) step 2's run accepts exactly that warning, on the `forge.*` tokens
-   only, recorded as an expected result; `pack-compatibility`'s rule of no warning still holds
-   for `author`'s exit and for publication, so the first release waits for the `design` phase's
-   bindings fragment; if the design cannot remove the warning, a `governance-evolution` run on
-   `pack-compatibility` is needed, and nothing here decides it; the warning is named in the
-   charter's Compatibility and Open points; (b) no action names a `forge.*` token before the
-   design, the phases' descriptions carrying the forge's steps, the tokens added by the design's
-   amendment: a departure from dl-049 D2 and D4, which needs its own decision-log. Recommended:
-   (a), the shape dl-049 D2 rules, with the warning visible rather than hidden in prose; step 2
-   records whether 0.3.0 and 0.3.2 warn or refuse, `validate`'s exit code recorded as expected.
-4. **Which items, and how the main finds them.** The main runs one iteration per item that
-   reaches review, beside the methodology's item loop, which a governance pack cannot change
-   (spec-001 §7.6, one owner per file, and §9: a governance pack fills no slot; dl-049 Q2).
-   Options: (a) a startable main over `base`'s `task` in its unconditional part, and over
-   `software`'s `bug` in the conditional entry with `software`, each iteration's `where` naming
-   the review and approved states of that type's machine (`[in-review, approved]` for a task,
-   `[in-review, resolved]` for a bug); (b) a main started by hand per item, binding the item at
-   `start`. Recommended: (a), if step 2 shows 0.3.2 runs an `iterate_over` whose candidates enter
-   and leave the `where` while the run is open (as plan-073's run did for `feedback-review`);
-   otherwise (b), the finding going to the approver before step 3. Step 2 records whether the item
-   can reach `done` before `merge`, and how 0.3.2 reads a main started with no candidate (W-22,
-   F-039). **The two runs over one item** (dl-049 Q2 (a)): the item is carried by the
-   methodology's run (`work-item` under `delivery`) and by this main. Step 2 records whether 0.3.2
-   lets the main's iteration take an item another run owns, and which run each `submit`,
-   `approve` and `finalize` is credited to. If it refuses (plan-073's `workflow transfer`
-   finding), the finding goes to the approver before step 3, and option (b) is the fallback.
-5. **The `gate` phase: a check, not a second approval.** The item's approval stays the
-   methodology's gate (the approver's `memory approve`), as a commit on the item's branch.
-   Recommended: `gate` checks that the item is in its type's approved state (`approved` for a
-   task, `resolved` for a bug) and that the PR's head carries its `wf(<type>): approve <item>
-   [in-review → <that state>]` commit and its finalize (the CI file of D5 checking the same on the
-   forge); its `approval` none, its finalize by the phase's role (point 6). The alternative, an
-   `approval: { by_role: approver }` on `gate`, asks the approver twice for one decision.
-6. **Roles and directive binding.** No new role. The directive bound `global` (the rule holds
-   for every role that pushes or merges), recommended. `base` declares `approver`, `facilitator`
-   and `product-owner`; `developer` comes with `software`. Options for the phases' roles: (a) the
-   main over `task` in the unconditional part with `product-owner` on `open`, `gate` and `merge`
-   whatever the composition, and the entry with `software` shipping the main and sub over `bug`
-   with `developer` (point 4 (a)); (b) the whole main in the entry with `software`, the pack
-   shipping only its directive without `software`, which leaves D2's workflows out of a
-   composition with `base` alone; (c) `product-owner` everywhere. A second main over `task` in the
-   entry is excluded: both would iterate every task (W-13, one role per phase; spec-001 §6.5,
-   §7.6). Recommended: (a).
-7. **The design phase follows** (D4, `pack-cycle` › `design`, the next plan): it reopens spec-001
-   O4 for a bindings fragment, settles the kinds of the gate's CI file, its script and the PR
-   template, and produces the WingFoil feedback note D4 lists (the `forge.*` token family in
-   WingFoil spec-003; a test that the deduction and the governance check read a merge commit
-   written by the forge as a local `--no-ff` merge). D5's move to the governance-check verb (Q4
-   (b)) once a WingFoil release ships it, and Q6 (a)'s commitment that another forge is another
-   binding set, not a schema change, are listed too. The charter's Open points list these
-   questions; nothing here decides them.
-8. **Acceptance and exit criterion** (dl-049 D6). Proposed criteria, each with its checker ([V]
-   the validation command, the lint or a test, [E] an element check, [A] the approver):
+   `forge.merge_pr` stay unbound, so WingFoil warns `W_WORKFLOW_UNBOUND_TOKEN` on every composition
+   holding the pack, and the bindings a project writes by hand ship as a file beside the README.
+   `pack-compatibility` asks every composed `.wingfoil/` to pass `workflow list` with no diagnostic
+   of severity warning (`src/matrix.ts` fails on one), and a charter cannot loosen a directive.
+   Options: (a) step 2's run accepts exactly that warning, on the `forge.*` tokens only, recorded as
+   an expected result; `pack-compatibility`'s rule of no warning still holds for `author`'s exit and
+   for publication, so the first release waits for the `design` phase's bindings fragment; if the
+   design cannot remove the warning, a `governance-evolution` run on `pack-compatibility` is needed,
+   and nothing here decides it; the warning is named in the charter's Compatibility and Open points;
+   (b) no action names a `forge.*` token before the design, the phases' descriptions carrying the
+   forge's steps, the tokens added by the design's amendment: a departure from dl-049 D2 and D4,
+   which needs its own decision-log. Recommended: (a), the shape dl-049 D2 rules, with the warning
+   visible rather than hidden in prose; step 2 records whether 0.3.0 and 0.3.2 warn or refuse,
+   `validate`'s exit code recorded as expected.
+4. **Which items, and how the main finds them.** The main runs one iteration per item that reaches
+   review, beside the methodology's item loop, which a governance pack cannot change (spec-001 §7.6,
+   one owner per file, and §9: a governance pack fills no slot; dl-049 Q2). Options: (a) a startable
+   main over `base`'s `task` in its unconditional part, and over `software`'s `bug` in the
+   conditional entry with `software`, each iteration's `where` naming the review and approved states
+   of that type's machine (`[in-review, approved]` for a task, `[in-review, resolved]` for a bug);
+   (b) a main started by hand per item, binding the item at `start`. Recommended: (a), if step 2
+   shows 0.3.2 runs an `iterate_over` whose candidates enter and leave the `where` while the run is
+   open (as plan-073's run did for `feedback-review`); otherwise (b), the finding going to the
+   approver before step 3. Step 2 records whether the item can reach `done` before `merge`, and how
+   0.3.2 reads a main started with no candidate (W-22, F-039). **The two runs over one item**
+   (dl-049 Q2 (a)): the item is carried by the methodology's run (`work-item` under `delivery`) and
+   by this main. Step 2 records whether 0.3.2 lets the main's iteration take an item another run
+   owns, and which run each `submit`, `approve` and `finalize` is credited to. If it refuses
+   (plan-073's `workflow transfer` finding), step 2 also tries option (b)'s `workflow start
+   --element` on an item the methodology's run owns. If that is refused too, neither option runs
+   beside the methodology's loop on 0.3.2, and the finding goes to the approver before step 3, with
+   a WingFoil feedback note as a candidate (dl-021 R1).
+5. **The `gate` phase: a check, not a second approval.** The item's approval stays the methodology's
+   gate (the approver's `memory approve`), as a commit on the item's branch. Recommended: `gate`
+   checks that the item is in its type's approved state (`approved` for a task, `resolved` for a
+   bug) and that the PR's head carries its `wf(<type>): approve <item> [in-review → <that state>]`
+   commit and its finalize (the CI file of D5 checking the same on the forge); its `approval` none,
+   its finalize by the phase's role (point 6). The alternative, an `approval: { by_role: approver }`
+   on `gate`, asks the approver twice for one decision.
+6. **Roles and directive binding.** No new role. The directive bound `global` (the rule holds for
+   every role that pushes or merges), recommended. `base` declares `approver`, `facilitator` and
+   `product-owner`; `developer` comes with `software`. Options for the phases' roles: (a) the main
+   over `task` in the unconditional part with `product-owner` on `open`, `gate` and `merge` whatever
+   the composition, and the entry with `software` shipping the main and sub over `bug` with
+   `developer` (point 4 (a)); (b) the whole main in the entry with `software`, the pack shipping
+   only its directive without `software`, which leaves D2's workflows out of a composition with
+   `base` alone; (c) `product-owner` everywhere. A second main over `task` in the entry is excluded:
+   both would iterate every task (W-13, one role per phase; spec-001 §6.5, §7.6). Recommended: (a).
+7. **The design phase follows** (D4, `pack-cycle` › `design`, the next plan): it reopens spec-001 O4
+   for a bindings fragment, settles the kinds of the gate's CI file, its script and the PR template,
+   and produces the WingFoil feedback note D4 lists (the `forge.*` token family in WingFoil
+   spec-003; a test that the deduction and the governance check read a merge commit written by the
+   forge as a local `--no-ff` merge). D5's move to the governance-check verb (Q4 (b)) once a
+   WingFoil release ships it, and Q6 (a)'s commitment that another forge is another binding set, not
+   a schema change, are listed too. The charter's Open points list these questions; nothing here
+   decides them.
+8. **Acceptance and exit criterion** (dl-049 D6). Proposed criteria, each with its checker ([V] the
+   validation command, the lint or a test, [E] an element check, [A] the approver):
    - the pack composes with `base`, with `base` and `software`, and with `software` and each
-     methodology, on the releases the matrix selects, with no warning (`pack-compatibility`),
-     once the design's bindings fragment is in [V];
-   - its preset (the name the `author` phase proposes) and its `check:runs` scenario, starting
-     every main the pack ships, on the oldest and the newest release the matrix selects (D6,
-     dl-032 E3), the main driven for two items to `merge` [V];
+     methodology, on the releases the matrix selects, with no warning (`pack-compatibility`), once
+     the design's bindings fragment is in [V];
+   - its preset (the name the `author` phase proposes) and its `check:runs` scenario, starting every
+     main the pack ships, on the oldest and the newest release the matrix selects (D6, dl-032 E3),
+     each main driven for two items to `merge` [V];
    - the adoption run once per `init` template if the README carries install steps (dl-032 E3),
      prepared by `author`, run at `first-release` [V];
    - an offline end-to-end script with a fake forge, which checks at least: the gate fails before
      the approval and passes after it; a merge commit leaves the deduction equal to a local
      `--no-ff` merge; a squash is refused [V];
-   - the fake forge covers the subset of `gh pr create|view|merge` the pack uses, stores each
-     object as a JSON file, and a contract test checks it against recorded outputs of `gh` [V];
-     the comments and the reviews of D6 are added by the conversation pack, which builds on this
-     fake forge (D8);
+   - the fake forge covers the subset of `gh pr create|view|merge` the pack uses, stores each object
+     as a JSON file, and a contract test checks it against recorded outputs of `gh` [V]; the
+     comments and the reviews of D6 are added by the conversation pack, which builds on this fake
+     forge (D8);
    - a manual live run against a public sandbox GitHub repository recorded at the first release
      (`pack-release-cycle`), never in CI [E];
    - the catalog says "supported" only for what these checks cover [A], at the review;
    - the README's examples as fixtures under `tests/fixtures/examples/pull-request-merge/`, one
      without `software`, one with `software` and a methodology (spec-002 §2.4) [V];
-   - CB-1 … CB-3 and CB-6 at the first tag, CB-4 and CB-5 being the catalog index's (spec-002
-     §6) [V];
+   - CB-1 … CB-3 and CB-6 at the first tag, CB-4 and CB-5 being the catalog index's (spec-002 §6)
+     [V];
    - presets unchanged (`classic-scrum`, `classic-kanban`), the pack optional [V].
 9. **Tasks** (`author`, after the design), proposed: (1) the workflows and the directive; (2) the
-   fake forge and its contract test; (3) the gate's CI file, its script and the PR template; (4)
-   the offline end-to-end script and the `check:runs` scenario; (5) the README, its examples and
-   the preset; one `kanban-delivery` iteration each. The list is the charter's proposal; the
-   `author` phase's plan rules it.
-10. **Adoption:** the procedure for any WingFoil project on GitHub (D7): the pack added, the
-    forge's bindings written by hand until the design's fragment, the CI file and the template
-    added, the branch protection set. This repository does not adopt it (D10).
+   fake forge and its contract test; (3) the gate's CI file, its script and the PR template; (4) the
+   offline end-to-end script and the `check:runs` scenario; (5) the README, its examples and the
+   preset; one `kanban-delivery` iteration each. The list is the charter's proposal; the `author`
+   phase's plan rules it.
+10. **Adoption:** the procedure for any WingFoil project on GitHub (D7): the pack added, the forge's
+    bindings taken from the pack's bindings fragment (the design's) and adapted to the project's
+    forge, the CI file and the template added, the branch protection set. This repository does not
+    adopt it (D10).
 11. **No feedback note** to WingFoil for this charter (dl-021 R1); the design's note is D4's.
 
 ## Steps
 
 On branch `pack/governance-pull-request-merge-charter`; one commit per step that writes. Before
 every commit, the privacy check and `check:texts` (`repository-practice` rules 2, 5; the hook runs
-the staged checks).
+the staged checks). At this plan's `submit` (`draft → active`, on `main`, before step 1), `workflow
+status` is read against `engine-practice` rule 9: a listing of this hand-run plan (W-17) is added as
+a transient entry in the commit of the note that records it, with the patch bump, and removed at the
+close.
 
-1. **Reads** (product-owner). The inputs above; the names check of point 2. Findings that change
-   a point go to the approver before step 2.
-2. **The run on the engine** (dl-032 E2, dl-037 E1 and E2; architect for the draft). A draft of
-   the pack as an overlay in a directory of its own under `tests/fixtures/`, untracked, never
-   committed (plan-073's precedent): both workflows, the directive and the `roles.yaml` fragment.
-   `npm run validate -- --overlay <draft>` on the releases it selects (0.3.0 and 0.3.2), composed
-   with `base` alone, with `base` and `software`, with `software` and `methodology/kanban`, and
-   with `software` and `methodology/scrum` (a leg `validate` skips is recorded with its line), its
-   warnings recorded against point 3. Then, in a scratch repository outside this one, on WingFoil
-   0.3.2, composed with `software` and `methodology/kanban`: the main driven with two candidate
-   items to the end of the sub, one approved and merged, one rejected back from `in-review`,
-   resubmitted, then approved and merged, each through every state it takes (`in-review`,
-   `in-progress`, `approved`, `done`), a third joining the `where` while the run is open; each
-   task also driven through `methodology/kanban`'s `delivery` › `work-item` run at the same time;
-   the entry's main driven the same way for two bugs (`in-review → resolved`); and, in a second
-   scratch repository composed with `base` alone, the unconditional main driven for one task to
-   `merge`; the forge's steps recorded by `finalize` only, no forge called;
-   whether 0.3.2 runs the `where` of point 4 (a) and how it reports the unbound tokens. Recorded
-   here with commands and exit codes, no local or scratch path. Its findings settle points 3 … 6
-   with the approver (dl-019, dl-037 E1).
+1. **Reads** (product-owner). The inputs above; the names check of point 2. Findings that change a
+   point go to the approver before step 2.
+2. **The run on the engine** (dl-032 E2, dl-037 E1 and E2; architect for the draft). A draft of the
+   pack as an overlay in a directory of its own under `tests/fixtures/`, untracked, never committed
+   (plan-073's precedent): both workflows, the directive and the `roles.yaml` fragment. `npm run
+   validate -- --overlay <draft>` on the releases it selects (0.3.0 and 0.3.2), composed with `base`
+   alone, with `base` and `software`, with `software` and `methodology/kanban`, and with `software`
+   and `methodology/scrum` (a leg `validate` skips is recorded with its line), its warnings recorded
+   against point 3. Then, in a scratch repository outside this one, on WingFoil 0.3.2, composed with
+   `software` and `methodology/kanban`: the main driven with two candidate items to the end of the
+   sub, one approved and merged, one rejected back from `in-review`, resubmitted, then approved and
+   merged, each through every state it takes (`in-review`, `in-progress`, `approved`, `done`), a
+   third joining the `where` while the run is open; each task also driven through
+   `methodology/kanban`'s `delivery` › `work-item` run at the same time; the entry's main driven the
+   same way for two bugs (`in-review → resolved`); and, in a second scratch repository composed with
+   `base` alone, the unconditional main driven for one task to `merge`; the forge's steps recorded
+   by `finalize` only, no forge called; whether 0.3.2 runs the `where` of point 4 (a) and how it
+   reports the unbound tokens. Recorded here with commands and exit codes, no local or scratch path.
+   Its findings settle points 3 … 6 with the approver (dl-019, dl-037 E1).
 3. **The charter** (product-owner). `npm run -s wingfoil -- memory add --type pack --title "Pull
    request merge" --set axis=governance --set name=pull-request-merge` (check the printed id:
    `pack-governance-pull-request-merge`); `pack_path` filled by editing the draft (W-02), the body
@@ -212,21 +214,20 @@ the staged checks).
    points), step 2 cited.
 4. **Independent review** of the charter by a subagent (dl-017), amended while `draft`, its record
    (dl-017 R3); a re-review when a fix changes a ruling (`engine-practice` rule 6). Then `memory
-   submit` (`draft → proposed`); a later finding becomes an amendment while `proposed` (dl-037
-   E1). After this plan's own `submit` (`draft → active`), `workflow status` is read against
-   `engine-practice` rule 9: a listing of this hand-run plan (W-17) is added as a transient entry
-   in the commit of the note that records it, with the patch bump, and removed at the close.
+   submit` (`draft → proposed`); `workflow status` read again: the charter listed as ungated,
+   `proposed`, with no open run carrying it (W-17), is added as a transient entry (rule 9) and
+   removed once it is `accepted`; a later finding becomes an amendment while `proposed` (dl-037 E1).
 5. **The approver's gate.** The approver accepts the charter (`proposed → accepted`) with the
    command handed over in full (`engine-practice` rule 4), or sends it back.
 6. **Branch close.** The branch is text-only (the charter, this plan's notes): its CI on the frozen
    commit, the job durations recorded (dl-039 R3); `workflow list` exit 0 and `workflow status`,
-   both read against rule 9's table; `git diff main --stat`
-   naming only the charter and this plan; the privacy check of the branch's diff recorded. On the
-   approver's OK, `--no-ff` merge into `main`, the push by the approver, `main`'s CI read; the
-   branch removed. Point 7's questions and any item left owed added to `docs/owed-items.md`
-   (`repository-practice` rule 4). The stage-close log at the close: `charter`, the evidence of
-   its `produces` (`docs/memory/pack/pack-governance-pull-request-merge.md`, `accepted`), gates
-   done and none open (`engine-practice` rules 3, 4). dl-020's ruling asked; `active → done`.
+   both read against rule 9's table; `git diff main --stat` naming only the charter and this plan;
+   the privacy check of the branch's diff recorded. On the approver's OK, `--no-ff` merge into
+   `main`, the push by the approver, `main`'s CI read; the branch removed. Point 7's questions and
+   any item left owed added to `docs/owed-items.md` (`repository-practice` rule 4). The stage-close
+   log at the close: `charter`, the evidence of its `produces`
+   (`docs/memory/pack/pack-governance-pull-request-merge.md`, `accepted`), gates done and none open
+   (`engine-practice` rules 3, 4). dl-020's ruling asked; `active → done`.
 
 **Not in this plan:** the `design` tech-spec amendment and its WingFoil feedback note (the next
 plan), the pack's tasks, its first release, the conversation pack's charter (after this one is
@@ -235,16 +236,16 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
 ## Handoff
 
 - **claude (drafting for the product-owner and the architect; facilitator):** steps 1 … 4 and 6,
-  except the approvals and the merge OK. It never runs `memory approve` or `memory reject`: it
-  gives the approver the commands, with `cd`, `--reason` and the full id. No pull request. Files
-  staged by name; reviews by an independent subagent with no part in the text.
+  except the approvals and the merge OK. It never runs `memory approve` or `memory reject`: it gives
+  the approver the commands, with `cd`, `--reason` and the full id. No pull request. Files staged by
+  name; reviews by an independent subagent with no part in the text.
 - **Approver:** this outline before `submit` (the maintained line, point 1; points 3 … 6); any
-  finding of steps 1 … 2 that changes a point; the charter's acceptance; the merge OK and the
-  pushes of `main`; dl-020's ruling.
+  finding of steps 1 … 2 that changes a point; the charter's acceptance; the merge OK and the pushes
+  of `main`; dl-020's ruling.
 - **Gates:** the outline (open); the charter's acceptance (open); the merge (open).
 - **Done when:** `pack-governance-pull-request-merge` is `accepted` on `main`, step 2's run
-  recorded, its review applied, the owed rows added, the branch's privacy check recorded, the
-  branch CI and `main`'s CI `success`. The plan then goes `active → done` (`memory submit`).
+  recorded, its review applied, the owed rows added, the branch's privacy check recorded, the branch
+  CI and `main`'s CI `success`. The plan then goes `active → done` (`memory submit`).
 
 ## Execution Notes
 
@@ -262,3 +263,12 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   the shards row, the stage-close log, a skipped leg, the scrum loop's name). All applied, with the
   reviewer's text, in the commit that records this note; a re-review is due (`engine-practice` rule
   6): points 3 and 6 changed their recommendations.
+- 2026-12-10: re-review (`engine-practice` rule 6) of `9c503228`: approve after amendments; all
+  eighteen first findings applied; one major (option (b)'s fallback untested against the same
+  ownership refusal: step 2 now tries it, a WingFoil feedback note the candidate if both are
+  refused), two medium (the `workflow status` read moved to this plan's `submit` on `main`; the
+  charter listed as ungated once `proposed`, a transient entry), two minor (the adoption's bindings
+  from the design's fragment; each main in the `check:runs` criterion) and one nit (the Context's
+  sentence on the register). All applied, with the reviewer's text, in the commit that records this
+  note, the plan's prose rewrapped; a further re-review of the major and the first medium, which
+  change step 2 and where a read happens, follows.
