@@ -2,7 +2,7 @@
 id: task-121-the-root-lockfile-moves-minimatch-to-11.0.12-eslint-10.16.0-and-typescript-eslint-8.75.0-within-their-ranges-the-override-removed-bug-018-plan-103-task-121
 type: task
 title: "The root lockfile moves minimatch to 11.0.12: eslint 10.16.0 and typescript-eslint 8.75.0 within their ranges, the override removed (bug-018, plan-103 task-121)"
-status: approved
+status: done
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-103 task-121
 depends_on: []
