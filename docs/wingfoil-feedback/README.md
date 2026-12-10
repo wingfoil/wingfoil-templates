@@ -106,6 +106,7 @@ full element ids. Read beyond `COLLABORATION.md`'s table (plan-091 point 6):
 | [F-054](F-054-a-main-bound-to-an-element-its-own-run-creates-cannot-be-started.md) | A main bound to the element its own run creates cannot be started | gap | open | |
 | [F-055](F-055-a-main-s-last-phase-with-no-action-reads-complete-early-and-workflow-end-refuses-a-plan-without-waiting.md) | A main's last phase with no action reads complete before its work, and workflow end refuses a plan with no waiting state | gap | open | |
 | [F-056](F-056-an-iterate-over-include-cannot-take-a-new-element-the-step-that-creates-it-never-reads-created.md) | An iterate_over include cannot take a new element: the step that creates it never reads created | gap | open | |
+| [F-057](F-057-a-sub-s-step-stays-finalizable-on-an-element-that-has-left-its-main-s-where.md) | A sub's step stays finalizable on an element that has left its main's where | defect | open | |
 
 ## Context
 

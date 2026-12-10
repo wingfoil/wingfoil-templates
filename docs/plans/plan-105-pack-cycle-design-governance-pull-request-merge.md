@@ -353,3 +353,13 @@ orders it).
   approve alone, a departure from D2; (c) `workflow status --format json` at the head, which rests
   on the deduction's output format. spec-004 carries the amended contract; the outline's text
   stays as ruled, this note amending it.
+- 2026-12-10, step 3: spec-004 added (`2fae1201`, the id as expected) and its body written
+  (`c345e045`) from the outline, the rulings and step 2: the bindings fragment (§3), `extras/`
+  (§4), the conversation pack's kinds (§5), the pack's answers with the amended gate contract (§6),
+  the amendments to spec-001 (§8), the checks owed to the tooling plan (§9), the open points (§10).
+  One choice beyond the outline, for the review and the approver: `catalog.yaml` moves to format 3
+  when it first lists a format-3 version, since a format-2 reader would refuse the new
+  `pack_format` value (§3.5).
+- 2026-12-10, step 4: F-057, kind `defect`, the note of plan-104 step 2's finding (iii), with its
+  ledger row in `docs/wingfoil-feedback/README.md`; W-22's Note cell in
+  `docs/wingfoil-known-behaviours.md` names it beside F-056.
