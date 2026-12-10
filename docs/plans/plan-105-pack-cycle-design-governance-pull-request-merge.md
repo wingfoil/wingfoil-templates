@@ -377,3 +377,6 @@ orders it).
   recommended: `compat.yaml` moves to format 2 (`compat.v1.schema.json` frozen); `catalog.yaml`
   moves to format 3 when it first lists a format-3 version; the `forge.open_pr` vector gains
   `--body-file .github/pull_request_template.md`. spec-004 already carries them (`83553143`).
+- 2026-12-10, step 5: spec-004 submitted (`f0f8902e`, draft → pending). `workflow status` read
+  against rule 9: plan-010 and dl-007 as listed, and spec-004 ungated, `pending`, routed to the
+  approver, the expected entry, added as transient in this commit (`engine-practice` 1.3.3).
