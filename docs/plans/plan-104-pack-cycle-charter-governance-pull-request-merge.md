@@ -117,7 +117,8 @@ Each point with a recommendation.
    (plan-073's `workflow transfer` finding), step 2 also tries option (b)'s `workflow start
    --element` on an item the methodology's run owns. If that is refused too, neither option runs
    beside the methodology's loop on 0.3.2, and the finding goes to the approver before step 3, with
-   a WingFoil feedback note as a candidate (dl-021 R1).
+   a WingFoil feedback note as a candidate (dl-021 R1). If it is accepted, option (b) is recommended
+   in place of (a).
 5. **The `gate` phase: a check, not a second approval.** The item's approval stays the methodology's
    gate (the approver's `memory approve`), as a commit on the item's branch. Recommended: `gate`
    checks that the item is in its type's approved state (`approved` for a task, `resolved` for a
@@ -200,12 +201,14 @@ close.
    sub, one approved and merged, one rejected back from `in-review`, resubmitted, then approved and
    merged, each through every state it takes (`in-review`, `in-progress`, `approved`, `done`), a
    third joining the `where` while the run is open; each task also driven through
-   `methodology/kanban`'s `delivery` › `work-item` run at the same time; the entry's main driven the
-   same way for two bugs (`in-review → resolved`); and, in a second scratch repository composed with
-   `base` alone, the unconditional main driven for one task to `merge`; the forge's steps recorded
-   by `finalize` only, no forge called; whether 0.3.2 runs the `where` of point 4 (a) and how it
-   reports the unbound tokens. Recorded here with commands and exit codes, no local or scratch path.
-   Its findings settle points 3 … 6 with the approver (dl-019, dl-037 E1).
+   `methodology/kanban`'s `delivery` › `work-item` run at the same time; if the main's iteration is
+   refused an item the methodology's run owns, option (b)'s `workflow start --element` tried on one
+   (point 4); the entry's main driven the same way for two bugs (`in-review → resolved`); and, in a
+   second scratch repository composed with `base` alone, the unconditional main driven for one task
+   to `merge`; the forge's steps recorded by `finalize` only, no forge called; whether 0.3.2 runs
+   the `where` of point 4 (a) and how it reports the unbound tokens. Recorded here with commands and
+   exit codes, no local or scratch path. Its findings settle points 3 … 6 with the approver (dl-019,
+   dl-037 E1).
 3. **The charter** (product-owner). `npm run -s wingfoil -- memory add --type pack --title "Pull
    request merge" --set axis=governance --set name=pull-request-merge` (check the printed id:
    `pack-governance-pull-request-merge`); `pack_path` filled by editing the draft (W-02), the body
@@ -272,3 +275,7 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   sentence on the register). All applied, with the reviewer's text, in the commit that records this
   note, the plan's prose rewrapped; a further re-review of the major and the first medium, which
   change step 2 and where a read happens, follows.
+- 2026-12-10: second re-review (`engine-practice` rule 6) of `01bbc15d`: approve; the rewrap changed
+  no content beyond the agreed texts; two minor, wording only (option (b) recommended if step 2
+  accepts it; step 2 naming option (b)'s try), applied with the reviewer's text in the commit that
+  records this note; no further re-review.
