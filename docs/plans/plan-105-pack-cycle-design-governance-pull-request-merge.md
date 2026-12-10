@@ -414,3 +414,7 @@ orders it).
     the rulings on spec-004's three points (2026-12-10), spec-004's approval (2026-12-10); open: the
     merge OK, the push of `main` by the approver, dl-020's ruling.
   - The branch CI on the frozen commit, the merge and `main`'s CI follow, each recorded when done.
+- 2026-12-10: the branch CI on the frozen commit `0806c069` (dl-039 R3): run 48621931546 `success`,
+  `validate (22.12.0, 1)` 11 min 16 s, `(22.21.0, 1)` 11 min 16 s, `(22.12.0, 2)` 8 min 30 s,
+  `(22.21.0, 2)` 8 min 32 s, none over 25 minutes, no job carrying any annotation. The commit after
+  it changes only this plan's notes (docs only, no rerun). The merge OK is asked next.
