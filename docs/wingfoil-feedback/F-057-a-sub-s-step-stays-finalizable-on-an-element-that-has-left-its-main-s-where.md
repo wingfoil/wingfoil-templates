@@ -16,9 +16,10 @@ same for a past element that never matched.
 
 ## Observed
 
-WingFoil 0.3.2 (`6de2e13c`), a project from `wingfoil init`, its task machine `draft → pending →
-backlog → in-progress → in-review → approved → done` with the gate `in-review: { reject:
-in-progress }`, the two workflows below added under `.wingfoil/workflows/` and included in
+WingFoil 0.3.2 (`6de2e13c`), a project from `wingfoil init`, its `task` type given in `memory.yaml`
+the machine `sequence: [draft, pending, backlog, in-progress, in-review, approved, done]` with
+`gates: { in-review: { reject: in-progress } }`, a `team.members` entry holding `approver` with the
+git `user.email`, the two workflows below added under `.wingfoil/workflows/` and included in
 `workflows.yaml`, and a task taken to `in-progress`:
 
 ```yaml
@@ -63,8 +64,8 @@ include:
   - workflows/pull-request-integration.yaml
 ```
 
-The main's plan, `pull-request-loop-1-plan`, added with `wingfoil memory add --type plan`, its
-`workflow` field set to `pull-request-loop`, and submitted; then:
+The main's plan, `pull-request-loop-1-plan`, started with `wingfoil workflow start
+pull-request-loop` (exit 0); then:
 
 ```
 $ wingfoil memory submit task-002-add-a-dark-theme        # in-progress → in-review, exit 0

@@ -370,3 +370,6 @@ orders it).
   format 2 (a decision beyond the outline), `catalog.yaml` to format 3 (the step 3 choice, the
   reviewer finding it needed), and `--body-file` in the ruled `forge.open_pr` vector. The amendments
   change rules, so a re-review follows (`engine-practice` rule 6).
+- 2026-12-10, step 5: re-review of `e60d2cfe` (subagent): approve after amendments; 0 blocker, 0
+  major, 4 medium, 4 minor, 1 nit, none changing a decision, a rule or a scope; all applied in the
+  commit that records this note, as spec-004's Execution Notes list them.

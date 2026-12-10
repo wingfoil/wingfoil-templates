@@ -122,12 +122,12 @@ This is how a project adapts a pack to its forge (§6.6) or binds a token no pac
   2), so the lint checks it. A pattern anchors both ends (`^…$`).
 - A parameter (spec-001 §8) **may** stand in a `run` element or an `args` pattern only as the whole
   of a double-quoted scalar. A parameter that stands in a `run` element, an `args` pattern or a
-  workflow token's argument declares a `match` (a new optional key of the parameter's declaration,
-  an anchored regular expression); each of its values matches it and contains none of `{`, `}`,
-  `"`, `\`, whitespace and, in a token, `,` and `)` (the lint on defaults and examples, the composer
-  on every value before substitution). A value with a space would split nothing (no shell) but
-  would make a program name or an argument that no reader expects; a `,` or a `)` would break the
-  token's arguments.
+  workflow token's argument declares a `match`, so only a format-3 pack places a parameter there (a
+  new optional key of the parameter's declaration, an anchored regular expression); each of its
+  values matches it and contains none of `{`, `}`, `"`, `\`, whitespace and, in a token, `,` and `)`
+  (the lint on the `default`, the composer on every value before substitution). A value with a space
+  would split nothing (no shell) but would make a program name or an argument that no reader
+  expects; a `,` or a `)` would break the token's arguments.
 - A parameter in a workflow token (`"forge.open_pr(to: {{integration_branch}})"`) follows spec-001
   §8.2 (inside the double-quoted action).
 
@@ -304,7 +304,8 @@ Each quoted block below is the text the fold-back writes (plan-105 step 7), with
 on spec-001 naming plan-105 and this specification, and its version bumped (`doc-versioning`). The
 text outside the quotes is commentary.
 
-- **§5**, item 2: "`pack.yaml` and `catalog.yaml` are format 2 in this specification" becomes:
+- **§5**, item 2: "`pack.yaml` and `catalog.yaml` are format 2 in this specification; presets,
+  transitions and `compat.yaml` are format 1." becomes:
   > `pack.yaml` and `catalog.yaml` are format 3 in this specification, `compat.yaml` format 2;
   > presets and transitions are format 1.
 
@@ -326,8 +327,8 @@ text outside the quotes is commentary.
   > `fragments/bindings.yaml  optional, format 3 (§7.9)`
   >
   > `extras/<path>            zero or more, format 3: files the project adds, never composed (§6.4)`
-- **§6.2**, the table's rows:
-  > | `format` | yes | `3`; a pack published at `1` or `2` keeps that format's rules (§5). |
+- **§6.2** (beyond point 9's list; plan-105 step 7 records it), the table's rows:
+  > | `format` | yes | `2`, or `3` for a pack that ships the `bindings` fragment, an extra or a parameter's `match` (§5); a pack published at `1` keeps format 1's rules. |
   >
   > | `formats` | yes | … `mcp` included in format 2 (§7.8), `bindings` in format 3 (§7.9). … |
 - **§6.4**, the `fragments` bullet and a new bullet:
@@ -363,16 +364,17 @@ text outside the quotes is commentary.
 - **§8.1**, after "**Every value is validated**":
   > - **`match`** (optional, format 3): an anchored regular expression every value of the parameter
   >   matches. A parameter that stands in a `run` element, an `args` pattern or a workflow token's
-  >   argument declares one; each of its values matches it and contains none of `{`, `}`, `"`, `\`,
-  >   whitespace and, in a token, `,` and `)` (§7.9, §18).
+  >   argument declares one, so only a format-3 pack places a parameter there; each of its values
+  >   matches it and contains none of `{`, `}`, `"`, `\`, whitespace and, in a token, `,` and `)`
+  >   (§7.9, §18).
 - **§8.2**, the second bullet:
   > - `pack.yaml`, `README.md`, `CHANGELOG.md` and the files under `extras/` are not substituted.
 - **§11**, after the catalog's example:
   > From `pack.yaml` format 3 (§5), `catalog.yaml` is format 3: a version's `pack_format` may be 3
   > and its `formats` may name `bindings`. The catalog moves to format 3 when it first lists such a
   > version.
-- **§12**, the `kinds` bullet's second and third sentences ("WingFoil's other kinds, … the pack
-  format unchanged.") become:
+- **§12**, the `kinds` bullet's third sentence ("WingFoil's other kinds, … the pack format
+  unchanged.") becomes:
   > From `compat.yaml` format 2, `bindings` (WingFoil's `workflows/bindings.yaml`, dl-153) is
   > listed too, read from 0.3.0 (spec-004 §3.5); packs ship it from `pack.yaml` format 3 (§7.9).
   > The adapter manifests are not listed: packs ship none (spec-004 §5 for the forge adapters), and
@@ -399,7 +401,7 @@ text outside the quotes is commentary.
   >    `mcp` restriction whose server no pack of the composition declares (§7.8), and each token
   >    the project map replaces (§7.9); a notice never fails the composition.
 - **§18**, the bullet "`contents.fragments` is in the order `dna`, `roles`, `memory`, then `mcp` in
-  format 2 (§6.4)" gains:
+  format 2 (§6.4)" gains, before its `(§6.4)`:
   > ; in format 3 `dna`, `roles`, `memory`, `bindings`, `mcp`
 
   and, under "`pack.yaml` and the pack directory":
@@ -467,3 +469,10 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   three nits. All applied, with the reviewer's text, in the commit that records this note. The
   `compat.yaml` format 2, the `catalog.yaml` format 3 and the `--body-file` go to the approver
   before `submit` (dl-019); a re-review follows (`engine-practice` rule 6).
+- 2026-12-10: re-review (`engine-practice` rule 6) of `e60d2cfe`: approve after amendments; no
+  blocker, no major, four medium (§5's quoted sentence in full, so the fold-back drops
+  "`compat.yaml` … format 1"; the §6.2 `format` row matching the format-3 trigger; F-057's task
+  machine and approver member stated, its plan started with `workflow start`), four minor (§12's one
+  sentence; the lint on the `default`, parameters having no examples; §6.2 recorded beyond point 9;
+  a parameter in a token only in a format-3 pack) and one nit (where §18's clause goes); none
+  changes a decision, a rule or a scope. All applied in the commit that records this note.
