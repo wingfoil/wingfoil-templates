@@ -2,7 +2,7 @@
 id: pack-governance-pull-request-merge
 type: pack
 title: "Pull request merge"
-status: draft
+status: proposed
 axis: "governance"
 name: "pull-request-merge"
 slot: ""
