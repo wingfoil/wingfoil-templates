@@ -2,7 +2,7 @@
 id: plan-103-tooling-change-bug-018-eslint-and-typescript-eslint-moved-within-their-ranges-past-the-minimatch-advisories-the-override-removed
 type: plan
 title: "tooling-change: bug-018, eslint and typescript-eslint moved within their ranges past the minimatch advisories, the override removed"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci","dependencies"]
