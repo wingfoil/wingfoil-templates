@@ -255,7 +255,8 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
 - **Approver:** this outline before `submit` (the maintained line, point 1; points 3 … 6); any
   finding of steps 1 … 2 that changes a point; the charter's acceptance; the merge OK and the pushes
   of `main`; dl-020's ruling.
-- **Gates:** the outline (done, 2026-12-10); the charter's acceptance (open); the merge (open).
+- **Gates:** the outline (done, 2026-12-10); the charter's acceptance (done, 2026-12-10,
+  `1e673a2d`); the merge (open).
 - **Done when:** `pack-governance-pull-request-merge` is `accepted` on `main`, step 2's run
   recorded, its review applied, the owed rows added, the branch's privacy check recorded, the branch
   CI and `main`'s CI `success`. The plan then goes `active → done` (`memory submit`).
@@ -387,10 +388,13 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   (finding (iv)), its Source extended with this plan; point 7's questions as one new row, the
   `design` phase of `governance/pull-request-merge` (the charter's Open points 1 … 5, the bindings
   fragment, dl-049 D4's feedback note with finding (iii)), owner claude, trigger the next plan after
-  this one's close. `git diff main --stat` names the charter, this plan, `docs/owed-items.md` and
-  `engine-practice` (its version line only, 1.3 → 1.3.2, the transient entry added and removed).
-  The privacy check (`repository-practice` rule 2) of the branch's diff and messages against
-  `main`: no local or temporary path, no session or transcript, no private or coordinating project.
+  this one's close. `git diff main --stat` names the charter, this plan and, beyond the two step 6
+  names, `docs/owed-items.md` (this step's rows) and `engine-practice` (its version line only, 1.3 →
+  1.3.2, the transient entry of steps 4 and 5 added and removed). `workflow list` exit 0 and
+  `workflow status` read against rule 9's table at the close: the diagnostics those of the table,
+  the ungated elements dl-007 only. The privacy check (`repository-practice` rule 2) of the branch's
+  diff and messages against `main`: no local or temporary path, no session or transcript, no private
+  or coordinating project.
   - **Stage-close log** (`engine-practice` rule 3): phase `charter`; its `produces`,
     `docs/memory/pack/pack-governance-pull-request-merge.md`, `accepted` (`1e673a2d`); the run on
     the engine recorded (step 2); gates done: the outline (2026-12-10), the ruling on step 2's
@@ -398,3 +402,10 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
     `main` by the approver, dl-020's ruling.
   - The branch CI on the frozen commit, the close review, the merge and `main`'s CI follow, each
     recorded when done.
+- 2026-12-10: close review (dl-017) of `00c32c8c`: approve after amendments; no blocker or major;
+  one medium (the close's `workflow list` and `workflow status` reads unrecorded: recorded), two
+  minor (Handoff's gate of the acceptance still open: done; the diff naming two files beyond step
+  6's: said) and two nits (the charter's Adaptations still reading "to be widened", left as
+  accepted; the new register row's Source cited as the widened row's: applied). All applied with
+  the reviewer's text in the commit that records this note; no re-review (`engine-practice` rule
+  6).
