@@ -28,6 +28,8 @@ The first pack, `base`, is published only after WingFoil v0.3 is released.
   the catalog index.
 - [spec-003](docs/memory/tech-spec/spec-003-configurable-value-lists-upstream-channels-and-conditional-directives.md):
   configurable value lists, upstream channels and conditional directives.
+- [spec-004](docs/memory/tech-spec/spec-004-pack-bindings-and-the-files-a-project-adds.md): pack
+  bindings and the files a project adds.
 
 ## Working in this repository
 

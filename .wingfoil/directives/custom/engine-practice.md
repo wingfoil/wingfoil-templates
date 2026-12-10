@@ -11,7 +11,7 @@ tags: [custom, wingfoil, engine, governance, review]
 
 Precedence: governance
 
-**Version:** 1.3.2 · **Date:** 2026-12-10 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.3.4 · **Date:** 2026-12-10 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that runs a workflow, reviews, or hands a gate to the
 approver (dl-056 E2). Its rules are the approver's decisions of 2026-11-16 for this repository's

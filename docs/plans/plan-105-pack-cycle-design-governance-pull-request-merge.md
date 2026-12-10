@@ -311,3 +311,110 @@ orders it).
   push of plan-104's close (`0fdd08f8`) `success`, `validate (22.12.0, 1)` 16 min 5 s, `(22.21.0,
   1)` 17 min 12 s, `(22.12.0, 2)` 5 min 48 s, `(22.21.0, 2)` 5 min 39 s, none over 25 minutes, no
   job carrying any annotation; Pages 48597718315 `success`.
+- 2026-12-10: `submit` (`draft → active`, `3ec8d79d`, on `main`); `workflow status` read against
+  rule 9 after it: this plan not listed, the ungated elements dl-007 only, the diagnostics those of
+  rule 9's table, so no transient entry. The branch `pack/governance-pull-request-merge-design`
+  opened from `3ec8d79d`.
+- 2026-12-10, step 1 (reads): the inputs above read while drafting the outline and through its
+  three reviews, which checked the Context's claims against WingFoil 0.3.2's code. No finding
+  changes a point.
+- 2026-12-10, step 2 (probes), by hand on a scratch repository composed with `software`,
+  `methodology/kanban` and plan-104's draft (plan-104 step 2's repository A, copied), on WingFoil
+  0.3.0 (`cc31d7a8`) and 0.3.2 (`6de2e13c`), the same results on both:
+  - Without `bindings.yaml`, `workflow list` exit 0 with the four `W_WORKFLOW_UNBOUND_TOKEN`
+    warnings on `forge.open_pr` and `forge.merge_pr`. A `bindings.yaml` left uncommitted is not
+    read (`W_UNCOMMITTED_INPUTS`: the answer is computed from `HEAD`), so each variant was
+    committed.
+  - Committed, the `run` vectors of point 3 (with `args` patterns) and, separately, both tokens
+    `manual: true`: `workflow list` exit 0, no diagnostic of the pack's; `workflow show` lists each
+    token's binding (`kind: run`, `source: project`, the vector).
+  - A built-in token rebound (`memory.approve`): exit 1, `E_BINDING_BUILTIN_TOKEN`. A partial
+    placeholder (`--{method}`): exit 1, `E_BINDING_PARTIAL_INTERPOLATION`. A placeholder with no
+    `args` pattern: exit 0, no diagnostic, recorded as a finding (the lint's rule of point 2).
+  - `workflow next`, on a probe main over the `done` tasks whose sub writes
+    `forge.open_pr(to: main)`: `forge.open_pr(to: main) [run: gh pr create --base main --head
+    {from} --title {title}]`. The token's written argument fills `{to}`; `{from}` and `{title}`
+    stay as written, as point 3 says.
+  - `memory history task-002-… --format json` on the task rejected and approved: every commit that
+    changes the item's file, in order (`add`, the body's commit with operation `null`, `submit`,
+    `approve`, `reject`, `submit`, `approve` to `approved`, `submit` to `done`). **Finding:** no
+    `workflow finalize` appears, neither `work-item`'s nor `pull-request-integration`'s `open`,
+    `gate` and `merge`: a finalize is an empty commit carrying the `WingFoil-Phase`,
+    `WingFoil-Instance` and `WingFoil-Element` trailers, which touches no element file. Point 4's
+    gate contract ("the approve … followed by the `gate` step's finalize", read from `memory
+    history`) cannot be met from `memory history` alone; the finding goes to the approver before
+    step 3 (dl-019).
+- 2026-12-10: the approver's ruling on step 2's finding (dl-019), in chat: "Come raccomandi", option
+  (a). Point 4's gate contract is amended: the script reads the approve to the type's approved
+  state from `memory history <id> --format json`, and the `gate` step's finalize from `git log` at
+  the pull request's head, a commit after the approve whose trailers read `WingFoil-Phase:
+  pull-request-integration.gate completed` (`pull-request-bug-integration` for a bug) and
+  `WingFoil-Element: <type>:<id>`; both remain required, as dl-049 D2 asks. Rejected: (b) the
+  approve alone, a departure from D2; (c) `workflow status --format json` at the head, which rests
+  on the deduction's output format. spec-004 carries the amended contract; the outline's text
+  stays as ruled, this note amending it.
+- 2026-12-10, step 3: spec-004 added (`2fae1201`, the id as expected) and its body written
+  (`c345e045`) from the outline, the rulings and step 2: the bindings fragment (§3), `extras/`
+  (§4), the conversation pack's kinds (§5), the pack's answers with the amended gate contract (§6),
+  the amendments to spec-001 (§8), the checks owed to the tooling plan (§9), the open points (§10).
+  One choice beyond the outline, for the review and the approver: `catalog.yaml` moves to format 3
+  when it first lists a format-3 version, since a format-2 reader would refuse the new
+  `pack_format` value (§3.5).
+- 2026-12-10, step 4: F-057, kind `defect`, the note of plan-104 step 2's finding (iii), with its
+  ledger row in `docs/wingfoil-feedback/README.md`; W-22's Note cell in
+  `docs/wingfoil-known-behaviours.md` names it beside F-056.
+- 2026-12-10, step 5: independent review of `2572f859` (subagent, dl-017): approve after amendments;
+  0 blocker, 3 major, 8 medium, 9 minor, 3 nit; all applied in the commit that records this note, as
+  spec-004's Execution Notes list them, F-057 made reproducible with WingFoil alone (the two
+  workflows inline). Three points go to the approver before `submit` (dl-019): `compat.yaml` to
+  format 2 (a decision beyond the outline), `catalog.yaml` to format 3 (the step 3 choice, the
+  reviewer finding it needed), and `--body-file` in the ruled `forge.open_pr` vector. The amendments
+  change rules, so a re-review follows (`engine-practice` rule 6).
+- 2026-12-10, step 5: re-review of `e60d2cfe` (subagent): approve after amendments; 0 blocker, 0
+  major, 4 medium, 4 minor, 1 nit, none changing a decision, a rule or a scope; all applied in the
+  commit that records this note, as spec-004's Execution Notes list them.
+- 2026-12-10, step 5: the approver ruled the three points beyond the outline (dl-019), each as
+  recommended: `compat.yaml` moves to format 2 (`compat.v1.schema.json` frozen); `catalog.yaml`
+  moves to format 3 when it first lists a format-3 version; the `forge.open_pr` vector gains
+  `--body-file .github/pull_request_template.md`. spec-004 already carries them (`83553143`).
+- 2026-12-10, step 5: spec-004 submitted (`f0f8902e`, draft → pending). `workflow status` read
+  against rule 9: plan-010 and dl-007 as listed, and spec-004 ungated, `pending`, routed to the
+  approver, the expected entry, added as transient in this commit (`engine-practice` 1.3.3).
+- 2026-12-10, step 6: the approver approved spec-004 (`aaf46707`, pending → approved); its transient
+  entry removed (`engine-practice` 1.3.4); `workflow status` lists dl-007 alone as ungated.
+- 2026-12-10, step 7: the fold-back. spec-001 amended in place (`784d9de1`) with every quoted
+  block of spec-004 §8.1, §6.2 beyond point 9's list as spec-004 says; its Execution Note names
+  plan-105 and spec-004; spec-001 carries no version line, so git versions it (`doc-versioning`),
+  where spec-004 §8.1 wrote "its version bumped". `pack-authoring` (`142a2090`): two bullets,
+  token bindings and the files a project adds, after the MCP servers' bullet, beyond point 9's list
+  as spec-004 §8.2 records. The charter's Execution Note and the root README's list in the commit
+  that records this note.
+- 2026-12-10, step 7: fold-back review (dl-017) of `6a7c772b`: approve after amendments; no
+  blocker, major or medium; three minor (spec-001's Execution Note naming the current schemas still
+  at formats 2 and 1; `pack-authoring`'s bindings bullet limited to an action's binding, a check's
+  never replaced; spec-001 §2's `fragment` row gaining the bindings, beyond spec-004 §8.1, recorded
+  in spec-001's note) and three informational (the charter note gaining the parameter's `match`:
+  applied; §7.9's exception beside §7.2's: no change; whether `extras` may sit in a conditional
+  entry's `contents`: to the tooling plan's row). Applied in the commit that records this note;
+  none changes a decision, a rule or a scope, so no re-review (`engine-practice` rule 6).
+- 2026-12-10, step 8 (close). The register (`repository-practice` rule 4), in the commit that
+  records this note: the `design` row moved to Closed, settled by spec-004 (plan-105); point 10's
+  row added, spec-004 §9's checks as a `tooling-change` plan with the open question of `extras` in
+  a conditional entry, owner claude, trigger the next plan after this one's close, before the pack's
+  `author`. `workflow list` exit 0 and `workflow status` read against rule 9's table: the
+  diagnostics those of the table, the ungated elements dl-007 only. `git diff main --stat` names
+  spec-004, spec-001, `pack-authoring`, the charter, F-057 with the inbox's ledger,
+  `docs/wingfoil-known-behaviours.md` (W-22's Note cell), `engine-practice` (its version line only,
+  1.3.2 → 1.3.4, the transient entry added and removed), the root README, the register and this
+  plan. The privacy check (`repository-practice` rule 2) of the branch's diff and messages against
+  `main`: no local or temporary path, no session or transcript, no private or coordinating project.
+  - **Stage-close log** (`engine-practice` rule 3): phase `design`; its `produces`,
+    `docs/memory/tech-spec/spec-004-pack-bindings-and-the-files-a-project-adds.md`, `approved`
+    (`aaf46707`); gates done: the outline (2026-12-10), the ruling on step 2's finding (2026-12-10),
+    the rulings on spec-004's three points (2026-12-10), spec-004's approval (2026-12-10); open: the
+    merge OK, the push of `main` by the approver, dl-020's ruling.
+  - The branch CI on the frozen commit, the merge and `main`'s CI follow, each recorded when done.
+- 2026-12-10: the branch CI on the frozen commit `0806c069` (dl-039 R3): run 48621931546 `success`,
+  `validate (22.12.0, 1)` 11 min 16 s, `(22.21.0, 1)` 11 min 16 s, `(22.12.0, 2)` 8 min 30 s,
+  `(22.21.0, 2)` 8 min 32 s, none over 25 minutes, no job carrying any annotation. The commit after
+  it changes only this plan's notes (docs only, no rerun). The merge OK is asked next.
