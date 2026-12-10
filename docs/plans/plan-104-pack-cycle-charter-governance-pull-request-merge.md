@@ -255,7 +255,8 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
 - **Approver:** this outline before `submit` (the maintained line, point 1; points 3 … 6); any
   finding of steps 1 … 2 that changes a point; the charter's acceptance; the merge OK and the pushes
   of `main`; dl-020's ruling.
-- **Gates:** the outline (done, 2026-12-10); the charter's acceptance (open); the merge (open).
+- **Gates:** the outline (done, 2026-12-10); the charter's acceptance (done, 2026-12-10,
+  `1e673a2d`); the merge (open).
 - **Done when:** `pack-governance-pull-request-merge` is `accepted` on `main`, step 2's run
   recorded, its review applied, the owed rows added, the branch's privacy check recorded, the branch
   CI and `main`'s CI `success`. The plan then goes `active → done` (`memory submit`).
@@ -297,3 +298,119 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   `74590230`, which carries plan-103's close and this plan's draft, `success`, `validate (22.12.0,
   1)` 11 min 19 s, `(22.21.0, 1)` 17 min 5 s, `(22.12.0, 2)` 5 min 40 s, `(22.21.0, 2)` 6 min 45 s,
   none over 25 minutes, no job carrying any annotation; Pages 48507981811 `success`.
+- 2026-12-10: `submit` (`draft → active`, `f52ec508`, on `main`); `workflow status` read against
+  rule 9 after it: this plan not listed, the ungated elements dl-007 only, the diagnostics those of
+  rule 9's table (`W_WORKFLOW_UNBOUND_TOKEN` on `pack-cycle`'s and `pack-release-cycle`'s check
+  strings, `W_PHASE_PRODUCES_OWNER_IMPLICIT`, `W_PHASE_EXIT_STATE_UNDETERMINED`), so no transient
+  entry. The branch `pack/governance-pull-request-merge-charter` opened from `f52ec508`.
+- 2026-12-10, step 1 (reads): the inputs above read. The names check: no `pull-request`,
+  `pull_request`, `forge.`, `open_pr` or `merge_pr` in WingFoil 0.3.2's installed package (its
+  tokens `memory.*` only), in this repository's `.wingfoil/` (built-in and custom workflows and
+  directives) or in `packs/`; the names the draft uses, the directive `pull-request-merge`, the subs
+  `pull-request-integration` (over `task`) and `pull-request-bug-integration` (over `bug`, the entry
+  with `software`) and their mains `pull-request-loop` and `pull-request-bug-loop`, are free.
+  spec-001 §7.6 (asset files copied whole, one owner per path) and §9 (slots) read as point 4 cites
+  them. No finding changes a point.
+- 2026-12-10, step 2 (the run on the engine). The draft overlay under `tests/fixtures/`, untracked:
+  `pack.yaml` (format 2, 1.0.0; the roles fragment `global: [pull-request-merge]`, the directive,
+  `pull-request-loop` and `pull-request-integration`; with `software@^1`, `pull-request-bug-loop`
+  and `pull-request-bug-integration`), README, CHANGELOG, three compositions (`base` alone, with
+  `software` and `methodology/kanban`, with `software` and `methodology/scrum`). The sub's phases:
+  `open` (`forge.open_pr`), `gate` (`agent.execute`, no `approval:`), `merge` (`forge.merge_pr`).
+  - `npm run -s validate -- --overlay <draft>` exit 1: `matrix: self-test, 38 runs, 6 failed,
+    tolerance applied: none`. The six failures are `workflow list` on each composition, on 0.3.0
+    and 0.3.2, each line `W_WORKFLOW_UNBOUND_TOKEN` on `forge.open_pr` and `forge.merge_pr` and
+    nothing else: warnings, the only ones ruling 3 (a) accepts for this run. The leg with `base`
+    and `software` is skipped (`[+software]: skipped, no methodology`); WingFoil refuses that
+    composition (`preset-cardinality: … axis methodology is required with software`), so the
+    leg the step names cannot run: recorded, not a finding on the pack.
+  - Scratch repository A, WingFoil 0.3.2, composed with `software`, `methodology/kanban` and the
+    draft (`npm run compose` read the draft only once copied, for the compose, under `packs/`).
+    `workflow list` exit 0, its diagnostics the four forge warnings. `sw-life-cycle` driven to
+    `delivery` with a release `in-development` and three tasks; every gate the approver's, from
+    commands handed over; every other step by `workflow finalize` (exit 0 each), no forge called.
+  - Point 4 (a) holds on 0.3.2: `pull-request-loop`, started with no candidate, read `complete`
+    (W-22), then took each task live as it reached `in-review` (F-039's behaviour), while
+    `work-item` owned it; no ownership refusal, so option (b) was not needed and not tried. task-001
+    went `in-review → approved → done` with `open`, `gate` and `merge` credited to the main's run;
+    task-002 was rejected (`in-review → in-progress`), rebuilt (`work-item.build` re-entered),
+    resubmitted, approved, merged and done, its open pull request reused; task-003 joined the
+    `where` while the run was open (`eligible 1, complete 2`) and went to `done`. The run read
+    `complete 3`; `sw-life-cycle` then moved on to `release-submit`.
+  - The entry's main over `bug`: `pull-request-bug-loop` took both bugs at `in-review`, `open`,
+    `gate` and `merge` finalized for each after `in-review → resolved`; then `resolved → closed`.
+    Its plan was named after bug-002, and a second `bug-ingest` named its plan after bug-001 and
+    stayed open with no element: F-048, already filed.
+  - Scratch repository B, composed with `base` and the draft: `workflow list` exit 0 with the two
+    forge warnings; one task driven `draft → pending → backlog → in-progress → in-review →
+    approved → done`, the unconditional main taking it live at `in-review`, `open`, `gate` and
+    `merge` finalized; the run read `complete 1`.
+  - Findings for points 5 and 7. (i) The engine does not hold `merge` behind `gate`: both are
+    offered in turn and finalized on the record alone, so the gate is the check's own work (point
+    5). (ii) `work-item.done` was offered before the item's `merge`: nothing in the engine orders
+    `done` after the merge, so the directive must. (iii) Once an item has entered the iteration it
+    stays on its frontier after it leaves the `where`: with task-002 back `in-progress`, `gate` was
+    still offered and `workflow finalize --dry-run` on it exited 0; the check must refuse an item
+    no longer in the `where`. A WingFoil feedback note on (iii) is the design plan's (point 7).
+    (iv) A task or a bug the main carries at a gated state, with no methodology run or with its
+    `bug-ingest` closed, is listed by `workflow status` as ungated, "no open workflow carries it"
+    (F-045's neighbour; the register's row opened at plan-103's close names bugs only: widened to
+    tasks at this plan's close, step 6). `workflow status` after the runs: nothing ungated in A
+    once the bugs were closed; B's run complete.
+- 2026-12-10: the approver's ruling on step 2's findings (dl-019, dl-037 E1), in chat: "Come
+  raccomandi". Points 3, 4 (a) and 6 (a) stand as ruled, option (b) not needed; point 5 stands with
+  two additions the charter carries: the `gate` check refuses an item no longer in the main's
+  `where`, and the directive orders the methodology's `done` (a bug's `closed`) after the item's
+  `merge`. Finding (iii) goes to the `design` phase's WingFoil feedback note (point 7); the register
+  row of finding (iv) is widened to tasks at the close (step 6). Point 8's composition of `base` and
+  `software` is replaced in the charter by the compositions WingFoil accepts (`base` alone, and
+  `software` with each methodology), as step 2 records.
+- 2026-12-10, step 3: the charter `pack-governance-pull-request-merge` added (`f894bdc5`, the id as
+  expected), its body written from the outline, the rulings and step 2, `pack_path` and `requires`
+  filled by editing the draft (W-02).
+- 2026-12-10, step 4: the charter's independent review (dl-017) of `64972fcc`, approve after
+  amendments, 0 blocker, 2 major, 4 medium, 6 minor, 3 nit, all applied (the charter's Execution
+  Notes record each); no re-review, no finding changing a ruling, a rule or the scope. The two
+  acceptance criteria added from the approver's ruling on step 2's findings are marked so in the
+  charter, for the approver's acceptance.
+- 2026-12-10, step 4: `memory submit` of the charter (`draft → proposed`, `e1e9303f`); `workflow
+  status` read against rule 9 after it: the ungated elements dl-007 and the charter, `proposed`,
+  carried by no open run (W-17), as step 4 expected; the diagnostics those of rule 9's table. The
+  charter's listing added as a transient entry of `engine-practice` (1.3.1, the Date 2026-12-10) in
+  the commit that records this note, removed once it is `accepted`.
+- 2026-12-10, step 5: the approver accepted the charter (`proposed → accepted`, `1e673a2d`), with
+  the command handed over in full. `workflow status` after it: the ungated elements dl-007 only, so
+  the transient entry removed in the commit that records this note (`engine-practice` 1.3.2, rule
+  9: its addition and removal in different commits, each bumped).
+- 2026-12-10, step 6 (close). The register (`repository-practice` rule 4), in the commit that
+  records this note: the row of the item listed as ungated widened to a task or a bug a governance
+  pack's main carries with no methodology run carrying it, or once its `bug-ingest` is closed
+  (finding (iv)), its Source extended with this plan; point 7's questions as one new row, the
+  `design` phase of `governance/pull-request-merge` (the charter's Open points 1 … 5, the bindings
+  fragment, dl-049 D4's feedback note with finding (iii)), owner claude, trigger the next plan after
+  this one's close. `git diff main --stat` names the charter, this plan and, beyond the two step 6
+  names, `docs/owed-items.md` (this step's rows) and `engine-practice` (its version line only, 1.3 →
+  1.3.2, the transient entry of steps 4 and 5 added and removed). `workflow list` exit 0 and
+  `workflow status` read against rule 9's table at the close: the diagnostics those of the table,
+  the ungated elements dl-007 only. The privacy check (`repository-practice` rule 2) of the branch's
+  diff and messages against `main`: no local or temporary path, no session or transcript, no private
+  or coordinating project.
+  - **Stage-close log** (`engine-practice` rule 3): phase `charter`; its `produces`,
+    `docs/memory/pack/pack-governance-pull-request-merge.md`, `accepted` (`1e673a2d`); the run on
+    the engine recorded (step 2); gates done: the outline (2026-12-10), the ruling on step 2's
+    findings (2026-12-10), the charter's acceptance (2026-12-10); open: the merge OK, the push of
+    `main` by the approver, dl-020's ruling.
+  - The branch CI on the frozen commit, the close review, the merge and `main`'s CI follow, each
+    recorded when done.
+- 2026-12-10: close review (dl-017) of `00c32c8c`: approve after amendments; no blocker or major;
+  one medium (the close's `workflow list` and `workflow status` reads unrecorded: recorded), two
+  minor (Handoff's gate of the acceptance still open: done; the diff naming two files beyond step
+  6's: said) and two nits (the charter's Adaptations still reading "to be widened", left as
+  accepted; the new register row's Source cited as the widened row's: applied). All applied with
+  the reviewer's text in the commit that records this note; no re-review (`engine-practice` rule
+  6).
+- 2026-12-10: the branch CI on the frozen commit `00c32c8c` (dl-039 R3): run 48579177486 `success`,
+  `validate (22.12.0, 1)` 11 min 21 s, `(22.21.0, 1)` 17 min 9 s, `(22.12.0, 2)` 6 min 46 s,
+  `(22.21.0, 2)` 8 min 34 s, none over 25 minutes, no job carrying any annotation. The commits after
+  it change only this plan's notes and the register's Source cell (docs only, no rerun). The merge
+  OK is asked next.
