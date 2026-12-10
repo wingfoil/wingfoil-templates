@@ -110,15 +110,14 @@ Each point with a recommendation.
      or space (§8.1 gains the constraint; §18 checks it).
    - **The project's own bindings.** The composed file is generated, as `workflows.yaml` is (§7.7),
      and never edited. Recommended (ii): the composer takes a new input, the project's own
-     `bindings` map (§17 gains it; a preset never carries one, §15), which is merged last: a project
-     entry in `actions` **replaces** a pack's binding of the same token, as a `custom/` file stands
-     over a pack's, outside §7.2's merge of fragments, which spec-004 states as the one exception;
-     in `checks` a project may bind a token no pack binds but never replace a pack's binding, which
-     would loosen a gate; and the composer prints a notice naming each replaced token; a project may
-     also bind a token no pack binds. This is how a project adapts the pack to its forge (the
-     charter's Adoption). (i), the composer refusing to overwrite a `bindings.yaml` it did not
-     write, would bar every project that binds a token from adopting the pack, and §17 writes no
-     lock to tell the files apart: not proposed.
+     `bindings` map (§17 gains it; a preset never carries one, §15), which is merged last, outside
+     §7.2's merge of fragments (the one exception spec-004 states): in `actions` a project entry
+     **replaces** a pack's binding of the same token, as a `custom/` file stands over a pack's; in
+     `checks` it never replaces a pack's binding, which would loosen a gate; in either it may bind a
+     token no pack binds. The composer prints a notice naming each replaced token (§17). This is how
+     a project adapts the pack to its forge (the charter's Adoption). (i), the composer refusing to
+     overwrite a `bindings.yaml` it did not write, would bar every project that binds a token from
+     adopting the pack, and §17 writes no lock to tell the files apart: not proposed.
    - **`pack.yaml` format 3** (§5): `contents.fragments` gains `bindings` and `contents` gains
      `extras` (point 4), which a format-2 reader cannot read, so the bump is made for readers, as
      format 2's was; `schema/pack.v2.schema.json` frozen; `catalog.yaml`'s `pack_format` gains 3,
@@ -291,3 +290,7 @@ orders it).
   `integration_branch` pattern guarding the token's arguments) and two nits (the Handoff's wrap; a
   blank line). All applied, with the reviewer's text, in the commit that records this note; a
   short re-review of point 2 follows, its recommendation narrowed for `checks`.
+- 2026-12-10: short re-review of point 2 (`engine-practice` rule 6) at `beb27710`: approve; one
+  minor (the bullet's run-on sentence, its last clause ambiguous between `actions` and `checks`),
+  applied with the reviewer's text in the commit that records this note; no further re-review. The
+  outline goes to the approver.
