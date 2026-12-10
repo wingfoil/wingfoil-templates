@@ -2,7 +2,7 @@
 id: plan-104-pack-cycle-charter-governance-pull-request-merge
 type: plan
 title: "pack-cycle charter: governance/pull-request-merge"
-status: active
+status: done
 workflow: "pack-cycle"
 phase: "charter"
 tags: ["packs","pull-requests","governance","W17"]
