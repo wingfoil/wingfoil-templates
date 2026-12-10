@@ -311,3 +311,36 @@ orders it).
   push of plan-104's close (`0fdd08f8`) `success`, `validate (22.12.0, 1)` 16 min 5 s, `(22.21.0,
   1)` 17 min 12 s, `(22.12.0, 2)` 5 min 48 s, `(22.21.0, 2)` 5 min 39 s, none over 25 minutes, no
   job carrying any annotation; Pages 48597718315 `success`.
+- 2026-12-10: `submit` (`draft → active`, `3ec8d79d`, on `main`); `workflow status` read against
+  rule 9 after it: this plan not listed, the ungated elements dl-007 only, the diagnostics those of
+  rule 9's table, so no transient entry. The branch `pack/governance-pull-request-merge-design`
+  opened from `3ec8d79d`.
+- 2026-12-10, step 1 (reads): the inputs above read while drafting the outline and through its
+  three reviews, which checked the Context's claims against WingFoil 0.3.2's code. No finding
+  changes a point.
+- 2026-12-10, step 2 (probes), by hand on a scratch repository composed with `software`,
+  `methodology/kanban` and plan-104's draft (plan-104 step 2's repository A, copied), on WingFoil
+  0.3.0 (`cc31d7a8`) and 0.3.2 (`6de2e13c`), the same results on both:
+  - Without `bindings.yaml`, `workflow list` exit 0 with the four `W_WORKFLOW_UNBOUND_TOKEN`
+    warnings on `forge.open_pr` and `forge.merge_pr`. A `bindings.yaml` left uncommitted is not
+    read (`W_UNCOMMITTED_INPUTS`: the answer is computed from `HEAD`), so each variant was
+    committed.
+  - Committed, the `run` vectors of point 3 (with `args` patterns) and, separately, both tokens
+    `manual: true`: `workflow list` exit 0, no diagnostic of the pack's; `workflow show` lists each
+    token's binding (`kind: run`, `source: project`, the vector).
+  - A built-in token rebound (`memory.approve`): exit 1, `E_BINDING_BUILTIN_TOKEN`. A partial
+    placeholder (`--{method}`): exit 1, `E_BINDING_PARTIAL_INTERPOLATION`. A placeholder with no
+    `args` pattern: exit 0, no diagnostic, recorded as a finding (the lint's rule of point 2).
+  - `workflow next`, on a probe main over the `done` tasks whose sub writes
+    `forge.open_pr(to: main)`: `forge.open_pr(to: main) [run: gh pr create --base main --head
+    {from} --title {title}]`. The token's written argument fills `{to}`; `{from}` and `{title}`
+    stay as written, as point 3 says.
+  - `memory history task-002-… --format json` on the task rejected and approved: every commit that
+    changes the item's file, in order (`add`, the body's commit with operation `null`, `submit`,
+    `approve`, `reject`, `submit`, `approve` to `approved`, `submit` to `done`). **Finding:** no
+    `workflow finalize` appears, neither `work-item`'s nor `pull-request-integration`'s `open`,
+    `gate` and `merge`: a finalize is an empty commit carrying the `WingFoil-Phase`,
+    `WingFoil-Instance` and `WingFoil-Element` trailers, which touches no element file. Point 4's
+    gate contract ("the approve … followed by the `gate` step's finalize", read from `memory
+    history`) cannot be met from `memory history` alone; the finding goes to the approver before
+    step 3 (dl-019).
