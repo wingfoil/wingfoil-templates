@@ -213,6 +213,17 @@ Each point with a recommendation.
     requests (point 7). The pack's `author` plan after it. The CI shards' row stays where it is, in
     the order the approver gives.
 
+## The approver's rulings
+
+Given on 2026-12-10, in chat: every point of the outline as recommended ("Come raccomandi"). Points
+1 … 10 stand as written: spec-004 with its amendments to spec-001, D3's kinds settled as kinds only
+(point 1); the bindings fragment, one owner per token, the departure from dl-049 Q3 (a)'s "merged
+like `roles.yaml`" ruled, the project's own map merged last, replacing in `actions` and never in
+`checks`, `pack.yaml` format 3 (point 2); the `gh` vectors with `--merge` written in, the only
+parameter `integration_branch` (point 3); `extras/` (point 4); F-057 now as a defect, D4's requests
+on the tooling plan's `--schema` note, option (b) (point 7). A finding of steps 1 … 2 that changes a
+point goes back to the approver before step 3.
+
 ## Steps
 
 On branch `pack/governance-pull-request-merge-design`; one commit per step that writes. Before every
@@ -294,3 +305,9 @@ orders it).
   minor (the bullet's run-on sentence, its last clause ambiguous between `actions` and `checks`),
   applied with the reviewer's text in the commit that records this note; no further re-review. The
   outline goes to the approver.
+- 2026-12-10: the approver's rulings on the outline, recorded above ("Come raccomandi"): every point
+  as recommended.
+- 2026-12-10: `main`'s CI before `submit` (`repository-practice` rule 3): run 48597718193 on the
+  push of plan-104's close (`0fdd08f8`) `success`, `validate (22.12.0, 1)` 16 min 5 s, `(22.21.0,
+  1)` 17 min 12 s, `(22.12.0, 2)` 5 min 48 s, `(22.21.0, 2)` 5 min 39 s, none over 25 minutes, no
+  job carrying any annotation; Pages 48597718315 `success`.
