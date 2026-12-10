@@ -147,11 +147,11 @@ This specification applies it twice.
    - In `pack.yaml`, `version:` stays the pack's semver: its content revision, coherent with dl-149.
    - `catalog.yaml`, `compat.yaml`, presets and transitions have no `version:`. Their history is
      git's.
-   - `pack.yaml` and `catalog.yaml` are format 2 in this specification; presets, transitions and
-     `compat.yaml` are format 1. `pack.yaml` and `catalog.yaml` stayed at format 1 through the
-     amendment of dl-022, which added `conditional` and gave `foundation` two packs: nothing was
-     published and no reader of them existed, and the specification was amended in place before
-     the first publication. This section's rule applies from the first publication on.
+   - `pack.yaml` and `catalog.yaml` are format 3 in this specification, `compat.yaml` format 2;
+     presets and transitions are format 1. `pack.yaml` and `catalog.yaml` stayed at format 1 through
+     the amendment of dl-022, which added `conditional` and gave `foundation` two packs: nothing was
+     published and no reader of them existed, and the specification was amended in place before the
+     first publication. This section's rule applies from the first publication on.
    - **Format 2** (dl-024, dl-025): `pack.yaml` gains `tensions` (§6.2), a conditional part of
      several entries whose `with` names any pack composed earlier (§6.5), and the `mcp` fragment
      kind (§6.4); `catalog.yaml` copies the entries and records each version's `pack.yaml` format
@@ -164,9 +164,17 @@ This specification applies it twice.
      the new version. A new pack is written at format 2, which the reference composer reads
      (task-088, plan-066); a pack published at format 1 stays there until a version needs a key of
      format 2.
-   - The frozen schemas of format 1 are `schema/pack.v1.schema.json` and
-     `schema/catalog.v1.schema.json`; `pack.schema.json` and `catalog.schema.json` validate
-     format 2.
+   - **Format 3** (spec-004): `pack.yaml` gains the `bindings` fragment kind (§7.9),
+     `contents.extras` (§6.1, §6.4) and a parameter's `match` (§8.1); `catalog.yaml` moves to
+     format 3 when it first lists a format-3 version, its `pack_format` allowing 3 and a version's
+     `formats` the kind `bindings` (§11); `compat.yaml` moves to format 2, its `kinds` gaining
+     `bindings` (§12). A pack moves to format 3 only when it ships the fragment, an extra or a
+     parameter's `match`, a major release for a published pack (`pack-semver`); formats 1 and 2
+     stay valid and readable.
+   - The frozen schemas are `schema/pack.v1.schema.json`, `schema/pack.v2.schema.json`,
+     `schema/catalog.v1.schema.json`, `schema/catalog.v2.schema.json` and
+     `schema/compat.v1.schema.json`; `pack.schema.json` and `catalog.schema.json` validate format
+     3, `compat.schema.json` format 2.
 
 A schema under `schema/` validates the current format of its file kind, and checks `format` as a
 constant. When a format is bumped, the previous schema is kept, frozen, as
@@ -184,11 +192,13 @@ packs/<catalog pack id>/
   fragments/dna.yaml      optional (§7.3)
   fragments/roles.yaml    optional (§7.4)
   fragments/memory.yaml   optional (§7.5)
+  fragments/bindings.yaml optional, format 3 (§7.9)
   fragments/mcp.yaml      optional, format 2 (§7.8)
   directives/<id>.md      zero or more (§7.6)
   workflows/<name>.yaml   zero or more (§7.6)
   memory-templates/<type>.md   zero or more (§7.6)
   agents/section.md       optional (§10)
+  extras/<path>           zero or more, format 3: files the project adds, never composed (§6.4)
 ```
 
 - No other file or directory is allowed. Symbolic links and git submodules are not allowed (§13).
@@ -239,14 +249,14 @@ tensions: []                    # format 2: packs to combine with care (below)
 
 | Field | Required | Rule |
 |---|---|---|
-| `format` | yes | `2`; a pack published at `1` keeps format 1's rules (§5). |
+| `format` | yes | `2`, or `3` for a pack that ships the `bindings` fragment, an extra or a parameter's `match` (§5); a pack published at `1` keeps format 1's rules. |
 | `id` | yes | §4. Equals the directory path under `packs/`. |
 | `axis` | yes, except the foundation packs | One of the axes of §3. Absent for `base` and `software`. Equals the first segment of `id`. |
 | `name` | yes | §4. Equals the last segment of `id`. |
 | `slot` | phase packs only | One of the `phase` slots. Equals the middle segment of `id`. |
 | `title`, `description` | yes | Non-empty. English (dl-001 D8). |
 | `version` | yes | §4. |
-| `formats` | yes | Map from file kind (§12) to format, one entry per kind the pack ships, `mcp` included in format 2 (§7.8). May be empty only for a pack that ships no WingFoil file. |
+| `formats` | yes | Map from file kind (§12) to format, one entry per kind the pack ships, `mcp` included in format 2 (§7.8), `bindings` in format 3 (§7.9). May be empty only for a pack that ships no WingFoil file. |
 | `requires_capabilities` | yes | Capability names from `compat.yaml` (§12), sorted, unique. May be empty. |
 | `requires` | yes, except `base` | §6.3. Exactly one `base@^<major>` entry for every pack but `base`; empty or absent for `base`; `software` requires `base@^<major>` only. |
 | `conflicts` | no | §6.3. |
@@ -316,10 +326,13 @@ tensions:
 
 `contents` is the pack's inventory. Each list holds identifiers, in the order the pack wants them to
 appear in the composed files:
-- `fragments`: a subset of `[dna, roles, memory]`, in that order; in format 2, of
-  `[dna, roles, memory, mcp]`, `mcp` last (§7.8);
+- `fragments`: a subset of `[dna, roles, memory]`, in that order; in format 2, of `[dna, roles,
+  memory, mcp]`, `mcp` last (§7.8); in format 3, of `[dna, roles, memory, bindings, mcp]`, in
+  that order;
 - `directives`, `workflows`, `memory_templates`: file stems;
-- `agents_section`: `true` when `agents/section.md` exists.
+- `agents_section`: `true` when `agents/section.md` exists;
+- `extras` (format 3): paths relative to `extras/`, each a file the composer never writes or
+  substitutes; the README names each one's target in the project (spec-004 §4).
 
 An absent list is empty, and an absent `agents_section` is `false`.
 
@@ -641,6 +654,9 @@ Asset files are copied whole, after parameter substitution (§8). They are never
   the project's own templates, as for directives and workflows.
 - A directive id that equals one of WingFoil's own built-in directives (for example
   `architecture`) is an error in format 1 (§16).
+- Files under `extras/` are not asset files: the composer never writes them (§6.4). The forge
+  adapter manifests (spec-004 §5) are a provisional asset kind, `forges/<name>.yaml`, copied
+  whole with one owner per file once a release reads it; until then no pack ships one (§12).
 
 ### 7.7 `workflows.yaml`
 
@@ -719,6 +735,26 @@ restrictions:
   access is never a default; the official catalog lists only servers published by the vendor of the
   resource or by a maintained open-source project (`pack-authoring`).
 
+### 7.9 `bindings`: token bindings (format 3)
+
+A pack may ship `fragments/bindings.yaml`, of WingFoil's `workflows/bindings.yaml` kind (dl-153)
+at format 1: `actions` and `checks` only. Each entry is exactly one of `run` (an anchored `args`
+pattern per placeholder, each placeholder a whole element; for a check, an optional `severity`)
+or `manual: true`. A pack binds only tokens its own workflows use, its conditional entries'
+included, in its unconditional fragment (§6.5, O14), and never a built-in token.
+
+- **The merge.** The composer writes `.wingfoil/workflows/bindings.yaml` (`format: 1`,
+  `version: 1`) from the packs' fragments in composition order (§7.1), then the project map.
+  **One owner per token:** a token bound by two packs fails the composition, even with equal
+  bindings, as §7.8's servers do. No binding: no file.
+- **The project map**, an input of the composer (§17), of the same kind, never in a preset
+  (§15), merged last: in `actions` a project entry replaces a pack's binding of the same token,
+  the one exception to §7.2 that lets a later input replace a value; in `checks` it never
+  replaces a pack's binding, which would loosen a gate; in either it may bind a token no pack
+  binds. The composer prints a notice naming each replaced token.
+- **Parameters** stand in a `run` element or an `args` pattern only as the whole of a
+  double-quoted scalar, and only parameters that declare a `match` (§8.1).
+
 ## 8. Parameters
 
 ### 8.1 Declaration
@@ -749,6 +785,11 @@ parameters:
 - **No value of any type contains `{{`**, so substitution is a single pass (§8.2).
 - **Every value is validated** against the declaring pack's type before substitution: a `default`,
   a value set by a preset, and a value given at composition alike.
+- **`match`** (optional, format 3): an anchored regular expression every value of the parameter
+  matches. A parameter that stands in a `run` element, an `args` pattern or a workflow token's
+  argument declares one, so only a format-3 pack places a parameter there; each of its values
+  matches it and contains none of `{`, `}`, `"`, `\`, whitespace and, in a token, `,` and `)`
+  (§7.9, §18).
 - **Description:** required, so that the README and the CLI can show it.
 - **Default:**
   - a parameter with a `default` is optional;
@@ -766,7 +807,7 @@ parameters:
 - Every occurrence of `{{name}}` (exactly two braces, no spaces) in a fragment, workflow, directive,
   Memory template or agents section is replaced by the parameter's value, as text, before merging
   and copying.
-- `pack.yaml`, `README.md` and `CHANGELOG.md` are not substituted.
+- `pack.yaml`, `README.md`, `CHANGELOG.md` and the files under `extras/` are not substituted.
 - A `{{name}}` that names no parameter in the pack's scope is an error.
 - The text `{{` followed by anything else is left as it is. Format 1 has no escape and no filters.
 - Substitution is textual, so a pack author places parameters where any allowed value keeps the
@@ -953,6 +994,10 @@ presets:
   - { id: startup-mvp, path: presets/startup-mvp.yaml }
 ```
 
+From `pack.yaml` format 3 (§5), `catalog.yaml` is format 3: a version's `pack_format` may be 3
+and its `formats` may name `bindings`. The catalog moves to format 3 when it first lists such a
+version.
+
 - **`foundation`** names the foundation packs in composition order: `[base, software]` (dl-022).
   `base` is in every composition; `software` only where a pack of the composition requires it
   unconditionally or the project chooses it (§6.5).
@@ -997,14 +1042,15 @@ presets:
 facts (the checks run on it, their dates and commits) are in its `notes`, written at its intake
 (dl-042 I3). The golden fixture's `compat.yaml` equals it (dl-010), which a test checks.
 
-- **`kinds`** are the seven dl-149 kinds a composition involves, all of them required. `workflows`
-  is listed even though packs ship no fragment of it, because the composed file has a format
-  (§7.7). WingFoil's other kinds, `workflows/bindings.yaml` (WingFoil dl-153) and the adapter
-  manifests, are at format 1 in v0.3; packs ship neither, so they are not listed, and changes to
-  them, such as v0.3's `mcp.via: config-arg`, leave the pack format unchanged. The `mcp` kind (§7.8)
-  joins `kinds`, and each release's `reads`, when a release reads it: `compat.yaml`'s schema refuses
-  an unknown kind, so that change comes with its own format decision and feedback note (plan-063
-  ruling 4).
+- **`kinds`** are the dl-149 kinds a composition involves, all of them required. `workflows` is
+  listed even though packs ship no fragment of it, because the composed file has a format (§7.7).
+  From `compat.yaml` format 2, `bindings` (WingFoil's `workflows/bindings.yaml`, dl-153) is listed
+  too, read from 0.3.0 (spec-004 §3.5); packs ship it from `pack.yaml` format 3 (§7.9). The adapter
+  manifests are not listed: packs ship none (spec-004 §5 for the forge adapters), and their changes,
+  such as v0.3's `mcp.via: config-arg`, leave the pack format unchanged. The `mcp` kind (§7.8) joins
+  `kinds`, and each release's `reads`, when a release reads it: `compat.yaml`'s schema refuses an
+  unknown kind, so that change comes with its own format decision and feedback note (plan-063 ruling
+  4).
 - **`capabilities`** are this repository's provisional vocabulary (dl-021 R4; `mcp-servers` joins it
   only when a release's CHANGELOG names the feature, §7.8) until WingFoil's capabilities query
   publishes one (WingFoil dl-177; F-013). WingFoil owns the final names.
@@ -1180,6 +1226,7 @@ parameters: {}
   exactly one methodology, without it at most one, which contributes no `delivery` (§3, §6.5).
 - `parameters` may set only generic values. A project value, such as a name or a person, is never in
   a preset (`pack-authoring`).
+- A preset carries no `bindings`: a project's bindings are project values (§7.9).
 - A preset need not set `base`'s required parameters (`project_name`, `approver_name`,
   `approver_email`, `agent_name`). The validation (`npm run validate`, `validate:publication`,
   `publish:pack`) composes it with a fixed stand-in value for each of them that neither the preset
@@ -1208,7 +1255,7 @@ Each has an owner outside this specification. None blocks format 1.
 | O1 | Where community packs live, and how they relate to WingFoil's third-party sources. | M4 features (dl-001 D7; WingFoil dl-138 Q4) |
 | O2 | The final AGENTS.md markers. | WingFoil dl-137 part (b) (notes T14) |
 | O3 | The capability vocabulary. This repository's is provisional (dl-021 R4, §12). | WingFoil dl-177, the capabilities query (F-013) |
-| O4 | `workflows/bindings.yaml` (v0.3): whether it becomes a dl-149 kind, and whether packs ship it. **Settled** at `wingfoil/wingfoil@ffa9bf6b`: a kind at format 1 (WingFoil dl-153); packs do not ship it in format 1 (§12). | settled; a pack that needs bindings reopens it |
+| O4 | `workflows/bindings.yaml`: a kind at format 1 (WingFoil dl-153). **Settled again** by spec-004: packs ship it from `pack.yaml` format 3 (§7.9). | settled |
 | O5 | A pack directive that shares its id with a WingFoil built-in directive. In format 1 it is an error; overriding a built-in is the project's `custom/` folder. | WingFoil dl-138's Action 2 tech-spec (the override rules of the `remote` class) |
 | O6 | Overlays cannot patch a workflow, only add workflows and tighten Memory, roles and DNA. A workflow-patch mechanism is a later format. | this repository, when a stage charter needs it |
 | O7 | A canonical YAML serialization of composed files, so that two different composers give the same bytes. Format 1 requires determinism of one composer only (adr-001). | WingFoil, with notes T15 |
@@ -1225,22 +1272,26 @@ Each has an owner outside this specification. None blocks format 1.
 ## 17. What the reference composer does
 
 adr-001 makes the composer implement this specification and nothing more. Given packs (as catalog
-pack ids with ranges, or local paths), parameter values and an output directory, it:
+pack ids with ranges, or local paths), parameter values, a project map of bindings (§7.9) and an
+output directory, it:
 
 1. resolves the packs and their `requires`, and fails on a missing pack, an unsatisfied range or a
    conflict (§6.3); a conditional entry's `with` is checked when the composition holds its pack,
    and never adds a pack (§6.5);
 2. validates every `pack.yaml`, and the files of this repository, against `schema/`, choosing the
-   schema by the file's `format` (§5, §6);
+   schema by the file's `format` (§5, §6), and the project map against WingFoil's bindings kind
+   (§7.9);
 3. checks the cardinalities, the slots and the inventories (§3, §6.4, §6.5, §9);
 4. orders the packs (§7.1);
-5. substitutes parameters (§8), merges the fragments (§7.2–§7.5), copies the asset files (§7.6),
-   those of a conditional entry only with its pack (§6.5), and generates `workflows.yaml` (§7.7);
+5. substitutes parameters (§8), merges the fragments (§7.2–§7.5, §7.9), copies the asset files
+   (§7.6), those of a conditional entry only with its pack (§6.5), generates `workflows.yaml`
+   (§7.7), and writes `workflows/bindings.yaml` from the packs' fragments and the project map
+   (§7.9);
 6. writes `.wingfoil/` with UTF-8, `LF` line endings and a final newline;
 7. produces the AGENTS.md generated region as a separate output (§10);
-8. prints, as notices, each tension the composition holds, with its resolution (§6.2), and each
-   `mcp` restriction whose server no pack of the composition declares (§7.8); a notice never fails
-   the composition.
+8. prints, as notices, each tension the composition holds, with its resolution (§6.2), each
+   `mcp` restriction whose server no pack of the composition declares (§7.8), and each token
+   the project map replaces (§7.9); a notice never fails the composition.
 
 It computes digests (§13) and computed ranges (§12) for the release process. It writes no lock,
 downloads nothing beyond reading git tags of this repository, and never touches `custom/` or the
@@ -1271,9 +1322,17 @@ check the rest, and the composer refuses what they reject.
 - a type's definition declares `template.frontmatter.required`, an empty list at least; the merge
   refuses it otherwise, and the lint reports it through the compositions it runs (§7.5);
 - `requires_capabilities` is sorted;
-- `contents.fragments` is in the order `dna`, `roles`, `memory`, then `mcp` in format 2 (§6.4);
+- `contents.fragments` is in the order `dna`, `roles`, `memory`, then `mcp` in format 2; in format
+  3 `dna`, `roles`, `memory`, `bindings`, `mcp` (§6.4);
 - `contents` and the conditional entries' `contents` together match the files present, both ways,
   each file listed once (§6.4);
+- a bindings fragment binds only tokens of the pack's own workflows, no built-in token, each
+  entry exactly one of `run` or `manual: true`; every placeholder a whole `run` element with an
+  anchored `args` pattern; a parameter in a vector or a pattern only as a whole quoted scalar,
+  declaring a `match` its values pass (§7.9, §8.1) (lint);
+- two packs binding one token fail the composition; a project map replacing a pack's check
+  binding fails it; every value of a parameter with a `match` passes it (composer);
+- every file under `extras/` is listed in `contents.extras` (lint);
 - `conditional`, by the file's format (§6.5): in format 1, at most one entry, on a non-foundation
   pack that does not require `software`, `with` naming `software@^<major>`; in format 2, entries on
   a non-foundation pack, each `with` naming a pack directory of the tree (`packs/<id>/pack.yaml`
@@ -1617,3 +1676,15 @@ check the rest, and the composer refuses what they reject.
   backlog gate approving the rule and the merge OK approving the text: §18 gains the
   `changelog` rule (`CHANGELOG.md`'s first entry and its first line), the lint's only. No schema
   change, so no feedback note.
+- 2026-12-10, amended in place under plan-105 (step 7, its point 9), from spec-004 §8.1, the
+  approver's approval of spec-004 approving the text: §5 (`pack.yaml` and `catalog.yaml` at format
+  3, `compat.yaml` at format 2, the frozen schemas), §6.1 (the bindings fragment and `extras/`),
+  §6.2 (the `format` and `formats` rows, beyond point 9's list), §6.4 (`fragments` in format 3,
+  `extras`), §7.6 (extras are not asset files; the provisional forge adapter kind), the new §7.9
+  (token bindings, one owner per token, the project map), §8.1 (`match`), §8.2 (extras not
+  substituted), §11 (the catalog's format 3), §12 (`bindings` in `kinds` from `compat.yaml` format
+  2), §15 (no bindings in a preset), §16 O4 (settled again), §17 (the project map, the bindings
+  file, its notice) and §18 (the order of fragments in format 3, the bindings and extras rules).
+  The schemas, the composer and the lint follow in the `tooling-change` plan spec-004 §9 names,
+  until which the frozen schemas `pack.v2`, `catalog.v2` and `compat.v1` are named here before
+  they exist. This specification carries no version line, so git versions it (`doc-versioning`).
