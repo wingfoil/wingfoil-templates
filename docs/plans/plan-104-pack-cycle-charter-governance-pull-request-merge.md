@@ -377,3 +377,24 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   carried by no open run (W-17), as step 4 expected; the diagnostics those of rule 9's table. The
   charter's listing added as a transient entry of `engine-practice` (1.3.1, the Date 2026-12-10) in
   the commit that records this note, removed once it is `accepted`.
+- 2026-12-10, step 5: the approver accepted the charter (`proposed → accepted`, `1e673a2d`), with
+  the command handed over in full. `workflow status` after it: the ungated elements dl-007 only, so
+  the transient entry removed in the commit that records this note (`engine-practice` 1.3.2, rule
+  9: its addition and removal in different commits, each bumped).
+- 2026-12-10, step 6 (close). The register (`repository-practice` rule 4), in the commit that
+  records this note: the row of the item listed as ungated widened to a task or a bug a governance
+  pack's main carries with no methodology run carrying it, or once its `bug-ingest` is closed
+  (finding (iv)), its Source extended with this plan; point 7's questions as one new row, the
+  `design` phase of `governance/pull-request-merge` (the charter's Open points 1 … 5, the bindings
+  fragment, dl-049 D4's feedback note with finding (iii)), owner claude, trigger the next plan after
+  this one's close. `git diff main --stat` names the charter, this plan, `docs/owed-items.md` and
+  `engine-practice` (its version line only, 1.3 → 1.3.2, the transient entry added and removed).
+  The privacy check (`repository-practice` rule 2) of the branch's diff and messages against
+  `main`: no local or temporary path, no session or transcript, no private or coordinating project.
+  - **Stage-close log** (`engine-practice` rule 3): phase `charter`; its `produces`,
+    `docs/memory/pack/pack-governance-pull-request-merge.md`, `accepted` (`1e673a2d`); the run on
+    the engine recorded (step 2); gates done: the outline (2026-12-10), the ruling on step 2's
+    findings (2026-12-10), the charter's acceptance (2026-12-10); open: the merge OK, the push of
+    `main` by the approver, dl-020's ruling.
+  - The branch CI on the frozen commit, the close review, the merge and `main`'s CI follow, each
+    recorded when done.

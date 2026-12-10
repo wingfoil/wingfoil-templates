@@ -11,7 +11,7 @@ tags: [custom, wingfoil, engine, governance, review]
 
 Precedence: governance
 
-**Version:** 1.3.1 · **Date:** 2026-12-10 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.3.2 · **Date:** 2026-12-10 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that runs a workflow, reviews, or hands a gate to the
 approver (dl-056 E2). Its rules are the approver's decisions of 2026-11-16 for this repository's
@@ -133,4 +133,3 @@ Measured on 2026-12-02 on the adopted configuration (task-115), with `templates-
 | A `governance-evolution` run listed `complete` from `approve` until its plan's close | `apply` has no action and its `produces` (`.wingfoil/`, `AGENTS.md`) exist, so the engine reads it complete before its application (W-20, dl-058 T8) |
 | A `tooling-change` plan listed while open, `deliver` current, every tooling task eligible | The tooling loops are hand-run (rule 3's mapping keeps the facts in the plan's stage-close log): an `iterate_over` include cannot take a new element, so the engine lists every task as eligible (W-22, F-056; dl-060 R2) |
 | A `pack-release` plan listed while open, `release` current, no role, missing `record` | `pack-release-cycle` runs by hand without an include (rule 3's mapping keeps the facts in the plan's stage-close log), so no step records the element (W-17; dl-060 R2) |
-| `pack-governance-pull-request-merge` listed as ungated, `proposed`, routed to the approver | Transient, plan-104: the charter waits for the approver's acceptance, and `pack-cycle` is hand-run, so no open run carries it (W-17); removed once it is `accepted` |
