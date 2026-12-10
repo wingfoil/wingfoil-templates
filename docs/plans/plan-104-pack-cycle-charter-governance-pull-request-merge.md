@@ -414,3 +414,14 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   `(22.21.0, 2)` 8 min 34 s, none over 25 minutes, no job carrying any annotation. The commits after
   it change only this plan's notes and the register's Source cell (docs only, no rerun). The merge
   OK is asked next.
+- 2026-12-10: the merge, on the approver's OK: `--no-ff` into `main` (`7561b77d`), `check:texts`,
+  `workflow list`, `lint` and `check:composition` exit 0 after it, `workflow status` listing dl-007
+  alone as ungated; pushed by the approver. `main`'s CI on `7561b77d`: run 48586433311 `success`,
+  `validate (22.12.0, 1)` 11 min 30 s, `(22.21.0, 1)` 14 min 15 s, `(22.12.0, 2)` 6 min 39 s,
+  `(22.21.0, 2)` 5 min 16 s, none over 25 minutes, no job carrying any annotation; Pages
+  48586433632 `success`. The branch removed.
+- 2026-12-10: dl-020, the approver's ruling: no erratum to fold back ("Confermo, niente"); no wave
+  opened and no tech-spec built on, the `design` phase's plan naming its errata. Handoff's "done
+  when" met: the charter `accepted` on `main`, step 2's run recorded, its review applied, the
+  register's rows added, the privacy check recorded, the branch CI and `main`'s CI `success`. Every
+  gate done. This plan `active → done`.
