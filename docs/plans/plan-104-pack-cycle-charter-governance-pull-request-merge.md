@@ -409,3 +409,8 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   accepted; the new register row's Source cited as the widened row's: applied). All applied with
   the reviewer's text in the commit that records this note; no re-review (`engine-practice` rule
   6).
+- 2026-12-10: the branch CI on the frozen commit `00c32c8c` (dl-039 R3): run 48579177486 `success`,
+  `validate (22.12.0, 1)` 11 min 21 s, `(22.21.0, 1)` 17 min 9 s, `(22.12.0, 2)` 6 min 46 s,
+  `(22.21.0, 2)` 8 min 34 s, none over 25 minutes, no job carrying any annotation. The commits after
+  it change only this plan's notes and the register's Source cell (docs only, no rerun). The merge
+  OK is asked next.
