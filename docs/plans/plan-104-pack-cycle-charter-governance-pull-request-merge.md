@@ -179,6 +179,16 @@ Each point with a recommendation.
     adopt it (D10).
 11. **No feedback note** to WingFoil for this charter (dl-021 R1); the design's note is D4's.
 
+## The approver's rulings
+
+Given on 2026-12-10, in chat: every point of the outline as recommended ("Come raccomandi"). Points
+1 … 11 stand as written: the maintained line confirmed (point 1, dl-001 D7); option (a) for the
+tokens, the run alone accepting `W_WORKFLOW_UNBOUND_TOKEN` and the first release waiting for the
+design's bindings fragment (point 3); option (a) for the items, with step 2's tries and option (b)
+recommended in its place if only (b) runs beside the methodology's loop (point 4); `gate` a check,
+not a second approval (point 5); the directive `global` and option (a) for the roles (point 6). A
+finding of steps 1 … 2 that changes a point goes back to the approver before step 3.
+
 ## Steps
 
 On branch `pack/governance-pull-request-merge-charter`; one commit per step that writes. Before
@@ -245,7 +255,7 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
 - **Approver:** this outline before `submit` (the maintained line, point 1; points 3 … 6); any
   finding of steps 1 … 2 that changes a point; the charter's acceptance; the merge OK and the pushes
   of `main`; dl-020's ruling.
-- **Gates:** the outline (open); the charter's acceptance (open); the merge (open).
+- **Gates:** the outline (done, 2026-12-10); the charter's acceptance (open); the merge (open).
 - **Done when:** `pack-governance-pull-request-merge` is `accepted` on `main`, step 2's run
   recorded, its review applied, the owed rows added, the branch's privacy check recorded, the branch
   CI and `main`'s CI `success`. The plan then goes `active → done` (`memory submit`).
@@ -279,3 +289,11 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   no content beyond the agreed texts; two minor, wording only (option (b) recommended if step 2
   accepts it; step 2 naming option (b)'s try), applied with the reviewer's text in the commit that
   records this note; no further re-review.
+- 2026-12-10: the approver's rulings on the outline, recorded above ("Come raccomandi"): every point
+  as recommended.
+- 2026-12-10: `main`'s CI before `submit` (`repository-practice` rule 3): run 48505587005 on
+  plan-103's close push (`b352f495`) `cancelled` by the push of `74590230` (`main`'s concurrency
+  group), its shard-2 jobs and `validate (22.12.0, 1)` `success` before it; run 48507981804 on
+  `74590230`, which carries plan-103's close and this plan's draft, `success`, `validate (22.12.0,
+  1)` 11 min 19 s, `(22.21.0, 1)` 17 min 5 s, `(22.12.0, 2)` 5 min 40 s, `(22.21.0, 2)` 6 min 45 s,
+  none over 25 minutes, no job carrying any annotation; Pages 48507981811 `success`.
