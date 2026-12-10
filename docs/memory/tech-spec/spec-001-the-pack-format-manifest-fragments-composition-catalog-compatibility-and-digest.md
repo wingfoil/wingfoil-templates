@@ -58,7 +58,7 @@ The key words **must**, **must not**, **should** and **may** are normative.
 | **tension** | A pack a pack combines with only with care, declared with its resolution in `tensions` (§6.2); it never makes a composition fail. |
 | **slot** | A workflow name that `sw-life-cycle` or `delivery` (directly or through the methodology's sub-workflows) includes and that one pack fills (§9). Slots exist only in a composition with `software`. |
 | **overlay** | A pack that only adds to or tightens the packs composed before it (dl-001 D1). |
-| **fragment** | A partial `dna.yaml`, `roles.yaml` or `memory.yaml`, or, in format 2, a pack's MCP server declarations (`mcp`), merged with the other packs' (§7). |
+| **fragment** | A partial `dna.yaml`, `roles.yaml` or `memory.yaml`, or, in format 2, a pack's MCP server declarations (`mcp`), or, in format 3, its token bindings (`bindings`), merged with the other packs' (§7). |
 | **asset file** | A file copied whole into the project: a workflow, a directive, a Memory template (§6). |
 | **composition** | The resolved, ordered set of packs with their parameter values, and the `.wingfoil/` it produces. |
 | **composer** | The program that turns a composition into files: the reference composer of adr-001, or WingFoil. |
@@ -1684,7 +1684,10 @@ check the rest, and the composer refuses what they reject.
   (token bindings, one owner per token, the project map), §8.1 (`match`), §8.2 (extras not
   substituted), §11 (the catalog's format 3), §12 (`bindings` in `kinds` from `compat.yaml` format
   2), §15 (no bindings in a preset), §16 O4 (settled again), §17 (the project map, the bindings
-  file, its notice) and §18 (the order of fragments in format 3, the bindings and extras rules).
-  The schemas, the composer and the lint follow in the `tooling-change` plan spec-004 §9 names,
-  until which the frozen schemas `pack.v2`, `catalog.v2` and `compat.v1` are named here before
-  they exist. This specification carries no version line, so git versions it (`doc-versioning`).
+  file, its notice) and §18 (the order of fragments in format 3, the bindings and extras rules). The
+  schemas, the composer and the lint follow in the `tooling-change` plan spec-004 §9 names, until
+  which `pack.schema.json` and `catalog.schema.json` still validate format 2 and
+  `compat.schema.json` format 1, and the frozen schemas `pack.v2`, `catalog.v2` and `compat.v1` are
+  named here before they exist. §2's `fragment` row gains the bindings, beyond spec-004 §8.1, as the
+  `mcp` fold-back amended it. This specification carries no version line, so git versions it
+  (`doc-versioning`).

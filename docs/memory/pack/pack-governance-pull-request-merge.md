@@ -250,6 +250,7 @@ spec-001):
   {title} --body-file .github/pull_request_template.md` and `forge.merge_pr` to `gh pr merge {pr}
   --merge`; `author` amends the tokens to `"forge.open_pr(to: {{integration_branch}})"` and
   `forge.merge_pr` with no `method:` argument, and adds the parameter `integration_branch` (default
-  `main`). The CI file, the gate script and the pull request template ship under `extras/`. The
-  gate reads the approve from `memory history` and the gate's finalize from the `git log` trailers
-  after it (spec-004 §6.4). A `tooling-change` plan implements the format before `author`.
+  `main`, `match: "^[A-Za-z0-9._/-]+$"`). The CI file, the gate script and the pull request template
+  ship under `extras/`. The gate reads the approve from `memory history` and the gate's finalize
+  from the `git log` trailers after it (spec-004 §6.4). A `tooling-change` plan implements the
+  format before `author`.

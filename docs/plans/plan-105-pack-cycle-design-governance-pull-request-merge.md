@@ -389,3 +389,28 @@ orders it).
   token bindings and the files a project adds, after the MCP servers' bullet, beyond point 9's list
   as spec-004 §8.2 records. The charter's Execution Note and the root README's list in the commit
   that records this note.
+- 2026-12-10, step 7: fold-back review (dl-017) of `6a7c772b`: approve after amendments; no
+  blocker, major or medium; three minor (spec-001's Execution Note naming the current schemas still
+  at formats 2 and 1; `pack-authoring`'s bindings bullet limited to an action's binding, a check's
+  never replaced; spec-001 §2's `fragment` row gaining the bindings, beyond spec-004 §8.1, recorded
+  in spec-001's note) and three informational (the charter note gaining the parameter's `match`:
+  applied; §7.9's exception beside §7.2's: no change; whether `extras` may sit in a conditional
+  entry's `contents`: to the tooling plan's row). Applied in the commit that records this note;
+  none changes a decision, a rule or a scope, so no re-review (`engine-practice` rule 6).
+- 2026-12-10, step 8 (close). The register (`repository-practice` rule 4), in the commit that
+  records this note: the `design` row moved to Closed, settled by spec-004 (plan-105); point 10's
+  row added, spec-004 §9's checks as a `tooling-change` plan with the open question of `extras` in
+  a conditional entry, owner claude, trigger the next plan after this one's close, before the pack's
+  `author`. `workflow list` exit 0 and `workflow status` read against rule 9's table: the
+  diagnostics those of the table, the ungated elements dl-007 only. `git diff main --stat` names
+  spec-004, spec-001, `pack-authoring`, the charter, F-057 with the inbox's ledger,
+  `docs/wingfoil-known-behaviours.md` (W-22's Note cell), `engine-practice` (its version line only,
+  1.3.2 → 1.3.4, the transient entry added and removed), the root README, the register and this
+  plan. The privacy check (`repository-practice` rule 2) of the branch's diff and messages against
+  `main`: no local or temporary path, no session or transcript, no private or coordinating project.
+  - **Stage-close log** (`engine-practice` rule 3): phase `design`; its `produces`,
+    `docs/memory/tech-spec/spec-004-pack-bindings-and-the-files-a-project-adds.md`, `approved`
+    (`aaf46707`); gates done: the outline (2026-12-10), the ruling on step 2's finding (2026-12-10),
+    the rulings on spec-004's three points (2026-12-10), spec-004's approval (2026-12-10); open: the
+    merge OK, the push of `main` by the approver, dl-020's ruling.
+  - The branch CI on the frozen commit, the merge and `main`'s CI follow, each recorded when done.

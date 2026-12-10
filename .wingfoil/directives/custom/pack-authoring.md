@@ -135,7 +135,8 @@ Applies to every role that writes or reviews pack content under `packs/`.
   vector with an anchored `args` pattern per placeholder, or `manual: true`; only tokens of its own
   workflows, conditional entries' included, never a built-in token; one owner per token in a
   composition. A parameter stands in a vector only as a whole quoted scalar and declares a `match`.
-  A project adapts a binding to its forge in its own project map, never by editing the pack's.
+  A project adapts an action's binding to its forge in its own project map, never by editing the
+  pack's; a check's binding it never replaces.
 - **Files a project adds** (spec-004, spec-001 §6.4, `pack.yaml` format 3). A CI file, a script or
   a template that WingFoil does not read goes under `extras/`, listed in `contents.extras`, stored
   without a leading `.` (`extras/github/workflows/<name>.yml`), never substituted and never
