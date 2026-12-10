@@ -372,3 +372,8 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   Notes record each); no re-review, no finding changing a ruling, a rule or the scope. The two
   acceptance criteria added from the approver's ruling on step 2's findings are marked so in the
   charter, for the approver's acceptance.
+- 2026-12-10, step 4: `memory submit` of the charter (`draft → proposed`, `e1e9303f`); `workflow
+  status` read against rule 9 after it: the ungated elements dl-007 and the charter, `proposed`,
+  carried by no open run (W-17), as step 4 expected; the diagnostics those of rule 9's table. The
+  charter's listing added as a transient entry of `engine-practice` (1.3.1, the Date 2026-12-10) in
+  the commit that records this note, removed once it is `accepted`.
