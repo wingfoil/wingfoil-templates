@@ -382,3 +382,10 @@ orders it).
   approver, the expected entry, added as transient in this commit (`engine-practice` 1.3.3).
 - 2026-12-10, step 6: the approver approved spec-004 (`aaf46707`, pending → approved); its transient
   entry removed (`engine-practice` 1.3.4); `workflow status` lists dl-007 alone as ungated.
+- 2026-12-10, step 7: the fold-back. spec-001 amended in place (`784d9de1`) with every quoted
+  block of spec-004 §8.1, §6.2 beyond point 9's list as spec-004 says; its Execution Note names
+  plan-105 and spec-004; spec-001 carries no version line, so git versions it (`doc-versioning`),
+  where spec-004 §8.1 wrote "its version bumped". `pack-authoring` (`142a2090`): two bullets,
+  token bindings and the files a project adds, after the MCP servers' bullet, beyond point 9's list
+  as spec-004 §8.2 records. The charter's Execution Note and the root README's list in the commit
+  that records this note.

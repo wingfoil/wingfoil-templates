@@ -244,3 +244,12 @@ spec-001):
   to come; the directive's new clauses named in task (1)). All applied, with the reviewer's text,
   in the commit that records this note. No finding changes a ruling, a rule or the scope: no
   re-review (`engine-practice` rule 6).
+- 2026-12-10, plan-105 (`pack-cycle` › `design`): spec-004 ("Pack bindings and the files a project
+  adds"), approved by the approver, answers Open points 1 … 5. The pack ships a bindings fragment
+  (`pack.yaml` format 3) binding `forge.open_pr` to `gh pr create --base {to} --head {from} --title
+  {title} --body-file .github/pull_request_template.md` and `forge.merge_pr` to `gh pr merge {pr}
+  --merge`; `author` amends the tokens to `"forge.open_pr(to: {{integration_branch}})"` and
+  `forge.merge_pr` with no `method:` argument, and adds the parameter `integration_branch` (default
+  `main`). The CI file, the gate script and the pull request template ship under `extras/`. The
+  gate reads the approve from `memory history` and the gate's finalize from the `git log` trailers
+  after it (spec-004 §6.4). A `tooling-change` plan implements the format before `author`.
