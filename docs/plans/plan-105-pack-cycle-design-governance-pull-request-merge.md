@@ -380,3 +380,5 @@ orders it).
 - 2026-12-10, step 5: spec-004 submitted (`f0f8902e`, draft → pending). `workflow status` read
   against rule 9: plan-010 and dl-007 as listed, and spec-004 ungated, `pending`, routed to the
   approver, the expected entry, added as transient in this commit (`engine-practice` 1.3.3).
+- 2026-12-10, step 6: the approver approved spec-004 (`aaf46707`, pending → approved); its transient
+  entry removed (`engine-practice` 1.3.4); `workflow status` lists dl-007 alone as ungated.
