@@ -418,3 +418,14 @@ orders it).
   `validate (22.12.0, 1)` 11 min 16 s, `(22.21.0, 1)` 11 min 16 s, `(22.12.0, 2)` 8 min 30 s,
   `(22.21.0, 2)` 8 min 32 s, none over 25 minutes, no job carrying any annotation. The commit after
   it changes only this plan's notes (docs only, no rerun). The merge OK is asked next.
+- 2026-12-10: the merge, on the approver's OK: `--no-ff` into `main` (`d0212354`), `check:texts`,
+  `workflow list`, `lint` and `check:composition` exit 0 after it, `workflow status` listing dl-007
+  alone as ungated; pushed by the approver. `main`'s CI on `d0212354`: run 48633773084 `success`,
+  `validate (22.12.0, 1)` 19 min 33 s, `(22.21.0, 1)` 17 min 36 s, `(22.12.0, 2)` 5 min 39 s,
+  `(22.21.0, 2)` 6 min 14 s, none over 25 minutes, no job carrying any annotation; Pages run
+  48633773154 `success`. Shard 1 near 20 minutes again, the register's CI shards row's evidence.
+- 2026-12-10: dl-020, the approver's ruling: no erratum to fold back ("Confermo, niente"); spec-004
+  folded back at step 7, its open points in the tooling plan's register row. Handoff's "done when"
+  met: spec-004 `approved` and folded back on `main`, F-057 written, the reviews applied, the
+  register's rows moved and added, the privacy check recorded, the branch CI and `main`'s CI
+  `success`. Every gate done. This plan `active → done`.
