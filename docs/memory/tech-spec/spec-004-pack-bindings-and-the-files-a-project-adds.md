@@ -17,7 +17,7 @@ as its Open points 1 … 5. It is the `design` phase of `governance/pull-request
 (`pack-cycle`, plan-105). It fixes:
 - **the bindings fragment:** how a pack binds the tokens its workflows use, how the composer writes
   WingFoil's `workflows/bindings.yaml` from the packs' fragments and the project's own map, and the
-  `pack.yaml` format that carries it (§3); spec-001 O4 is reopened and settled again;
+  formats that carry it (§3); spec-001 O4 is reopened and settled again;
 - **the files a project adds:** a pack directory for files the composer never writes, which an
   adopter copies into the project (§4);
 - **the kinds the conversation pack needs** (dl-049 D3), as kinds only: its listener, its forge
@@ -62,17 +62,19 @@ format 1:
 format: 1
 actions:
   forge.open_pr:                          # illustrative
-    run: [gh, pr, create, --base, "{to}", --head, "{from}", --title, "{title}"]
+    run: [gh, pr, create, --base, "{to}", --head, "{from}", --title, "{title}",
+          --body-file, .github/pull_request_template.md]
     args: { to: "^[A-Za-z0-9._/-]+$", from: "^[A-Za-z0-9._/-]+$", title: "^[^\\n]+$" }
 checks: {}
 ```
 
 - Only `actions` and `checks`; no `collections`, no `version`.
-- Each entry is exactly one of `run` with `args`, or `manual: true` (and, for a check, an optional
-  `severity`), as WingFoil reads it.
+- Each entry is exactly one of `run` (an `args` pattern per placeholder, §3.4; for a check, an
+  optional `severity`) or `manual: true`, which takes neither.
 - A pack **must** bind only tokens that its own workflows use (its own or its conditional entries'
-  files, §6.5 of spec-001), and **must not** bind a built-in token (`memory.*`, `<type>.set_state`,
-  `<type>.sync_state`, `element.set_release`, `config.init`, `agent.*`), which WingFoil refuses
+  files, spec-001 §6.5), and **must not** bind a built-in token (`memory.add`, `memory.submit`,
+  `memory.approve`, `memory.reject`, `memory.deprecate`, `<type>.set_state`, `<type>.sync_state`,
+  `element.set_release`, `config.init`, `agent.*`), which WingFoil refuses
   (`E_BINDING_BUILTIN_TOKEN`).
 - Fragments are never conditional (spec-001 §6.5, O14): a token used only by a conditional entry's
   workflows is bound in the unconditional fragment, and the binding is unused in a composition
@@ -80,26 +82,29 @@ checks: {}
 
 ### 3.2 The merge
 
-The composer writes `.wingfoil/workflows/bindings.yaml` (`format: 1`) from the composed packs'
-fragments, in composition order (spec-001 §7.1), then the project map (§3.3).
+The composer writes `.wingfoil/workflows/bindings.yaml` (`format: 1`, `version: 1`, as spec-001
+§7.2 says of every composed file) from the composed packs' fragments, in composition order
+(spec-001 §7.1), then the project map (§3.3).
 
-- **One owner per token.** A token bound by two packs of a composition fails it, as an MCP server
-  declared by two packs does (spec-001 §7.8). dl-049 Q3 (a) wrote "merged like `roles.yaml`": a
-  binding is one value per token, which no union merges, so two values conflict (plan-105 point 2,
-  the departure ruled by the approver).
+- **One owner per token.** A token bound by two packs of a composition fails it, even with equal
+  bindings, as an MCP server declared by two packs does (spec-001 §7.8): this departs from §7.2,
+  under which equal values merge. dl-049 Q3 (a) wrote "merged like `roles.yaml`": a binding is one
+  value per token, which no union merges, so two values conflict (plan-105 point 2, the departure
+  ruled by the approver).
 - Entries are written in the order of the packs, then of each fragment's keys; the project map's
   new tokens after them, in its own order.
 - No pack, project map or token: no file is written. A project with a `bindings.yaml` of its own and
-  no composition input for it (§3.3) loses it at the next composition, as it would lose any
-  generated file: the README of a pack that ships a fragment says so in its adoption procedure.
+  no project map (§3.3) loses it at the next composition, as it would lose any generated file: the
+  README of a pack that ships a fragment says so in its adoption procedure.
 
 ### 3.3 The project's own map
 
 The composer takes a new input, the **project map**: a file of the same kind as the fragment
 (`actions` and `checks` only), which a project keeps where it chooses (WingFoil's `pack-install`
-fixes the place when it composes, dl-138). A preset never carries one (spec-001 §15: a preset sets
-generic values only). The map is merged last, outside spec-001 §7.2's merge of fragments, the one
-exception this specification makes to it:
+fixes the place when it composes, dl-138). The composer validates it against WingFoil's bindings
+kind. A preset never carries one (spec-001 §15: a preset sets generic values only). The map is
+merged last, outside spec-001 §7.2's merge of fragments: the one exception to §7.2 that lets a later
+input replace a value (one owner per token departs from §7.2 as §7.8's servers do, §3.2):
 - in `actions`, a project entry **replaces** a pack's binding of the same token, as a `custom/` file
   stands over a pack's;
 - in `checks`, a project entry **must not** replace a pack's binding, which would loosen a gate; the
@@ -116,47 +121,60 @@ This is how a project adapts a pack to its forge (§6.6) or binds a token no pac
   **must** have an `args` pattern: WingFoil 0.3.2 neither requires nor applies one (plan-105 step
   2), so the lint checks it. A pattern anchors both ends (`^…$`).
 - A parameter (spec-001 §8) **may** stand in a `run` element or an `args` pattern only as the whole
-  of a double-quoted scalar, and only a parameter whose declaration carries a `pattern` that
-  excludes `{`, `}`, `"`, `\` and whitespace (§8.1's new key, §8). A value with a space would split
-  nothing (no shell) but would make a program name or an argument that no reader expects.
+  of a double-quoted scalar. A parameter that stands in a `run` element, an `args` pattern or a
+  workflow token's argument declares a `match` (a new optional key of the parameter's declaration,
+  an anchored regular expression); each of its values matches it and contains none of `{`, `}`,
+  `"`, `\`, whitespace and, in a token, `,` and `)` (the lint on defaults and examples, the composer
+  on every value before substitution). A value with a space would split nothing (no shell) but
+  would make a program name or an argument that no reader expects; a `,` or a `)` would break the
+  token's arguments.
 - A parameter in a workflow token (`"forge.open_pr(to: {{integration_branch}})"`) follows spec-001
-  §8.2 (inside the double-quoted action); its pattern also excludes `,` and `)`, which would break
-  the token's arguments.
+  §8.2 (inside the double-quoted action).
 
 ### 3.5 Formats
 
 - **`pack.yaml` format 3** (spec-001 §5): `contents.fragments` gains `bindings`, placed after
-  `memory` and before `mcp`, and `contents` gains `extras` (§4). A format-2 reader cannot read
-  either, so the bump is made for readers, as format 2's was. `schema/pack.schema.json` validates
-  format 3; `schema/pack.v2.schema.json` is format 2, frozen. A pack moves to format 3 only when it
-  ships the fragment or `contents.extras`: a major for a published pack (`pack-semver`). Format 2
-  stays valid and readable, as format 1 does.
+  `memory` and before `mcp`; `contents` gains `extras` (§4); a parameter's declaration gains `match`
+  (§3.4). A format-2 reader cannot read any of them (the schema's objects are closed), so the bump
+  is made for readers, as format 2's was. `schema/pack.schema.json` validates format 3;
+  `schema/pack.v2.schema.json` is format 2, frozen. A pack moves to format 3 only when it ships the
+  fragment, `contents.extras` or a parameter's `match`: a major for a published pack
+  (`pack-semver`). Formats 1 and 2 stay valid and readable.
 - **`formats`** names the kind `bindings: 1` when the pack ships the fragment (spec-001 §5's rule:
   every file kind shipped is in `formats`).
-- **`compat.yaml`**: `kinds` gains `bindings`, and each release's `reads` gains `bindings: [1]` from
-  0.3.0 on, which reads `workflows/bindings.yaml` (plan-105 step 2); 0.2.2 does not list it, so a
-  pack that ships the fragment has a computed range from 0.3.0 (spec-001 §12).
-- **`catalog.yaml` format 3**: each version's `pack_format` may be 3. A format-2 reader would refuse
-  the whole file on the new value, so the catalog moves to format 3 when it first lists a format-3
-  version; `schema/catalog.v2.schema.json` frozen.
+- **`compat.yaml` format 2**: `kinds` gains `bindings`, which a format-1 reader refuses (`kinds` and
+  the names under `reads` are closed in its schema), so `compat.yaml` moves to format 2, as
+  spec-001 §12 asks of a new kind ("its own format decision"); `schema/compat.v1.schema.json`
+  frozen; the golden fixture's copy follows (dl-010). Each release's `reads` gains `bindings: [1]`
+  from 0.3.0 on, which reads `workflows/bindings.yaml` (plan-105 step 2); 0.2.2 does not list it
+  (not probed: its `format_key: false` excludes it anyway), so a pack that ships the fragment has a
+  computed range from 0.3.0 (spec-001 §12).
+- **`catalog.yaml` format 3**: each version's `pack_format` may be 3, and a version's `formats` may
+  name the kind `bindings`. A format-2 reader would refuse the whole file on either (`pack_format`
+  is an enum and the `formats` keys are closed), so the catalog moves to format 3 when it first
+  lists a format-3 version; `schema/catalog.v2.schema.json` frozen.
 
 ## 4. The files a project adds
 
 A pack **may** ship an `extras/` directory: files that the project adds by hand, beside its
 `.wingfoil/`, and that WingFoil does not read (a CI file, a script, a pull request template).
 
-- **Listed** in `contents.extras` (format 3): relative paths under `extras/`, each a file. Every
-  file under `extras/` is listed exactly once (spec-001 §6.4's inventory rule).
+- **Listed** in `contents.extras` (format 3): paths relative to `extras/` (for example
+  `github/workflows/pull-request-gate.yml`), each a file. Every file under `extras/` is listed
+  exactly once (spec-001 §6.4's inventory rule).
 - **Never written** by the composer, and **never substituted** (spec-001 §8.2's list gains them
   beside `pack.yaml`, `README.md` and `CHANGELOG.md`): a CI file holds the forge's own expressions
-  (`${{ … }}`).
+  (`${{ … }}`). A value a project sets by a parameter does not reach an extra: the README's
+  procedure tells the project where to set it by hand.
 - **Names** follow spec-001 §6.1: no path segment starts with `.`, so a file meant for
   `.github/workflows/` is stored as `extras/github/workflows/<name>.yml`.
 - **The README** names, for each extra, its target path in the project and the procedure that
   copies it (spec-002 §2.3); an extra holds no secret value (spec-001 §18's secret lint applies).
 - **Covered** by the digest (spec-001 §13 hashes every file of the pack) and by the layout lint.
-- No WingFoil kind and no `formats` entry: WingFoil reads none of them.
-- A pack **must not** ship an extra under a path WingFoil reads (`.wingfoil/`, `AGENTS.md`).
+- No WingFoil kind and no `formats` entry: WingFoil reads none of them. Extras are not asset files
+  (spec-001 §7.6).
+- The README names no target under `.wingfoil/` or `AGENTS.md` (a review rule at
+  `pack-release-cycle` › `prepare`, not a lint).
 
 ## 5. The conversation pack's kinds
 
@@ -187,13 +205,17 @@ The pack's fragment binds its two forge tokens to GitHub's CLI (dl-049 D7):
 format: 1
 actions:
   forge.open_pr:
-    run: [gh, pr, create, --base, "{to}", --head, "{from}", --title, "{title}"]
+    run: [gh, pr, create, --base, "{to}", --head, "{from}", --title, "{title}",
+          --body-file, .github/pull_request_template.md]
     args: { to: "^[A-Za-z0-9._/-]+$", from: "^[A-Za-z0-9._/-]+$", title: "^[^\\n]+$" }
   forge.merge_pr:
     run: [gh, pr, merge, "{pr}", --merge]
     args: { pr: "^[0-9]+$" }
 ```
 
+- `--body-file` names the pull request template the project copies (§6.3): outside a terminal `gh
+  pr create` needs a body (`--body`, `--body-file` or `--fill`), so a vector without one would fail
+  when an engine runs it.
 - `--merge` is written in the vector: no `method` placeholder exists, and a squash or a rebase is
   never offered. The workflow's token loses its `method:` argument (`forge.merge_pr`).
 - The workflow's open token writes the integration branch:
@@ -207,19 +229,21 @@ actions:
 
 ### 6.2 Its parameter
 
-`integration_branch` (type `string`, default `main`, pattern `^[A-Za-z0-9._/-]+$`): the branch an
+`integration_branch` (type `string`, default `main`, `match: "^[A-Za-z0-9._/-]+$"`): the branch an
 item is merged into. The item's branch is not a parameter: it differs for every item, so it is a run
 value of WingFoil's token family (S4-O1). No parameter names the program, since the arguments are
 `gh`'s; another forge is §6.6's.
 
 ### 6.3 Its extras
 
-- `extras/github/workflows/pull-request-gate.yml`, target `.github/workflows/pull-request-gate.yml`:
-  the merge gate's CI file (dl-049 D2, D5);
-- `extras/scripts/pull-request-gate.<ext>`, target the path the README names: the gate script
-  (§6.4); its language is `author`'s;
-- `extras/github/pull_request_template.md`, target `.github/pull_request_template.md`: the pull
-  request template, whose `Implements:` line names the item's id.
+- `github/workflows/pull-request-gate.yml`, target `.github/workflows/pull-request-gate.yml`: the
+  merge gate's CI file (dl-049 D2, D5); it names `main` in its branch filters, and the README's
+  procedure tells a project that sets `integration_branch` to set the copied file's filters to the
+  same value;
+- `scripts/pull-request-gate.<ext>`, target the path the README names: the gate script (§6.4); its
+  language is `author`'s;
+- `github/pull_request_template.md`, target `.github/pull_request_template.md`: the pull request
+  template, whose `Implements:` line names the item's id.
 
 ### 6.4 The gate's contract
 
@@ -227,20 +251,25 @@ The CI file runs on every pull request into the integration branch and on every 
 
 - **Checkout:** the pull request's head commit with its full history, not the forge's merge ref.
 - **The item:** its id from the pull request's title or the template's `Implements:` line; its type
-  from the id's prefix (`task-…`, `bug-…`).
-- **The approve:** `wingfoil memory history <id> --format json` at the head: the item's last state
-  change (skipping entries whose `operation` is `null`) **must** be the `approve` to the type's
-  approved state (`approved` for a task, `resolved` for a bug), and the item **must** be at that
-  state, which is in the main's `where` (plan-104 step 2's ruling).
-- **The finalize:** `git log` at the head **must** hold, after that approve, a commit whose trailers
-  read `WingFoil-Phase: pull-request-integration.gate completed` (`pull-request-bug-integration` for
-  a bug) and `WingFoil-Element: <type>:<id>`. `memory history` does not list a finalize, an empty
-  commit touching no element file (plan-105 step 2; the approver's ruling, option (a)).
-- **The merge method:** on a push to the integration branch, the head **must** be a merge commit
-  whose second parent is the pull request's head; a squash or a rebase leaves none, and the check
-  fails visibly. The branch protection the README describes allows only merge commits.
-- The script calls only the pinned WingFoil CLI and `git`; it exits non-zero with a message naming
-  the missing commit.
+  from the id's prefix (`task-…`, `bug-…`). A pull request naming no item fails, the message naming
+  the missing id.
+- **The approve:** `wingfoil memory history <id> --format json` at the head: the last entry that
+  changes the item's state **must** be the `approve` to the type's approved state (`approved` for a
+  task, `resolved` for a bug), and the item **must** be at that state, which is in the main's
+  `where` (plan-104 step 2's ruling).
+- **The finalize:** `git log` at the head **must** hold a commit that descends from the approve
+  commit (`git merge-base --is-ancestor`) and whose trailers read `WingFoil-Phase:
+  pull-request-integration.gate completed` (`pull-request-bug-integration` for a bug) and
+  `WingFoil-Element: <type>:<id>`. `memory history` does not list a finalize, an empty commit
+  touching no element file (plan-105 step 2; the approver's ruling, option (a)).
+- **The merge method:** on a push to the integration branch, each first-parent commit the push adds
+  is either a merge commit whose second parent passes the checks above, or a commit with no parent
+  outside the integration branch that the forge did not create from a pull request (the forge's
+  API); a squash or a rebase of a pull request fails visibly. The README's branch protection allows
+  only merge commits for pull requests, and says how the records after `merge` (its finalize, the
+  item's `done` or `closed`) reach the branch.
+- The script calls only the pinned WingFoil CLI, `git` and, for the merge method, the forge's CLI;
+  it exits non-zero with a message naming what is missing.
 
 ### 6.5 The governance check
 
@@ -275,86 +304,140 @@ Each quoted block below is the text the fold-back writes (plan-105 step 7), with
 on spec-001 naming plan-105 and this specification, and its version bumped (`doc-versioning`). The
 text outside the quotes is commentary.
 
-- **§5**, in item 2, after the bullet "**Format 2**":
-  > - **Format 3** (spec-004): `pack.yaml` gains the `bindings` fragment kind (§7.9) and
-  >   `contents.extras` (§6.1, §6.4); `catalog.yaml` moves to format 3 when it first lists a
-  >   format-3 version, its `pack_format` allowing 3 (§11). A pack moves to format 3 only when it
-  >   ships the fragment or an extra, a major release for a published pack (`pack-semver`); format 1
-  >   and format 2 stay valid and readable. The frozen schemas are `schema/pack.v2.schema.json` and
-  >   `schema/catalog.v2.schema.json`.
+- **§5**, item 2: "`pack.yaml` and `catalog.yaml` are format 2 in this specification" becomes:
+  > `pack.yaml` and `catalog.yaml` are format 3 in this specification, `compat.yaml` format 2;
+  > presets and transitions are format 1.
+
+  After the bullet "**Format 2**":
+  > - **Format 3** (spec-004): `pack.yaml` gains the `bindings` fragment kind (§7.9),
+  >   `contents.extras` (§6.1, §6.4) and a parameter's `match` (§8.1); `catalog.yaml` moves to
+  >   format 3 when it first lists a format-3 version, its `pack_format` allowing 3 and a version's
+  >   `formats` the kind `bindings` (§11); `compat.yaml` moves to format 2, its `kinds` gaining
+  >   `bindings` (§12). A pack moves to format 3 only when it ships the fragment, an extra or a
+  >   parameter's `match`, a major release for a published pack (`pack-semver`); formats 1 and 2
+  >   stay valid and readable.
+
+  The last bullet of item 2 becomes:
+  > - The frozen schemas are `schema/pack.v1.schema.json`, `schema/pack.v2.schema.json`,
+  >   `schema/catalog.v1.schema.json`, `schema/catalog.v2.schema.json` and
+  >   `schema/compat.v1.schema.json`; `pack.schema.json` and `catalog.schema.json` validate format
+  >   3, `compat.schema.json` format 2.
 - **§6.1**, in the layout, after `fragments/memory.yaml` and after `agents/section.md`:
   > `fragments/bindings.yaml  optional, format 3 (§7.9)`
   >
-  > `extras/<path>           zero or more, format 3: files the project adds, never composed (§6.4)`
+  > `extras/<path>            zero or more, format 3: files the project adds, never composed (§6.4)`
+- **§6.2**, the table's rows:
+  > | `format` | yes | `3`; a pack published at `1` or `2` keeps that format's rules (§5). |
+  >
+  > | `formats` | yes | … `mcp` included in format 2 (§7.8), `bindings` in format 3 (§7.9). … |
 - **§6.4**, the `fragments` bullet and a new bullet:
   > - `fragments`: a subset of `[dna, roles, memory]`, in that order; in format 2, of `[dna, roles,
   >   memory, mcp]`, `mcp` last (§7.8); in format 3, of `[dna, roles, memory, bindings, mcp]`, in
   >   that order;
-  > - `extras` (format 3): relative paths under `extras/`, each a file the composer never writes
-  >   or substitutes; the README names each one's target in the project (spec-004 §4).
-- **§7.9**, a new section, "`bindings`: token bindings (format 3)": spec-004 §3.1 … §3.4, as text,
-  with the project map's exception to §7.2.
+  > - `extras` (format 3): paths relative to `extras/`, each a file the composer never writes or
+  >   substitutes; the README names each one's target in the project (spec-004 §4).
+- **§7.6**, a new last bullet:
+  > - Files under `extras/` are not asset files: the composer never writes them (§6.4). The forge
+  >   adapter manifests (spec-004 §5) are a provisional asset kind, `forges/<name>.yaml`, copied
+  >   whole with one owner per file once a release reads it; until then no pack ships one (§12).
+- **§7.9**, a new section:
+  > ### 7.9 `bindings`: token bindings (format 3)
+  >
+  > A pack may ship `fragments/bindings.yaml`, of WingFoil's `workflows/bindings.yaml` kind (dl-153)
+  > at format 1: `actions` and `checks` only. Each entry is exactly one of `run` (an anchored `args`
+  > pattern per placeholder, each placeholder a whole element; for a check, an optional `severity`)
+  > or `manual: true`. A pack binds only tokens its own workflows use, its conditional entries'
+  > included, in its unconditional fragment (§6.5, O14), and never a built-in token.
+  >
+  > - **The merge.** The composer writes `.wingfoil/workflows/bindings.yaml` (`format: 1`,
+  >   `version: 1`) from the packs' fragments in composition order (§7.1), then the project map.
+  >   **One owner per token:** a token bound by two packs fails the composition, even with equal
+  >   bindings, as §7.8's servers do. No binding: no file.
+  > - **The project map**, an input of the composer (§17), of the same kind, never in a preset
+  >   (§15), merged last: in `actions` a project entry replaces a pack's binding of the same token,
+  >   the one exception to §7.2 that lets a later input replace a value; in `checks` it never
+  >   replaces a pack's binding, which would loosen a gate; in either it may bind a token no pack
+  >   binds. The composer prints a notice naming each replaced token.
+  > - **Parameters** stand in a `run` element or an `args` pattern only as the whole of a
+  >   double-quoted scalar, and only parameters that declare a `match` (§8.1).
 - **§8.1**, after "**Every value is validated**":
-  > - **`pattern`** (optional): a regular expression, anchored, that every value of the parameter
-  >   matches. A parameter that stands in a `run` vector, an `args` pattern or a workflow token's
-  >   argument carries one excluding `{`, `}`, `"`, `\`, whitespace and, in a token, `,` and `)`
-  >   (§7.9).
+  > - **`match`** (optional, format 3): an anchored regular expression every value of the parameter
+  >   matches. A parameter that stands in a `run` element, an `args` pattern or a workflow token's
+  >   argument declares one; each of its values matches it and contains none of `{`, `}`, `"`, `\`,
+  >   whitespace and, in a token, `,` and `)` (§7.9, §18).
 - **§8.2**, the second bullet:
   > - `pack.yaml`, `README.md`, `CHANGELOG.md` and the files under `extras/` are not substituted.
-- **§11**, after the catalog's example: the catalog's `format` 3 and `pack_format` 3 (spec-004
-  §3.5).
-- **§12**, the `kinds` bullet:
-  > - **`kinds`** are the dl-149 kinds a composition involves, all of them required: the seven of
-  >   format 2 and, from format 3, `bindings` (WingFoil's `workflows/bindings.yaml`, dl-153), read
-  >   from 0.3.0 (spec-004 §3.5). The adapter manifests are not listed: packs ship none (spec-004
-  >   §5 for the forge adapters).
+- **§11**, after the catalog's example:
+  > From `pack.yaml` format 3 (§5), `catalog.yaml` is format 3: a version's `pack_format` may be 3
+  > and its `formats` may name `bindings`. The catalog moves to format 3 when it first lists such a
+  > version.
+- **§12**, the `kinds` bullet's second and third sentences ("WingFoil's other kinds, … the pack
+  format unchanged.") become:
+  > From `compat.yaml` format 2, `bindings` (WingFoil's `workflows/bindings.yaml`, dl-153) is
+  > listed too, read from 0.3.0 (spec-004 §3.5); packs ship it from `pack.yaml` format 3 (§7.9).
+  > The adapter manifests are not listed: packs ship none (spec-004 §5 for the forge adapters), and
+  > their changes, such as v0.3's `mcp.via: config-arg`, leave the pack format unchanged.
+
+  The bullet's first sentence ("the seven dl-149 kinds") reads "the dl-149 kinds", and its
+  `workflows` and `mcp` sentences stay.
 - **§15**, under the preset's keys:
   > - A preset carries no `bindings`: a project's bindings are project values (§7.9).
 - **§16 O4**, its row:
   > | O4 | `workflows/bindings.yaml`: a kind at format 1 (WingFoil dl-153). **Settled again** by
   > spec-004: packs ship it from `pack.yaml` format 3 (§7.9). | settled |
-- **§17**, item 5 and item 8:
-  > 5. substitutes parameters (§8), merges the fragments (§7.2–§7.5, §7.9), … and writes
-  >    `workflows/bindings.yaml` from the packs' fragments and the project map (§7.9);
-  >
-  > 8. prints, as notices, … and each token the project map replaces (§7.9); a notice never
-  >    fails the composition.
+- **§17**, the opening sentence:
+  > Given packs (as catalog pack ids with ranges, or local paths), parameter values, a project map
+  > of bindings (§7.9) and an output directory, it:
 
-  and the opening sentence gains "a project map of bindings" among the composer's inputs.
-- **§18**, under "`pack.yaml` and the pack directory":
+  Item 2 gains "and the project map against WingFoil's bindings kind"; item 5 and item 8:
+  > 5. substitutes parameters (§8), merges the fragments (§7.2–§7.5, §7.9), copies the asset files
+  >    (§7.6), those of a conditional entry only with its pack (§6.5), generates `workflows.yaml`
+  >    (§7.7), and writes `workflows/bindings.yaml` from the packs' fragments and the project map
+  >    (§7.9);
+  >
+  > 8. prints, as notices, each tension the composition holds, with its resolution (§6.2), each
+  >    `mcp` restriction whose server no pack of the composition declares (§7.8), and each token
+  >    the project map replaces (§7.9); a notice never fails the composition.
+- **§18**, the bullet "`contents.fragments` is in the order `dna`, `roles`, `memory`, then `mcp` in
+  format 2 (§6.4)" gains:
+  > ; in format 3 `dna`, `roles`, `memory`, `bindings`, `mcp`
+
+  and, under "`pack.yaml` and the pack directory":
   > - a bindings fragment binds only tokens of the pack's own workflows, no built-in token, each
-  >   entry exactly one of `run` with `args` or `manual: true`; every placeholder a whole `run`
-  >   element with an anchored `args` pattern; a parameter in a vector only as a whole quoted
-  >   scalar carrying a `pattern` (§7.9, §8.1) (lint);
+  >   entry exactly one of `run` or `manual: true`; every placeholder a whole `run` element with an
+  >   anchored `args` pattern; a parameter in a vector or a pattern only as a whole quoted scalar,
+  >   declaring a `match` its values pass (§7.9, §8.1) (lint);
   > - two packs binding one token fail the composition; a project map replacing a pack's check
-  >   binding fails it (composer);
-  > - every file under `extras/` is listed in `contents.extras`, none under a path WingFoil reads
-  >   (lint).
+  >   binding fails it; every value of a parameter with a `match` passes it (composer);
+  > - every file under `extras/` is listed in `contents.extras` (lint).
 
 ### 8.2 To `pack-authoring`
 
-In a commit of its own: after the bullet on fragments, the bindings fragment and its rules
-(spec-001 §7.9); after the bullet on the files a pack may ship, `extras/` and the README's target
-paths (spec-001 §6.4).
+In a commit of its own, as spec-003 §10.2 did (plan-105 step 7 records it, beyond the list of its
+point 9): after the bullet on fragments, the bindings fragment and its rules (spec-001 §7.9); after
+the bullet on the files a pack may ship, `extras/` and the README's target paths (spec-001 §6.4).
 
 ### 8.3 To the charter and the root README
 
 - **The charter** gets an Execution Note citing this specification for its Open points 1 … 5, the
-  amended token (§6.1) and the gate's contract (§6.4).
+  amended tokens (§6.1) and the gate's contract (§6.4).
 - **The root `README.md`'s list of specifications** gains this one.
 
 ## 9. Checks
 
 Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-105 point 10):
-- **the schemas:** `schema/pack.schema.json` at format 3 (`bindings`, `extras`, the parameter's
-  `pattern`), `pack.v2.schema.json` frozen; `catalog.schema.json` at format 3 (`pack_format` 3),
-  `catalog.v2.schema.json` frozen; `compat.schema.json` with `bindings` in `kinds`; `compat.yaml`
-  and the golden fixture's copy (`kinds`, each release's `reads` from 0.3.0);
+- **the schemas:** `schema/pack.schema.json` at format 3 (`bindings`, `extras`, a parameter's
+  `match`), `pack.v2.schema.json` frozen; `catalog.schema.json` at format 3 (`pack_format` 3, the
+  kind `bindings` in a version's `formats`), `catalog.v2.schema.json` frozen;
+  `compat.schema.json` at format 2 (`bindings` in `kinds` and `reads`), `compat.v1.schema.json`
+  frozen; `compat.yaml` and the golden fixture's copy (`kinds`, each release's `reads` from 0.3.0);
 - **the composer:** the merge of §3.2 and §3.3, its failures and its notice; the project map as an
-  input; `extras/` neither copied nor substituted;
+  input, validated; a parameter's `match` on every value; `extras/` neither copied nor substituted;
 - **the lint:** §8.1's §18 rules;
 - **the matrix:** it reads the composed `bindings.yaml`, so a composition holding the pack passes
   `workflow list` with no warning;
+- **the review** (`pack-release-cycle` › `prepare`): the README names no extra's target under
+  `.wingfoil/` or `AGENTS.md` (§4);
 - **the `--schema` feedback note**, extended by hand with dl-049 D4's requests (the `forge.*` token
   family in WingFoil spec-003, which run values the placeholders take; a test that the deduction and
   the governance check read a merge commit written by the forge as a local `--no-ff` merge; the
@@ -374,3 +457,13 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
 
 - 2026-12-10: written under plan-105 step 3 from its outline, the approver's rulings (every point
   as recommended; option (a) for the gate's finalize) and its step 2 probes.
+- 2026-12-10: independent review (dl-017) of `2572f859`: approve after amendments; no blocker, three
+  major (`compat.yaml` format 2, a decision beyond the outline; the push check accepting the pack's
+  own records after `merge`; `--body-file` in the open vector, a change of the ruled vector), eight
+  medium (the parameter key renamed `match`, its rule checked on values; the format-3 trigger with
+  `match`; the CI file's branch filters, extras being never substituted; the fold-back's missing
+  blocks for §5, §6.2, §7.6, §18 and §12's kept sentences; §7.9, §11 and §17 written as quoted text;
+  the extras' targets a review rule; F-057 made reproducible with WingFoil alone), nine minor and
+  three nits. All applied, with the reviewer's text, in the commit that records this note. The
+  `compat.yaml` format 2, the `catalog.yaml` format 3 and the `--body-file` go to the approver
+  before `submit` (dl-019); a re-review follows (`engine-practice` rule 6).

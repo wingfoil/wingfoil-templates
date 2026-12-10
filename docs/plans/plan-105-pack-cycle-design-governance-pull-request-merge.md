@@ -363,3 +363,10 @@ orders it).
 - 2026-12-10, step 4: F-057, kind `defect`, the note of plan-104 step 2's finding (iii), with its
   ledger row in `docs/wingfoil-feedback/README.md`; W-22's Note cell in
   `docs/wingfoil-known-behaviours.md` names it beside F-056.
+- 2026-12-10, step 5: independent review of `2572f859` (subagent, dl-017): approve after amendments;
+  0 blocker, 3 major, 8 medium, 9 minor, 3 nit; all applied in the commit that records this note, as
+  spec-004's Execution Notes list them, F-057 made reproducible with WingFoil alone (the two
+  workflows inline). Three points go to the approver before `submit` (dl-019): `compat.yaml` to
+  format 2 (a decision beyond the outline), `catalog.yaml` to format 3 (the step 3 choice, the
+  reviewer finding it needed), and `--body-file` in the ruled `forge.open_pr` vector. The amendments
+  change rules, so a re-review follows (`engine-practice` rule 6).

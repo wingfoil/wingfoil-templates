@@ -16,22 +16,55 @@ same for a past element that never matched.
 
 ## Observed
 
-WingFoil 0.3.2 (`6de2e13c`), a scratch project composed with `software`, `methodology/kanban` and
-the draft pack, its task machine `draft → pending → backlog → in-progress → in-review → approved →
-done` with the gate `in-review: { reject: in-progress }`:
+WingFoil 0.3.2 (`6de2e13c`), a project from `wingfoil init`, its task machine `draft → pending →
+backlog → in-progress → in-review → approved → done` with the gate `in-review: { reject:
+in-progress }`, the two workflows below added under `.wingfoil/workflows/` and included in
+`workflows.yaml`, and a task taken to `in-progress`:
 
 ```yaml
-# the main (excerpt)
+# .wingfoil/workflows/pull-request-loop.yaml
+format: 1
+name: pull-request-loop
+kind: main
+description: "Bring each task that reaches review to its integration branch through a pull request"
+version: 1
 phases:
   - name: integrate
+    description: "Each task in review or approved: open its pull request, check the approval, merge."
     iterate_over: task
     where: { status: [in-review, approved] }
     include: pull-request-integration
-# the sub (excerpt): open → gate → merge
+```
+
+```yaml
+# .wingfoil/workflows/pull-request-integration.yaml
+format: 1
+name: pull-request-integration
+kind: sub
+element: task
+description: "Open one task's pull request, check its approval, merge it with a merge commit"
+version: 1
+phases:
+  - name: open
+    role: product-owner
+    actions: ['forge.open_pr(from: item-branch, to: integration-branch)']
   - name: gate
     role: product-owner
     actions: [agent.execute]
+  - name: merge
+    role: product-owner
+    actions: ['forge.merge_pr(method: merge)']
 ```
+
+```yaml
+# .wingfoil/workflows.yaml (excerpt)
+include:
+  - workflows/pull-request-loop.yaml
+  - workflows/pull-request-integration.yaml
+```
+
+The main's plan, `pull-request-loop-1-plan`, added with `wingfoil memory add --type plan`, its
+`workflow` field set to `pull-request-loop`, and submitted; then:
 
 ```
 $ wingfoil memory submit task-002-add-a-dark-theme        # in-progress → in-review, exit 0
