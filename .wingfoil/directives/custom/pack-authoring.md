@@ -130,3 +130,14 @@ Applies to every role that writes or reviews pack content under `packs/`.
   Until a release reads the `mcp` kind, the pack ships a directive on how to use the server and the
   server entry in its README's section 3, for a copy of a built-in adapter under a name of the
   project's own (spec-002 §2.3).
+- **Token bindings** (spec-004, spec-001 §7.9, `pack.yaml` format 3). A pack that binds the tokens
+  its workflows use ships `fragments/bindings.yaml`: `actions` and `checks` only, each entry a `run`
+  vector with an anchored `args` pattern per placeholder, or `manual: true`; only tokens of its own
+  workflows, conditional entries' included, never a built-in token; one owner per token in a
+  composition. A parameter stands in a vector only as a whole quoted scalar and declares a `match`.
+  A project adapts a binding to its forge in its own project map, never by editing the pack's.
+- **Files a project adds** (spec-004, spec-001 §6.4, `pack.yaml` format 3). A CI file, a script or
+  a template that WingFoil does not read goes under `extras/`, listed in `contents.extras`, stored
+  without a leading `.` (`extras/github/workflows/<name>.yml`), never substituted and never
+  composed; the README names each one's target path and how the project copies it, none under
+  `.wingfoil/` or `AGENTS.md`, and a value a parameter sets is set in the copy by hand.
