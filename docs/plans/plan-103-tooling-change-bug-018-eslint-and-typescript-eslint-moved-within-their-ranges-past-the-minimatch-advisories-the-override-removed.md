@@ -143,7 +143,7 @@ name.
   checks and notes; bug-018's `submit` to `in-review`; the reviews by an independent reviewer (a
   subagent with no part in the text). It never runs `memory approve` or `memory reject`: it gives
   the approver the commands, with `cd`, `--reason` and the full id. No pull request.
-- **Gates:** the outline's OK and bug-018 `planned` (open).
+- **Gates:** the outline's OK and bug-018 `planned` (done, `a00a8157`).
 - **Done when:** `npm audit` exits 0 in the root, `main`'s CI green with no audit warning and its
   jobs' durations recorded, bug-018 `closed`, the override's row settled, this plan `done`.
 
@@ -186,3 +186,22 @@ name.
   shard-1 jobs, no job carries any annotation, so no "advisories in the root tree" warning; "Texts,
   the lines and messages (dl-061) this push adds to main (dl-046)" `success`; Pages 48496593307
   `success`.
+- 2026-12-10: step 2 done. task-121 `done` (`e87aca82`), its delivery and `main`'s CI in its notes
+  (rule 9); bug-018 `closed` by the approver (`372e422e`). `workflow status` after the close:
+  bug-018 listed no more, the ungated elements down to dl-007 (known noise); task-121's
+  `tooling-delivery.plan` frontier entry joins those of task-116 … task-120, as rule 9's table
+  expects of a hand-run plan's task.
+- 2026-12-10, close (step 3): the `minimatch` override's row settled in the Closed section by
+  task-121 (`41b55c12`), as step 2 planned; the row on bug-018 listed as ungated moved to Closed in
+  the commit that records this note, settled by bug-018 `closed` (its trigger's first branch). The
+  general case (a triaged bug waiting for its fix listed as ungated) is not made a standing row: it
+  recurs only while a bug waits between `triaged` and its fix's plan, and the next retrospective
+  reads it from this plan and plan-102 if it rules on rule 9's table. Handoff's "done when" met:
+  `npm audit` exit 0 in the root, `main`'s CI run 48496593249 green with no audit warning and its
+  jobs' durations recorded, bug-018 `closed`, the override's row settled.
+- 2026-12-10: dl-020: no wave opened and no tech-spec built on, so no erratum to fold back; the
+  approver's ruling that none is needed is asked at this close and recorded when given.
+- 2026-12-10: the privacy check (`repository-practice` rule 2) of task-121's branch diff
+  (`41b55c12^1..41b55c12^2`, the lockfile aside) and of this plan's commits on `main`
+  (`47b8b1ce^..HEAD`), lines and messages: no local or temporary path, no session or transcript, no
+  private or coordinating project; the only match is the rule's own wording in task-121's note.
