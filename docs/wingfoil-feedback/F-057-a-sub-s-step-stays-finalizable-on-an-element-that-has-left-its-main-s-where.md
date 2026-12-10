@@ -7,12 +7,12 @@ wingfoil_version: 0.3.2
 answered_by: []
 ---
 
-New note (plan-105, from plan-104 step 2). From this repository's run of a draft pack whose main
-iterates over the tasks at review (`where: { status: [in-review, approved] }`) and includes a sub
-that opens, checks and merges a task's pull request. Once a task has entered the iteration, it
-stays on the sub's frontier after a reject sends it out of the `where`, and the next step can be
-finalized for it. Recorded as the last clause of W-22; neighbour of F-056, whose last expected
-sentence asks the same for a past element that never matched.
+New note (plan-105). From plan-104 step 2, this repository's run of a draft pack whose main iterates
+over the tasks at review (`where: { status: [in-review, approved] }`) and includes a sub that opens,
+checks and merges a task's pull request. Once a task has entered the iteration, it stays on the
+sub's frontier after a reject sends it out of the `where`, and the next step can be finalized for
+it. Recorded as the last clause of W-22; neighbour of F-056, whose last expected sentence asks the
+same for a past element that never matched.
 
 ## Observed
 
