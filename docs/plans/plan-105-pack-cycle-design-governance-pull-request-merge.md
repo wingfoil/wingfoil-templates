@@ -373,3 +373,7 @@ orders it).
 - 2026-12-10, step 5: re-review of `e60d2cfe` (subagent): approve after amendments; 0 blocker, 0
   major, 4 medium, 4 minor, 1 nit, none changing a decision, a rule or a scope; all applied in the
   commit that records this note, as spec-004's Execution Notes list them.
+- 2026-12-10, step 5: the approver ruled the three points beyond the outline (dl-019), each as
+  recommended: `compat.yaml` moves to format 2 (`compat.v1.schema.json` frozen); `catalog.yaml`
+  moves to format 3 when it first lists a format-3 version; the `forge.open_pr` vector gains
+  `--body-file .github/pull_request_template.md`. spec-004 already carries them (`83553143`).
