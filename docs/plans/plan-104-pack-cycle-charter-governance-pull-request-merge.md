@@ -297,3 +297,16 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
   `74590230`, which carries plan-103's close and this plan's draft, `success`, `validate (22.12.0,
   1)` 11 min 19 s, `(22.21.0, 1)` 17 min 5 s, `(22.12.0, 2)` 5 min 40 s, `(22.21.0, 2)` 6 min 45 s,
   none over 25 minutes, no job carrying any annotation; Pages 48507981811 `success`.
+- 2026-12-10: `submit` (`draft → active`, `f52ec508`, on `main`); `workflow status` read against
+  rule 9 after it: this plan not listed, the ungated elements dl-007 only, the diagnostics those of
+  rule 9's table (`W_WORKFLOW_UNBOUND_TOKEN` on `pack-cycle`'s and `pack-release-cycle`'s check
+  strings, `W_PHASE_PRODUCES_OWNER_IMPLICIT`, `W_PHASE_EXIT_STATE_UNDETERMINED`), so no transient
+  entry. The branch `pack/governance-pull-request-merge-charter` opened from `f52ec508`.
+- 2026-12-10, step 1 (reads): the inputs above read. The names check: no `pull-request`,
+  `pull_request`, `forge.`, `open_pr` or `merge_pr` in WingFoil 0.3.2's installed package (its
+  tokens `memory.*` only), in this repository's `.wingfoil/` (built-in and custom workflows and
+  directives) or in `packs/`; the names the draft uses, the directive `pull-request-merge`, the subs
+  `pull-request-integration` (over `task`) and `pull-request-bug-integration` (over `bug`, the entry
+  with `software`) and their mains `pull-request-loop` and `pull-request-bug-loop`, are free.
+  spec-001 §7.6 (asset files copied whole, one owner per path) and §9 (slots) read as point 4 cites
+  them. No finding changes a point.
