@@ -6,7 +6,7 @@ contributor: ""
 credit: ""
 reported_by: []
 id: spec-004-pack-bindings-and-the-files-a-project-adds
-status: draft
+status: pending
 tags: ["packs","format","pull-requests","governance"]
 ---
 
