@@ -367,3 +367,8 @@ accepted, D8), any edit of the vision (W17's state row moves at its close).
 - 2026-12-10, step 3: the charter `pack-governance-pull-request-merge` added (`f894bdc5`, the id as
   expected), its body written from the outline, the rulings and step 2, `pack_path` and `requires`
   filled by editing the draft (W-02).
+- 2026-12-10, step 4: the charter's independent review (dl-017) of `64972fcc`, approve after
+  amendments, 0 blocker, 2 major, 4 medium, 6 minor, 3 nit, all applied (the charter's Execution
+  Notes record each); no re-review, no finding changing a ruling, a rule or the scope. The two
+  acceptance criteria added from the approver's ruling on step 2's findings are marked so in the
+  charter, for the approver's acceptance.
