@@ -220,3 +220,5 @@ name.
   row takes the reviewer's wording and keeps rule 9's default for a finding. The review checked the
   CI facts with `gh` and confirmed asking dl-020's ruling at the close; `active → done` waits for
   it.
+- 2026-12-10: dl-020, the approver's ruling: no erratum to fold back ("Confermo, niente"). Step 3
+  done; this plan `active → done` next.
