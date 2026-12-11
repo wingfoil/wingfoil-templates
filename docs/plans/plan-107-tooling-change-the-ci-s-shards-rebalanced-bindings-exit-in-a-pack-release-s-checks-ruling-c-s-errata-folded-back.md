@@ -182,3 +182,10 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   (22.21.0, 1)` 18 min 32 s, `validate (22.12.0, 1)` 14 min 22 s, `validate (22.21.0, 2)` 5 min 41
   s, `validate (22.12.0, 2)` 5 min 12 s), Pages 48820608413 `success`. The outline ruled by the
   approver (A … D as recommended); `draft → active`.
+- 2026-12-11: step 2, the errata folded back (`f02c1b16`): spec-004 §9 gains the index's bullet,
+  §3.5 left as written; spec-002 §3.3's `format` bullet. Independent review (dl-017): approve after
+  amendments; three medium (spec-002 §3.3's closing paragraph, §3.1's validity and CB-4's `format:
+  2`, the same erratum, folded back with it), one minor (the bullet's reference: spec-001 §11 beside
+  spec-004 §3.5) and one nit (the file's full name in the note); all applied in the commit that
+  records this note. The amendments extend the same ruling to three more sentences and change no
+  rule: no re-review (`engine-practice` rule 6).

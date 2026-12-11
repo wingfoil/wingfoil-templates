@@ -143,7 +143,7 @@ Links inside the pack (`CHANGELOG.md`, its files) are relative.
 
 `npm run index -- [--tree <dir>] [--check]` writes, from the tree and its git tags:
 - `CATALOG.md` and `llms.txt` at the tree's root;
-- `catalog-index.json` at the tree's root, valid against `index/catalog-index.schema.json`;
+- `catalog-index.json` at the tree's root, valid against the schema of its format (§3.3);
 - the generated sections of every pack README under `packs/` (§2.2), in the working tree.
 
 `--check` writes nothing and exits 1, naming each file, when a committed output differs from what
@@ -193,9 +193,9 @@ The human index, in this order:
 ### 3.3 `catalog-index.json`
 
 The machine index. Top-level keys, in order:
-- `format`: the counter of this file's own format: `3` once a version's `pack_format` is 3 (spec-004
-  §3.5), `2` until then (format 2 from spec-001's format 2: several conditional entries and
-  `tensions`); `index/catalog-index.v1.schema.json` keeps format 1's schema and
+- `format`: the counter of this file's own format: `3` once a version's `pack_format` is 3 (spec-001
+  §11; spec-004 §3.5), `2` until then (format 2 from spec-001's format 2: several conditional
+  entries and `tensions`); `index/catalog-index.v1.schema.json` keeps format 1's schema and
   `index/catalog-index.v2.schema.json` format 2's, frozen, and an index is checked against the
   schema of its format (plan-106 ruling C);
 - `repository`: `"wingfoil/wingfoil-templates"`;
@@ -231,8 +231,9 @@ A pack object holds, in order:
 No field holds a date or a commit of `main`. The file changes only at a publication, a WingFoil
 release intake (the `wingfoil` ranges, `install`) or a change of a preset or a transition.
 
-`index/catalog-index.schema.json` (JSON Schema 2020-12) describes this file. It lives outside
-`schema/` and is not part of the contract with WingFoil (§4).
+`index/catalog-index.schema.json` (JSON Schema 2020-12) describes the current format, the `.v<n>`
+files the frozen ones (above). They live outside `schema/` and are not part of the contract with
+WingFoil (§4).
 
 ### 3.4 `llms.txt`
 
@@ -313,7 +314,8 @@ command (F3.1):
   commit; tagged READMEs are never checked again. A server entry kept in section 3 while no release
   reads `mcp` (§2.3) is checked at review, not by the lint.
 - **CB-4 Index content.** For a fixture catalog with tagged versions, `catalog-index.json`
-  validates against its schema, carries `format: 2`, lists every published pack, preset and
+  validates against the schema of its format, carries the `format` of §3.3 (3 once a version's
+  `pack_format` is 3, 2 until then), lists every published pack, preset and
   transition with the fields of §3.3, takes per-version fields from the tags, and pins its README
   and `pack.yaml` URLs with `refs/tags/<tag>`.
 - **CB-5 Freshness and determinism.** Changing a `pack.yaml`, a fragment, a workflow or
@@ -438,7 +440,8 @@ All closed in wave W14 (plan-024):
   written at format 3 once it holds a `pack_format` of 3, at 2 until then, so that it changes only
   as §3.3 says (task-122). Listed at plan-106's close (`repository-practice` rule 8). The body stays
   as approved.
-- 2026-12-11, plan-107 (step 2): the erratum of 2026-12-11 (plan-106 ruling C) folded back into
-  §3.3's `format` bullet: format 3 once a version's `pack_format` is 3, 2 until then,
-  `catalog-index.v2` frozen beside v1. The approver's ruling at plan-106's close (dl-020). The rest
-  of the body stays as approved.
+- 2026-12-11, plan-107 (step 2): the erratum of 2026-12-11 (plan-106 ruling C) folded back: §3.3's
+  `format` bullet (format 3 once a version's `pack_format` is 3, 2 until then,
+  `index/catalog-index.v2.schema.json` frozen beside v1) and its closing paragraph (the current and
+  the frozen schemas), §3.1's validity (the schema of its format) and CB-4's `format`. The
+  approver's ruling at plan-106's close (dl-020). The rest of the body stays as approved.
