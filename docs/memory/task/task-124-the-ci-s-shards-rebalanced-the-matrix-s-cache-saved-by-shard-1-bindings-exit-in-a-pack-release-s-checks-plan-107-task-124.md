@@ -4,18 +4,71 @@ type: task
 title: "The CI's shards rebalanced, the matrix's cache saved by shard 1, bindings-exit in a pack release's checks (plan-107 task-124)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery v7), plan-107 task-124
 depends_on: []
 tags: ["tooling","ci"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-107's task (outline point 1, rulings A … D, ruled by the approver on 2026-12-11 at `f0a841e4`,
+submitted at `fc396b32`), for two rows of `docs/owed-items.md`: the CI's shards rebalanced (dl-059
+C3, D3) and `check-release`'s `OVERLAYS` gaining `bindings-exit` (task-123's build review). No pack,
+`.wingfoil/`, `schema/`, test file split or `src/matrix.ts` changes.
+
+What exists (`main` at `fc396b32`): in `.github/workflows/ci.yml` each Node.js version (22.12.0,
+22.21.0) runs two shards; both run half of the test files (`npm run test:shard`), and shard 1 alone
+restores and saves the matrix's release cache (`actions/cache`) and runs every other check. On
+`main`'s CI 48814097973, shard 1 took 14 min 27 s (tests 6 min 10 s, the seven validate steps 5 min
+19 s, `check:runs` 2 min 23 s) and shard 2 5 min 4 s; on 48820608431 shard 1 took up to 18 min 32 s.
+`.github/workflows/intake.yml`'s verify job mirrors the checks without a cache;
+`src/intake-report.ts` holds `CHECK_IDS` and `SHARDS`, and its `parseLeg` and `nodeLines` take every
+check but `test` from shard 1 only. `tests/ci-workflow.test.ts` (`SHARD_ONE`),
+`tests/intake-workflow.test.ts` and `tests/intake-report.test.ts` pin that layout.
+`src/check-release.ts` › `OVERLAYS` lists `software-exit`, `scrum-exit`, `kanban-exit` and
+`feedback-exit`, pinned by `tests/check-release.test.ts`.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+1. **The split** (ruling B): in `ci.yml`, shard 2 runs `npm run check:runs` and the `kanban-exit`
+   and `feedback-exit` overlay steps, each with the same `github.ref_type != 'tag'` condition as
+   today; every other check stays on shard 1; the tests' split is unchanged. Each step runs on one
+   shard only (`tests/ci-workflow.test.ts`).
+2. **The cache** (ruling D): `ci.yml` restores the matrix's cache on both shards, with the same
+   `path` and `key` as today; shard 1 alone saves it (`actions/cache` on shard 1,
+   `actions/cache/restore` on shard 2, both pinned to a full commit SHA as today). The Design lists
+   the releases each shard's commands select and shows shard 2's are among shard 1's; otherwise a
+   shard-1 step installs the union or the cost goes to the approver before `in-review`. Tests pin
+   both steps.
+3. **The intake mirror:** `intake.yml`'s verify job runs each check on the shard `ci.yml` runs it
+   on, still without a cache, its `timeout-minutes: 40` unchanged; `src/intake-report.ts` holds one
+   mapping from each `CHECK_IDS` entry to its shard, which `parseLeg` (a check accepted only from
+   its shard) and `nodeLines` (each check read from its shard, `test` from both) read;
+   `tests/intake-workflow.test.ts` checks the verify job's per-shard ids against that mapping and
+   `tests/intake-report.test.ts` covers a check on shard 2 accepted, refused on shard 1, and read.
+4. **The comments** that describe the layout follow it: `ci.yml`'s header, `intake.yml`'s verify
+   comment, `intake-report.ts`'s `SHARDS` and `nodeLines`, the `SHARD_ONE` comment of
+   `tests/ci-workflow.test.ts`.
+5. **`bindings-exit` in a pack release's checks:** `check-release`'s `OVERLAYS` lists
+   `bindings-exit` after `feedback-exit`, and `tests/check-release.test.ts` pins the command list
+   with it.
+6. **Red and green** (dl-018, dl-058): the tester writes the failing tests of 1 … 3 and 5 first,
+   in `tests/` only, committed `test(<scope>): … red (task-124)` with the trailer "Role: tester";
+   the red run's command and its failing count recorded; then `npm test` passes, `npm run lint`,
+   `npm run check:texts -- --base origin/main` and `npm run check:pins` exit 0.
+7. **Measured** (ruling C): in the branch CI on the frozen commit every job `success` and under 22
+   minutes (dl-059 D3; dl-039 R3's 25); each shard's step times (the job less job set-up, checkout,
+   Node.js, cache, install and build), summed over both Node.js versions, within 20% of each other.
+   A miss is re-run once; a miss that persists goes to the approver with the step times, not to an
+   automatic re-split. Every job's duration and both sums recorded (`tooling-delivery` 7 › review).
+8. **Checks on the frozen commit** (dl-039): from a clean worktree on Node.js 22.21.0, after `npm
+   ci` and `npm run build`: `npm run validate:publication`, `npm run validate:publication -- --tree
+   tests/fixtures/compose/tree --param project_name=Golden` and `npm run -s wingfoil -- workflow
+   list`, each exit 0. No clean clone (R1: `src/matrix.ts` unchanged).
+9. **Delivery:** the work on `task/task-124-shards` in a worktree of its own; the pre-commit hook
+   passing on every commit (dl-061), never bypassed; merged into `main` with `--no-ff` on the
+   approver's OK; `main` pushed by the approver, its CI read (each job compared with 48814097973's)
+   in plan-107's notes; then `approved → done`.
 
 ## Design
 
