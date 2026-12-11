@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020';
 
 import {
-  FROZEN_FORMATS, SCHEMA_KINDS, frozenFormat, loadSchemas, frozenFormatOf, schemaFile,
+  FROZEN_FORMATS, SCHEMA_KINDS, frozenFormat, frozenFormatOf, loadSchemas, schemaFile,
 } from '../src/schemas';
 import type { SchemaKind } from '../src/schemas';
 import { parseYaml } from '../src/yaml-load';

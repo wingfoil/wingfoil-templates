@@ -214,3 +214,7 @@ check. No step is too large to list, so no split.
   `indexFormat` reading `>= 3`). All applied in the commit that records this note; `npm test` 1795
   of 1795, `lint`, `check:schemas`, `check:packs`, `validate` and `check:composition` exit 0. A red
   test's assertions moved: a re-review follows (`engine-practice` rule 6).
+- 2026-12-11: re-review (`engine-practice` rule 6) of `f8789ed5`: approve, the six fixes and the
+  moved assertions checked (the same rule, not weakened); one optional nit (the import order in
+  `tests/schemas.test.ts`), applied in the commit that records this note. The code is frozen here
+  for dl-039's checks.
