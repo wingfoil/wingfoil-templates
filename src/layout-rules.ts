@@ -1,11 +1,11 @@
 // The layout of spec-001 §6.1 (task-012): `packs/<catalog pack id>/` holding pack.yaml, README.md,
-// CHANGELOG.md and the inventory folders, nothing else; ASCII path segments; no symbolic link and
+// CHANGELOG.md, the inventory folders and extras/ (spec-004 §4), nothing else; ASCII path segments; no symbolic link and
 // no submodule (§13). Entries are read with lstat, so a link is reported, never followed.
 import { lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { isCatalogPackId } from './digest';
-import { INVENTORY_FOLDERS } from './pack-rules';
+import { EXTRAS_FOLDER, INVENTORY_FOLDERS } from './pack-rules';
 import type { Problem } from './problems';
 
 const SEGMENT = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -75,7 +75,7 @@ export function packLayoutProblems(tree: string, pack: { id: string; path: strin
     problems.push(...found);
     if (found.length > 0) continue;
     const allowed = entry.kind === 'file' ? PACK_FILES.includes(entry.name)
-      : INVENTORY_FOLDERS.includes(entry.name);
+      : [...INVENTORY_FOLDERS, EXTRAS_FOLDER].includes(entry.name);
     if (!allowed) {
       problems.push({ file: entry.rel, rule: 'layout',
         message: `${pack.id}: ${entry.name} is not part of a pack's layout (spec-001 §6.1)` });

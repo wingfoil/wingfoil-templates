@@ -25,8 +25,13 @@ export interface PackLike {
 export const BASE_ONLY_WORKFLOWS = ['retrospective', 'governance-evolution'];
 /** Workflows only the software layer may ship; the slot defaults are its too (§9, dl-022 S3). */
 export const SOFTWARE_ONLY_WORKFLOWS = ['sw-life-cycle'];
-/** §6.4: the fragments' order; `mcp`, format 2's, comes last (format 1's schema refuses it). */
-const FRAGMENT_ORDER = ['dna', 'roles', 'memory', 'mcp'];
+/**
+ * §6.4: the fragments' order; `bindings`, format 3's, after `memory`, and `mcp`, format 2's, last
+ * (the frozen schemas refuse each below its format).
+ */
+const FRAGMENT_ORDER = ['dna', 'roles', 'memory', 'bindings', 'mcp'];
+/** spec-001 §6.4, spec-004 §4: the folder of the files a project adds, walked recursively. */
+export const EXTRAS_FOLDER = 'extras';
 export const INVENTORY_FOLDERS = ['fragments', 'directives', 'workflows', 'memory-templates',
   'agents'];
 
@@ -238,8 +243,11 @@ export function inventoryProblems(tree: string, pack: PackLike): Problem[] {
   const fragments = pack.manifest.contents.fragments ?? [];
   const positions = fragments.map((name) => FRAGMENT_ORDER.indexOf(name));
   if (positions.some((position, index) => index > 0 && position < (positions[index - 1] ?? -1))) {
+    // The order the pack's format reads: bindings only from format 3 (spec-004 §3.5).
+    const order = (pack.manifest.format ?? 1) >= 3 ? FRAGMENT_ORDER
+      : FRAGMENT_ORDER.filter((name) => name !== 'bindings');
     problems.push(at(pack, '/contents/fragments', 'fragment-order',
-      `${pack.id}: contents.fragments must keep the order ${FRAGMENT_ORDER.join(', ')}`));
+      `${pack.id}: contents.fragments must keep the order ${order.join(', ')}`));
   }
   const present: string[] = [];
   for (const folder of INVENTORY_FOLDERS) {
@@ -388,19 +396,52 @@ export function formatKindsProblems(pack: PackLike): Problem[] {
 
 /**
  * spec-004 §3.5 until task-123: a pack listing `bindings` in `contents.fragments` or declaring a
- * parameter's `match` is refused, as the mcp kind is (`mcpProblems`). Stub (task-122 design).
+ * parameter's `match` is refused, as the mcp kind is (`mcpProblems`): one problem, on pack.yaml.
+ * `formats.bindings` alone is `formatKindsProblems`'.
  */
 export function bindingsPendingProblems(pack: PackLike): Problem[] {
-  void pack;
-  return [];
+  const { manifest } = pack;
+  const fragment = (manifest.contents.fragments ?? []).includes('bindings');
+  const matched = Object.entries(manifest.parameters ?? {})
+    .filter(([, declaration]) => declaration.match !== undefined).map(([name]) => name);
+  if (!fragment && matched.length === 0) return [];
+  const what = [...(fragment ? ['the bindings fragment'] : []),
+    ...matched.map((name) => `a match on parameter ${name}`)].join(' and ');
+  return [at(pack, fragment ? '/contents/fragments' : `/parameters/${matched[0] ?? ''}/match`,
+    'bindings', `${pack.id}: ships ${what} (spec-004 §3.5), refused until the bindings' tooling, `
+      + 'task-123')];
+}
+
+/** The files under a directory of the tree, recursively, relative to it, in byte order. */
+function filesBelow(dir: string, prefix = ''): string[] {
+  return listSorted(dir).flatMap((entry) => entry.isDirectory
+    ? filesBelow(`${dir}/${entry.name}`, `${prefix}${entry.name}/`)
+    : [`${prefix}${entry.name}`]);
 }
 
 /**
  * spec-004 §4: `extras/` walked recursively; every file under it listed in `contents.extras`
- * exactly once, every listed path a file there. Stub (task-122 design).
+ * exactly once, every listed path a file there. Segments are the layout rule's (spec-001 §6.1).
  */
 export function extrasProblems(tree: string, pack: PackLike): Problem[] {
-  void tree;
-  void pack;
-  return [];
+  const problems: Problem[] = [];
+  const listed = pack.manifest.contents.extras ?? [];
+  const present = filesBelow(`${tree}/${pack.path}/${EXTRAS_FOLDER}`);
+  const seen = new Set<string>();
+  listed.forEach((path, index) => {
+    if (seen.has(path)) {
+      problems.push(at(pack, `/contents/extras/${index}`, 'extras',
+        `${pack.id}: extras/${path} is listed twice in contents.extras (spec-004 §4)`));
+    } else if (!present.includes(path)) {
+      problems.push(at(pack, `/contents/extras/${index}`, 'extras',
+        `${pack.id}: extras/${path} is listed in contents.extras but is not a file (spec-004 §4)`));
+    }
+    seen.add(path);
+  });
+  for (const unlisted of present.filter((path) => !seen.has(path))) {
+    problems.push({ file: `${pack.path}/${EXTRAS_FOLDER}/${unlisted}`, rule: 'extras',
+      message: `${pack.id}: extras/${unlisted} is present but not listed in contents.extras `
+        + '(spec-004 §4)' });
+  }
+  return problems;
 }
