@@ -85,7 +85,48 @@ check but the tests on shard 1, `feedback-exit`'s `if`, "records shard 2's tests
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-124-shards` from `main` at `b619369a`, in a worktree of its own.
+
+**The releases each shard selects** (criterion 2), measured on Node.js 22.21.0 from an empty
+`.cache/wingfoil-matrix`: shard 2's commands (`check:runs`, the `kanban-exit` and `feedback-exit`
+overlays) install 0.3.0 and 0.3.2, in 347 s; shard 1's (`validate`, the golden tree, the
+`software-exit`, `scrum-exit` and `bindings-exit` overlays, `validate:publication`) install 0.2.2,
+0.3.0 and 0.3.2, in 300 s. Shard 2's releases are among shard 1's, so the cache shard 1 saves serves
+both, and no union step is needed.
+
+**The interfaces:**
+- `src/intake-report.ts`: `CHECK_SHARDS`, one entry per `CHECK_IDS` id giving the shards that run it
+  (`test` on `[1, 2]`; `kanban-exit`, `feedback-exit` and `runs` on `[2]`; every other id on `[1]`),
+  and `checksOf(shard)`, the ids a shard runs, in `CHECK_IDS`'s order. `parseLeg` accepts a check
+  only from a shard that runs it; `nodeLines` reads each check from its shard, `test` from both;
+  `SHARDS`' and `nodeLines`' comments follow. The interfaces are committed as stubs with this
+  section (`checksOf` returns nothing), so the tests fail on behaviour.
+- `intake.yml` › verify › "Write each check's outcome": its ids from `checksOf(shard)` of the built
+  `dist/src/intake-report.js` (the job builds before its checks), so that the list is the mapping's;
+  the step's `if` conditions follow `CHECK_SHARDS`.
+- `ci.yml`: the cache step on shard 1 (`actions/cache`, unchanged); after it, on `matrix.shard == 2
+  && github.ref_type != 'tag'`, "Restore the matrix's WingFoil releases" (`actions/cache/restore` at
+  the same SHA, `55cc8345…`, v6.1.0, the same `path` and `key`), both before Install; the
+  `check:runs`, `kanban-exit` and `feedback-exit` steps on `matrix.shard == 2 && github.ref_type !=
+  'tag'`; the header's comment says the split.
+- `src/check-release.ts` › `OVERLAYS`: `bindings-exit` after `feedback-exit`.
+
+**The red steps**, each written by the tester before the code:
+1. `tests/ci-workflow.test.ts`: the SHA pin test accepting one sub-path; the cache saved on shard 1
+   only and restored on shard 2 off tags, both before Install, at one SHA, with one `path` and
+   `key`; `check:runs`, `kanban-exit` and `feedback-exit` on shard 2 off tags, every other check on
+   shard 1 (the `everyJob` loop and the branch and tag conditions inverted where they pinned shard
+   1) (criteria 1, 2).
+2. `tests/intake-workflow.test.ts`: each verify step's `if` against `CHECK_SHARDS`, the steps in
+   `CHECK_IDS`'s order; the outcome step's script run for each shard (`stepsJson`), shard 2
+   recording `test`, `kanban-exit`, `feedback-exit` and `runs`, shard 1 none of the three (criterion
+   3).
+3. `tests/intake-report.test.ts`: `checksOf` for each shard; `parseLeg` accepting a shard-2 check
+   and refusing it from shard 1, and refusing a shard-1 check from shard 2; `nodeLines` reading each
+   check from its shard (`legText` following); the tests that pinned shard 2 to its tests inverted
+   (criterion 3).
+4. `tests/check-release.test.ts`: the command list with `bindings-exit` after `feedback-exit`
+   (criterion 5).
 
 ## Execution Notes
 

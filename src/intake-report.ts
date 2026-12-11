@@ -11,6 +11,7 @@ import { STRICT } from './intake-prepare';
 export const CHECK_IDS = ['test', 'lint', 'pins', 'schemas', 'packs', 'site', 'audit-root',
   'audit-pins', 'validate', 'golden', 'software-exit', 'scrum-exit', 'kanban-exit',
   'feedback-exit', 'bindings-exit', 'runs', 'publication'] as const;
+export type CheckId = typeof CHECK_IDS[number];
 /** The Node.js versions verify runs on: the floor (adr-002) and the newest 22.x checked. */
 export const NODES = ['22.12.0', '22.21.0'] as const;
 const OUTCOMES = ['success', 'failure', 'cancelled', 'skipped'];
@@ -20,6 +21,15 @@ export const CHANGELOG_MAX_BYTES = 1 << 20;
 
 /** The shards of each Node.js version: shard 1 runs every check, shard 2 the tests (task-089). */
 export const SHARDS = [1, 2] as const;
+/** The shards that run each check (task-124): `test` on both, `runs` and two overlays on 2. */
+export const CHECK_SHARDS: Record<CheckId, readonly (1 | 2)[]> = Object.fromEntries(
+  CHECK_IDS.map((id) => [id, [] as (1 | 2)[]])) as Record<CheckId, readonly (1 | 2)[]>;
+
+/** The checks a shard runs, in `CHECK_IDS`'s order (task-124). */
+export function checksOf(shard: 1 | 2): CheckId[] {
+  void shard;
+  return [];
+}
 export interface CheckLeg { node: string; shard: 1 | 2; checks: Record<string, string> }
 export type Fetched = { ok: true; text: string } | { ok: false; why: string };
 export interface ReportInput {
