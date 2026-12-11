@@ -221,3 +221,16 @@ The red steps, each a test written by the tester before the code:
   `directives list` passing on WingFoil 0.3.0 and 0.3.2 with no warning (no
   `W_WORKFLOW_UNBOUND_TOKEN`), 34 runs, 0 failed, no tolerance applied. The CI step's duration on
   the shard-1 jobs is read on the frozen commit (criteria 6, 8).
+- 2026-12-11: red cases from the build review's findings (dl-058 T3), Role: tester, commit
+  `test(bindings): WingFoil's placeholder grammar and the fixture's token arguments red
+  (task-123)` (`6f448995`). Finding 1: placeholder detection follows WingFoil 0.3.2's, any `{…}`
+  with no inner brace (`/\{[^{}]*\}/`), a whole element `/^\{[^{}]+\}$/`, `args` keyed by the
+  braces' content; two new cases in `tests/bindings.test.ts` (`bindingsShapeMessages`) refuse
+  `{}`, `pre{a-b}` and `{{.url}}`, and want `{.url}` refused without an `args` pattern keyed
+  `.url` and accepted with an anchored one. Finding 2: the `bindings-exit` overlay's
+  `forge.open_pr` token now passes `from: item/fixture` and `title: fixture-item` beside `to:
+  {{integration_branch}}` (spec-004 §2), the run vector's `{from}` and `{title}`; no test asserts
+  the fixture's bytes and `npm run validate -- --overlay tests/fixtures/bindings-exit` still exits
+  0 (34 runs, 0 failed). Red run: `node --test dist/tests/bindings.test.js` 2 failing of 39, both
+  new; with the two regexes swapped for WingFoil's (a local trial, not committed) 39 of 39 pass.
+  `npm run lint` passes.
