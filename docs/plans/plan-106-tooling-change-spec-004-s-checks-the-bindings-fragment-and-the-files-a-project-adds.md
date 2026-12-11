@@ -2,7 +2,7 @@
 id: plan-106-tooling-change-spec-004-s-checks-the-bindings-fragment-and-the-files-a-project-adds
 type: plan
 title: "tooling-change: spec-004's checks, the bindings fragment and the files a project adds"
-status: draft
+status: active
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","schemas","composer","lint"]
