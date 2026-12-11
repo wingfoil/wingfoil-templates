@@ -7,8 +7,9 @@ import { parse } from 'yaml';
 
 import { CompatError, compatFrom, loadCompat } from '../src/compat';
 import { computeRange } from '../src/range';
+import { schemaFile } from '../src/schemas';
 import { FIXTURES, REPO_ROOT } from './support/paths';
-import { FROZEN_COMPAT } from './support/published-repo';
+import { FROZEN_COMPAT, fixtureCompat } from './support/published-repo';
 
 const REAL = join(REPO_ROOT, 'compat.yaml');
 
@@ -114,6 +115,57 @@ describe('compat.yaml', () => {
 
   it('refuses a file that breaks the schema', () => {
     withCompat((text) => text.replace('format_key: false', 'format_key: maybe'), (path) => {
+      assert.throws(() => loadCompat(path), CompatError);
+    });
+  });
+});
+
+describe('compat.yaml at format 2 (spec-004 §3.5, task-122 Acceptance 3)', () => {
+  const BINDINGS = '.wingfoil/workflows/bindings.yaml';
+
+  it('is at format 2, its kinds ending with bindings, read from 0.3.0 and not by 0.2.2', () => {
+    const data = parse(readFileSync(REAL, 'utf8')) as { format: unknown };
+    assert.equal(data.format, 2);
+    assert.equal(schemaFile('compat', data), 'compat.schema.json');
+    const compat = loadCompat(REAL);
+    assert.equal(compat.kinds['bindings'], BINDINGS);
+    assert.deepEqual(Object.keys(compat.kinds), ['dna', 'memory', 'roles', 'workflows', 'workflow',
+      'directive', 'memory-template', 'bindings']);
+    const [first, ...later] = compat.releases;
+    assert.equal(first?.wingfoil, '0.2.2');
+    assert.deepEqual(first?.reads, { dna: [1], memory: [1], roles: [1], workflows: [1],
+      workflow: [1], directive: [1], 'memory-template': [1] });
+    for (const release of later) assert.deepEqual(release.reads['bindings'], [1], release.wingfoil);
+  });
+
+  it('gives a pack whose formats name bindings: 1 a range from 0.3.0, against compat.yaml', () => {
+    const releases = loadCompat(REAL).releases;
+    const newest = releases[releases.length - 1];
+    assert.ok(newest !== undefined);
+    assert.equal(computeRange({ formats: { bindings: 1, workflow: 1, directive: 1 },
+      requires_capabilities: [] }, releases), `>=0.3.0 <=${newest.wingfoil}`);
+  });
+
+  it('holds FROZEN_COMPAT and fixtureCompat at format 2, with the bindings kind', () => {
+    const frozen = parse(FROZEN_COMPAT) as { format: unknown };
+    assert.equal(frozen.format, 2);
+    assert.equal(compatFrom(frozen).kinds['bindings'], BINDINGS);
+    assert.equal(compatFrom(frozen).releases.length, 1);
+    const fixture = compatFrom(parse(fixtureCompat()));
+    assert.deepEqual(fixture.releases.map((release) => release.reads['bindings']),
+      [undefined, [1]]);
+  });
+
+  it('still loads the intake fixture at format 1, through compat.v1', () => {
+    const file = join(FIXTURES, 'intake', 'compat.yaml');
+    const data = parse(readFileSync(file, 'utf8')) as { format: unknown };
+    assert.equal(data.format, 1);
+    assert.equal(schemaFile('compat', data), 'compat.v1.schema.json');
+    assert.ok(loadCompat(file).releases.length > 0);
+  });
+
+  it('refuses the bindings kind in a format-1 file', () => {
+    withCompat((text) => text.replace(/^format: \d+$/m, 'format: 1'), (path) => {
       assert.throws(() => loadCompat(path), CompatError);
     });
   });

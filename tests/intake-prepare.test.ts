@@ -21,8 +21,9 @@ import { REPO_ROOT } from './support/paths';
 const CLI = join(REPO_ROOT, 'dist', 'src', 'intake-prepare-cli.js');
 /** The next patch after the fixture's fictional release, STUB_RELEASE (9.0.0). */
 const NEXT = '9.0.1';
+/** The fixture's newest release's reads, bindings included (task-122), as the row copies them. */
 const READS = '{ dna: [1], memory: [1], roles: [1], workflows: [1], workflow: [1], directive: [1], '
-  + 'memory-template: [1] }';
+  + 'memory-template: [1], bindings: [1] }';
 
 /** A lockfile as npm writes one for a matrix pin, at `version`. */
 function lockfile(version: string, wingfoil = version): string {
