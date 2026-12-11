@@ -1,0 +1,9 @@
+format: 1
+actions:
+  forge.open_pr:
+    run: [gh, pr, create, --base, "{{integration_branch}}", --head, "{from}", --title, "{title}",
+          --body-file, .github/pull_request_template.md]
+    args: { from: "^[A-Za-z0-9._/-]+$", title: "^[^\\n]+$" }
+  forge.merge_pr:
+    manual: true
+checks: {}

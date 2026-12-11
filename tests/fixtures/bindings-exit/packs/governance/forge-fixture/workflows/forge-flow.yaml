@@ -1,0 +1,18 @@
+format: 1
+# A test fixture: an item's pull request opened into the integration branch, then merged.
+name: forge-flow
+kind: main
+description: "Open an item's pull request and merge it once the approver agrees"
+version: 1
+phases:
+  - name: open
+    description: "Open the item's pull request into the integration branch."
+    role: facilitator
+    actions:
+      - "forge.open_pr(to: {{integration_branch}})"
+  - name: merge
+    description: "The approver agrees, and the pull request is merged."
+    role: approver
+    actions:
+      - forge.merge_pr
+    approval: { by_role: approver }
