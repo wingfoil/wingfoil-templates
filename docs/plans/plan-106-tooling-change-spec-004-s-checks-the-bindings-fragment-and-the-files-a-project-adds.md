@@ -170,7 +170,11 @@ when this plan was added; the schema note's F-058.
 
 ## The approver's rulings
 
-<!-- Filled when the approver rules the outline. -->
+On 2026-12-11, on `dd1cfe6b`, "come raccomandi" (as recommended): points 1 … 8 as written, and
+point 4's rulings A … D as recommended (A: no `extras` in a conditional entry; B: the catalog's
+bump by hand in the first format-3 pack's release; C: the index at format 3 when it first holds a
+`pack_format` of 3, its errata to spec-004 §9 and spec-002 §3.3 recorded for dl-020; D: the
+fragment's and the project map's shape checked in code).
 
 ## Steps
 
@@ -233,3 +237,11 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
 - 2026-12-11: the re-review's fixes checked by the same reviewer on `ceb5b5c8`: approve, the four
   findings fixed, nothing new; one optional nit (two code spans split across lines in the index
   bullet), applied in the commit that records this note. The outline goes to the approver.
+- 2026-12-11: the runs of plan-105's close push on `be64c3e5` (dl-038 C3): CI 48729905949
+  `success`, its jobs 11 min 7 s, 5 min 23 s, 5 min 35 s and 18 min 23 s (`validate (22.12.0, 1)`),
+  under the shards' row's 22 minutes; Pages 48729905892 `success`.
+- 2026-12-11: dl-020, errata of ruling C: spec-004 §9 and spec-002 §3.3 do not list the index's
+  move to format 3 (`catalog-index.v2` frozen, `pack_format` 3 allowed, written when the index
+  first holds one); listed at this plan's close for the approver to name who folds them back.
+- 2026-12-11: the outline and rulings A … D ruled "come raccomandi" by the approver; this plan
+  submitted (`draft → active`).
