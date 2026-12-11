@@ -23,12 +23,22 @@ log. `memory add` leaves `workflow` and `phase` empty (F-038): set by hand (rule
 - `schema/` holds `pack` and `catalog` at format 2 with their format-1 copies frozen
   (`pack.v1`, `catalog.v1`), `compat` at format 1; `src/schemas.ts` picks `<kind>.v1` for a file
   whose `format` is 1 (`FROZEN_KINDS`), the current schema otherwise.
-- `src/compose-documents.ts` merges the `dna`, `roles` and `memory` fragments; `mcp` is refused
-  (`mcpProblems`, plan-066 ruling 6); no code reads a bindings fragment, and `extras/` is not a
-  known part of a pack (the layout lint would refuse it).
+- `src/compose-documents.ts` merges the `dna`, `roles` and `memory` fragments; the `mcp` kind is
+  refused by `mcpProblems` (`src/pack-rules.ts`, plan-066 ruling 6), which both the lint
+  (`check-packs.ts`) and the resolver (`resolve.ts`) call; no code reads a bindings fragment, and
+  `extras/` is not a known part of a pack (the layout lint would refuse it).
+- `src/parameters.ts`, `src/requirements.ts` and `src/digest.ts` read `$defs` and parameter
+  subschemas from `pack.schema.json`; `src/index-schema.ts` uses `readsFormatOne`.
+- `src/publish.ts` (`packFormatFor`) decides a version's `pack_format` by the catalog's format,
+  and refused a format-2 pack into a format-1 catalog ("catalog.yaml moves to format 2 first"):
+  the 1 → 2 bump was made by hand; `src/catalog-edit.ts` rewrites only the `packs:` block.
+- `index/catalog-index.schema.json` (spec-002 §3.3, the index at format 2, its format 1 frozen as
+  `catalog-index.v1`) holds `pack_format` as `enum: [1, 2]`.
 - `src/range.ts` computes a pack's range from `compat.yaml`'s `reads` by kind, generically.
 - `src/matrix.ts` runs `workflow list`, `dna show` and `directives list` on each composition with
-  the oldest and newest compatible release, warnings refused.
+  the oldest and newest compatible release, warnings refused; it copies the composed `.wingfoil/`
+  whole and commits it with `git add --force .wingfoil`, so a composed `bindings.yaml` reaches
+  the release with no change.
 - `schema-notes` rule 1: a change of `schema/` writes a note (`npm run feedback:note -- --schema`),
   and `check:packs` fails until it exists.
 
@@ -41,7 +51,7 @@ when this plan was added; the schema note's F-058.
 ## Proposed outline (ruled by the approver before `submit`)
 
 1. **Two tooling tasks**, in order (`tooling-delivery` 7, `pack: ""`, `release: not-applicable`
-   as task-114 … task-119 carry it), within its WIP limits of 1 `in-progress` and 1 `in-review`:
+   as task-114 … task-121 carry it), within its WIP limits of 1 `in-progress` and 1 `in-review`:
    the second is added after the first is merged, so that it builds on the formats.
 2. **task-122, the formats and the files a project adds** (spec-004 §3.5, §4):
    - **Schemas:** `schema/pack.schema.json` at format 3 (`contents.fragments` gains `bindings`
@@ -51,66 +61,97 @@ when this plan was added; the schema note's F-058.
      frozen; `compat.schema.json` at format 2 (`bindings` in `kinds` and in `reads`),
      `compat.v1.schema.json` frozen. `src/schemas.ts` picks the frozen schema by the file's format,
      for every frozen version a kind keeps (format 1 → `v1`, 2 → `v2`), `check:schemas` covering
-     each.
-   - **`compat.yaml` and the golden fixture's copy** at format 2: `kinds` gains `bindings`
+     each; the `$defs` paths that `parameters.ts`, `requirements.ts` and `digest.ts` read kept
+     unchanged at format 3, and `index-schema`'s behaviour kept when the choice is generalised.
+   - **`compat.yaml` at format 2**, with its copies: the golden fixture's, `FROZEN_COMPAT`
+     (`tests/support/published-repo.ts`, which `tests/compat.test.ts` compares) and
+     `fixtureCompat` move to format 2; `kinds` gains `bindings`
      (`.wingfoil/workflows/bindings.yaml`), each release from 0.3.0 `bindings: [1]` in `reads`,
      0.2.2 unchanged; a pack whose `formats` names `bindings` gets a range from 0.3.0.
+     `tests/fixtures/intake/compat.yaml` stays at format 1, read through `compat.v1`, which keeps
+     the frozen path tested (`intake-prepare` copies the newest release's `reads`, `bindings`
+     with it).
    - **The lint, at format 3:** the order `dna`, `roles`, `memory`, `bindings`, `mcp`; `formats`
      names `bindings: 1` exactly when the fragment ships; `bindings`, `extras` and `match` refused
-     below format 3 (by the frozen schemas); every file under `extras/` listed in
-     `contents.extras` exactly once and every listed path a file there, no segment starting with
-     `.` (the inventory and layout rules); the secret lint over `extras/`; the digest covering it.
-   - **The composer:** `extras/` neither written nor substituted (spec-001 §8.2's list); a pack
-     shipping `fragments/bindings.yaml` refused until task-123, as `mcp` is refused, with the
-     same kind of message.
-   - **The catalog:** `catalog-edit` writes format 3 only when it first lists a format-3 version;
-     the index and the README generators read the new keys, spec-002 unchanged.
-   - **The schema note** (`schema-notes` rule 1, F-058): generated by `feedback:note -- --schema`,
-     its digest line and listing kept, extended by hand with dl-049 D4's requests (spec-004 §9):
-     the `forge.*` token family in WingFoil spec-003 and the run values its placeholders take
-     (S4-O1); a test that the deduction and the governance check read a merge commit written by
-     the forge as a local `--no-ff` merge; the composed `bindings.yaml` written from packs'
-     fragments, and the project map's place (S4-O3); the provisional forge-adapter kind and the
-     `handles` field (S4-O2).
-3. **task-123, the bindings** (spec-004 §3.1 … §3.4):
+     below format 3 (by the frozen schemas); `extras/` walked recursively, unlike the inventory
+     folders, every file under it listed in `contents.extras` exactly once and every listed path a
+     file there; no segment starting with `.` (`layout-rules.ts` already refuses one: a test, no
+     new code); extras of no kind, so `formatKindsProblems` ignores them; the secret lint over
+     `extras/`; the digest covering it.
+   - **The interim refusal:** a sibling of `mcpProblems`, called by the lint and the resolver,
+     refuses a pack that ships `fragments/bindings.yaml` or declares a parameter's `match` until
+     task-123 lifts it, reported beside the format rules so that their tests still run. No pack
+     under `packs/` ships either meanwhile.
+   - **The composer:** `extras/` neither written nor substituted (spec-001 §8.2's list).
+   - **The catalog** (ruling B): `publish` refuses a format-3 pack into a catalog below format 3,
+     naming the bump, as it refused a format-2 pack into a format-1 catalog.
+   - **The index** (ruling C): `index/catalog-index.schema.json` at format 3, `pack_format` 3
+     allowed, `catalog-index.v2.schema.json` frozen; otherwise the first format-3 version fails
+     `npm run index` and `validate:publication`. The README's formats line lists `bindings` with no
+     code change; the index already drops `match` (`parametersOf`).
+   - **The schema note** (`schema-notes` rule 1, F-058): generated by `feedback:note -- --schema`
+     in the build commit that changes `schema/`, its digest line and listing kept, extended by hand
+     with dl-049 D4's requests (spec-004 §9): the `forge.*` token family in WingFoil spec-003 and
+     the run values its placeholders take (S4-O1); a test that the deduction and the governance
+     check read a merge commit written by the forge as a local `--no-ff` merge; the composed
+     `bindings.yaml` written from packs' fragments; the provisional forge-adapter kind and the
+     `handles` field (S4-O2). A later change of `schema/` before `in-review` rewrites F-058's
+     digest line and listing by hand, so that one note carries the requests.
+3. **task-123, the bindings** (spec-004 §3.1 … §3.4); it lifts task-122's interim refusal:
    - **The composer:** merges the fragments into `.wingfoil/workflows/bindings.yaml` (`format: 1`,
      `version: 1`) in composition order, keys in each fragment's order; a token bound by two packs
      fails, equal bindings included; no fragment and no map, no file.
    - **The project map:** a new optional input, `--bindings-map <path>` on `compose` (and the
-     functions behind it), validated as WingFoil's bindings kind (`actions` and `checks` only);
-     merged last: in `actions` it replaces a pack's binding and the composer prints a notice per
-     replaced token on stderr, never failing; in `checks` a replacement fails; new tokens after the
-     packs', in the map's order. A preset carrying one is refused (spec-001 §15).
+     functions behind it), checked as the fragment is (ruling D); merged last: in `actions` it
+     replaces a pack's binding and the composer prints a notice per replaced token on stderr, never
+     failing; in `checks` a replacement fails; new tokens after the packs', in the map's order. A
+     preset carrying one is refused (spec-001 §15).
    - **`match`:** the composer checks every value of a parameter that declares one, before
      substitution: it matches, and holds none of `{ } " \` or whitespace, nor `,` or `)` when the
      parameter stands in a token.
-   - **The lint (spec-001 §18):** a fragment binds only tokens its pack's workflows use (its own
-     or its conditional entries'), no built-in token; each entry exactly one of `run` or
-     `manual: true`; every placeholder a whole `run` element with an `args` pattern anchored at
-     both ends; a parameter in a `run` element, a pattern or a token only as a whole double-quoted
-     scalar, declaring a `match` its `default` passes.
-   - **The matrix:** a composition holding a fixture pack (under `tests/fixtures/`, never under
-     `packs/`) whose fragment binds the tokens of `governance/pull-request-merge`'s sub passes
-     `workflow list` on 0.3.0 and 0.3.2 with no warning (no `W_WORKFLOW_UNBOUND_TOKEN`); the
-     matrix changes only if it does not already carry the composed file into its scratch commit.
-4. **A ruling asked: `extras` in a conditional entry's `contents`** (the owed row's last
-   question). Recommended: **no**. A conditional entry's `contents` stays workflows and directives
-   (spec-001 §6.5); an extra that serves only with another pack is listed in the unconditional
-   `contents.extras`, and the README says when its procedure applies, as a fragment is never
-   conditional (spec-004 §3.1). The alternative (allowed) needs a schema key and a README rule more,
-   for no pack that asks it today.
+   - **The lint (spec-001 §18):** the fragment's shape (`format: 1`, `actions` and `checks` only,
+     no `collections` and no `version`); it binds only tokens its pack's workflows use (its own or
+     its conditional entries'), no built-in token; each entry exactly one of `run` (with an
+     optional `severity` for a check) or `manual: true`; every placeholder a whole `run` element
+     with an `args` pattern anchored at both ends; a parameter in a `run` element, a pattern or a
+     token only as a whole double-quoted scalar, declaring a `match` its `default` passes.
+   - **The matrix:** no change to `src/matrix.ts`. A test composes a fixture pack (under
+     `tests/fixtures/`, never `packs/`) that ships its own workflow using `forge.open_pr` and
+     `forge.merge_pr` and a fragment binding them, and runs `workflow list` on 0.3.0 and 0.3.2: no
+     warning, no `W_WORKFLOW_UNBOUND_TOKEN`. Its time is read against the CI shards' row (22
+     minutes on `main`).
+4. **Rulings asked:**
+   - **A. `extras` in a conditional entry's `contents`** (the owed row's last question).
+     Recommended: **no**. A conditional entry's `contents` stays workflows and directives
+     (spec-001 §6.5); an extra that serves only with another pack is listed in the unconditional
+     `contents.extras`, and the README says when its procedure applies, as a fragment is never
+     conditional (spec-004 §3.1). Allowing it needs a schema key and a README rule more, for no
+     pack that asks it today.
+   - **B. The catalog's bump to format 3.** Recommended: **by hand**, in the first format-3 pack's
+     release (`governance/pull-request-merge`'s), `publish` refusing until then, as for 1 → 2.
+     The alternative: `publish` bumps the catalog itself when it first records a format-3 version.
+   - **C. The index at format 3**, `catalog-index.v2` frozen. Recommended: **yes**: a format-2
+     index reader refuses a `pack_format` of 3 (a closed enum), so allowing it is a format change
+     by spec-002 §3.3's own rule. spec-004 §9 and spec-002 §3.3 do not list it: an erratum of each
+     (dl-020), recorded in this plan's notes and listed at the close.
+   - **D. Where the fragment's and the project map's shape is checked.** Recommended: **in code**
+     (task-123), as the `dna`, `roles` and `memory` fragments, WingFoil's kinds, are; no bindings
+     schema under `schema/`, so F-058 stays the only schema note. The alternative: a schema under
+     `schema/`, moved into task-122 so that the same note covers it.
 5. **Red and green** (dl-018, dl-058): for each task, the tester, a separate agent, writes the
    failing tests its Design lists before the code; each red commit carries its marker.
 6. **Out of scope:** no change under `packs/` (no published pack moves to format 3 here: the first
-   is `governance/pull-request-merge` at `author`) or under `.wingfoil/`; no change of spec-001,
-   spec-002 or spec-004 unless a task finds an erratum, recorded for this plan's close (dl-020); the
-   forge adapter kind and the `handles` field (WingFoil's, through F-058); the CI's shards (their
-   own `tooling-change` plan, next).
+   is `governance/pull-request-merge` at `author`) or under `.wingfoil/`; §9's review rule (no
+   extra's target under `.wingfoil/` or `AGENTS.md`) is met by `pack-authoring`'s folded-back
+   bullet, applied at `pack-release-cycle` › `prepare`, with no tooling; no change of spec-001,
+   spec-002 or spec-004 beyond ruling C's errata, and any other a task finds, recorded for this
+   plan's close (dl-020); the forge adapter kind and the `handles` field (WingFoil's, through
+   F-058); the project map's place (S4-O3, WingFoil dl-138's Action 2 tech-spec); the CI's shards
+   (their own `tooling-change` plan, next).
 7. **Checks** (dl-039), per task: the build review; the branch CI on the frozen commit, every job's
    duration recorded (R3); from a clean worktree on Node.js 22.21.0 after `npm ci` and `npm run
-   build`: `validate:publication`, the golden tree in publication mode, `workflow list`. task-123
-   changes how the matrix carries a composition only if needed: then a clean clone with an empty
-   `.cache`, as `tooling-delivery`'s `review` asks of a change to `src/matrix.ts`.
+   build`: `validate:publication`, the golden tree in publication mode, `workflow list`. No clean
+   clone: neither task changes how the matrix installs or initialises a release.
 8. **After each merge:** the approver pushes `main`; `main`'s CI read; after task-123's, the
    register's row of spec-004 §9 closed, the close review, and `memory submit` (this plan
    `active → done`). Next: the CI shards' `tooling-change` plan, then
@@ -122,10 +163,10 @@ when this plan was added; the schema note's F-058.
 
 ## Steps
 
-On `main` for this plan, on `task/<task id>` from `main` for each task, in a worktree of its own
-under the scratchpad. Before every commit, the privacy check and the staged `check:texts`; after
-it, `check:texts -- --base origin/main`; after every commit under `.wingfoil/`, `docs/memory/` or
-`docs/plans/`, `workflow list`, `lint` and `check:composition` exit 0. Files staged by name.
+On `main` for this plan, on `task/<task id>` from `main` for each task, in a worktree of its own.
+Before every commit, the privacy check and the staged `check:texts`; after it, `check:texts --
+--base origin/main`; after every commit under `.wingfoil/`, `docs/memory/` or `docs/plans/`,
+`workflow list`, `lint` and `check:composition` exit 0. Files staged by name.
 
 1. **This plan:** the close push's CI read; an independent review (dl-017), amended; the outline
    ruled; submitted (`draft → active`).
@@ -144,8 +185,8 @@ it, `check:texts -- --base origin/main`; after every commit under `.wingfoil/`, 
 
 - **claude (product owner, developer, reviewer's facilitator):** steps 1 … 6; never `memory
   approve` or `memory reject`; the tester and the reviewers are separate agents.
-- **The approver:** rules the outline and point 4; each task's `pending → backlog` and `in-review →
-  approved`; each merge's OK; pushes `main`; rules dl-020 at the close.
+- **The approver:** rules the outline and point 4's rulings A … D; each task's `pending → backlog`
+  and `in-review → approved`; each merge's OK; pushes `main`; rules dl-020 at the close.
 - **Gates:** the outline (open), each task's backlog and approval (open), each merge (open).
 - **Done when:** task-122 and task-123 are `done`, F-058 written, the register's row closed, this
   plan `done`.
@@ -155,3 +196,17 @@ it, `check:texts -- --base origin/main`; after every commit under `.wingfoil/`, 
 - 2026-12-11: added (`76ada9b9`); `workflow` and `phase` set by hand to `tooling-change` and
   `deliver` (F-038, rule 1). `workflow status` lists it as an open `tooling-change` run with every
   tooling task eligible: the standing row of `engine-practice` rule 9 (dl-060 R2), not a finding.
+- 2026-12-11: independent review (dl-017) of `523af723`: approve after amendments; no blocker, two
+  major (the catalog's bump is `publish.ts`'s, not `catalog-edit`'s, whose precedent refused and
+  bumped by hand: ruling B; the index's `pack_format` enum refuses 3, a format change of spec-002
+  §3.3 that §9 does not list: task-122's bullet, ruling C and its errata), five medium (the bindings
+  shape's source: ruling D, the fragment's top-level shape in the lint; the schema note in the
+  build commit, its digest kept by hand after a later change; `mcpProblems`' place and callers, the
+  interim refusal in the lint and the resolver, `match` with it; `FROZEN_COMPAT`, `fixtureCompat`
+  and the intake fixture's copy; §9's review rule, met by `pack-authoring` at `prepare`), four minor
+  (`extras/` walked recursively, the leading dot already refused, no kind; the matrix already
+  commits the composed file: no change, no clean clone, the fixture's own workflow, its time against
+  the shards' row; the other readers of the pack schema; S4-O3 beyond §9, moved out of scope) and
+  two nits (task-114 … task-121; what the index and the README show). All applied in the commit that
+  records this note, with "scratchpad" dropped from the Steps (privacy). Rulings B, C and D and the
+  interim refusal change the outline's decisions: a re-review follows (`engine-practice` rule 6).
