@@ -112,7 +112,43 @@ whole and commits it; `schema/preset.schema.json` is closed (no `bindings` key).
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-123-bindings` from `main` at `79e06ea3`. The interfaces the tests need, committed as
+stubs with this section (each throws or returns nothing, so the tests fail on behaviour):
+- `src/bindings.ts` (new): `BindingEntry`, `BindingsSource` (`owner` and `data`),
+  `MergedBindings` (`doc`, undefined when no token is bound, and `notices`); `tokenName(token)`
+  (spec-004 §2); `isAnchored(pattern)`; `bindingsShapeMessages(source)`, the rules a fragment and
+  the map share (criteria 2, 4); `bindingsProblems(tree, pack)`, the pack-scoped rules, shared by
+  the lint and the composer (criterion 4); `mergeBindings(fragments, map)` (criteria 1, 2).
+- `src/parameters.ts`: `matchProblem(match, value, inToken)` (criterion 3), called by the composer
+  before substitution and by `tree-rules`' preset checks with `inToken` false.
+- `src/compose-documents.ts`: `ComposedDocuments.bindings`; in the build `composeDocuments` takes a
+  `bindingsMap` option (the map's data, read by `compose-cli.ts` from `--bindings-map`) and
+  returns the merge's notices after the tensions'; `src/output.ts` plans
+  `.wingfoil/workflows/bindings.yaml` when `bindings` is set.
+- The build removes `bindingsPendingProblems` and calls `bindingsProblems` from the lint
+  (`check-packs.ts`) and the resolver or the composer, as `extrasProblems` is called.
+
+The red steps, each a test written by the tester before the code:
+1. `tests/bindings.test.ts` (new): `tokenName`; `isAnchored` (an escaped final `$`);
+   `bindingsShapeMessages` one case per rule (keys, `format`, entry form, `args` per placeholder
+   and no extra key, `severity` only on a check, built-in tokens, whole-element placeholders,
+   anchors, a pattern that does not compile); `mergeBindings`: composition order, one owner per
+   token (equal bindings included), the map replacing in `actions` (its place kept, a notice per
+   token in the form of criterion 2), failing in `checks` (equal included), adding new tokens
+   after, and no file when no token is bound (criteria 1, 2, 4).
+2. `tests/check-packs.test.ts`: `bindingsProblems` through the lint, one test per pack-scoped
+   rule, each failing alone on an otherwise valid format-3 pack; task-122's refusal tests replaced
+   by a valid fragment and `match` passing (criteria 4, 5).
+3. `tests/compose-entries.test.ts` and `tests/compose-cli.test.ts`: a composition writing
+   `bindings.yaml` (its bytes), a bad fragment refused, `--bindings-map` with its exit codes (2
+   missing, 1 syntax, 1 shape), its notices on stderr, a pattern that does not compile exiting 1;
+   task-122's resolver refusal test replaced (criteria 1, 2, 4, 5).
+4. `tests/parameters.test.ts` (or the composer's) and the preset lint's tests: `matchProblem` per
+   character class, inside and outside a token; a default, a `--param` value and a preset value
+   (criterion 3); a preset with a `bindings` key failing its schema.
+5. `tests/fixtures/bindings-exit/`: the overlay of criterion 6 (`packs/` and
+   `compositions/alone/example.yaml`), as the tests' input; its run is `npm run validate --
+   --overlay tests/fixtures/bindings-exit`, whose CI step is the build's.
 
 ## Execution Notes
 

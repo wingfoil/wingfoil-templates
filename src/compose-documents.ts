@@ -54,6 +54,8 @@ export interface ComposedDocuments {
   memoryTypes: Map<string, string>;
   /** The tensions the composition holds, one line each (spec-001 §17 step 8). */
   notices: string[];
+  /** `workflows/bindings.yaml` (spec-001 §7.9), absent when no token is bound (task-123). */
+  bindings?: Record<string, unknown>;
 }
 
 type FragmentKind = 'dna' | 'roles' | 'memory';

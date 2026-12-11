@@ -123,6 +123,17 @@ export function valueProblem(declaration: { type: string; description: string },
     : `${JSON.stringify(value)} is not a valid list: ${item} (spec-003 §3.2)`;
 }
 
+/**
+ * Why a value fails its parameter's `match` (spec-001 §8.1, spec-004 §3.4): the expression, then
+ * none of `{ } " \\` or whitespace, nor `,` or `)` when `inToken`. Stub (task-123 design).
+ */
+export function matchProblem(match: string, value: unknown, inToken: boolean): string | undefined {
+  void match;
+  void value;
+  void inToken;
+  return undefined;
+}
+
 /** Why a value does not fit a parameter type, or undefined when it does. */
 export function checkValue(type: string, value: unknown): string | undefined {
   const validate = validatorFor(type);
