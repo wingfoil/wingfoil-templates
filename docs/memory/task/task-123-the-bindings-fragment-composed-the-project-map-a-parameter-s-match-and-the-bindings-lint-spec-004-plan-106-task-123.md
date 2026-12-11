@@ -249,3 +249,8 @@ The red steps, each a test written by the tester before the code:
   spec-004 does not list it and WingFoil refuses such a check at load, the matrix reading it for a
   pack). Applied in the commit that records this note; a re-review follows (`engine-practice` rule
   6: a behaviour and a test changed).
+- 2026-12-11: re-review (`engine-practice` rule 6) of `5435a7b0`: approve, each fix confirmed, the
+  red cases and the owed row's form checked; two nits: the owed row's trigger reworded, applied in
+  the commit that records this note; the `{}` case's needle, which passes for the right reason
+  today, not applied (a red test, changed only by a finding that needs it, dl-058 T3). The code is
+  frozen here for dl-039's checks.
