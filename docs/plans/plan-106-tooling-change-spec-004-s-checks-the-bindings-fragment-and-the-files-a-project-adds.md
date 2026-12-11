@@ -297,3 +297,7 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   done` its run leaves the list (W-21). The runs of this close's push are left to the next plan
   (dl-038 C3). The branches `task/task-122-formats` and `task/task-123-bindings` are kept, locally
   and on origin, their worktrees removed, their removal not asked.
+- 2026-12-11: dl-020: the approver ruled in chat ("Il piano shard") that the CI shards'
+  `tooling-change` plan, the next, folds ruling C's two errata back into spec-004 §9 and spec-002
+  §3.3 (their Execution Notes 2026-12-11); a row of the register owes it. Rulings A, B and D need no
+  fold-back. `active → done`.
