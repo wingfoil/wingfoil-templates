@@ -13,6 +13,23 @@ export type SchemaKind = (typeof SCHEMA_KINDS)[number];
 export const FROZEN_KINDS = ['pack', 'catalog'] as const;
 
 /**
+ * Each kind's frozen formats, each kept as `<kind>.v<n>.schema.json` (spec-001 §5, spec-004 §3.5):
+ * pack and catalog 1 and 2, compat 1. Stub (task-122 design): filled by the build.
+ */
+export const FROZEN_FORMATS: Readonly<Partial<Record<SchemaKind, readonly number[]>>> = {};
+
+/**
+ * The frozen format `data` reads, or undefined for the current schema: its `format` when that is
+ * one of `kind`'s frozen formats; any other value, absent included, reads the current schema.
+ * Stub (task-122 design).
+ */
+export function frozenFormat(kind: SchemaKind, data: unknown): number | undefined {
+  void kind;
+  void data;
+  throw new Error('frozenFormat: not implemented (task-122)');
+}
+
+/**
  * spec-001 §5's rule, shared with the index's schema: a file whose `format` is 1 reads format 1's
  * frozen schema; any other value, absent included, reads the current one.
  */

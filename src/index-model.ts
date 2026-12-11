@@ -93,7 +93,7 @@ export interface IndexTransition {
 }
 
 export interface CatalogIndex {
-  format: 2;
+  format: 2 | 3;
   repository: string;
   install: string[];
   packs: IndexPack[];
@@ -352,4 +352,13 @@ export function buildIndex(tree: string, source: TreeSource = workingTree(tree))
     presets,
     transitions: byId(list(catalog['transitions']).filter(isDoc).map(transitionOf)),
   };
+}
+
+/**
+ * The index's format (plan-106 ruling C): 3 once a version's `pack_format` is 3, 2 until then.
+ * Stub (task-122 design).
+ */
+export function indexFormat(packs: IndexPack[]): 2 | 3 {
+  void packs;
+  throw new Error('indexFormat: not implemented (task-122)');
 }

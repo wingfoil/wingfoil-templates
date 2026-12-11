@@ -12,6 +12,9 @@ export const INDEX_SCHEMA = join(__dirname, '..', '..', 'index', 'catalog-index.
 /** Format 1's schema, frozen (spec-002 §3.3). */
 export const INDEX_SCHEMA_V1 = join(__dirname, '..', '..', 'index', 'catalog-index.v1.schema.json');
 
+/** Format 2's schema, frozen (spec-002 §3.3, plan-106 ruling C). */
+export const INDEX_SCHEMA_V2 = join(__dirname, '..', '..', 'index', 'catalog-index.v2.schema.json');
+
 /** The index schema file, relative to the root, chosen by `readsFormatOne`. */
 export function indexSchemaFile(data: unknown): string {
   return readsFormatOne(data) ? 'index/catalog-index.v1.schema.json'

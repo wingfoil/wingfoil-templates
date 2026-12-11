@@ -385,3 +385,22 @@ export function formatKindsProblems(pack: PackLike): Problem[] {
     .map((kind) => at(pack, `/formats/${kind}`, 'formats',
       `${pack.id}: formats.${kind} is declared, but the pack ships no ${kind} file (spec-001 §5)`));
 }
+
+/**
+ * spec-004 §3.5 until task-123: a pack listing `bindings` in `contents.fragments` or declaring a
+ * parameter's `match` is refused, as the mcp kind is (`mcpProblems`). Stub (task-122 design).
+ */
+export function bindingsPendingProblems(pack: PackLike): Problem[] {
+  void pack;
+  return [];
+}
+
+/**
+ * spec-004 §4: `extras/` walked recursively; every file under it listed in `contents.extras`
+ * exactly once, every listed path a file there. Stub (task-122 design).
+ */
+export function extrasProblems(tree: string, pack: PackLike): Problem[] {
+  void tree;
+  void pack;
+  return [];
+}

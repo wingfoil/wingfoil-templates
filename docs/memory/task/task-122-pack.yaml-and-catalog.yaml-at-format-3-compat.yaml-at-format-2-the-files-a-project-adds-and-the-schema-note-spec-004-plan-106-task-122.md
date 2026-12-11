@@ -106,7 +106,52 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-122-formats` from `main` at `eb9f18c0`. The interfaces the tests need, committed as
+stubs with this section (each stub throws or returns nothing, so the tests fail on behaviour, not
+on compilation):
+- `src/resolve.ts`: `PackContents.extras` and `ParameterDeclaration.match`, optional.
+- `src/schemas.ts`: `FROZEN_FORMATS` (each kind's frozen formats: pack 1 and 2, catalog 1 and 2,
+  compat 1) and `frozenFormat(kind, data)` (the frozen format a file reads, or undefined for the
+  current schema); `schemaFile` and `loadSchemas` move onto them in the build, `readsFormatOne`
+  kept for its callers.
+- `src/index-schema.ts`: `INDEX_SCHEMA_V2`; `indexSchemaFile` and `indexSchema` choose `v1`, `v2`
+  or the current schema by the same rule (`IndexSchemas` gains `v2` in the build).
+- `src/index-model.ts`: `indexFormat(packs)` (3 once a version's `pack_format` is 3, else 2);
+  `CatalogIndex.format` is `2 | 3`.
+- `src/pack-rules.ts`: `bindingsPendingProblems(pack)` (the interim refusal, criterion 7) and
+  `extrasProblems(tree, pack)` (criterion 6); the build calls them from the lint
+  (`check-packs.ts`, beside the format rules) and the resolver (`resolve.ts`, the refusal first
+  beside `mcpProblems`, the extras with the inventory).
+- `src/publish.ts`: no new interface; `packFormatFor` refuses a format-3 pack into a catalog below
+  format 3 (criterion 8).
+
+The red steps, each a test written by the tester before the code:
+1. `tests/schemas.test.ts`: `SCHEMA_FILES` with `pack.v2`, `catalog.v2`, `compat.v1` and
+   `catalog-index.v2`; the `FROZEN` table with a base per entry, the new copies against `9630781e`,
+   each differing only in `$id` and `$comment`; `frozenFormat` and `schemaFile` for each kind at
+   each format (absent and unknown formats reading the current schema); schema fixtures under
+   `tests/fixtures/schema/`: a valid format-3 pack with `bindings`, `extras`, `formats.bindings`
+   and an anchored `match`; invalid ones (a format-2 pack with each of the four keys, an unanchored
+   `match`, `extras` in a conditional entry); a format-3 catalog with `pack_format` 3 and
+   `formats.bindings`, a format-2 one refusing them; a format-2 compat with `bindings`, a format-1
+   one refusing it (criteria 1 … 4).
+2. `tests/compat.test.ts` and `tests/support/published-repo.ts`: `compat.yaml` at format 2 with
+   `kinds.bindings` and `bindings: [1]` from 0.3.0, the golden copy equal, `FROZEN_COMPAT` at
+   format 2 and a prefix, the intake fixture loading at format 1; a pack naming `bindings: 1` gets a
+   range from 0.3.0 against `compat.yaml` (criterion 3).
+3. `tests/index-model.test.ts` (and the index schema's tests): `indexFormat`, an index with a
+   format-3 version written at format 3 and valid, `indexSchemaFile` for 1, 2, 3 and absent; the
+   generated outputs unchanged (criteria 4, 5).
+4. `tests/check-packs.test.ts` (or `pack-rules`' tests) and the resolver's: `extras/` unlisted,
+   missing, listed twice, nested, a leading dot; a secret in an extra reported; the digest moving
+   with an extra; `bindingsPendingProblems` in the lint and the resolver; the `formats` rule both
+   ways beside the refusal; `formats.bindings` alone left to `formatKindsProblems` (criteria 6, 7).
+5. `tests/compose-*.test.ts`: an extra holding `{{name}}` and `${{ x }}` in no output (criterion 6).
+6. `tests/publish.test.ts`: a format-3 pack into a format-2 catalog refused, exit 1, the message
+   naming the move to format 3 (criterion 8).
+
+F-058 (criterion 9) and the schema files themselves are the build's: they are what the red tests
+check. No step is too large to list, so no split.
 
 ## Execution Notes
 
