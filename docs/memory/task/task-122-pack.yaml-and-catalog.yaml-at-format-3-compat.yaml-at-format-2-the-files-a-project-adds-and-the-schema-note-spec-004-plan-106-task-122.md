@@ -174,3 +174,10 @@ check. No step is too large to list, so no split.
 - 2026-12-11: re-review (`engine-practice` rule 6) of `d12863a9`: approve, the thirteen findings
   fixed, every criterion verifiable; one optional nit (the `pattern` accepts an escaped final `$`),
   applied in the commit that records this note by leaving that case to task-123's lint.
+- 2026-12-11: red run (dl-018, dl-058 T3) after the tester's commits `e30845a0` test(schemas),
+  `3c1e5793` test(compat), `2296fe52` test(index), `bbaf8af4` test(pack-rules) and `f44ad920`
+  test(publish), each `… red (task-122)` with `Role: tester`: `npm test` fails 284 of 1795 tests,
+  all on behaviour (no compilation error): 111 suites' trees hold `FROZEN_COMPAT` at format 2,
+  which the format-1 compat schema refuses; the rest are the format-3 schemas, the frozen copies
+  not yet written, the stubs (`frozenFormat`, `indexFormat`, `bindingsPendingProblems`,
+  `extrasProblems`) and `packFormatFor`'s missing refusal.
