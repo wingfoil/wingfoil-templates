@@ -193,3 +193,31 @@ The red steps, each a test written by the tester before the code:
   `composeDocuments` as `bindingsMap` holding the parsed map; a severity is `warn` or `reject`, as
   WingFoil 0.3.2 reads it; `forge.merge_pr` is written with no argument in the overlay's workflow;
   the overlay pack is not in `catalog.yaml`, as `feedback-exit`'s fixture packs are not.
+- 2026-12-11: build (`tooling-delivery` › build), Role: developer. Commits: `feat(bindings): the
+  bindings composed, the project map, a parameter's match and the bindings lint (task-123)`
+  (`src/bindings.ts` filled; `matchProblem` in `src/parameters.ts`, called by the composer on the
+  default and every given value before substitution, `inToken` when a composed workflow's token
+  references the parameter, and by `tree-rules`' preset checks with `inToken` false;
+  `bindingsPendingProblems` removed, `bindingsProblems` called by `check-packs.ts` and `resolve.ts`
+  beside `extrasProblems`; `composeDocuments` takes `bindingsMap`, its notices after the
+  tensions'; `src/output.ts` plans `.wingfoil/workflows/bindings.yaml`; `compose --bindings-map
+  <path>`) and `ci(bindings): validate the bindings-exit overlay on shard 1, mirrored by intake's
+  verify (task-123)`. Choices the text leaves open: every pack-scoped and shape problem of the lint
+  has the one rule id `bindings`; the shape of a pack's fragment is checked on its text with each
+  parameter's default (the composer checks it again after substitution), its token and placement
+  rules on the text as written; a parameter of a required pack is looked up in that pack's
+  `pack.yaml` under the tree; a binding's keys are closed (`run`, `args`, `manual`, a check's
+  `severity` of `warn` or `reject`). No red test changed. One non-red test broken by the CI step,
+  fixed without changing it: `tests/intake-workflow.test.ts` (task-100) wants `intake.yml`'s
+  verify job to mirror `ci.yml`'s overlays in order, so `intake.yml` gains the `bindings-exit` step
+  and check id and `CHECK_IDS` (`src/intake-report.ts`) follows; `check-release`'s `OVERLAYS` (a
+  pack release's clone checks, pinned by its own test) is left as it is. The overlay fixture is
+  unchanged. Green: `npm test` 1874 of 1874 (the 82 red pass), `npm run build`, `npm run lint`,
+  `check:schemas` (10 files), `check:packs` (101 files, 0 problems), `validate` (32 runs, 0
+  failed), `check:composition`, `check:texts -- --base origin/main`; criterion 7's `git diff main
+  --stat` empty, `src/matrix.ts` unchanged. `npm run validate -- --overlay
+  tests/fixtures/bindings-exit` exits 0: the overlay's 6 files 0 problems, `alone` composed twice
+  byte-identical (18 files, `bindings.yaml` among them), `workflow list`, `dna show` and
+  `directives list` passing on WingFoil 0.3.0 and 0.3.2 with no warning (no
+  `W_WORKFLOW_UNBOUND_TOKEN`), 34 runs, 0 failed, no tolerance applied. The CI step's duration on
+  the shard-1 jobs is read on the frozen commit (criteria 6, 8).
