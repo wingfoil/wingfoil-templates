@@ -2,7 +2,7 @@
 id: task-124-the-ci-s-shards-rebalanced-the-matrix-s-cache-saved-by-shard-1-bindings-exit-in-a-pack-release-s-checks-plan-107-task-124
 type: task
 title: "The CI's shards rebalanced, the matrix's cache saved by shard 1, bindings-exit in a pack release's checks (plan-107 task-124)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-107 task-124
 depends_on: []
@@ -85,7 +85,48 @@ check but the tests on shard 1, `feedback-exit`'s `if`, "records shard 2's tests
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-124-shards` from `main` at `b619369a`, in a worktree of its own.
+
+**The releases each shard selects** (criterion 2), measured on Node.js 22.21.0 from an empty
+`.cache/wingfoil-matrix`: shard 2's commands (`check:runs`, the `kanban-exit` and `feedback-exit`
+overlays) install 0.3.0 and 0.3.2, in 347 s; shard 1's (`validate`, the golden tree, the
+`software-exit`, `scrum-exit` and `bindings-exit` overlays, `validate:publication`) install 0.2.2,
+0.3.0 and 0.3.2, in 300 s. Shard 2's releases are among shard 1's, so the cache shard 1 saves serves
+both, and no union step is needed.
+
+**The interfaces:**
+- `src/intake-report.ts`: `CHECK_SHARDS`, one entry per `CHECK_IDS` id giving the shards that run it
+  (`test` on `[1, 2]`; `kanban-exit`, `feedback-exit` and `runs` on `[2]`; every other id on `[1]`),
+  and `checksOf(shard)`, the ids a shard runs, in `CHECK_IDS`'s order. `parseLeg` accepts a check
+  only from a shard that runs it; `nodeLines` reads each check from its shard, `test` from both;
+  `SHARDS`' and `nodeLines`' comments follow. The interfaces are committed as stubs with this
+  section (`checksOf` returns nothing), so the tests fail on behaviour.
+- `intake.yml` › verify › "Write each check's outcome": its ids from `checksOf(shard)` of the built
+  `dist/src/intake-report.js` (the job builds before its checks), so that the list is the mapping's;
+  the step's `if` conditions follow `CHECK_SHARDS`.
+- `ci.yml`: the cache step on shard 1 (`actions/cache`, unchanged); after it, on `matrix.shard == 2
+  && github.ref_type != 'tag'`, "Restore the matrix's WingFoil releases" (`actions/cache/restore` at
+  the same SHA, `55cc8345…`, v6.1.0, the same `path` and `key`), both before Install; the
+  `check:runs`, `kanban-exit` and `feedback-exit` steps on `matrix.shard == 2 && github.ref_type !=
+  'tag'`; the header's comment says the split.
+- `src/check-release.ts` › `OVERLAYS`: `bindings-exit` after `feedback-exit`.
+
+**The red steps**, each written by the tester before the code:
+1. `tests/ci-workflow.test.ts`: the SHA pin test accepting one sub-path; the cache saved on shard 1
+   only and restored on shard 2 off tags, both before Install, at one SHA, with one `path` and
+   `key`; `check:runs`, `kanban-exit` and `feedback-exit` on shard 2 off tags, every other check on
+   shard 1 (the `everyJob` loop and the branch and tag conditions inverted where they pinned shard
+   1) (criteria 1, 2).
+2. `tests/intake-workflow.test.ts`: each verify step's `if` against `CHECK_SHARDS`, the steps in
+   `CHECK_IDS`'s order; the outcome step's script run for each shard (`stepsJson`), shard 2
+   recording `test`, `kanban-exit`, `feedback-exit` and `runs`, shard 1 none of the three (criterion
+   3).
+3. `tests/intake-report.test.ts`: `checksOf` for each shard; `parseLeg` accepting a shard-2 check
+   and refusing it from shard 1, and refusing a shard-1 check from shard 2; `nodeLines` reading each
+   check from its shard (`legText` following); the tests that pinned shard 2 to its tests inverted
+   (criterion 3).
+4. `tests/check-release.test.ts`: the command list with `bindings-exit` after `feedback-exit`
+   (criterion 5).
 
 ## Execution Notes
 
@@ -104,3 +145,45 @@ check but the tests on shard 1, `feedback-exit`'s `if`, "records shard 2's tests
   order unchanged; the restore before Install); all applied in the commit that records this note.
   They make the criteria follow the plan's rulings and change none: no re-review (`engine-practice`
   rule 6).
+- 2026-12-11: red (dl-018, dl-058 T3) at `2b22a231`, "Role: tester": `npm test` fails 20 of 1882,
+  all in the four files: `tests/ci-workflow.test.ts` 4, `tests/intake-workflow.test.ts` 5,
+  `tests/intake-report.test.ts` 10, `tests/check-release.test.ts` 1. Inverted: in ci-workflow, the
+  `everyJob` loop (shard 2 restores the cache and runs `check:runs` and two overlays, nothing
+  else), the branch condition of `check:runs`, `kanban-exit` and `feedback-exit`, the pin test (one
+  sub-path); in intake-workflow, every check's `if` on shard 1, `feedback-exit`'s `if`, the outcome
+  step's fixed ids (now `checksOf` of the built mapping, no list of its own), shard 1's recorded
+  ids and "records shard 2's tests alone" (now test, kanban-exit, feedback-exit, runs); in
+  intake-report, `legText` (each shard its checks), the shard-2 refusals, the `nodeLines` lines
+  (an absent shard's own checks missing). Added: the restore step's test, `CHECK_SHARDS` and
+  `checksOf`, `parseChecks` per shard, `nodeLines` per shard; `bindings-exit` in check-release's
+  list. The script-running tests run from the repository's root, where the build writes `dist/`.
+- 2026-12-11: the build (`6028c218`): `CHECK_SHARDS`, an explicit map over `CHECK_IDS` (`test` on 1
+  and 2; `kanban-exit`, `feedback-exit` and `runs` on 2; the others on 1), `checksOf`, `parseChecks`
+  and `nodeLines` reading it; `ci.yml`'s restore step (`actions/cache/restore`, the cache's SHA,
+  `path` and `key`) on shard 2 off tags, before Install, and the three checks moved there;
+  `intake.yml`'s `if`s and its outcome step reading `checksOf` from the built
+  `dist/src/intake-report.js` under `GITHUB_WORKSPACE`; `OVERLAYS` with `bindings-exit`; the
+  comments. The four changed test files pass, 101 of 101; `npm test` on Node.js 22.21.0 passes 1882
+  of 1882; `lint` and `check:pins` exit 0.
+- 2026-12-11: independent build review (dl-017) of `6028c218`: approve; no blocker, major or medium;
+  two minor (`ci.yml`'s header: shard 2 restores off tags; the cache test's message, now wrong) and
+  four nits (the `SHARD_ONE` comment's form; a 104-character line in `nodeLines`; the tests' own
+  constants, kept on purpose so that they pin the mapping; the register's rows, closed at the plan's
+  close). A mutation (`bindings-exit` on shard 2) fails 12 tests. Applied: the header and the line
+  (`2fc9b16b`), the test's message and comment by the tester as recorded findings (`3091e8c0`,
+  dl-058 T3); the constants and the rows not, for the reasons given.
+- 2026-12-11: dl-039's checks on the frozen commit `2fc9b16b`. From a clean worktree on Node.js
+  22.21.0 after `npm ci` and `npm run build`: `validate:publication`, the golden tree in publication
+  mode and `workflow list` exit 0. Branch CI 48845605315 `success`, attempt 1: `validate (22.12.0,
+  1)` 15 min 37 s, `validate (22.21.0, 1)` 9 min 54 s, `validate (22.12.0, 2)` 9 min 31 s, `validate
+  (22.21.0, 2)` 8 min 59 s; attempt 2 (the re-run of criterion 7): `validate (22.21.0, 1)` 16 min 24
+  s, `validate (22.12.0, 2)` 14 min 21 s, `validate (22.12.0, 1)` 10 min 3 s, `validate (22.21.0,
+  2)` 9 min 15 s. Every job under 22 minutes.
+- 2026-12-11: criterion 7's balance. The step times less the set-up and post steps, summed over both
+  versions: attempt 1, shard 1 1481 s, shard 2 1061 s, 28% apart, a miss, from one slow runner
+  (`validate (22.12.0, 1)`'s tests 574 s against 357 s); re-run once as the criterion says;
+  attempt 2, shard 1 1542 s, shard 2 1372 s (here a slow shard-2 runner, its tests 452 s against
+  290 s). Over the run and its re-run, shard 1 3023 s and shard 2 2433 s, 19.5% of the larger:
+  within 20%, the criterion holds. Before this task, on 48814097973, `validate (22.12.0, 1)`'s
+  steps took about 840 s and `validate (22.12.0, 2)`'s about 281 s. The runners' spread (tests of
+  one shard from 357 s to 611 s) is the noise ruling C reads through.

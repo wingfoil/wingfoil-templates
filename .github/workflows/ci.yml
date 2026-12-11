@@ -4,7 +4,9 @@
 # releases with format_key: true (WingFoil 0.3.0 on, task-036) and fails while the tree holds no
 # composition. Every action is pinned to a commit SHA; the job reads the repository and nothing
 # more. Each Node.js version runs in two shards (task-089, plan-068, G12's 25 minutes): every job
-# runs half of the test files; shard 1 also runs every other check, once per version.
+# runs half of the test files; shard 2 also runs `check:runs` and two overlays off tags, shard 1
+# every other check (task-124), so each runs once per version. Shard 1 alone saves the matrix's
+# cache, shard 2 restores it off tags.
 name: CI
 
 on:
@@ -46,6 +48,12 @@ jobs:
       - name: Cache the matrix's WingFoil releases (task-011)
         if: matrix.shard == 1
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/wingfoil-matrix
+          key: wingfoil-matrix-${{ runner.os }}-node${{ matrix.node }}-${{ hashFiles('src/matrix/wingfoil-*/package-lock.json') }}
+      - name: Restore the matrix's WingFoil releases, saved by shard 1 (task-124)
+        if: matrix.shard == 2 && github.ref_type != 'tag'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/wingfoil-matrix
           key: wingfoil-matrix-${{ runner.os }}-node${{ matrix.node }}-${{ hashFiles('src/matrix/wingfoil-*/package-lock.json') }}
@@ -126,16 +134,16 @@ jobs:
         if: matrix.shard == 1 && github.ref_type != 'tag'
         run: npm run validate -- --overlay tests/fixtures/scrum-exit
       - name: Validate methodology/kanban with the governed repositories' parameters (task-068)
-        if: matrix.shard == 1 && github.ref_type != 'tag'
+        if: matrix.shard == 2 && github.ref_type != 'tag'
         run: npm run validate -- --overlay tests/fixtures/kanban-exit
       - name: Validate governance/feedback with each methodology and its fixture packs (task-097)
-        if: matrix.shard == 1 && github.ref_type != 'tag'
+        if: matrix.shard == 2 && github.ref_type != 'tag'
         run: npm run validate -- --overlay tests/fixtures/feedback-exit
       - name: Validate the bindings with the fixture forge pack (task-123)
         if: matrix.shard == 1 && github.ref_type != 'tag'
         run: npm run validate -- --overlay tests/fixtures/bindings-exit
       - name: Run the packs' workflows on every selected WingFoil release (task-053, task-058)
-        if: matrix.shard == 1 && github.ref_type != 'tag'
+        if: matrix.shard == 2 && github.ref_type != 'tag'
         run: npm run check:runs
       - name: Validate for publication (dl-009)
         if: matrix.shard == 1 && github.ref_type == 'tag'

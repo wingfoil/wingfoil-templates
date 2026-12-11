@@ -11,6 +11,7 @@ import { STRICT } from './intake-prepare';
 export const CHECK_IDS = ['test', 'lint', 'pins', 'schemas', 'packs', 'site', 'audit-root',
   'audit-pins', 'validate', 'golden', 'software-exit', 'scrum-exit', 'kanban-exit',
   'feedback-exit', 'bindings-exit', 'runs', 'publication'] as const;
+export type CheckId = typeof CHECK_IDS[number];
 /** The Node.js versions verify runs on: the floor (adr-002) and the newest 22.x checked. */
 export const NODES = ['22.12.0', '22.21.0'] as const;
 const OUTCOMES = ['success', 'failure', 'cancelled', 'skipped'];
@@ -18,8 +19,22 @@ const OUTCOMES = ['success', 'failure', 'cancelled', 'skipped'];
 export const CHANGELOG_TIMEOUT_MS = 30_000;
 export const CHANGELOG_MAX_BYTES = 1 << 20;
 
-/** The shards of each Node.js version: shard 1 runs every check, shard 2 the tests (task-089). */
+/** The shards of each Node.js version, each running the checks `CHECK_SHARDS` gives it. */
 export const SHARDS = [1, 2] as const;
+/**
+ * The shards that run each check (task-089, task-124): the tests on both, `runs` and two overlays
+ * on shard 2, every other check on shard 1, so that each runs once per Node.js version.
+ */
+export const CHECK_SHARDS: Readonly<Record<CheckId, readonly (1 | 2)[]>> = {
+  test: [1, 2], lint: [1], pins: [1], schemas: [1], packs: [1], site: [1], 'audit-root': [1],
+  'audit-pins': [1], validate: [1], golden: [1], 'software-exit': [1], 'scrum-exit': [1],
+  'kanban-exit': [2], 'feedback-exit': [2], 'bindings-exit': [1], runs: [2], publication: [1],
+};
+
+/** The checks a shard runs, in `CHECK_IDS`'s order (task-124). */
+export function checksOf(shard: 1 | 2): CheckId[] {
+  return CHECK_IDS.filter((id) => CHECK_SHARDS[id].includes(shard));
+}
 export interface CheckLeg { node: string; shard: 1 | 2; checks: Record<string, string> }
 export type Fetched = { ok: true; text: string } | { ok: false; why: string };
 export interface ReportInput {
@@ -51,16 +66,17 @@ export function parseChecks(text: string): CheckLeg | undefined {
   const entries = Object.entries(checks as Record<string, unknown>);
   for (const [id, outcome] of entries) {
     if (!(CHECK_IDS as readonly string[]).includes(id)) return undefined;
-    if (shard === 2 && id !== 'test') return undefined;
+    if (!CHECK_SHARDS[id as CheckId].includes(shard)) return undefined;
     if (typeof outcome !== 'string' || !OUTCOMES.includes(outcome)) return undefined;
   }
   return { node, shard, checks: Object.fromEntries(entries) as Record<string, string> };
 }
 
 /**
- * The report's lines for a Node.js version (task-089): one line of every check, `test` from both
- * shards (`failure` when one is not green, `missing` when one is absent), the others from shard 1;
- * then a `no checks` line per absent shard. Two legs of one node and shard are both dropped.
+ * The report's lines for a Node.js version (task-089, task-124): one line of every check, `test`
+ * from both shards (`failure` when one is not green, `missing` when one is absent), the others
+ * from the shard that runs it; then a `no checks` line per absent shard. Two legs of one node and
+ * shard are both dropped.
  */
 export function nodeLines(node: string, legs: CheckLeg[]): string[] {
   const mine = legs.filter((one) => one.node === node);
@@ -69,9 +85,12 @@ export function nodeLines(node: string, legs: CheckLeg[]): string[] {
     const found = mine.filter((one) => one.shard === shard);
     if (found.length === 1 && found[0] !== undefined) byShard.set(shard, found[0]);
   }
-  const first = byShard.get(1);
   const outcomes = CHECK_IDS.map((id) => {
-    if (id !== 'test') return `${id} ${first?.checks[id] ?? 'missing'}`;
+    if (id !== 'test') {
+      const [shard] = CHECK_SHARDS[id];
+      const outcome = shard === undefined ? undefined : byShard.get(shard)?.checks[id];
+      return `${id} ${outcome ?? 'missing'}`;
+    }
     const tests = SHARDS.map((shard) => byShard.get(shard)?.checks['test']);
     const outcome = tests.some((one) => one === undefined) ? 'missing'
       : tests.every((one) => one === 'success') ? 'success' : 'failure';

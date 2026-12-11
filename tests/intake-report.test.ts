@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 
 import { runIntakeReport } from '../src/intake-report-cli';
 import {
-  CHECK_IDS, changelogUrl, fetchChangelog, parseChecks, report,
+  CHECK_IDS, CHECK_SHARDS, changelogUrl, checksOf, fetchChangelog, parseChecks, report,
 } from '../src/intake-report';
 import type { CheckLeg, ReportInput } from '../src/intake-report';
 import { FIXTURES, REPO_ROOT } from './support/paths';
@@ -23,18 +23,24 @@ const KINDS: Record<string, string> = {
 };
 const SUMS = [`${'a'.repeat(64)}  compat.yaml`];
 
-/** A verify leg's checks.json: shard 1 runs every check, shard 2 the tests alone (task-089). */
+/** The checks shard 2 runs besides the tests (task-124, ruling B). */
+const SHARD_TWO_ONLY: readonly string[] = ['kanban-exit', 'feedback-exit', 'runs'];
+
+/** The ids a shard runs, in CHECK_IDS's order: the tests on both, the others on one (task-124). */
+function idsOf(shard: number): string[] {
+  return CHECK_IDS.filter((id) => id === 'test'
+    || (shard === 2) === SHARD_TWO_ONLY.includes(id));
+}
+
+/** A verify leg's checks.json: each shard the checks it runs (task-124). */
 function legText(node: string, outcome = 'success', shard = 1): string {
-  const ids: readonly string[] = shard === 2 ? ['test'] : CHECK_IDS;
-  const checks = Object.fromEntries(ids.map((id) => [id, outcome]));
+  const checks = Object.fromEntries(idsOf(shard).map((id) => [id, outcome]));
   return JSON.stringify({ node, shard, checks });
 }
 
-/** The leg as parseChecks reads it, so that the tests build legs as the report's input does. */
+/** The leg as its checks.json gives it; `the checks of a verify leg` read it with parseChecks. */
 function leg(node: string, outcome = 'success', shard = 1): CheckLeg {
-  const parsed = parseChecks(legText(node, outcome, shard));
-  assert.ok(parsed !== undefined, legText(node, outcome, shard));
-  return parsed;
+  return JSON.parse(legText(node, outcome, shard)) as CheckLeg;
 }
 
 const FOUR = [leg('22.12.0'), leg('22.12.0', 'success', 2), leg('22.21.0'),
@@ -200,12 +206,27 @@ describe('the report (task-081)', () => {
 describe('the checks per Node.js version, from two shards (task-089)', () => {
   const rest = CHECK_IDS.filter((id) => id !== 'test').map((id) => `${id} success`).join(', ');
 
-  it('reads one line per version, test from both shards, the others from shard 1', () => {
+  it('reads one line per version, test from both shards, the others from their shard', () => {
     const { markdown } = report(input());
     for (const node of ['22.12.0', '22.21.0']) {
       assert.equal(nodeLine(markdown, node), `- verify on Node.js ${node}: test success, ${rest}`);
     }
     assert.ok(!markdown.includes('no checks'));
+  });
+
+  it('reads runs and the two overlays from shard 2, the others from shard 1 (task-124)', () => {
+    const red = (shard: number, id: string): CheckLeg => {
+      const one = leg('22.12.0', 'success', shard);
+      return { ...one, checks: { ...one.checks, [id]: 'failure' } };
+    };
+    for (const id of SHARD_TWO_ONLY) {
+      const line = nodeLine(report(input({ legs: [FOUR[0], red(2, id), ...FOUR.slice(2)] as
+        CheckLeg[] })).markdown, '22.12.0');
+      assert.ok(line?.includes(` ${id} failure`), `${id} from shard 2: ${line ?? ''}`);
+    }
+    const line = nodeLine(report(input({ legs: [red(1, 'lint'), ...FOUR.slice(1)] }))
+      .markdown, '22.12.0');
+    assert.ok(line?.includes(', lint failure, '), `lint from shard 1: ${line ?? ''}`);
   });
 
   it('names feedback-exit in each version\'s line (task-100)', () => {
@@ -225,18 +246,19 @@ describe('the checks per Node.js version, from two shards (task-089)', () => {
     }
   });
 
-  it('shows test missing and a no checks line when a shard is absent', () => {
-    const { markdown } = report(input({ legs: [leg('22.12.0'), leg('22.21.0'),
-      leg('22.21.0', 'success', 2)] }));
-    assert.equal(nodeLine(markdown, '22.12.0'),
-      `- verify on Node.js 22.12.0: test missing, ${rest}`);
-    assert.ok(markdown.includes('- verify on Node.js 22.12.0 shard 2: no checks'));
-    const without = report(input({ legs: [leg('22.12.0', 'success', 2), leg('22.21.0'),
-      leg('22.21.0', 'success', 2)] })).markdown;
-    assert.equal(nodeLine(without, '22.12.0'), `- verify on Node.js 22.12.0: ${CHECK_IDS
-      .map((id) => `${id} missing`).join(', ')}`);
-    assert.ok(without.includes('- verify on Node.js 22.12.0 shard 1: no checks'));
-  });
+  it('shows each absent shard\'s checks missing, test too, and a no checks line (task-124)',
+    () => {
+      const absent = (shard: number): string => CHECK_IDS.map((id) => `${id} ${id === 'test'
+        || idsOf(shard).includes(id) ? 'missing' : 'success'}`).join(', ');
+      const { markdown } = report(input({ legs: [leg('22.12.0'), leg('22.21.0'),
+        leg('22.21.0', 'success', 2)] }));
+      assert.equal(nodeLine(markdown, '22.12.0'), `- verify on Node.js 22.12.0: ${absent(2)}`);
+      assert.ok(markdown.includes('- verify on Node.js 22.12.0 shard 2: no checks'));
+      const without = report(input({ legs: [leg('22.12.0', 'success', 2), leg('22.21.0'),
+        leg('22.21.0', 'success', 2)] })).markdown;
+      assert.equal(nodeLine(without, '22.12.0'), `- verify on Node.js 22.12.0: ${absent(1)}`);
+      assert.ok(without.includes('- verify on Node.js 22.12.0 shard 1: no checks'));
+    });
 
   it('drops both legs of one node and shard', () => {
     const { markdown } = report(input({ legs: [...FOUR, leg('22.12.0', 'failure', 2)] }));
@@ -250,18 +272,55 @@ describe('the checks per Node.js version, from two shards (task-089)', () => {
   });
 });
 
+describe('the shard of each check (task-124)', () => {
+  it('maps test to both shards, runs and two overlays to shard 2, every other check to 1', () => {
+    const expected = Object.fromEntries(CHECK_IDS.map((id) => [id, id === 'test' ? [1, 2]
+      : SHARD_TWO_ONLY.includes(id) ? [2] : [1]]));
+    assert.deepEqual({ ...CHECK_SHARDS }, expected);
+  });
+
+  it('lists the checks of each shard in CHECK_IDS\'s order', () => {
+    assert.deepEqual(checksOf(1), idsOf(1));
+    assert.deepEqual(checksOf(2), ['test', 'kanban-exit', 'feedback-exit', 'runs']);
+  });
+});
+
 describe('the checks of a verify leg (task-081)', () => {
+  it('reads each shard\'s full checks.json (task-124)', () => {
+    for (const shard of [1, 2]) {
+      assert.deepEqual(parseChecks(legText('22.21.0', 'success', shard)),
+        leg('22.21.0', 'success', shard), `shard ${String(shard)}`);
+    }
+  });
+
+  it('accepts a check only from a shard that runs it (task-124)', () => {
+    const from = (shard: number, id: string): string =>
+      JSON.stringify({ node: '22.12.0', shard, checks: { [id]: 'success' } });
+    for (const id of SHARD_TWO_ONLY) {
+      assert.deepEqual(parseChecks(from(2, id)),
+        { node: '22.12.0', shard: 2, checks: { [id]: 'success' } }, `${id} from shard 2`);
+      assert.equal(parseChecks(from(1, id)), undefined, `${id} refused from shard 1`);
+    }
+    for (const id of ['lint', 'bindings-exit', 'publication']) {
+      assert.ok(parseChecks(from(1, id)) !== undefined, `${id} from shard 1`);
+      assert.equal(parseChecks(from(2, id)), undefined, `${id} refused from shard 2`);
+    }
+    for (const shard of [1, 2]) {
+      assert.ok(parseChecks(from(shard, 'test')) !== undefined, `test from shard ${String(shard)}`);
+    }
+  });
+
   it('reads a valid checks.json', () => {
     assert.deepEqual(parseChecks(JSON.stringify(leg('22.12.0', 'failure'))),
       leg('22.12.0', 'failure'));
   });
 
   it('reads the shard of a leg (task-089)', () => {
-    assert.equal((parseChecks(legText('22.12.0', 'success', 2)) as { shard?: number }).shard, 2);
-    assert.equal((parseChecks(legText('22.12.0')) as { shard?: number }).shard, 1);
+    assert.equal(parseChecks(legText('22.12.0', 'success', 2))?.shard, 2);
+    assert.equal(parseChecks(legText('22.12.0'))?.shard, 1);
   });
 
-  it('refuses a leg without a shard, a shard not 1 or 2, a shard 2 beyond its tests (task-089)',
+  it('refuses a leg without a shard, a shard not 1 or 2, a shard 2 with shard 1\'s checks',
     () => {
       const good = JSON.parse(legText('22.12.0')) as Record<string, unknown>;
       const noShard = { ...good };
@@ -272,14 +331,13 @@ describe('the checks of a verify leg (task-081)', () => {
       }
     });
 
-  it('reads feedback-exit in shard 1, after kanban-exit, and refuses it in shard 2 (task-100)',
+  it('reads feedback-exit in shard 2, after kanban-exit, and refuses it in shard 1 (task-124)',
     () => {
       const ids: readonly string[] = CHECK_IDS;
       assert.equal(ids.indexOf('feedback-exit'), ids.indexOf('kanban-exit') + 1);
-      const one = { node: '22.21.0', shard: 1, checks: { 'feedback-exit': 'success' } };
-      assert.deepEqual(parseChecks(JSON.stringify(one)), one);
-      // A guard, true before and after the build: shard 2 records the tests only.
-      assert.equal(parseChecks(JSON.stringify({ ...one, shard: 2 })), undefined);
+      const two = { node: '22.21.0', shard: 2, checks: { 'feedback-exit': 'success' } };
+      assert.deepEqual(parseChecks(JSON.stringify(two)), two);
+      assert.equal(parseChecks(JSON.stringify({ ...two, shard: 1 })), undefined);
     });
 
   it('refuses a node not named, an id not of the fixed set, an outcome not known, not JSON', () => {
