@@ -245,3 +245,7 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   first holds one); listed at this plan's close for the approver to name who folds them back.
 - 2026-12-11: the outline and rulings A … D ruled "come raccomandi" by the approver; this plan
   submitted (`draft → active`).
+- 2026-12-11: task-122 added (`memory add`) and its Context and Acceptance written (`cacbdd87`). Its
+  review found point 2's pack schema missing `$defs.formats`' `bindings`, which spec-004 §3.5 asks
+  and the outline's lint rule implies: a completion of point 2, in task-122's criterion 1, so that
+  F-058 covers it and task-123 changes no schema.

@@ -30,54 +30,67 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
 ## Acceptance
 
 1. **The pack schema** (spec-004 §3.5): `schema/pack.schema.json` validates format 3:
-   `contents.fragments` accepts `bindings` (the lint keeps the order `dna`, `roles`, `memory`,
-   `bindings`, `mcp`), `contents.extras` a list of unique relative paths, a parameter's declaration
-   an optional `match` (a string). `schema/pack.v2.schema.json` is the format-2 schema as it is on
-   `main`, but its `$id` naming the v2 file and its `$comment` saying format 2, frozen, as the v1
-   copies do; a format-2 `pack.yaml` with any of the three keys fails. The `$defs` that
-   `src/parameters.ts`, `src/requirements.ts` and `src/digest.ts` read keep their paths.
+   `contents.fragments` accepts `bindings`, `contents.extras` a list of unique relative paths,
+   `$defs.formats` the kind `bindings`, a parameter's declaration an optional `match`, a string
+   anchored at both ends (`pattern` `^\^.*\$$`; its `default`'s match is task-123's lint).
+   `schema/pack.v2.schema.json` is `pack.schema.json` at `9630781e` but for its `$id`, naming the v2
+   file, and its `$comment` ("Format 2, frozen (spec-001 §5)"), as the v1 copies are; a format-2
+   `pack.yaml` with any of the four keys fails. The `$defs` that `src/parameters.ts`,
+   `src/requirements.ts` and `src/digest.ts` read keep their paths.
 2. **The catalog schema:** `schema/catalog.schema.json` validates format 3 (`pack_format` up to 3, a
-   version's `formats` may name `bindings`); `schema/catalog.v2.schema.json` is format 2 frozen, as
-   in 1. `catalog.yaml` stays at format 2 (ruling B).
+   version's `formats` may name `bindings`); `schema/catalog.v2.schema.json` is
+   `catalog.schema.json` at `9630781e`, frozen as in 1. `catalog.yaml` stays at format 2 (ruling B).
 3. **The compat schema and file:** `schema/compat.schema.json` validates format 2 (`bindings` in
-   `kinds` and in a release's `reads`); `schema/compat.v1.schema.json` is format 1 frozen.
-   `compat.yaml` is at format 2: `kinds` gains `bindings: ".wingfoil/workflows/bindings.yaml"`,
-   0.3.0, 0.3.1 and 0.3.2 gain `bindings: [1]` in `reads`, 0.2.2 unchanged; the golden tree's copy
-   equals it (`diff compat.yaml tests/fixtures/compose/tree/compat.yaml` empty); `FROZEN_COMPAT`
-   and `fixtureCompat` move to format 2; `tests/fixtures/intake/compat.yaml` stays at format 1 and
-   still loads (through `compat.v1`). A test: a pack whose `formats` names `bindings: 1` has a
-   computed range from 0.3.0.
+   `kinds` and in a release's `reads`); `schema/compat.v1.schema.json` is `compat.schema.json` at
+   `9630781e`, frozen as in 1. `compat.yaml` is at format 2: `kinds` gains `bindings:
+   ".wingfoil/workflows/bindings.yaml"`, 0.3.0, 0.3.1 and 0.3.2 gain `bindings: [1]` in `reads`,
+   0.2.2 unchanged; `diff compat.yaml tests/fixtures/compose/tree/compat.yaml` is empty;
+   `FROZEN_COMPAT` and `fixtureCompat` move to format 2, `FROZEN_COMPAT` still a byte prefix of
+   `compat.yaml` (`tests/compat.test.ts`); `tests/fixtures/intake/compat.yaml` stays at format 1 and
+   still loads (through `compat.v1`). A test: a pack whose `formats` names `bindings: 1` has a range
+   from 0.3.0, computed against `compat.yaml`.
 4. **The frozen schemas chosen by format:** `src/schemas.ts` reads `<kind>.v<n>.schema.json` for a
-   file at a frozen format `n` of its kind (pack 1 and 2, catalog 1 and 2, compat 1), the current
-   schema otherwise, absent `format` reading as 1; `src/index-schema.ts` chooses the index's
-   schema by the same rule; `npm run check:schemas` compiles and checks every schema file. Tests:
-   each kind at each format reads its schema.
+   file whose `format` is a frozen format `n` of its kind (pack 1 and 2, catalog 1 and 2, compat 1);
+   any other value, absent included, reads the current schema, as today; `src/index-schema.ts`
+   chooses the index's schema by the same rule (index 1 and 2). `loadSchemas` compiles the current
+   and every frozen schema of `schema/` with no warning; `tests/schemas.test.ts` › `SCHEMA_FILES`
+   lists every schema file and compiles each in strict mode, and its `FROZEN` table holds each new
+   frozen copy against `9630781e`; `npm run check:schemas` exits 0 on the repository (`catalog.yaml`
+   read through `catalog.v2`). Tests: each kind at each format reads its schema.
 5. **The index** (ruling C): `index/catalog-index.schema.json` at format 3 allows `pack_format` 3;
-   `index/catalog-index.v2.schema.json` is format 2 frozen; `src/index-model.ts` writes `format: 3`
-   only when a version's `pack_format` is 3, otherwise 2. No committed `catalog-index.json`
-   changes (`git diff main --stat -- catalog-index.json tests/fixtures` shows none of them). A test:
-   an index holding a format-3 version is written at format 3 and validates.
+   `index/catalog-index.v2.schema.json` is the schema at `9630781e`, frozen ("Format 2, frozen
+   (spec-002 §3.3)"); `src/index-model.ts` writes `format: 3` only when a version's `pack_format` is
+   3, otherwise 2. No generated output moves: `git diff main --stat -- catalog-index.json CATALOG.md
+   llms.txt tests/fixtures/compose/tree/catalog-index.json tests/fixtures/compose/tree/CATALOG.md
+   tests/fixtures/compose/tree/llms.txt tests/fixtures/index/expected` is empty. A test: an index
+   holding a format-3 version is written at format 3 and validates.
 6. **`extras/`** (spec-004 §4): the lint and the resolver walk `extras/` recursively; a file under
    it not listed in `contents.extras`, a listed path that is not a file, or a path listed twice
    fails; a segment starting with `.` fails (the existing layout rule, a test); `extras` below
-   format 3 fails (the frozen schema); the secret lint reads files under `extras/`; the digest
-   covers them; `formatKindsProblems` gives them no kind. The composer neither writes nor
-   substitutes any file under `extras/` (a test: an extra holding `{{name}}` and `${{ x }}` is in no
-   output).
+   format 3 fails (the frozen schema); a conditional entry's `contents` with `extras` fails (ruling
+   A, the closed schema, a test); `formatKindsProblems` gives extras no kind. The secret lint and
+   the digest need no code: a test each (a secret in an extra is reported; adding an extra changes
+   the pack's digest). The composer neither writes nor substitutes any file under `extras/` (a test:
+   an extra holding `{{name}}` and `${{ x }}` is in no output).
 7. **The interim refusal:** a sibling of `mcpProblems` refuses a pack that lists `bindings` in
    `contents.fragments` or declares a parameter's `match`, naming spec-004 and task-123: in the lint
-   reported beside the format rules, in the resolver thrown first. Tests for each.
-8. **The catalog's bump** (ruling B): `npm run publish:pack` of a format-3 pack into a catalog
-   below format 3 fails (exit 1), its message naming `catalog.yaml`'s move to format 3 (spec-001
-   §11), as for a format-2 pack into a format-1 catalog. A test.
+   reported beside the format rules, in the resolver thrown first. `formats.bindings` alone is not
+   refused by it: `formatKindsProblems` reports it. Tests for each, and, beside the refusal, the
+   lint's `formats` rule both ways: `formats.bindings` without the fragment fails, the fragment
+   without `formats.bindings` fails.
+8. **The catalog's bump** (ruling B): `npm run publish:pack` of a format-3 pack into a catalog below
+   format 3 fails (exit 1), its message naming `catalog.yaml`'s move to format 3 (spec-001 §11), as
+   for a format-2 pack into a format-1 catalog. A test (`packFormatFor` runs before the validation:
+   no matrix needed).
 9. **The schema note** (`schema-notes` rule 1): F-058, written by `npm run feedback:note --
    --schema` in the build commit that changes `schema/`, its digest line and listing kept, extended
-   by hand with plan-106 point 2's requests (the `forge.*` token family and the run values of its
-   placeholders, S4-O1; a test that the deduction and the governance check read a merge commit
-   written by the forge as a local `--no-ff` merge; the composed `bindings.yaml` written from packs'
-   fragments; the provisional forge-adapter kind and the `handles` field, S4-O2), its row in
-   `docs/wingfoil-feedback/README.md`. A later change of `schema/` before `in-review` rewrites its
-   digest line and listing by hand. `npm run check:packs` exits 0.
+   by hand with dl-049 D4's requests (spec-004 §9): the `forge.*` token family in WingFoil spec-003
+   and the run values its placeholders take (S4-O1); a test that the deduction and the governance
+   check read a merge commit written by the forge as a local `--no-ff` merge; the composed
+   `bindings.yaml` written from packs' fragments; the provisional forge-adapter kind and the
+   `handles` field (S4-O2); its row in `docs/wingfoil-feedback/README.md`. A later change of
+   `schema/` before `in-review` rewrites its digest line and listing by hand. `npm run check:packs`
+   exits 0.
 10. **Green** (`tooling-delivery` › build): `npm run build`, `npm run lint`, `npm test`, `npm run
     check:schemas`, `npm run check:packs`, `npm run validate` and `npm run check:composition` exit
     0; `git diff main --stat -- packs .wingfoil` is empty.
@@ -86,6 +99,10 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
     validate:publication`, `npm run validate:publication -- --tree tests/fixtures/compose/tree
     --param project_name=Golden` and `npm run -s wingfoil -- workflow list`, each exit 0. No clean
     clone (`src/matrix.ts` unchanged).
+12. **Delivery:** the work on `task/task-122-formats` in a worktree of its own; the pre-commit hook
+    passing on every commit (dl-061), never bypassed; merged into `main` with `--no-ff` on the
+    approver's OK; `main` pushed by the approver, its CI read, the run and every job's duration in
+    plan-106's notes; then `approved → done`.
 
 ## Design
 
@@ -99,3 +116,13 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-11: independent review (dl-017) of `cacbdd87`: approve after amendments; no blocker, two
+  major (absent `format` read as the current schema, as today, not as 1; `$defs.formats` naming
+  `bindings`, which the outline implies by its lint rule and spec-004 §3.5 asks: a completion of
+  plan-106 point 2, recorded there), five medium (`match` anchored by the schema's `pattern`, its
+  `default` task-123's; the generated outputs named in criterion 5; `check:schemas` and the schema
+  tests stated as they work; the delivery criterion and dl-061), four minor (the frozen copies
+  against `9630781e`; ruling A tested; the range against `compat.yaml`, `FROZEN_COMPAT` a prefix;
+  the digest and the secret lint as tests; the `formats` rule both ways beside the refusal) and two
+  nits (the note's requests from dl-049 D4, "in WingFoil spec-003"; `formats.bindings` alone left
+  to `formatKindsProblems`). All applied in the commit that records this note.
