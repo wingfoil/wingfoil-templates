@@ -123,7 +123,7 @@ export function valueProblem(declaration: { type: string; description: string },
     : `${JSON.stringify(value)} is not a valid list: ${item} (spec-003 §3.2)`;
 }
 
-/** spec-004 §3.4: what no value of a parameter declaring `match` holds, then what none in a token. */
+/** spec-004 §3.4: what no value of a parameter with `match` holds, then what none in a token. */
 const FORBIDDEN_EVERYWHERE: [RegExp, string][] = [[/\{/, '{'], [/\}/, '}'], [/"/, '"'],
   [/\\/, '\\'], [/\s/, 'whitespace']];
 const FORBIDDEN_IN_TOKEN: [RegExp, string][] = [[/,/, ','], [/\)/, ')']];

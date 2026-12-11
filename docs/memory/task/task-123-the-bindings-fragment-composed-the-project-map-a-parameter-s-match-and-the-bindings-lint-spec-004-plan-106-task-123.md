@@ -234,3 +234,18 @@ The red steps, each a test written by the tester before the code:
   0 (34 runs, 0 failed). Red run: `node --test dist/tests/bindings.test.js` 2 failing of 39, both
   new; with the two regexes swapped for WingFoil's (a local trial, not committed) 39 of 39 pass.
   `npm run lint` passes.
+- 2026-12-11: independent build review (dl-017) of `98b4e5ca`: approve after amendments; red first
+  checked (the five red commits carry their marker and touch only `tests/` and this file, no red
+  test changed by the build; the `intake.yml` step and `CHECK_IDS` valid, as task-100's for
+  `feedback-exit`; `warn` and `reject` WingFoil 0.3.2's own severities); criteria 1 … 7 verified
+  but 6's durations, owed on the frozen commit. No blocker or major; two medium (the placeholder
+  grammar narrower than WingFoil's: the regexes now WingFoil's, braces holding no brace, after the
+  tester's red cases `6f448995`; `check-release`'s `OVERLAYS` without `bindings-exit`: outside this
+  task's Acceptance and pinned by its test, an owed row added), one minor (the fixture's token
+  passing neither `from` nor `title`: amended by the tester in `6f448995`) and four nits (a comment
+  over 100 in `src/parameters.ts`: shortened; `BindingEntry` unused and three helpers needlessly
+  exported: dropped and un-exported; a fragment's shape problems located at its root: not applied,
+  each message names the section and token; `E_BINDING_AGENT_CHECK` not mirrored: not applied,
+  spec-004 does not list it and WingFoil refuses such a check at load, the matrix reading it for a
+  pack). Applied in the commit that records this note; a re-review follows (`engine-practice` rule
+  6: a behaviour and a test changed).

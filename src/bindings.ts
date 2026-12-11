@@ -18,14 +18,6 @@ import type { ParameterDeclaration, ResolvedPack } from './resolve';
 import { YamlError, loadYamlFile, parseYaml } from './yaml-load';
 import type { LoadedYaml } from './yaml-load';
 
-/** One binding: exactly one of `run` (with `args`, and a check's `severity`) or `manual: true`. */
-export interface BindingEntry {
-  run?: string[];
-  args?: Record<string, string>;
-  severity?: string;
-  manual?: boolean;
-}
-
 /** A fragment or the project map, as read: `format: 1`, `actions` and `checks`. */
 export interface BindingsSource {
   /** The pack id, or `project map`, for messages and notices. */
@@ -56,9 +48,12 @@ const BUILTIN_SUFFIXES = ['.set_state', '.sync_state'];
 const BUILTIN_PREFIX = 'agent.';
 /** A check's severities, as WingFoil 0.3.2 reads them. */
 const SEVERITIES = ['warn', 'reject'];
-/** A `run` element that is one placeholder, and any placeholder inside an element (spec-004 §2). */
-const WHOLE_PLACEHOLDER = /^\{([A-Za-z_][A-Za-z0-9_]*)\}$/;
-const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
+/**
+ * A `run` element that is one placeholder, and any placeholder inside an element (spec-004 §2), as
+ * WingFoil 0.3.2 reads them: braces holding no brace.
+ */
+const WHOLE_PLACEHOLDER = /^\{([^{}]+)\}$/;
+const PLACEHOLDER = /\{([^{}]*)\}/g;
 /** A run element or a pattern that is one parameter reference, whole (spec-004 §3.4). */
 const WHOLE_REFERENCE = /^\{\{([a-z][a-z0-9_]*)\}\}$/;
 const RULE = 'bindings';
@@ -86,7 +81,7 @@ export function isAnchored(pattern: string): boolean {
 }
 
 /** Why a pattern is not one: it does not anchor both ends, or does not compile; else undefined. */
-export function patternProblem(pattern: string): string | undefined {
+function patternProblem(pattern: string): string | undefined {
   if (!isAnchored(pattern)) {
     return `${JSON.stringify(pattern)} does not anchor both ends (^ first, an unescaped $ last; `
       + 'spec-004 §3.4)';
@@ -288,7 +283,7 @@ function readRaw(tree: string, file: string): RawYaml | undefined {
 }
 
 /** The action and check tokens of a workflow, as written, by section. */
-export function workflowTokens(data: unknown): Record<Section, string[]> {
+function workflowTokens(data: unknown): Record<Section, string[]> {
   const tokens: Record<Section, string[]> = { actions: [], checks: [] };
   for (const phase of list(isDoc(data) ? data['phases'] : undefined)) {
     if (!isDoc(phase)) continue;
@@ -302,7 +297,7 @@ export function workflowTokens(data: unknown): Record<Section, string[]> {
 }
 
 /** The parameters a workflow's tokens reference, as written (spec-004 §3.4). */
-export function tokenParameters(data: unknown): Set<string> {
+function tokenParameters(data: unknown): Set<string> {
   const tokens = workflowTokens(data);
   return new Set([...tokens.actions, ...tokens.checks]
     .flatMap((token) => referencesIn(token).map((reference) => reference.name)));
