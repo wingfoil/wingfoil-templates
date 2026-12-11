@@ -52,7 +52,7 @@ class CheckReleaseError extends Error {
 /** The WingFoil matrix cache the records copied into each clone (prel-008 › Validation). */
 const CACHE = join('.cache', 'wingfoil-matrix');
 
-const OVERLAYS = ['software-exit', 'scrum-exit', 'kanban-exit', 'feedback-exit'];
+const OVERLAYS = ['software-exit', 'scrum-exit', 'kanban-exit', 'feedback-exit', 'bindings-exit'];
 
 interface Args {
   pack: string;

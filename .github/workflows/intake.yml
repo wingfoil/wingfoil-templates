@@ -139,7 +139,8 @@ jobs:
       - name: Apply it, its sha256s and its base checked
         run: npm run -s intake:apply -- "$RUNNER_TEMP/intake" --version "$VERSION"
       # The checks of ci.yml's self-test, each run whatever the one before gave: the tests in two
-      # shards, every other check in shard 1 (task-089), so each runs once per Node.js version.
+      # shards, the others on the shard intake-report's CHECK_SHARDS gives (task-089, task-124), so
+      # each runs once per Node.js version. No cache: both shards install the releases they select.
       - id: test
         continue-on-error: true
         env:
@@ -193,11 +194,11 @@ jobs:
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/scrum-exit
       - id: kanban-exit
-        if: matrix.shard == 1
+        if: matrix.shard == 2
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/kanban-exit
       - id: feedback-exit
-        if: matrix.shard == 1
+        if: matrix.shard == 2
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/feedback-exit
       - id: bindings-exit
@@ -205,7 +206,7 @@ jobs:
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/bindings-exit
       - id: runs
-        if: matrix.shard == 1
+        if: matrix.shard == 2
         continue-on-error: true
         run: npm run check:runs
       - id: publication
@@ -221,10 +222,8 @@ jobs:
           node -e '
             const fs = require("node:fs");
             const shard = Number(process.env.SHARD);
-            const ids = shard === 2 ? ["test"] : ["test", "lint", "pins", "schemas", "packs",
-              "site", "audit-root", "audit-pins", "validate", "golden", "software-exit",
-              "scrum-exit", "kanban-exit", "feedback-exit", "bindings-exit", "runs",
-              "publication"];
+            const report = `${process.env.GITHUB_WORKSPACE}/dist/src/intake-report.js`;
+            const ids = require(report).checksOf(shard);
             const steps = JSON.parse(process.env.STEPS);
             const checks = Object.fromEntries(
               ids.map((id) => [id, steps[id]?.outcome ?? "skipped"]));
