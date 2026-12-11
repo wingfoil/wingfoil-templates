@@ -270,14 +270,21 @@ function publishedVersions(text: string, pack: string): PublishedVersion[] {
 
 /**
  * The `pack_format` a version entry records (spec-001 §5, §11), by the catalog the entry is added
- * to: the published pack.yaml's format in a catalog at format 2; none at format 1, whose schema
- * refuses it, and where a pack at format 2 is refused, since its absent pack_format reads as 1.
+ * to: the published pack.yaml's format in a catalog at format 2 or later; none at format 1, whose
+ * schema refuses it, and where a pack at format 2 is refused, since its absent pack_format reads
+ * as 1. A pack at format 3 is refused below catalog format 3, whose schema refuses pack_format 3
+ * (plan-106 ruling B).
  */
 function packFormatFor(catalogText: string, manifest: PackManifest,
   tag: string): number | undefined {
   const catalogFormat = (parseYaml(catalogText, 'catalog.yaml').data as Doc | null)?.['format'];
   const declared = (manifest as unknown as Doc)['format'];
   const format = typeof declared === 'number' ? declared : 1;
+  if (format >= 3 && typeof catalogFormat === 'number' && catalogFormat < 3) {
+    throw new PublishError(1, `${tag}: catalog.yaml is at format ${catalogFormat}, whose `
+      + `pack_format stops at 2, and the pack is at format ${format}: catalog.yaml moves to `
+      + 'format 3 first (spec-001 §11)');
+  }
   if (catalogFormat !== 1) return format;
   if (format !== 1) {
     throw new PublishError(1, `${tag}: catalog.yaml is at format 1, which records no pack_format, `
