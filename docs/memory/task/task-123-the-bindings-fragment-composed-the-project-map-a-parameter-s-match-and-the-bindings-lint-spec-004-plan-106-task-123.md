@@ -254,3 +254,15 @@ The red steps, each a test written by the tester before the code:
   the commit that records this note; the `{}` case's needle, which passes for the right reason
   today, not applied (a red test, changed only by a finding that needs it, dl-058 T3). The code is
   frozen here for dl-039's checks.
+- 2026-12-11: dl-039's checks, the code frozen at `5435a7b0` and run on `49497a0e`, whose diff
+  from it is documentation-only. The branch CI 48802374388 `success`: `validate (22.12.0, 1)` 14 min
+  24 s, `validate (22.21.0, 1)` 14 min 7 s, `validate (22.12.0, 2)` 6 min 9 s, `validate (22.21.0,
+  2)` 6 min 56 s, none over 25 minutes (R3); the bindings-exit step 42 s and 41 s on the two shard-1
+  jobs, the longest job well under the shards' row's 22 minutes (criterion 6). From a clean worktree
+  on `49497a0e`, Node.js 22.21.0 and npm 11.6.2, after `npm ci` and `npm run build`: `npm run
+  validate:publication`, the golden tree in publication mode, `npm run validate -- --overlay
+  tests/fixtures/bindings-exit` and `npm run -s wingfoil -- workflow list` each exit 0 (R1). No
+  clean clone (`src/matrix.ts` unchanged). This note is documentation-only, after the checks: no new
+  run. Criteria 1 … 8 hold; 9 is the delivery. Then `in-progress → in-review`; SA-1
+  (`engine-practice` rule 8) applies: dl-039's evidence green and the build review approving with
+  no open finding.
