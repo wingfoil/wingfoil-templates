@@ -151,6 +151,23 @@ describe('bindingsShapeMessages: the rules a fragment and the map share (spec-00
       'forge.open_pr');
   });
 
+  // WingFoil 0.3.2's grammar (task-123's review, dl-058 T3): a placeholder is any {…} with no
+  // inner brace, /\{[^{}]*\}/; a whole element is /^\{[^{}]+\}$/; args is keyed by the content.
+  it('placeholders as WingFoil reads them: any {…} with no inner brace, not only a name', () => {
+    // An empty placeholder is a placeholder, and never a whole one.
+    refused(entryMessages({ run: ['gh', '{}'] }), 'forge.open_pr');
+    // A non-identifier content inside an element is a partial interpolation.
+    refused(entryMessages({ run: ['gh', 'pre{a-b}'] }), 'E_BINDING_PARTIAL_INTERPOLATION');
+    // A gh Go template holds the placeholder {.url} other than as the whole element.
+    refused(entryMessages({ run: ['gh', '--template', '{{.url}}'] }),
+      'E_BINDING_PARTIAL_INTERPOLATION');
+  });
+
+  it('a whole placeholder of any content needs its args pattern, keyed by the content', () => {
+    refused(entryMessages({ run: ['gh', '{.url}'] }), '.url');
+    assert.deepEqual(entryMessages({ run: ['gh', '{.url}'], args: { '.url': '^[^\\s]+$' } }), []);
+  });
+
   it('anchors: every args pattern anchors both ends, an escaped final $ not counting', () => {
     for (const pattern of ['[a-z]+$', '^[a-z]+', '^[a-z]+\\$']) {
       refused(entryMessages({ run: ['gh', '{from}'], args: { from: pattern } }), 'from');

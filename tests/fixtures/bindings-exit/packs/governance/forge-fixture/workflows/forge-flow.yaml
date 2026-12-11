@@ -9,7 +9,7 @@ phases:
     description: "Open the item's pull request into the integration branch."
     role: facilitator
     actions:
-      - "forge.open_pr(to: {{integration_branch}})"
+      - "forge.open_pr(to: {{integration_branch}}, from: item/fixture, title: fixture-item)"
   - name: merge
     description: "The approver agrees, and the pull request is merged."
     role: approver
