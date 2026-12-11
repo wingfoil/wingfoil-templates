@@ -440,8 +440,10 @@ export function extrasProblems(tree: string, pack: PackLike): Problem[] {
   });
   for (const unlisted of present.filter((path) => !seen.has(path))) {
     problems.push({ file: `${pack.path}/${EXTRAS_FOLDER}/${unlisted}`, rule: 'extras',
-      message: `${pack.id}: extras/${unlisted} is present but not listed in contents.extras `
-        + '(spec-004 §4)' });
+      message: (pack.manifest.format ?? 1) < 3
+        ? `${pack.id}: extras/${unlisted} is present, but extras/ needs pack format 3 (spec-004 §4)`
+        : `${pack.id}: extras/${unlisted} is present but not listed in contents.extras `
+          + '(spec-004 §4)' });
   }
   return problems;
 }

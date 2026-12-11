@@ -35,11 +35,6 @@ export function frozenFormat(kind: SchemaKind, data: unknown): number | undefine
   return frozenFormatOf(FROZEN_FORMATS[kind] ?? [], data);
 }
 
-/** Whether a file reads format 1's frozen schema: its `format` is 1. */
-export function readsFormatOne(data: unknown): boolean {
-  return frozenFormatOf([1], data) === 1;
-}
-
 /** The file under schema/ that validates `data` of `kind`, by the rule of `frozenFormat`. */
 export function schemaFile(kind: SchemaKind, data: unknown): string {
   const frozen = frozenFormat(kind, data);

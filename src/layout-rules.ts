@@ -1,6 +1,7 @@
 // The layout of spec-001 §6.1 (task-012): `packs/<catalog pack id>/` holding pack.yaml, README.md,
-// CHANGELOG.md, the inventory folders and extras/ (spec-004 §4), nothing else; ASCII path segments; no symbolic link and
-// no submodule (§13). Entries are read with lstat, so a link is reported, never followed.
+// CHANGELOG.md, the inventory folders and extras/ (spec-004 §4), nothing else; ASCII path
+// segments; no symbolic link and no submodule (§13). Entries are read with lstat, so a link is
+// reported, never followed.
 import { lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 

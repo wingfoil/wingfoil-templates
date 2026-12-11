@@ -64,7 +64,8 @@ export function indexSchemaErrors(data: unknown): string[] {
   const schemas = indexSchema();
   // The same choice as `indexSchemaFile`, so that the site's text names the schema used here.
   const frozen = frozenFormatOf(INDEX_FROZEN_FORMATS, data);
-  const validate = frozen === 1 ? schemas.v1 : frozen === 2 ? schemas.v2 : schemas.current;
+  const byFormat: Record<number, ValidateFunction> = { 1: schemas.v1, 2: schemas.v2 };
+  const validate = (frozen === undefined ? undefined : byFormat[frozen]) ?? schemas.current;
   if (validate(data)) return [];
   return (validate.errors ?? []).map((error) =>
     `${error.instancePath === '' ? '/' : error.instancePath} ${error.message ?? error.keyword}`);

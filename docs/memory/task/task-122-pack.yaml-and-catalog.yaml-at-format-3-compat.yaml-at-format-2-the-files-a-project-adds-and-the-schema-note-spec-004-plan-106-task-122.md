@@ -202,3 +202,15 @@ check. No step is too large to list, so no split.
   - Green: `npm test` 1795 of 1795; `build`, `lint`, `check:schemas`, `check:packs`, `validate`,
     `check:composition` and `check:texts -- --base origin/main` exit 0; `git diff main --stat --
     packs .wingfoil` and the generated outputs of criterion 5 are empty.
+- 2026-12-11: independent build review (dl-017) of `26a5f4b0`: approve after amendments; red first
+  checked (the five red commits carry their marker and touch only `tests/` and this file, no red
+  test changed by the build; the three existing tests' changes valid), criteria 1 … 10 verified;
+  no blocker, major or medium; three minor (`publish`'s format-3 refusal also firing on a format-1
+  catalog with a wrong message: guarded to a catalog at format 2, format 1 keeping its refusal;
+  `readsFormatOne` with no caller left: removed, and its assertions in `tests/schemas.test.ts`
+  moved onto `frozenFormatOf([1], …)`, the same rule, a finding of this review (dl-058 T3); a
+  header line of `src/layout-rules.ts` over 100: rewrapped) and three nits (the index's validators
+  keyed by format; an extra under a pack below format 3 told that `extras/` needs format 3;
+  `indexFormat` reading `>= 3`). All applied in the commit that records this note; `npm test` 1795
+  of 1795, `lint`, `check:schemas`, `check:packs`, `validate` and `check:composition` exit 0. A red
+  test's assertions moved: a re-review follows (`engine-practice` rule 6).

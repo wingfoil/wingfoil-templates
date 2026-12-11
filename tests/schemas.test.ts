@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020';
 
 import {
-  FROZEN_FORMATS, SCHEMA_KINDS, frozenFormat, loadSchemas, readsFormatOne, schemaFile,
+  FROZEN_FORMATS, SCHEMA_KINDS, frozenFormat, loadSchemas, frozenFormatOf, schemaFile,
 } from '../src/schemas';
 import type { SchemaKind } from '../src/schemas';
 import { parseYaml } from '../src/yaml-load';
@@ -126,9 +126,9 @@ describe('the frozen formats (task-082 Acceptance 2, task-122 Acceptance 1 … 3
 
 describe('the schema by format (task-082 Acceptance 5)', () => {
   it('reads format 1 only from a format of 1', () => {
-    assert.equal(readsFormatOne({ format: 1 }), true);
+    assert.equal(frozenFormatOf([1], { format: 1 }), 1);
     for (const data of [{ format: 2 }, { format: 3 }, {}, { format: '1' }, null, [], 1]) {
-      assert.equal(readsFormatOne(data), false, JSON.stringify(data));
+      assert.equal(frozenFormatOf([1], data), undefined, JSON.stringify(data));
     }
   });
 
