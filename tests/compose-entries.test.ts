@@ -6,6 +6,8 @@ import { describe, it } from 'node:test';
 
 import { loadCatalog } from '../src/catalog';
 import { composeDocuments } from '../src/compose-documents';
+import type { ComposedDocuments } from '../src/compose-documents';
+import { CompositionError } from '../src/composition-error';
 import { planOutput } from '../src/output';
 import { ResolveError, resolve } from '../src/resolve';
 import {
@@ -304,14 +306,13 @@ describe('compose per entry: the mcp refusal (plan-066 ruling 6)', () => {
   });
 });
 
-// task-122: the resolver's interim refusal (spec-004 §3.5, until task-123) and extras/ (§4).
-describe('compose at format 3: the bindings refusal and extras/ (spec-004 §3.5, §4)', () => {
+// task-122: extras/ (§4) and formats.bindings at format 3; task-123 lifts the resolver's interim
+// refusal of the bindings fragment and of a parameter's match (spec-004 §3.5).
+describe('compose at format 3: bindings, a match and extras/ (spec-004 §3.5, §4)', () => {
   const GATE = 'github/workflows/pull-request-gate.yml';
   /** A CI file holding a parameter's and the forge's own placeholders, neither substituted. */
   const GATE_TEXT = 'name: gate # EXTRA-ONLY\non: pull_request\njobs:\n  gate:\n'
     + '    runs-on: ubuntu-latest\n    steps:\n      - run: echo "{{x_param}} ${{ github.base_ref }}"\n';
-  /** spec-004 and task-123, in either order. */
-  const REFUSED = /blueprint\/x: .*(?:spec-004.*task-123|task-123.*spec-004)/s;
 
   function pack(extra: Partial<PackSpec> = {}, manifest: Record<string, unknown> = {}): PackSpec {
     return { id: 'blueprint/x', format: 3, directives: ['x'], ...extra,
@@ -319,19 +320,22 @@ describe('compose at format 3: the bindings refusal and extras/ (spec-004 §3.5,
         ...manifest } };
   }
 
-  it('refuses the bindings fragment first, before the inventory and formats checks', () => {
-    const fragment = pack({ omitFiles: ['fragments/bindings.yaml'] },
-      { formats: { directive: 1 }, contents: { fragments: ['bindings'], directives: ['x'] } });
-    resolveFails([...PACKS(), fragment], ['blueprint/x'], REFUSED);
-    const complete = pack({ fragments: ['bindings'],
-      extraFiles: { 'fragments/bindings.yaml': 'format: 1\nactions: {}\nchecks: {}\n' } });
-    resolveFails([...PACKS(), complete], ['blueprint/x'], REFUSED);
-  });
+  it('resolves a pack with the bindings fragment and a match, the refusal lifted (task-123)',
+    () => {
+      const complete = pack({ fragments: ['bindings'],
+        extraFiles: { 'fragments/bindings.yaml': 'format: 1\nactions: {}\nchecks: {}\n' } },
+      { parameters: { x_param: { type: 'string', default: 'xv', match: '^[a-z]+$',
+        description: 'x' } } });
+      withPackTree([...PACKS(), complete], (root) => {
+        assert.ok(resolve(root, CATALOG, ['blueprint/x']).some((entry) =>
+          entry.id === 'blueprint/x'));
+      });
+    });
 
-  it('refuses a parameter\'s match', () => {
-    const match = pack({}, { parameters: { x_param: { type: 'string', default: 'xv',
-      match: '^[a-z]+$', description: 'x' } } });
-    resolveFails([...PACKS(), match], ['blueprint/x'], REFUSED);
+  it('refuses a listed bindings fragment that is missing, by the inventory', () => {
+    const fragment = pack({ omitFiles: ['fragments/bindings.yaml'] },
+      { contents: { fragments: ['bindings'], directives: ['x'] } });
+    resolveFails([...PACKS(), fragment], ['blueprint/x'], /fragments\/bindings\.yaml/);
   });
 
   it('leaves formats.bindings alone to the formats rule', () => {
@@ -369,4 +373,174 @@ describe('compose at format 3: the bindings refusal and extras/ (spec-004 §3.5,
         assert.ok(!text.includes('EXTRA-ONLY') && !text.includes('github.base_ref'), path);
       }
     });
+});
+
+// task-123: the bindings fragment composed into .wingfoil/workflows/bindings.yaml, the project map
+// (composeDocuments' bindingsMap option, the build's), and a parameter's match checked before
+// substitution (spec-001 §7.9, §8.1; spec-004 §3.2 … §3.4).
+describe('compose the bindings (spec-001 §7.9, §8.1; task-123)', () => {
+  const SLUG = '^[A-Za-z0-9._/-]+$';
+  const BRANCH = { type: 'string', default: 'main', match: SLUG, description: 'The branch.' };
+  /** forge-flow: `open` (an action with the branch in its argument, and a check), `merge`. */
+  const FLOW = (open = '"forge.open_pr(to: {{branch}})"'): string =>
+    'format: 1\nname: forge-flow\nkind: sub\nphases:\n'
+    + `  - name: open\n    actions:\n      - ${open}\n    checks:\n      - ci.green\n`
+    + '  - name: merge\n    actions:\n      - forge.merge_pr\n';
+  const FRAGMENT = (from = `"${SLUG}"`): string => 'format: 1\nactions:\n  forge.open_pr:\n'
+    + '    run: [gh, pr, create, --base, "{{branch}}", --head, "{from}"]\n'
+    + `    args: { from: ${from} }\n  forge.merge_pr:\n    manual: true\n`
+    + 'checks:\n  ci.green:\n    run: [npm, test]\n';
+  /** The composed file, the branch given as `branch`. */
+  const EXPECTED = (branch = 'main'): string => 'format: 1\nversion: 1\nactions:\n'
+    + '  forge.open_pr:\n    run:\n      - gh\n      - pr\n      - create\n      - --base\n'
+    + `      - ${branch}\n      - --head\n      - "{from}"\n    args:\n      from: ${SLUG}\n`
+    + '  forge.merge_pr:\n    manual: true\nchecks:\n  ci.green:\n    run:\n      - npm\n'
+    + '      - test\n';
+
+  function forge(edit: { id?: string; flow?: string; fragment?: string;
+    branch?: Record<string, unknown> } = {}): PackSpec {
+    return { id: edit.id ?? 'governance/forge', format: 3, fragments: ['bindings'],
+      workflows: ['forge-flow'], manifest: { parameters: { branch: edit.branch ?? BRANCH } },
+      extraFiles: { 'fragments/bindings.yaml': edit.fragment ?? FRAGMENT(),
+        'workflows/forge-flow.yaml': edit.flow ?? FLOW() } };
+  }
+
+  const FORGE_PACKS = (spec: PackSpec = forge()): PackSpec[] => [BASE_COMPOSABLE, SW, KANBAN, spec];
+  const BINDINGS = '.wingfoil/workflows/bindings.yaml';
+
+  /** composeDocuments with the project map given as the build's `bindingsMap` option. */
+  function composeAll(root: string, request: string[], given: Record<string, unknown> = {},
+    map?: unknown): ComposedDocuments {
+    const options: Record<string, unknown> = map === undefined ? {} : { bindingsMap: map };
+    return composeDocuments(root, CATALOG, request, given, options);
+  }
+
+  /** The composed documents and the planned files of a composition. */
+  function composeIn(specs: PackSpec[], request: string[], given: Record<string, unknown> = {},
+    map?: unknown): { composed: ComposedDocuments; files: Map<string, string> } {
+    let result: { composed: ComposedDocuments; files: Map<string, string> } | undefined;
+    withPackTree(specs, (root) => {
+      const composed = composeAll(root, request, given, map);
+      result = { composed,
+        files: new Map(planOutput(composed, CATALOG).map((file) => [file.path, file.text])) };
+    });
+    assert.ok(result !== undefined);
+    return result;
+  }
+
+  /** The composition is refused (exit 1: a resolution or a composition error), naming each. */
+  function refused(specs: PackSpec[], request: string[], needles: string[],
+    given: Record<string, unknown> = {}, map?: unknown): void {
+    withPackTree(specs, (root) => {
+      assert.throws(() => planOutput(composeAll(root, request, given, map), CATALOG),
+        (error: unknown) => {
+          assert.ok(error instanceof CompositionError || error instanceof ResolveError,
+            String(error));
+          for (const needle of needles) assert.ok(error.message.includes(needle), error.message);
+          assert.ok(!error.message.includes('refused until'), `task-122's refusal: ${error.message}`);
+          return true;
+        });
+    });
+  }
+
+  it('writes bindings.yaml from the fragment, its parameter substituted', () => {
+    const { composed, files } = composeIn(FORGE_PACKS(), ['governance/forge']);
+    assert.equal(files.get(BINDINGS), EXPECTED());
+    assert.deepEqual(Object.keys(composed.bindings ?? {}), ['format', 'version', 'actions',
+      'checks']);
+    assert.equal(composeIn(FORGE_PACKS(), ['governance/forge'], { branch: 'trunk' })
+      .files.get(BINDINGS), EXPECTED('trunk'));
+  });
+
+  it('writes no file when no token is bound: no fragment, or a fragment with no entry', () => {
+    const none = composeIn(FORGE_PACKS(), ['methodology/kanban']);
+    assert.equal(none.composed.bindings, undefined);
+    assert.ok(!none.files.has(BINDINGS));
+    const empty = composeIn(FORGE_PACKS(forge({ flow: FLOW('forge.open_pr'),
+      fragment: 'format: 1\nactions: {}\nchecks: {}\n' })), ['governance/forge']);
+    assert.equal(empty.composed.bindings, undefined);
+    assert.ok(!empty.files.has(BINDINGS));
+    const map = composeIn(FORGE_PACKS(), ['methodology/kanban'], {},
+      { format: 1, actions: {}, checks: {} });
+    assert.ok(!map.files.has(BINDINGS));
+  });
+
+  it('refuses a token bound by two packs, equal bindings included, naming both', () => {
+    /** blueprint/forge2, whose own workflow uses `token`, binding it by hand. */
+    const other = (token: string): PackSpec => ({ id: 'blueprint/forge2', format: 3,
+      fragments: ['bindings'], workflows: ['forge2-flow'], extraFiles: {
+        'fragments/bindings.yaml': `format: 1\nactions:\n  ${token}:\n    manual: true\n`
+          + 'checks: {}\n',
+        'workflows/forge2-flow.yaml': 'format: 1\nname: forge2-flow\nkind: sub\nphases:\n'
+          + `  - name: a\n    actions:\n      - ${token}\n` } });
+    for (const token of ['forge.open_pr', 'forge.merge_pr']) {
+      refused([...FORGE_PACKS(), other(token)], ['governance/forge', 'blueprint/forge2'],
+        [token, 'governance/forge', 'blueprint/forge2']);
+    }
+  });
+
+  it('refuses a bad fragment: a token its workflows do not use, a built-in token', () => {
+    refused(FORGE_PACKS(forge({ fragment: FRAGMENT().replace('checks:',
+      '  forge.close_pr:\n    manual: true\nchecks:') })), ['governance/forge'],
+    ['forge.close_pr']);
+    refused(FORGE_PACKS(forge({ fragment: FRAGMENT().replace('checks:',
+      '  memory.submit:\n    manual: true\nchecks:') })), ['governance/forge'],
+    ['memory.submit']);
+  });
+
+  it('refuses an args pattern that does not compile, never a crash', () => {
+    refused(FORGE_PACKS(forge({ fragment: FRAGMENT('"^[a-z$"') })), ['governance/forge'],
+      ['from']);
+  });
+
+  it('match: a default that fails it stops the composition, naming the parameter and value',
+    () => {
+      refused(FORGE_PACKS(forge({ branch: { ...BRANCH, match: '^[a-z]+$', default: 'Main' } })),
+        ['governance/forge'], ['branch', 'Main']);
+    });
+
+  it('match: a given value that fails it, or holds whitespace or { } ", stops the composition',
+    () => {
+      refused(FORGE_PACKS(), ['governance/forge'], ['branch', 'Bad!'], { branch: 'Bad!' });
+      const wide = forge({ branch: { ...BRANCH, match: '^.+$' } });
+      for (const value of ['ma in', 'm{a', 'm}a']) {
+        refused(FORGE_PACKS(wide), ['governance/forge'], ['branch'], { branch: value });
+      }
+    });
+
+  it('match: , and ) are refused in a workflow token\'s argument, allowed elsewhere', () => {
+    const wide = { ...BRANCH, match: '^[a-z,)]+$' };
+    for (const value of ['a,b', 'a)b']) {
+      refused(FORGE_PACKS(forge({ branch: wide })), ['governance/forge'], ['branch', value],
+        { branch: value });
+      const runOnly = composeIn(FORGE_PACKS(forge({ branch: wide, flow: FLOW('forge.open_pr') })),
+        ['governance/forge'], { branch: value });
+      assert.equal(runOnly.files.get(BINDINGS), EXPECTED(value));
+    }
+  });
+
+  it('the project map replaces an action, notices after the tensions\', adds new tokens', () => {
+    const tension: PackSpec = { id: 'governance/h', format: 2, directives: ['h'],
+      tensions: [{ pack: 'governance/forge', resolution: 'Merge by hand.' }] };
+    const map = { format: 1, actions: { 'forge.open_pr': { run: ['glab', 'mr', 'create'] },
+      'deploy.preview': { manual: true } }, checks: {} };
+    const { composed } = composeIn([...FORGE_PACKS(), tension],
+      ['governance/forge', 'governance/h'], {}, map);
+    assert.deepEqual(composed.bindings, { format: 1, version: 1, actions: {
+      'forge.open_pr': { run: ['glab', 'mr', 'create'] }, 'forge.merge_pr': { manual: true },
+      'deploy.preview': { manual: true } }, checks: { 'ci.green': { run: ['npm', 'test'] } } });
+    assert.deepEqual(composed.notices, [
+      'notice: governance/h and governance/forge: Merge by hand.',
+      'notice: forge.open_pr: the project map replaces governance/forge\'s binding',
+    ]);
+  });
+
+  it('the project map never replaces a check, and is held to the shared rules', () => {
+    refused(FORGE_PACKS(), ['governance/forge'], ['ci.green', 'governance/forge'], {},
+      { format: 1, actions: {}, checks: { 'ci.green': { run: ['npm', 'test'] } } });
+    refused(FORGE_PACKS(), ['governance/forge'], ['memory.submit'], {},
+      { format: 1, actions: { 'memory.submit': { manual: true } }, checks: {} });
+    refused(FORGE_PACKS(), ['governance/forge'], ['version'], {},
+      { format: 1, version: 1, actions: {}, checks: {} });
+  });
 });

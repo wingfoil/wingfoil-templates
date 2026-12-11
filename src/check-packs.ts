@@ -14,8 +14,9 @@ import { runCheckSchemas } from './check-schemas';
 import { packLayoutProblems, treeLayout } from './layout-rules';
 import { reachable, readPackFiles } from './pack-files';
 import type { LintPack, PackFile } from './pack-files';
+import { bindingsProblems } from './bindings';
 import {
-  bindingsPendingProblems, conditionalProblems, extrasProblems, formatKindsProblems,
+  conditionalProblems, extrasProblems, formatKindsProblems,
   foundationProblems, inventoryProblems, manifestProblems, mcpProblems, slotProblems,
 } from './pack-rules';
 import { installListed, readmeProblems } from './readme-rules';
@@ -113,7 +114,7 @@ function packProblems(context: LintContext): Problem[] {
   for (const pack of context.packs.values()) {
     problems.push(...manifestProblems(pack), ...inventoryProblems(context.tree, pack),
       ...extrasProblems(context.tree, pack), ...formatKindsProblems(pack),
-      ...bindingsPendingProblems(pack), ...packLayoutProblems(context.tree, pack),
+      ...bindingsProblems(context.tree, pack), ...packLayoutProblems(context.tree, pack),
       ...changelogProblems(context.tree, pack),
       ...readmeProblems(context.tree, pack, listed), ...mcpProblems(pack),
       ...conditionalProblems(context.catalog, pack, context.packDirs));

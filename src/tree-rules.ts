@@ -11,7 +11,7 @@ import { compatMessages } from './compat';
 import type { Compat } from './compat';
 import { reachable } from './pack-files';
 import type { LintPack } from './pack-files';
-import { valueProblem } from './parameters';
+import { matchProblem, valueProblem } from './parameters';
 import type { Problem } from './problems';
 import { parseEntry } from './requirements';
 import { axesMessages } from './resolve';
@@ -202,8 +202,11 @@ export function presetChecks(context: LintContext, yaml: LoadedYaml, rule?: stri
     Object.entries(pack.manifest.parameters ?? {})));
   for (const [name, value] of Object.entries(isDoc(data['parameters']) ? data['parameters'] : {})) {
     const declaration = declared.get(name);
+    // A parameter's match and the characters forbidden everywhere (spec-004 §3.4); the , and )
+    // of a token's argument need the workflows: the composer's, when validate composes it.
     const problem = declaration === undefined ? 'no pack of the preset declares it'
-      : valueProblem(declaration, value);
+      : valueProblem(declaration, value) ?? (declaration.match === undefined ? undefined
+        : matchProblem(declaration.match, value, false));
     if (problem !== undefined) {
       problems.push(at(yaml, `/parameters/${name}`, valueRule,
         `${yaml.file}: parameter ${name}: ${problem}`));

@@ -11,7 +11,7 @@ import { runCheckPacks } from '../src/check-packs';
 import { loadCatalog } from '../src/catalog';
 import { composeDocuments } from '../src/compose-documents';
 import type { CheckPacksResult } from '../src/check-packs';
-import { bindingsPendingProblems, extrasProblems } from '../src/pack-rules';
+import { extrasProblems } from '../src/pack-rules';
 import type { PackLike } from '../src/pack-rules';
 import { formatProblem } from '../src/problems';
 import type { Problem } from '../src/problems';
@@ -1296,10 +1296,10 @@ describe('format 2: conditional entries, tensions, scopes and mcp (spec-001 §6.
   });
 });
 
-// task-122: format 3's extras/ and the interim refusal of the bindings fragment and of a
-// parameter's match until task-123 (spec-004 §3.5, §4). The rule ids are the build's: each test
+// task-122: format 3's extras/ and the formats rule of the bindings fragment, both ways (spec-004
+// §3.5, §4); its interim refusal is lifted by task-123. The rule ids are the build's: each test
 // takes the id from the rule's own function and checks that the lint reports it.
-describe('format 3: extras/ and the bindings refusal (spec-004 §3.5, §4; task-122)', () => {
+describe('format 3: extras/ and formats.bindings (spec-004 §3.5, §4; task-122)', () => {
   const GATE = 'github/workflows/pull-request-gate.yml';
   const GATE_TEXT = 'name: gate\non: pull_request\njobs:\n  gate:\n    runs-on: ubuntu-latest\n';
   const TEMPLATE = 'github/pull_request_template.md';
@@ -1386,61 +1386,167 @@ describe('format 3: extras/ and the bindings refusal (spec-004 §3.5, §4; task-
       { [GATE]: `${GATE_TEXT}# ${block}\n` })]);
   });
 
-  /** methodology/kanban at format 3 with the bindings fragment, its file and formats.bindings. */
-  const BINDINGS: PackSpec = { ...KANBAN, format: 3, fragments: ['bindings'],
-    extraFiles: { 'fragments/bindings.yaml': 'format: 1\nactions: {}\nchecks: {}\n' } };
-  const MATCH: PackSpec = { ...KANBAN, format: 3, manifest: { parameters: { branch: {
-    type: 'string', default: 'main', match: '^[a-z]+$', description: 'The branch.' } } } };
-
-  /** The refusal's one problem, checked to name the pack, spec-004 and task-123; its rule. */
-  function refusal(spec: PackSpec): string {
-    const problems = bindingsPendingProblems(packLike(spec));
-    assert.equal(problems.length, 1, text(problems));
-    const [problem] = problems;
-    assert.ok(problem !== undefined);
-    assert.match(problem.message, /spec-004/);
-    assert.match(problem.message, /task-123/);
-    assert.match(problem.message, /methodology\/kanban/);
-    assert.notEqual(problem.rule, 'formats');
-    assert.equal(problem.file, 'packs/methodology/kanban/pack.yaml');
-    return problem.rule;
-  }
-
-  it('refuses the bindings fragment until task-123, beside the format rules', () => {
-    const rule = refusal(BINDINGS);
-    const result = lint([...FOUNDATION, BINDINGS]);
-    assert.equal(result.code, 1, result.lines.join('\n'));
-    assert.deepEqual(rules(result), [rule], result.lines.join('\n'));
+  it('formats, both ways: the fragment without formats.bindings is formats\' alone', () => {
+    const spec: PackSpec = { ...forge(), manifest: { ...forge().manifest,
+      formats: { workflow: 1 } } };
+    const result = lint([...CLEAN, spec]);
+    assert.deepEqual(rules(result), ['formats'], result.lines.join('\n'));
   });
-
-  it('refuses a parameter\'s match until task-123', () => {
-    const rule = refusal(MATCH);
-    const result = lint([...FOUNDATION, MATCH]);
-    assert.deepEqual(rules(result), [rule], result.lines.join('\n'));
-  });
-
-  it('formats, both ways beside the refusal: the fragment without formats.bindings fails',
-    () => {
-      const spec: PackSpec = { ...BINDINGS, manifest: { formats: { workflow: 1 } } };
-      const rule = refusal(spec);
-      const result = lint([...FOUNDATION, spec]);
-      assert.deepEqual(rules(result), ['formats', rule].sort(), result.lines.join('\n'));
-    });
 
   it('formats, both ways: formats.bindings without the fragment is formats\' alone', () => {
     const spec: PackSpec = { ...KANBAN, format: 3,
       manifest: { formats: { workflow: 1, bindings: 1 } } };
-    assert.deepEqual(bindingsPendingProblems(packLike(spec)), []);
     const result = lint([...FOUNDATION, spec]);
     assert.deepEqual(rules(result), ['formats'], result.lines.join('\n'));
     assert.ok(result.problems.some((problem) => problem.rule === 'formats'
       && problem.message.includes('formats.bindings is declared')), result.lines.join('\n'));
   });
+});
 
-  it('refuses nothing in a pack with neither the fragment nor a match', () => {
-    assert.deepEqual(bindingsPendingProblems(packLike({ ...KANBAN, format: 3 })), []);
-    assert.deepEqual(bindingsPendingProblems(packLike(KANBAN)), []);
+// task-123: the bindings fragment and a parameter's match pass the lint (task-122's interim
+// refusal lifted), and the pack-scoped rules of spec-001 §18 (bindingsProblems), each failing
+// alone on an otherwise valid format-3 pack. The rule ids are the build's: a case checks that
+// exactly one rule fails, not its id, and that a message names what it refuses.
+const FORGE_SLUG = '^[A-Za-z0-9._/-]+$';
+const FORGE_BRANCH = { type: 'string', default: 'main', match: FORGE_SLUG,
+  description: 'The integration branch.' };
+/** forge-flow: `open` (an action with the branch in its argument, and a check), `merge`. */
+const FORGE_FLOW = (open = '"forge.open_pr(to: {{branch}})"', extra = ''): string =>
+  'format: 1\nname: forge-flow\nkind: sub\nphases:\n'
+  + `  - name: open\n    actions:\n      - ${open}\n    checks:\n      - ci.green\n`
+  + `  - name: merge\n    actions:\n      - forge.merge_pr\n${extra}`;
+/** The fragment binding forge-flow's tokens: a run with the branch and anchored args, a manual. */
+const FORGE_FRAGMENT = (base = '"{{branch}}"', from = `"${FORGE_SLUG}"`, extra = ''): string =>
+  'format: 1\nactions:\n  forge.open_pr:\n'
+  + `    run: [gh, pr, create, --base, ${base}, --head, "{from}"]\n`
+  + `    args: { from: ${from} }\n  forge.merge_pr:\n    manual: true\n${extra}`
+  + 'checks:\n  ci.green:\n    run: [npm, test]\n';
+
+/** governance/forge at format 3: forge-flow, its fragment and the branch parameter. */
+function forge(edit: { flow?: string; fragment?: string; branch?: Record<string, unknown>;
+  format?: number } = {}): PackSpec {
+  return { id: 'governance/forge', format: edit.format ?? 3, fragments: ['bindings'],
+    workflows: ['forge-flow'], manifest: { parameters: { branch: edit.branch ?? FORGE_BRANCH } },
+    extraFiles: { 'fragments/bindings.yaml': edit.fragment ?? FORGE_FRAGMENT(),
+      'workflows/forge-flow.yaml': edit.flow ?? FORGE_FLOW() } };
+}
+
+describe('format 3: the bindings fragment and a parameter\'s match (spec-001 §18; task-123)', () => {
+  /** The lint fails on exactly one rule, not the schema's, a message naming `needle`. */
+  function failsAlone(spec: PackSpec, needle: string): void {
+    const result = lint([...CLEAN, spec]);
+    assert.equal(result.code, 1, result.lines.join('\n'));
+    const failed = rules(result);
+    assert.equal(failed.length, 1, result.lines.join('\n'));
+    assert.notEqual(failed[0], 'schema', result.lines.join('\n'));
+    assert.ok(result.problems.some((problem) => problem.message.includes(needle)),
+      result.lines.join('\n'));
+    // Not task-122's interim refusal, which named every match and fragment (task-123 lifts it).
+    assert.ok(result.problems.every((problem) => !problem.message.includes('refused until')),
+      result.lines.join('\n'));
+  }
+
+  it('passes a format-3 pack with a valid fragment and a match (the refusal lifted)', () => {
+    const result = lint([...CLEAN, forge()]);
+    assert.equal(result.code, 0, result.lines.join('\n'));
   });
+
+  it('passes a fragment with no entry, and a match on a parameter used nowhere else', () => {
+    const result = lint([...CLEAN, forge({ flow: FORGE_FLOW('forge.open_pr'),
+      fragment: 'format: 1\nactions: {}\nchecks: {}\n' })]);
+    assert.equal(result.code, 0, result.lines.join('\n'));
+  });
+
+  it('every token under actions is used by an action of the pack\'s own workflows', () => {
+    failsAlone(forge({ fragment: FORGE_FRAGMENT(undefined, undefined,
+      '  forge.close_pr:\n    manual: true\n') }), 'forge.close_pr');
+  });
+
+  it('a token used by a check is bound under checks, one used by an action under actions', () => {
+    // ci.green, a check of forge-flow, under actions; forge.merge_pr, an action, under checks.
+    const merge = '  forge.merge_pr:\n    manual: true\n';
+    failsAlone(forge({ fragment: `${FORGE_FRAGMENT().replace('checks:\n', '')}checks: {}\n` }),
+      'ci.green');
+    failsAlone(forge({ fragment: `${FORGE_FRAGMENT().replace(merge, '')}${merge}` }), 'forge.merge_pr');
+  });
+
+  it('a token of a conditional entry\'s workflows is the pack\'s own (spec-001 §6.5, O14)', () => {
+    const spec = forge({ fragment: FORGE_FRAGMENT(undefined, undefined,
+      '  forge.tag_release:\n    manual: true\n') });
+    const entry: PackSpec = { ...spec, conditional: [{ with: 'software@^1',
+      workflows: ['forge-release'] }],
+    extraFiles: { ...spec.extraFiles, 'workflows/forge-release.yaml': 'format: 1\n'
+      + 'name: forge-release\nkind: sub\nphases:\n  - name: tag\n    actions:\n'
+      + '      - forge.tag_release\n' } };
+    const result = lint([...CLEAN, entry]);
+    assert.equal(result.code, 0, result.lines.join('\n'));
+  });
+
+  it('no built-in token, through the lint', () => {
+    failsAlone(forge({ flow: FORGE_FLOW(undefined, '      - memory.submit\n'),
+      fragment: FORGE_FRAGMENT(undefined, undefined, '  memory.submit:\n    manual: true\n') }),
+    'memory.submit');
+  });
+
+  it('a parameter stands in a run element only as the whole of a double-quoted scalar', () => {
+    failsAlone(forge({ fragment: FORGE_FRAGMENT('"--base={{branch}}"') }), 'branch');
+  });
+
+  it('a parameter stands in an args pattern only as the whole of a double-quoted scalar', () => {
+    failsAlone(forge({ fragment: FORGE_FRAGMENT(undefined, '"^{{branch}}-[a-z]+$"') }), 'branch');
+  });
+
+  it('a parameter in a run element declares a match', () => {
+    failsAlone(forge({ flow: FORGE_FLOW('forge.open_pr'),
+      branch: { type: 'string', default: 'main', description: 'The integration branch.' } }),
+    'branch');
+  });
+
+  it('a parameter in a workflow token\'s argument declares a match, at any format', () => {
+    const plain = { type: 'string', default: 'main', description: 'The integration branch.' };
+    failsAlone(forge({ fragment: FORGE_FRAGMENT('main'), branch: plain }), 'branch');
+    failsAlone({ id: 'governance/forge', format: 2, workflows: ['forge-flow'],
+      manifest: { parameters: { branch: plain } },
+      extraFiles: { 'workflows/forge-flow.yaml': FORGE_FLOW() } }, 'branch');
+  });
+
+  it('match: the default matches the expression', () => {
+    failsAlone(forge({ branch: { ...FORGE_BRANCH, match: '^[a-z]+$', default: 'Main' } }), 'Main');
+  });
+
+  it('match: the default holds no whitespace, nor { } " \\', () => {
+    failsAlone(forge({ branch: { ...FORGE_BRANCH, match: '^.+$', default: 'ma in' } }), 'branch');
+    failsAlone(forge({ branch: { ...FORGE_BRANCH, match: '^.+$', default: 'm{a}in' } }), 'branch');
+  });
+
+  it('match: anchored at both ends, an escaped final $ not counting (the schema lets it by)',
+    () => {
+      failsAlone(forge({ branch: { ...FORGE_BRANCH, match: '^[a-z]+\\$' } }), 'branch');
+    });
+
+  it('match: an expression that does not compile is a problem, not a crash', () => {
+    failsAlone(forge({ branch: { ...FORGE_BRANCH, match: '^[a-z$' } }), 'branch');
+  });
+
+  it('preset-value: a preset value fails the match, or holds a character forbidden everywhere',
+    () => {
+      const preset = (value: string): string => 'format: 1\nid: small\ntitle: "Small"\n'
+        + 'description: "Kanban."\npacks:\n  - methodology/kanban@^1\n  - governance/forge@^1\n'
+        + `parameters:\n  branch: "${value}"\n`;
+      const withPreset = (spec: PackSpec, value: string): CheckPacksResult =>
+        lint([...CLEAN, spec], (root) => write(root, 'presets/small.yaml', preset(value)));
+      const wide = forge({ branch: { ...FORGE_BRANCH, match: '^.+$' } });
+      for (const [spec, value] of [[forge(), 'Bad!'], [wide, 'ma in'], [wide, 'm{a}']] as const) {
+        const result = withPreset(spec, value);
+        assert.deepEqual(rules(result), ['preset-value'], `${value}\n${result.lines.join('\n')}`);
+        assert.ok(result.problems.some((problem) => problem.message.includes('branch')),
+          result.lines.join('\n'));
+      }
+      assert.equal(withPreset(forge(), 'trunk').code, 0);
+      // The , and ) rule needs the workflows: the composer's, when validate composes the preset.
+      const result = withPreset(wide, 'a,b');
+      assert.equal(result.code, 0, result.lines.join('\n'));
+    });
 });
 
 // plan-066 task (E), task-086: the waiver heuristic, a review list (spec-001 §18, dl-025 D1).

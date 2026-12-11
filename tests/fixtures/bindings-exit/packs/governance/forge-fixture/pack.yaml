@@ -1,0 +1,25 @@
+format: 3
+id: governance/forge-fixture
+axis: governance
+name: forge-fixture
+title: "Forge fixture"
+description: >-
+  A test fixture, never published: a governance pack that binds its two forge tokens, one to a
+  run vector and one by hand, so that the bindings fragment and a parameter's match reach
+  WingFoil's releases through a composition with base alone.
+version: 1.0.0
+formats:
+  bindings: 1
+  workflow: 1
+requires:
+  - base@^2
+requires_capabilities: [workflow-engine]
+parameters:
+  integration_branch:
+    type: string
+    default: main
+    match: "^[A-Za-z0-9._/-]+$"
+    description: "The branch an item is merged into"
+contents:
+  fragments: [bindings]
+  workflows: [forge-flow]

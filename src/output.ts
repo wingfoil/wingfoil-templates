@@ -1,5 +1,6 @@
 // From a composition to files (spec-001 §7.6, §7.7, §9, §10, §17 step 6): the asset checks, the
-// generated workflows.yaml, the AGENTS.md generated region, and the bytes of every file.
+// generated workflows.yaml and workflows/bindings.yaml, the AGENTS.md generated region, and the
+// bytes of every file.
 import {
   chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, rmdirSync,
   statSync, writeFileSync,
@@ -251,6 +252,9 @@ export function planOutput(composed: ComposedDocuments, catalog: Catalog): Outpu
   const plan = assetsOf(composed, catalog);
   checkTemplates(composed, plan);
   files.push({ path: '.wingfoil/workflows.yaml', text: toYaml(workflowsYaml(composed, plan)) });
+  if (composed.bindings !== undefined) {
+    files.push({ path: '.wingfoil/workflows/bindings.yaml', text: toYaml(composed.bindings) });
+  }
   for (const [target, asset] of plan.targets) {
     files.push({ path: `.wingfoil/${target}`, text: normalizeText(asset.file.text) });
   }

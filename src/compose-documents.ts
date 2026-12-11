@@ -1,9 +1,12 @@
 // The composer up to the merged documents (spec-001 §17 steps 1–5, without writing files): resolve
-// the packs, settle the parameters, read and substitute every listed file, parse the YAML ones,
-// and merge the dna, roles and memory fragments in composition order.
+// the packs, settle the parameters and check each value against its match, read and substitute
+// every listed file, parse the YAML ones, merge the dna, roles and memory fragments in composition
+// order, and the bindings fragments with the project map (spec-001 §7.9, spec-004 §3).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { composeBindings, composedTokenParameters } from './bindings';
+import type { BindingsSource } from './bindings';
 import { corePack } from './catalog';
 import type { Catalog } from './catalog';
 import { CompositionError } from './composition-error';
@@ -13,7 +16,8 @@ import { checkDnaFragment, checkRoleDirectives, mergeFragments } from './merge';
 import type { Fragment } from './merge';
 import { mergeMemoryWithOwners } from './memory-merge';
 import {
-  misplacedReferences, parameterScopes, placementMessage, resolveParameters, substitute,
+  matchProblem, misplacedReferences, parameterScopes, placementMessage, resolveParameters,
+  substitute,
 } from './parameters';
 import type { PackScopes, Parameter, ScopedParameter } from './parameters';
 import { conditionalEntries, entryFiles } from './pack-rules';
@@ -54,6 +58,8 @@ export interface ComposedDocuments {
   memoryTypes: Map<string, string>;
   /** The tensions the composition holds, one line each (spec-001 §17 step 8). */
   notices: string[];
+  /** `workflows/bindings.yaml` (spec-001 §7.9), absent when no token is bound (task-123). */
+  bindings?: Record<string, unknown>;
 }
 
 type FragmentKind = 'dna' | 'roles' | 'memory';
@@ -180,6 +186,37 @@ function checkWorkflows(tree: string, catalog: Catalog, packs: ResolvedPack[],
   }
 }
 
+/**
+ * spec-001 §8.1, spec-004 §3.4, before substitution: every value of a parameter declaring a match,
+ * the default and a given one, matches it and holds none of the characters it forbids, nor `,`
+ * or `)` when the parameter stands in a workflow token's argument.
+ */
+function checkMatches(tree: string, packs: ResolvedPack[], parameters: Map<string, Parameter>):
+void {
+  const inTokens = composedTokenParameters(tree, packs);
+  for (const parameter of parameters.values()) {
+    const declaration = packs.find((pack) => pack.id === parameter.pack)?.manifest
+      .parameters?.[parameter.name];
+    if (declaration?.match === undefined) continue;
+    const inToken = inTokens.has(parameter.name);
+    const values: [string, unknown][] = [['default ', declaration.default], ['', parameter.value]];
+    for (const [what, value] of values) {
+      if (value === undefined) continue;
+      const problem = matchProblem(declaration.match, value, inToken);
+      if (problem !== undefined) {
+        throw new CompositionError(`parameter ${parameter.name} of ${parameter.pack}: ${what}`
+          + `${problem}`);
+      }
+    }
+  }
+}
+
+/** The bindings fragments of the composed packs, after substitution, in composition order. */
+function bindingsFragments(files: ComposedFile[]): BindingsSource[] {
+  return files.filter((file) => file.path === 'fragments/bindings.yaml')
+    .map((file) => ({ owner: file.pack, data: file.data }));
+}
+
 /** The composed document: `format` and `version: 1` first, then the merged keys (§7.2). */
 function composed(format: number | undefined, merged: Doc): Doc {
   return format === undefined ? {} : { format, version: 1, ...merged };
@@ -190,10 +227,11 @@ export function composeDocuments(
   catalog: Catalog,
   request: string[],
   given: ParameterValues,
-  options: { givenAsText?: boolean } = {},
+  options: { givenAsText?: boolean; bindingsMap?: unknown } = {},
 ): ComposedDocuments {
   const packs = resolve(tree, catalog, request);
   const parameters = resolveParameters(packs, given, options);
+  checkMatches(tree, packs, parameters);
   const files = readFiles(tree, packs, parameters, parameterScopes(packs, parameters));
   checkWorkflows(tree, catalog, packs, files);
 
@@ -205,6 +243,8 @@ export function composeDocuments(
   checkRoleDirectives(mergedRoles, shipped);
   const memory = fragmentsOf('memory', packs, files);
   const mergedMemory = mergeMemoryWithOwners(memory.fragments, corePack(catalog));
+  // The project map is never substituted (spec-001 §8.2): it is merged as read.
+  const bindings = composeBindings(bindingsFragments(files), options.bindingsMap);
 
   return {
     packs,
@@ -213,6 +253,7 @@ export function composeDocuments(
     roles: composed(roles.format, mergedRoles),
     memory: composed(memory.format, mergedMemory.doc),
     memoryTypes: mergedMemory.definedBy,
-    notices: tensionNotices(packs),
+    notices: [...tensionNotices(packs), ...bindings.notices],
+    ...(bindings.doc === undefined ? {} : { bindings: bindings.doc }),
   };
 }

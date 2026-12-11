@@ -2,7 +2,8 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import {
-  checkValue, fromText, isListParameter, listItemProblem, misplacedReferences, substitute,
+  checkValue, fromText, isListParameter, listItemProblem, matchProblem, misplacedReferences,
+  substitute,
 } from '../src/parameters';
 import type { ScopedParameter } from '../src/parameters';
 
@@ -201,4 +202,41 @@ describe('parameters: the placement rule (spec-003 §3.1)', () => {
     const [first] = misplacedReferences('a: "ok"\nb: {{s}}\n', 'w.yaml', scope, 'a/p');
     assert.equal(first?.offset, 11);
   });
+});
+
+// task-123: a parameter's match (spec-001 §8.1, spec-004 §3.4): the expression, then none of
+// { } " \ or whitespace anywhere, nor , or ) in a workflow token's argument.
+describe('parameters: matchProblem (spec-001 §8.1, spec-004 §3.4; task-123)', () => {
+  const ANY = '^.+$';
+
+  it('passes a value that matches, inside a token or not', () => {
+    assert.equal(matchProblem('^[A-Za-z0-9._/-]+$', 'release/1.x', false), undefined);
+    assert.equal(matchProblem('^[A-Za-z0-9._/-]+$', 'release/1.x', true), undefined);
+  });
+
+  it('refuses a value that does not match, naming the expression', () => {
+    const problem = matchProblem('^[a-z]+$', 'Main', false);
+    assert.ok(problem !== undefined);
+    assert.ok(problem.includes('^[a-z]+$'), problem);
+    assert.ok(matchProblem('^[a-z]+$', 'main1', true) !== undefined);
+  });
+
+  for (const [label, value] of [
+    ['{', 'a{b'], ['}', 'a}b'], ['"', 'a"b'], ['\\', 'a\\b'], ['a space', 'a b'],
+    ['a tab', 'a\tb'], ['a line break', 'a\nb'],
+  ] as const) {
+    it(`refuses ${label} everywhere, though the expression lets it by`, () => {
+      assert.ok(matchProblem(ANY, value, false) !== undefined, 'outside a token');
+      assert.ok(matchProblem(ANY, value, true) !== undefined, 'inside a token');
+    });
+  }
+
+  for (const [label, value] of [[',', 'a,b'], [')', 'a)b']] as const) {
+    it(`refuses ${label} only in a workflow token's argument`, () => {
+      assert.equal(matchProblem(ANY, value, false), undefined);
+      const problem = matchProblem(ANY, value, true);
+      assert.ok(problem !== undefined);
+      assert.ok(problem.includes(label), problem);
+    });
+  }
 });

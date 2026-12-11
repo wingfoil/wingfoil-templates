@@ -2,7 +2,7 @@
 id: task-123-the-bindings-fragment-composed-the-project-map-a-parameter-s-match-and-the-bindings-lint-spec-004-plan-106-task-123
 type: task
 title: "The bindings fragment composed, the project map, a parameter's match and the bindings lint (spec-004, plan-106 task-123)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-106 task-123
 depends_on: ["task-122-pack.yaml-and-catalog.yaml-at-format-3-compat.yaml-at-format-2-the-files-a-project-adds-and-the-schema-note-spec-004-plan-106-task-122"]
@@ -112,7 +112,43 @@ whole and commits it; `schema/preset.schema.json` is closed (no `bindings` key).
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-123-bindings` from `main` at `79e06ea3`. The interfaces the tests need, committed as
+stubs with this section (each throws or returns nothing, so the tests fail on behaviour):
+- `src/bindings.ts` (new): `BindingEntry`, `BindingsSource` (`owner` and `data`),
+  `MergedBindings` (`doc`, undefined when no token is bound, and `notices`); `tokenName(token)`
+  (spec-004 §2); `isAnchored(pattern)`; `bindingsShapeMessages(source)`, the rules a fragment and
+  the map share (criteria 2, 4); `bindingsProblems(tree, pack)`, the pack-scoped rules, shared by
+  the lint and the composer (criterion 4); `mergeBindings(fragments, map)` (criteria 1, 2).
+- `src/parameters.ts`: `matchProblem(match, value, inToken)` (criterion 3), called by the composer
+  before substitution and by `tree-rules`' preset checks with `inToken` false.
+- `src/compose-documents.ts`: `ComposedDocuments.bindings`; in the build `composeDocuments` takes a
+  `bindingsMap` option (the map's data, read by `compose-cli.ts` from `--bindings-map`) and
+  returns the merge's notices after the tensions'; `src/output.ts` plans
+  `.wingfoil/workflows/bindings.yaml` when `bindings` is set.
+- The build removes `bindingsPendingProblems` and calls `bindingsProblems` from the lint
+  (`check-packs.ts`) and the resolver or the composer, as `extrasProblems` is called.
+
+The red steps, each a test written by the tester before the code:
+1. `tests/bindings.test.ts` (new): `tokenName`; `isAnchored` (an escaped final `$`);
+   `bindingsShapeMessages` one case per rule (keys, `format`, entry form, `args` per placeholder
+   and no extra key, `severity` only on a check, built-in tokens, whole-element placeholders,
+   anchors, a pattern that does not compile); `mergeBindings`: composition order, one owner per
+   token (equal bindings included), the map replacing in `actions` (its place kept, a notice per
+   token in the form of criterion 2), failing in `checks` (equal included), adding new tokens
+   after, and no file when no token is bound (criteria 1, 2, 4).
+2. `tests/check-packs.test.ts`: `bindingsProblems` through the lint, one test per pack-scoped
+   rule, each failing alone on an otherwise valid format-3 pack; task-122's refusal tests replaced
+   by a valid fragment and `match` passing (criteria 4, 5).
+3. `tests/compose-entries.test.ts` and `tests/compose-cli.test.ts`: a composition writing
+   `bindings.yaml` (its bytes), a bad fragment refused, `--bindings-map` with its exit codes (2
+   missing, 1 syntax, 1 shape), its notices on stderr, a pattern that does not compile exiting 1;
+   task-122's resolver refusal test replaced (criteria 1, 2, 4, 5).
+4. `tests/parameters.test.ts` (or the composer's) and the preset lint's tests: `matchProblem` per
+   character class, inside and outside a token; a default, a `--param` value and a preset value
+   (criterion 3); a preset with a `bindings` key failing its schema.
+5. `tests/fixtures/bindings-exit/`: the overlay of criterion 6 (`packs/` and
+   `compositions/alone/example.yaml`), as the tests' input; its run is `npm run validate --
+   --overlay tests/fixtures/bindings-exit`, whose CI step is the build's.
 
 ## Execution Notes
 
@@ -139,3 +175,94 @@ whole and commits it; `schema/preset.schema.json` is closed (no `bindings` key).
   findings fixed; one minor (the preset lint cannot see the workflows: it checks the match and the
   characters forbidden everywhere, the token rule left to the composer) and one nit (the ruling's
   commit, not yet in the Context), both applied in the commit that records this note.
+- 2026-12-11: red run (dl-018, dl-058 T3) on `78f85239`: `npm test` 82 failing of 1874, all in the
+  five suites the red commits touch (`bindings` 36, `check-packs` 16, `compose-entries` 12,
+  `parameters` 10, `compose-cli` 8), each on behaviour: the stubs (`tokenName`, `isAnchored`,
+  `mergeBindings` throw; `bindingsShapeMessages`, `matchProblem` find nothing), task-122's refusal
+  still in the lint and the resolver (a case checks it is never the reason a refusal is reported),
+  and `compose` not taking `--bindings-map` (exit 3). Commits: `test(bindings): token names,
+  anchors, the shared rules and the merge red (task-123)`, `test(pack-rules): the bindings rules
+  through the lint, the refusal tests replaced red (task-123)`, `test(compose): bindings.yaml,
+  --bindings-map and the resolver refusal replaced red (task-123)`, `test(parameters): matchProblem
+  and a preset with bindings red (task-123)` and `test(fixtures): the bindings-exit overlay red
+  (task-123)`, each with "Role: tester". The preset's `bindings` key fails its schema already (a
+  characterization). `npm run validate -- --overlay tests/fixtures/bindings-exit` exits 1: the
+  overlay's own checks pass (6 files, 0 problems), its composition `alone` is refused by task-122's
+  refusal, so `overlay-unreached` follows and the matrix skips it. Choices the text leaves open:
+  the lint tests check that exactly one rule fails, not its id; the map's options reach
+  `composeDocuments` as `bindingsMap` holding the parsed map; a severity is `warn` or `reject`, as
+  WingFoil 0.3.2 reads it; `forge.merge_pr` is written with no argument in the overlay's workflow;
+  the overlay pack is not in `catalog.yaml`, as `feedback-exit`'s fixture packs are not.
+- 2026-12-11: build (`tooling-delivery` › build), Role: developer. Commits: `feat(bindings): the
+  bindings composed, the project map, a parameter's match and the bindings lint (task-123)`
+  (`src/bindings.ts` filled; `matchProblem` in `src/parameters.ts`, called by the composer on the
+  default and every given value before substitution, `inToken` when a composed workflow's token
+  references the parameter, and by `tree-rules`' preset checks with `inToken` false;
+  `bindingsPendingProblems` removed, `bindingsProblems` called by `check-packs.ts` and `resolve.ts`
+  beside `extrasProblems`; `composeDocuments` takes `bindingsMap`, its notices after the
+  tensions'; `src/output.ts` plans `.wingfoil/workflows/bindings.yaml`; `compose --bindings-map
+  <path>`) and `ci(bindings): validate the bindings-exit overlay on shard 1, mirrored by intake's
+  verify (task-123)`. Choices the text leaves open: every pack-scoped and shape problem of the lint
+  has the one rule id `bindings`; the shape of a pack's fragment is checked on its text with each
+  parameter's default (the composer checks it again after substitution), its token and placement
+  rules on the text as written; a parameter of a required pack is looked up in that pack's
+  `pack.yaml` under the tree; a binding's keys are closed (`run`, `args`, `manual`, a check's
+  `severity` of `warn` or `reject`). No red test changed. One non-red test broken by the CI step,
+  fixed without changing it: `tests/intake-workflow.test.ts` (task-100) wants `intake.yml`'s
+  verify job to mirror `ci.yml`'s overlays in order, so `intake.yml` gains the `bindings-exit` step
+  and check id and `CHECK_IDS` (`src/intake-report.ts`) follows; `check-release`'s `OVERLAYS` (a
+  pack release's clone checks, pinned by its own test) is left as it is. The overlay fixture is
+  unchanged. Green: `npm test` 1874 of 1874 (the 82 red pass), `npm run build`, `npm run lint`,
+  `check:schemas` (10 files), `check:packs` (101 files, 0 problems), `validate` (32 runs, 0
+  failed), `check:composition`, `check:texts -- --base origin/main`; criterion 7's `git diff main
+  --stat` empty, `src/matrix.ts` unchanged. `npm run validate -- --overlay
+  tests/fixtures/bindings-exit` exits 0: the overlay's 6 files 0 problems, `alone` composed twice
+  byte-identical (18 files, `bindings.yaml` among them), `workflow list`, `dna show` and
+  `directives list` passing on WingFoil 0.3.0 and 0.3.2 with no warning (no
+  `W_WORKFLOW_UNBOUND_TOKEN`), 34 runs, 0 failed, no tolerance applied. The CI step's duration on
+  the shard-1 jobs is read on the frozen commit (criteria 6, 8).
+- 2026-12-11: red cases from the build review's findings (dl-058 T3), Role: tester, commit
+  `test(bindings): WingFoil's placeholder grammar and the fixture's token arguments red
+  (task-123)` (`6f448995`). Finding 1: placeholder detection follows WingFoil 0.3.2's, any `{…}`
+  with no inner brace (`/\{[^{}]*\}/`), a whole element `/^\{[^{}]+\}$/`, `args` keyed by the
+  braces' content; two new cases in `tests/bindings.test.ts` (`bindingsShapeMessages`) refuse
+  `{}`, `pre{a-b}` and `{{.url}}`, and want `{.url}` refused without an `args` pattern keyed
+  `.url` and accepted with an anchored one. Finding 2: the `bindings-exit` overlay's
+  `forge.open_pr` token now passes `from: item/fixture` and `title: fixture-item` beside `to:
+  {{integration_branch}}` (spec-004 §2), the run vector's `{from}` and `{title}`; no test asserts
+  the fixture's bytes and `npm run validate -- --overlay tests/fixtures/bindings-exit` still exits
+  0 (34 runs, 0 failed). Red run: `node --test dist/tests/bindings.test.js` 2 failing of 39, both
+  new; with the two regexes swapped for WingFoil's (a local trial, not committed) 39 of 39 pass.
+  `npm run lint` passes.
+- 2026-12-11: independent build review (dl-017) of `98b4e5ca`: approve after amendments; red first
+  checked (the five red commits carry their marker and touch only `tests/` and this file, no red
+  test changed by the build; the `intake.yml` step and `CHECK_IDS` valid, as task-100's for
+  `feedback-exit`; `warn` and `reject` WingFoil 0.3.2's own severities); criteria 1 … 7 verified
+  but 6's durations, owed on the frozen commit. No blocker or major; two medium (the placeholder
+  grammar narrower than WingFoil's: the regexes now WingFoil's, braces holding no brace, after the
+  tester's red cases `6f448995`; `check-release`'s `OVERLAYS` without `bindings-exit`: outside this
+  task's Acceptance and pinned by its test, an owed row added), one minor (the fixture's token
+  passing neither `from` nor `title`: amended by the tester in `6f448995`) and four nits (a comment
+  over 100 in `src/parameters.ts`: shortened; `BindingEntry` unused and three helpers needlessly
+  exported: dropped and un-exported; a fragment's shape problems located at its root: not applied,
+  each message names the section and token; `E_BINDING_AGENT_CHECK` not mirrored: not applied,
+  spec-004 does not list it and WingFoil refuses such a check at load, the matrix reading it for a
+  pack). Applied in the commit that records this note; a re-review follows (`engine-practice` rule
+  6: a behaviour and a test changed).
+- 2026-12-11: re-review (`engine-practice` rule 6) of `5435a7b0`: approve, each fix confirmed, the
+  red cases and the owed row's form checked; two nits: the owed row's trigger reworded, applied in
+  the commit that records this note; the `{}` case's needle, which passes for the right reason
+  today, not applied (a red test, changed only by a finding that needs it, dl-058 T3). The code is
+  frozen here for dl-039's checks.
+- 2026-12-11: dl-039's checks, the code frozen at `5435a7b0` and run on `49497a0e`, whose diff
+  from it is documentation-only. The branch CI 48802374388 `success`: `validate (22.12.0, 1)` 14 min
+  24 s, `validate (22.21.0, 1)` 14 min 7 s, `validate (22.12.0, 2)` 6 min 9 s, `validate (22.21.0,
+  2)` 6 min 56 s, none over 25 minutes (R3); the bindings-exit step 42 s and 41 s on the two shard-1
+  jobs, the longest job well under the shards' row's 22 minutes (criterion 6). From a clean worktree
+  on `49497a0e`, Node.js 22.21.0 and npm 11.6.2, after `npm ci` and `npm run build`: `npm run
+  validate:publication`, the golden tree in publication mode, `npm run validate -- --overlay
+  tests/fixtures/bindings-exit` and `npm run -s wingfoil -- workflow list` each exit 0 (R1). No
+  clean clone (`src/matrix.ts` unchanged). This note is documentation-only, after the checks: no new
+  run. Criteria 1 … 8 hold; 9 is the delivery. Then `in-progress → in-review`; SA-1
+  (`engine-practice` rule 8) applies: dl-039's evidence green and the build review approving with
+  no open finding.

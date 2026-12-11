@@ -123,6 +123,38 @@ export function valueProblem(declaration: { type: string; description: string },
     : `${JSON.stringify(value)} is not a valid list: ${item} (spec-003 §3.2)`;
 }
 
+/** spec-004 §3.4: what no value of a parameter with `match` holds, then what none in a token. */
+const FORBIDDEN_EVERYWHERE: [RegExp, string][] = [[/\{/, '{'], [/\}/, '}'], [/"/, '"'],
+  [/\\/, '\\'], [/\s/, 'whitespace']];
+const FORBIDDEN_IN_TOKEN: [RegExp, string][] = [[/,/, ','], [/\)/, ')']];
+
+/**
+ * Why a value fails its parameter's `match` (spec-001 §8.1, spec-004 §3.4): the expression, then
+ * none of `{ } " \\` or whitespace, nor `,` or `)` when `inToken`.
+ */
+export function matchProblem(match: string, value: unknown, inToken: boolean): string | undefined {
+  const text = String(value);
+  let expression: RegExp;
+  try {
+    expression = new RegExp(match);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return `match ${JSON.stringify(match)} does not compile as a regular expression: ${reason}`;
+  }
+  if (!expression.test(text)) {
+    return `${JSON.stringify(text)} does not match ${match} (spec-001 §8.1)`;
+  }
+  const [, everywhere] = FORBIDDEN_EVERYWHERE.find(([pattern]) => pattern.test(text)) ?? [];
+  if (everywhere !== undefined) {
+    return `${JSON.stringify(text)} holds ${everywhere}, which no value of a parameter declaring `
+      + 'a match holds (spec-004 §3.4)';
+  }
+  const [, inside] = inToken
+    ? FORBIDDEN_IN_TOKEN.find(([pattern]) => pattern.test(text)) ?? [] : [];
+  return inside === undefined ? undefined : `${JSON.stringify(text)} holds ${inside}, which no `
+    + 'value standing in a workflow token\'s argument holds (spec-004 §3.4)';
+}
+
 /** Why a value does not fit a parameter type, or undefined when it does. */
 export function checkValue(type: string, value: unknown): string | undefined {
   const validate = validatorFor(type);
