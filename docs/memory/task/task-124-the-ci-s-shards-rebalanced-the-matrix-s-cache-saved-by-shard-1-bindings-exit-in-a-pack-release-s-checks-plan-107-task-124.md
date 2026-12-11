@@ -187,3 +187,10 @@ both, and no union step is needed.
   within 20%, the criterion holds. Before this task, on 48814097973, `validate (22.12.0, 1)`'s
   steps took about 840 s and `validate (22.12.0, 2)`'s about 281 s. The runners' spread (tests of
   one shard from 357 s to 611 s) is the noise ruling C reads through.
+- 2026-12-11: the delivery: merged `--no-ff` on the approver's OK at `e05f5631`; `main` pushed by
+  the approver; its CI 48891334674 `success` (`validate (22.21.0, 1)` 15 min 52 s, `validate
+  (22.12.0, 1)` 12 min 55 s, `validate (22.12.0, 2)` 9 min 0 s, `validate (22.21.0, 2)` 8 min 50 s),
+  Pages 48891334623 `success`. Against 48814097973 (shard 1 14 min 27 s and 14 min 14 s, shard 2 5
+  min 4 s and 4 min 52 s) the gap between a version's two shards narrows from about 9 min 30 s to
+  4 min and 7 min; the longest job, 15 min 52 s on a slow runner, stays under 22 min. Criterion 9
+  holds: `approved → done`.

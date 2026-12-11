@@ -189,3 +189,8 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   spec-004 §3.5) and one nit (the file's full name in the note); all applied in the commit that
   records this note. The amendments extend the same ruling to three more sentences and change no
   rule: no re-review (`engine-practice` rule 6).
+- 2026-12-11: steps 3 … 5. task-124 added, reviewed and submitted; the approver's `pending →
+  backlog`; built red-first, its build reviewed, its branch CI 48845605315 `success` within ruling
+  C (the re-run's sums 19.5%); the approver's `in-review → approved` and the merge's OK; merged at
+  `e05f5631`, `main` pushed by the approver, its CI 48891334674 `success`, Pages 48891334623
+  `success`; task-124 `approved → done`.
