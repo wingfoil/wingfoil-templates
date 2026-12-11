@@ -88,7 +88,8 @@ export function nodeLines(node: string, legs: CheckLeg[]): string[] {
   const outcomes = CHECK_IDS.map((id) => {
     if (id !== 'test') {
       const [shard] = CHECK_SHARDS[id];
-      return `${id} ${(shard === undefined ? undefined : byShard.get(shard)?.checks[id]) ?? 'missing'}`;
+      const outcome = shard === undefined ? undefined : byShard.get(shard)?.checks[id];
+      return `${id} ${outcome ?? 'missing'}`;
     }
     const tests = SHARDS.map((shard) => byShard.get(shard)?.checks['test']);
     const outcome = tests.some((one) => one === undefined) ? 'missing'
