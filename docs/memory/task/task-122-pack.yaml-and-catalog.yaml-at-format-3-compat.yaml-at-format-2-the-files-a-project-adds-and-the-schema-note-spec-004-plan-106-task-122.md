@@ -218,3 +218,12 @@ check. No step is too large to list, so no split.
   moved assertions checked (the same rule, not weakened); one optional nit (the import order in
   `tests/schemas.test.ts`), applied in the commit that records this note. The code is frozen here
   for dl-039's checks.
+- 2026-12-11: dl-039's checks on the frozen commit `17f7d604`. The branch CI 48770522719
+  `success`: `validate (22.12.0, 1)` 16 min 12 s, `validate (22.12.0, 2)` 9 min 25 s,
+  `validate (22.21.0, 1)` 11 min 54 s, `validate (22.21.0, 2)` 6 min 8 s, none over 25 minutes
+  (R3). From a clean worktree on that commit, Node.js 22.21.0 and npm 11.6.2, after `npm ci` and
+  `npm run build`: `npm run validate:publication`, the golden tree in publication mode and `npm run
+  -s wingfoil -- workflow list` each exit 0 (R1). No clean clone (`src/matrix.ts` unchanged). This
+  note is documentation-only, after the checks: no new run. Criteria 1 … 11 hold; 12 is the
+  delivery. Then `in-progress → in-review`; SA-1 (`engine-practice` rule 8) applies: dl-039's
+  evidence green and the build review approving with no open finding.
