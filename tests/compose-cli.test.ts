@@ -183,3 +183,152 @@ describe('npm run compose: the tensions\' notices (spec-001 §17 step 8, task-08
     });
   });
 });
+
+// task-123: bindings.yaml written, the project map given with --bindings-map, its exit codes and
+// notices, and a parameter's match (spec-001 §7.9, §8.1; spec-004 §3.2 … §3.4).
+describe('npm run compose: the bindings and --bindings-map (task-123)', () => {
+  const SLUG = '^[A-Za-z0-9._/-]+$';
+  const FORGE = {
+    id: 'governance/forge', format: 3, fragments: ['bindings'], workflows: ['forge-flow'],
+    manifest: { parameters: { branch: { type: 'string', default: 'main', match: SLUG,
+      description: 'The branch.' } } },
+    extraFiles: {
+      'fragments/bindings.yaml': 'format: 1\nactions:\n  forge.open_pr:\n'
+        + '    run: [gh, pr, create, --base, "{{branch}}", --head, "{from}"]\n'
+        + `    args: { from: "${SLUG}" }\n  forge.merge_pr:\n    manual: true\n`
+        + 'checks:\n  ci.green:\n    run: [npm, test]\n',
+      'workflows/forge-flow.yaml': 'format: 1\nname: forge-flow\nkind: sub\nphases:\n'
+        + '  - name: open\n    actions:\n      - "forge.open_pr(to: {{branch}})"\n'
+        + '    checks:\n      - ci.green\n'
+        + '  - name: merge\n    actions:\n      - forge.merge_pr\n',
+    },
+  };
+  const TENSION = { id: 'governance/h', format: 2, directives: ['h'],
+    tensions: [{ pack: 'governance/forge', resolution: 'Merge by hand.' }] };
+  const BINDINGS = join('.wingfoil', 'workflows', 'bindings.yaml');
+  const EXPECTED = (branch: string): string => 'format: 1\nversion: 1\nactions:\n'
+    + '  forge.open_pr:\n    run:\n      - gh\n      - pr\n      - create\n      - --base\n'
+    + `      - ${branch}\n      - --head\n      - "{from}"\n    args:\n      from: ${SLUG}\n`
+    + '  forge.merge_pr:\n    manual: true\nchecks:\n  ci.green:\n    run:\n      - npm\n'
+    + '      - test\n';
+
+  /** A tree holding base, governance/forge and governance/h, and the fixture catalog. */
+  function withTree(body: (dir: string, tree: string) => void): void {
+    withTemp((dir) => {
+      const tree = join(dir, 'tree');
+      for (const spec of [BASE_COMPOSABLE, FORGE, TENSION]) writePack(tree, spec);
+      cpSync(FIXTURE_CATALOG, join(tree, 'catalog.yaml'));
+      body(dir, tree);
+    });
+  }
+
+  /** compose into a fresh --out, with a map written as `map` when given. */
+  function composeForge(dir: string, tree: string, extra: string[], map?: string):
+  { status: number | null; stderr: string; out: string } {
+    const out = join(dir, `out-${String(readdirSync(dir).length)}`);
+    const args = ['--tree', tree, '--out', out];
+    if (map !== undefined) {
+      const path = join(dir, `map-${String(readdirSync(dir).length)}.yaml`);
+      writeFileSync(path, map);
+      args.push('--bindings-map', path);
+    }
+    return { ...run([...args, ...extra]), out };
+  }
+
+  it('writes .wingfoil/workflows/bindings.yaml, its bytes, with --param substituted', () => {
+    withTree((dir, tree) => {
+      const result = composeForge(dir, tree, ['--param', 'branch=trunk', 'governance/forge']);
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stderr, '');
+      assert.equal(readFileSync(join(result.out, BINDINGS), 'utf8'), EXPECTED('trunk'));
+    });
+  });
+
+  it('exits 1 on a --param value that fails the match, naming the parameter and the value',
+    () => {
+      withTree((dir, tree) => {
+        for (const value of ['Bad!', 'a b']) {
+          const result = composeForge(dir, tree, ['--param', `branch=${value}`,
+            'governance/forge']);
+          assert.equal(result.status, 1, result.stderr);
+          assert.match(result.stderr, /branch/);
+          assert.ok(result.stderr.includes(value), result.stderr);
+        }
+      });
+    });
+
+  it('prints the map\'s notices on stderr after the tensions\', and exits 0', () => {
+    withTree((dir, tree) => {
+      const result = composeForge(dir, tree, ['governance/forge', 'governance/h'],
+        'format: 1\nactions:\n  forge.open_pr:\n    run: [glab, mr, create]\n  deploy.preview:\n'
+        + '    manual: true\nchecks: {}\n');
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stderr, 'notice: governance/h and governance/forge: Merge by hand.\n'
+        + 'notice: forge.open_pr: the project map replaces governance/forge\'s binding\n');
+      const written = readFileSync(join(result.out, BINDINGS), 'utf8');
+      assert.match(written, /forge\.open_pr:\n {4}run:\n {6}- glab\n/);
+      assert.match(written, /deploy\.preview:\n {4}manual: true\n/);
+    });
+  });
+
+  it('exits 2 on a map that is missing or unreadable', () => {
+    withTree((dir, tree) => {
+      const missing = run(['--tree', tree, '--out', join(dir, 'out'), '--bindings-map',
+        join(dir, 'no-such-map.yaml'), 'governance/forge']);
+      assert.equal(missing.status, 2, missing.stderr);
+      const directory = run(['--tree', tree, '--out', join(dir, 'out2'), '--bindings-map', tree,
+        'governance/forge']);
+      assert.equal(directory.status, 2, directory.stderr);
+    });
+  });
+
+  it('exits 1 on a map with a YAML syntax error', () => {
+    withTree((dir, tree) => {
+      const result = composeForge(dir, tree, ['governance/forge'],
+        'format: 1\nactions: {forge.open_pr: [\nchecks: {}\n');
+      assert.equal(result.status, 1, result.stderr);
+    });
+  });
+
+  it('exits 1 on a map that breaks its shape or a rule, naming what', () => {
+    withTree((dir, tree) => {
+      for (const [map, needle] of [
+        ['format: 1\nversion: 1\nactions: {}\nchecks: {}\n', 'version'],
+        ['format: 1\ncollections: {}\nactions: {}\nchecks: {}\n', 'collections'],
+        ['format: 1\nactions:\n  memory.submit:\n    manual: true\nchecks: {}\n', 'memory.submit'],
+        ['format: 1\nactions:\n  deploy.preview:\n    run: [x, "{env}"]\nchecks: {}\n', 'env'],
+        ['format: 1\nactions:\n  deploy.preview:\n    run: [x, "--env={env}"]\n'
+          + '    args: { env: "^[a-z]+$" }\nchecks: {}\n', 'env'],
+        ['format: 1\nactions: {}\nchecks:\n  ci.green:\n    run: [npm, test]\n', 'ci.green'],
+      ] as const) {
+        const result = composeForge(dir, tree, ['governance/forge'], map);
+        assert.equal(result.status, 1, `${map}\n${result.stderr}`);
+        assert.ok(result.stderr.includes(needle), result.stderr);
+      }
+    });
+  });
+
+  it('exits 1 on a pattern that does not compile, in the map or a fragment, never a crash', () => {
+    withTree((dir, tree) => {
+      const map = composeForge(dir, tree, ['governance/forge'], 'format: 1\nactions:\n'
+        + '  deploy.preview:\n    run: [x, "{env}"]\n    args: { env: "^[a-z$" }\nchecks: {}\n');
+      assert.equal(map.status, 1, map.stderr);
+      assert.doesNotMatch(map.stderr, /^\s+at /m);
+      writePack(tree, { ...FORGE, extraFiles: { ...FORGE.extraFiles,
+        'fragments/bindings.yaml': FORGE.extraFiles['fragments/bindings.yaml']
+          .replace(`"${SLUG}"`, '"^[a-z$"') } });
+      const fragment = composeForge(dir, tree, ['governance/forge']);
+      assert.equal(fragment.status, 1, fragment.stderr);
+      assert.doesNotMatch(fragment.stderr, /^\s+at /m);
+    });
+  });
+
+  it('names --bindings-map in the usage text and in compose-cli\'s header comment', () => {
+    const usage = run(['--unknown']);
+    assert.equal(usage.status, 3);
+    assert.match(usage.stderr, /--bindings-map <path>/);
+    const header = readFileSync(join(REPO_ROOT, 'src', 'compose-cli.ts'), 'utf8').split('\n')
+      .filter((line) => line.startsWith('//')).join('\n');
+    assert.match(header, /--bindings-map/);
+  });
+});
