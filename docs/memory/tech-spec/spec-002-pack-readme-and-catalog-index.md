@@ -193,9 +193,11 @@ The human index, in this order:
 ### 3.3 `catalog-index.json`
 
 The machine index. Top-level keys, in order:
-- `format`: `2`, the counter of this file's own format (format 2 from spec-001's format 2: several
-  conditional entries and `tensions`; `index/catalog-index.v1.schema.json` keeps format 1's
-  schema, frozen);
+- `format`: the counter of this file's own format: `3` once a version's `pack_format` is 3 (spec-004
+  §3.5), `2` until then (format 2 from spec-001's format 2: several conditional entries and
+  `tensions`); `index/catalog-index.v1.schema.json` keeps format 1's schema and
+  `index/catalog-index.v2.schema.json` format 2's, frozen, and an index is checked against the
+  schema of its format (plan-106 ruling C);
 - `repository`: `"wingfoil/wingfoil-templates"`;
 - `install`: the versions of the `compat.yaml` releases that provide `pack-install`, ascending;
 - `packs`: one object per published pack;
@@ -436,3 +438,7 @@ All closed in wave W14 (plan-024):
   written at format 3 once it holds a `pack_format` of 3, at 2 until then, so that it changes only
   as §3.3 says (task-122). Listed at plan-106's close (`repository-practice` rule 8). The body stays
   as approved.
+- 2026-12-11, plan-107 (step 2): the erratum of 2026-12-11 (plan-106 ruling C) folded back into
+  §3.3's `format` bullet: format 3 once a version's `pack_format` is 3, 2 until then,
+  `catalog-index.v2` frozen beside v1. The approver's ruling at plan-106's close (dl-020). The rest
+  of the body stays as approved.

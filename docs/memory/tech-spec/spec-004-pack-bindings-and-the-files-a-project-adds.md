@@ -433,6 +433,10 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   kind `bindings` in a version's `formats`), `catalog.v2.schema.json` frozen;
   `compat.schema.json` at format 2 (`bindings` in `kinds` and `reads`), `compat.v1.schema.json`
   frozen; `compat.yaml` and the golden fixture's copy (`kinds`, each release's `reads` from 0.3.0);
+- **the index** (spec-002 §3.3, outside the contract): `index/catalog-index.schema.json` at format 3
+  (`pack_format` 3 allowed), `index/catalog-index.v2.schema.json` frozen; the index written at
+  format 3 once it holds a `pack_format` of 3, at 2 until then, and checked against the schema of
+  its format (plan-106 ruling C);
 - **the composer:** the merge of §3.2 and §3.3, its failures and its notice; the project map as an
   input, validated; a parameter's `match` on every value; `extras/` neither copied nor substituted;
 - **the lint:** §8.1's §18 rules;
@@ -481,3 +485,7 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   `catalog-index.v2.schema.json` frozen) and the index is written at format 3 once it holds a
   `pack_format` of 3, made by task-122. Listed at plan-106's close (`repository-practice` rule 8).
   The body stays as approved.
+- 2026-12-11, plan-107 (step 2): the erratum of 2026-12-11 (plan-106 ruling C) folded back: §9 gains
+  the bullet on the index; §3.5 stays as written, since it lists the files of the contract with
+  WingFoil, in `schema/`, and the index lies outside it (spec-002 §3.3). The approver's ruling at
+  plan-106's close (dl-020).
