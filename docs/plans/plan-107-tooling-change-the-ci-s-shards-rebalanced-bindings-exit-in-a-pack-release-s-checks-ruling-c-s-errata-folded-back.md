@@ -115,7 +115,11 @@ was added.
 
 ## The approver's rulings
 
-<!-- Filled when the approver rules the outline. -->
+The approver ruled the outline in chat on 2026-12-11 ("Come raccomandi", on `f0a841e4`): A, one task
+(task-124) for the two tooling rows; B, the split of point 1 (`check:runs`, `kanban-exit` and
+`feedback-exit` to shard 2); C, the 22 and 25 minutes as the only hard gate, the balance on the step
+times summed over both versions within 20%, one re-run, a persisting miss to the approver; D, the
+matrix's cache saved by shard 1 only, restored by shard 2.
 
 ## Steps
 
@@ -174,3 +178,7 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   asked; one minor (two bullets' indent and wrap, `Measured` and ruling C) and one nit (the cache
   bullet's wrap), a reflow only, applied in the commit that records this note; no further re-review
   (no decision changes).
+- 2026-12-11: step 1. plan-106's close push (`10b8e4c5`): CI 48820608431 `success` (`validate
+  (22.21.0, 1)` 18 min 32 s, `validate (22.12.0, 1)` 14 min 22 s, `validate (22.21.0, 2)` 5 min 41
+  s, `validate (22.12.0, 2)` 5 min 12 s), Pages 48820608413 `success`. The outline ruled by the
+  approver (A … D as recommended); `draft → active`.
