@@ -181,3 +181,24 @@ check. No step is too large to list, so no split.
   which the format-1 compat schema refuses; the rest are the format-3 schemas, the frozen copies
   not yet written, the stubs (`frozenFormat`, `indexFormat`, `bindingsPendingProblems`,
   `extrasProblems`) and `packFormatFor`'s missing refusal.
+- 2026-12-11: build (Role: developer), three commits on the red ones: `f7751c0c` feat(schemas)
+  (pack and catalog at format 3, compat at format 2, the frozen `pack.v2`, `catalog.v2`,
+  `compat.v1` and `catalog-index.v2` from `9630781e`, the index at format 3, `FROZEN_FORMATS` and
+  `frozenFormat`, `indexFormat`, `compat.yaml` and its golden copy, F-058 with dl-049 D4's
+  requests), `8297ee26` feat(pack-rules) (`extrasProblems`, `bindingsPendingProblems` in the lint
+  and the resolver, `extras/` in the layout, `bindings` in `FRAGMENT_ORDER`) and `307a563c`
+  feat(publish) (`packFormatFor`'s refusal). F-058's generated `Expected` line was wrapped at 100
+  characters for the hook (dl-046); its digest line and listing are as generated, and the schema
+  files were staged before `feedback:note` ran, since its listing counts only tracked files.
+  - The fragment-order message names the order the pack's format reads (`bindings` only from
+    format 3), so the existing format-2 test's message holds unchanged.
+  - Three existing tests, not red ones, changed in `f7751c0c` because the format moves made them
+    wrong (dl-058 T3 findings): `tests/compose-cli.test.ts` › "exits 1 on a catalog that breaks
+    its schema" wrote `format: 3` as an unknown catalog format, now valid: moved to 4, as the
+    tester moved the `f3-format` fixtures; `tests/site.test.ts` › "names the schema the index was
+    read against" wrote `{"format": 2}` to reach the current schema, which format 2 no longer
+    reads (criterion 5): moved to 3; `tests/feedback-note.test.ts` named F-047 as the inbox's
+    newest schema note, now F-058 (as task-082 moved it to F-047).
+  - Green: `npm test` 1795 of 1795; `build`, `lint`, `check:schemas`, `check:packs`, `validate`,
+    `check:composition` and `check:texts -- --base origin/main` exit 0; `git diff main --stat --
+    packs .wingfoil` and the generated outputs of criterion 5 are empty.
