@@ -194,3 +194,16 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   C (the re-run's sums 19.5%); the approver's `in-review → approved` and the merge's OK; merged at
   `e05f5631`, `main` pushed by the approver, its CI 48891334674 `success`, Pages 48891334623
   `success`; task-124 `approved → done`.
+- 2026-12-12: step 6, the close. The three rows closed in the register: the CI's shards and
+  `check-release`'s `OVERLAYS` by task-124 (merged at `e05f5631`), ruling C's errata by step 2
+  (`f02c1b16`, `ca78b423`). dl-020, per tech-spec: spec-001, spec-002, spec-003 and spec-004, no
+  erratum (task-124 changes `ci.yml`, `intake.yml`, `src/intake-report.ts` and
+  `src/check-release.ts`, none of which a tech-spec describes; ruling C's errata already folded
+  back at step 2); rulings A, B and D settle the task's shape and the CI's layout, not a
+  specification, and need no fold-back. The approver rules that none is needed or names who folds
+  one back. Findings for WingFoil: none new. `workflow status` read against `engine-practice` rule
+  9: plan-107 its standing `tooling-change` row, nothing new; after `active → done` its run leaves
+  the list (W-21). The runs of the close's push are left to the next plan (dl-038 C3). The branch
+  `task/task-124-shards` is kept on origin, its worktree and local branch removed. Next:
+  `governance/pull-request-merge`'s `author`. Next free: plan-108, task-125, bug-019, dl-062,
+  F-059, W-23, spec-005, prel-013.
