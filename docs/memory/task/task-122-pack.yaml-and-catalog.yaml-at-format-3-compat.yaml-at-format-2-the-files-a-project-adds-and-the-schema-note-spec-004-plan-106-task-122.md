@@ -32,11 +32,11 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
 1. **The pack schema** (spec-004 §3.5): `schema/pack.schema.json` validates format 3:
    `contents.fragments` accepts `bindings`, `contents.extras` a list of unique relative paths,
    `$defs.formats` the kind `bindings`, a parameter's declaration an optional `match`, a string
-   anchored at both ends (`pattern` `^\^.*\$$`; its `default`'s match is task-123's lint).
-   `schema/pack.v2.schema.json` is `pack.schema.json` at `9630781e` but for its `$id`, naming the v2
-   file, and its `$comment` ("Format 2, frozen (spec-001 §5)"), as the v1 copies are; a format-2
-   `pack.yaml` with any of the four keys fails. The `$defs` that `src/parameters.ts`,
-   `src/requirements.ts` and `src/digest.ts` read keep their paths.
+   anchored at both ends (`pattern` `^\^.*\$$`; its `default`'s match and an escaped final `$` are
+   task-123's lint). `schema/pack.v2.schema.json` is `pack.schema.json` at `9630781e` but for its
+   `$id`, naming the v2 file, and its `$comment` ("Format 2, frozen (spec-001 §5)"), as the v1
+   copies are; a format-2 `pack.yaml` with any of the four keys fails. The `$defs` that
+   `src/parameters.ts`, `src/requirements.ts` and `src/digest.ts` read keep their paths.
 2. **The catalog schema:** `schema/catalog.schema.json` validates format 3 (`pack_format` up to 3, a
    version's `formats` may name `bindings`); `schema/catalog.v2.schema.json` is
    `catalog.schema.json` at `9630781e`, frozen as in 1. `catalog.yaml` stays at format 2 (ruling B).
@@ -126,3 +126,6 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
   the digest and the secret lint as tests; the `formats` rule both ways beside the refusal) and two
   nits (the note's requests from dl-049 D4, "in WingFoil spec-003"; `formats.bindings` alone left
   to `formatKindsProblems`). All applied in the commit that records this note.
+- 2026-12-11: re-review (`engine-practice` rule 6) of `d12863a9`: approve, the thirteen findings
+  fixed, every criterion verifiable; one optional nit (the `pattern` accepts an escaped final `$`),
+  applied in the commit that records this note by leaving that case to task-123's lint.
