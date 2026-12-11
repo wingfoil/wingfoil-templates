@@ -254,3 +254,10 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   a new overlay (`tests/fixtures/bindings-exit/`) run by `npm run validate -- --overlay` and a CI
   step on shard 1, beside the other overlays' (a step added, no shard rebalanced: the shards' plan
   stays next); the project map holds `format: 1`, `actions` and `checks` only.
+- 2026-12-11: steps 2 … 4, task-122 (its notes hold the reviews, the red run, the build, its review
+  and dl-039's checks): `pending → backlog` by the approver (`eb9f18c0`); the stubs (`ddb2067e`);
+  the red tests by the tester (`e30845a0` … `f44ad920`, 284 of 1795 failing); the build (`f7751c0c`,
+  `8297ee26`, `307a563c`) and its review's fixes (`f8789ed5`, `17f7d604`); the branch CI 48770522719
+  `success`, the slowest job 16 min 12 s; `in-review → approved` by the approver on SA-1
+  (`a9419a62`); merged `--no-ff` at `7e99add0`, `main` pushed by the approver, its CI 48774518267
+  `success` (the slowest job 14 min 19 s); task-122 `approved → done`. F-058 written.

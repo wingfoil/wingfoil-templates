@@ -227,3 +227,7 @@ check. No step is too large to list, so no split.
   note is documentation-only, after the checks: no new run. Criteria 1 … 11 hold; 12 is the
   delivery. Then `in-progress → in-review`; SA-1 (`engine-practice` rule 8) applies: dl-039's
   evidence green and the build review approving with no open finding.
+- 2026-12-11: the delivery: merged `--no-ff` on the approver's OK at `7e99add0`; `main` pushed by
+  the approver; its CI 48774518267 `success` (`validate (22.12.0, 1)` 14 min 19 s, `validate
+  (22.21.0, 1)` 11 min 31 s, `validate (22.12.0, 2)` 9 min 26 s, `validate (22.21.0, 2)` 9 min
+  12 s), Pages 48774518382 `success`. Criterion 12 holds: `approved → done`.
