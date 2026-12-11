@@ -191,6 +191,7 @@ both, and no union step is needed.
   the approver; its CI 48891334674 `success` (`validate (22.21.0, 1)` 15 min 52 s, `validate
   (22.12.0, 1)` 12 min 55 s, `validate (22.12.0, 2)` 9 min 0 s, `validate (22.21.0, 2)` 8 min 50 s),
   Pages 48891334623 `success`. Against 48814097973 (shard 1 14 min 27 s and 14 min 14 s, shard 2 5
-  min 4 s and 4 min 52 s) the gap between a version's two shards narrows from about 9 min 30 s to
-  4 min and 7 min; the longest job, 15 min 52 s on a slow runner, stays under 22 min. Criterion 9
-  holds: `approved → done`.
+  min 4 s and 4 min 52 s) the gap between a version's two shards narrows from about 9 min 20 s to
+  3 min 55 s (22.12.0) and 7 min 2 s (22.21.0); the longest job, 15 min 52 s (shard 1's tests 9 min
+  54 s on 22.21.0 against 7 min 52 s on 22.12.0), stays under 22 min. Criterion 9 holds: `approved
+  → done`.

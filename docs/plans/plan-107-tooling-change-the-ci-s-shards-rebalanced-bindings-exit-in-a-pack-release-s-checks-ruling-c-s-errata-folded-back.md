@@ -207,3 +207,10 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   `task/task-124-shards` is kept on origin, its worktree and local branch removed. Next:
   `governance/pull-request-merge`'s `author`. Next free: plan-108, task-125, bug-019, dl-062,
   F-059, W-23, spec-005, prel-013.
+- 2026-12-12: independent review of the close (dl-017, `f0fc6240`): approve after amendments; no
+  blocker, major or medium; one minor (task-124's delivery note: the old gap 9 min 23 s and 9 min
+  22 s, not about 9 min 30 s, the new ones 3 min 55 s and 7 min 2 s) and two nits (the longest job's
+  "slow runner" backed by its test step's times; this note, the review recorded before `memory
+  submit`), all applied in the commit that records this note. The dl-020 assessment confirmed: no
+  tech-spec describes the shards, the intake mapping or `check-release`'s overlays. Next: the
+  approver's dl-020 ruling, then `memory submit` (`active → done`).
