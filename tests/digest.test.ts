@@ -71,6 +71,23 @@ describe('listingOf and digestOfListing', () => {
 });
 
 describe('packDigest', () => {
+  it('covers the files under extras/: adding an extra changes the digest (spec-004 §4, '
+    + 'task-122)', () => {
+    withRepo((repo) => {
+      writePack(repo, 'governance/example', VECTOR);
+      repo.commitAll('example');
+      const before = packDigest(repo.dir, 'HEAD', 'governance/example');
+      assert.equal(before.digest, VECTOR_DIGEST);
+      const extra = 'github/workflows/gate.yml';
+      const text = 'on: pull_request\n';
+      repo.write(`packs/governance/example/extras/${extra}`, text);
+      repo.commitAll('an extra');
+      const after = packDigest(repo.dir, 'HEAD', 'governance/example');
+      assert.notEqual(after.digest, before.digest);
+      assert.ok(after.listing.includes(`${sha256(text)}  extras/${extra}\n`), after.listing);
+    });
+  });
+
   it('gives the spec-001 §13 test vector at an annotated tag', () => {
     withRepo((repo) => {
       writePack(repo, 'governance/example', VECTOR);

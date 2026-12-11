@@ -303,3 +303,70 @@ describe('compose per entry: the mcp refusal (plan-066 ruling 6)', () => {
     resolveFails([...PACKS(), formatsOnly], ['blueprint/m'], /blueprint\/m: ships the mcp kind/);
   });
 });
+
+// task-122: the resolver's interim refusal (spec-004 §3.5, until task-123) and extras/ (§4).
+describe('compose at format 3: the bindings refusal and extras/ (spec-004 §3.5, §4)', () => {
+  const GATE = 'github/workflows/pull-request-gate.yml';
+  /** A CI file holding a parameter's and the forge's own placeholders, neither substituted. */
+  const GATE_TEXT = 'name: gate # EXTRA-ONLY\non: pull_request\njobs:\n  gate:\n'
+    + '    runs-on: ubuntu-latest\n    steps:\n      - run: echo "{{x_param}} ${{ github.base_ref }}"\n';
+  /** spec-004 and task-123, in either order. */
+  const REFUSED = /blueprint\/x: .*(?:spec-004.*task-123|task-123.*spec-004)/s;
+
+  function pack(extra: Partial<PackSpec> = {}, manifest: Record<string, unknown> = {}): PackSpec {
+    return { id: 'blueprint/x', format: 3, directives: ['x'], ...extra,
+      manifest: { parameters: { x_param: { type: 'string', default: 'xv', description: 'x' } },
+        ...manifest } };
+  }
+
+  it('refuses the bindings fragment first, before the inventory and formats checks', () => {
+    const fragment = pack({ omitFiles: ['fragments/bindings.yaml'] },
+      { formats: { directive: 1 }, contents: { fragments: ['bindings'], directives: ['x'] } });
+    resolveFails([...PACKS(), fragment], ['blueprint/x'], REFUSED);
+    const complete = pack({ fragments: ['bindings'],
+      extraFiles: { 'fragments/bindings.yaml': 'format: 1\nactions: {}\nchecks: {}\n' } });
+    resolveFails([...PACKS(), complete], ['blueprint/x'], REFUSED);
+  });
+
+  it('refuses a parameter\'s match', () => {
+    const match = pack({}, { parameters: { x_param: { type: 'string', default: 'xv',
+      match: '^[a-z]+$', description: 'x' } } });
+    resolveFails([...PACKS(), match], ['blueprint/x'], REFUSED);
+  });
+
+  it('leaves formats.bindings alone to the formats rule', () => {
+    const formatsOnly = pack({}, { formats: { directive: 1, bindings: 1 } });
+    resolveFails([...PACKS(), formatsOnly], ['blueprint/x'],
+      /blueprint\/x: formats\.bindings is declared, but the pack ships no bindings file/);
+  });
+
+  /** blueprint/x listing `listed` in contents.extras, with `files` under extras/. */
+  function withExtras(listed: string[], files: Record<string, string>): PackSpec {
+    return pack({ extraFiles: Object.fromEntries(Object.entries(files)
+      .map(([path, text]) => [`extras/${path}`, text])) },
+    { contents: { directives: ['x'], extras: listed } });
+  }
+
+  it('refuses a file under extras/ that contents.extras does not list, or a listed one missing',
+    () => {
+      resolveFails([...PACKS(), withExtras([GATE], { [GATE]: GATE_TEXT, 'github/other.yml': 'x\n' })],
+        ['blueprint/x'], /github\/other\.yml/);
+      resolveFails([...PACKS(), withExtras([GATE, 'github/missing.yml'], { [GATE]: GATE_TEXT })],
+        ['blueprint/x'], /github\/missing\.yml/);
+    });
+
+  it('resolves a pack whose extras are listed, and writes none of them, unsubstituted or not',
+    () => {
+      const specs = [...PACKS(), withExtras([GATE], { [GATE]: GATE_TEXT })];
+      withPackTree(specs, (root) => {
+        assert.ok(resolve(root, CATALOG, ['blueprint/x']).some((entry) =>
+          entry.id === 'blueprint/x'));
+      });
+      const files = plan(specs, ['blueprint/x']);
+      assert.ok(files.size > 0);
+      for (const [path, text] of files) {
+        assert.ok(!path.includes('extras') && !path.includes('pull-request-gate'), path);
+        assert.ok(!text.includes('EXTRA-ONLY') && !text.includes('github.base_ref'), path);
+      }
+    });
+});
