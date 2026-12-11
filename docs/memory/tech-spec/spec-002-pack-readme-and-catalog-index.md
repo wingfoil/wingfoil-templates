@@ -431,3 +431,8 @@ All closed in wave W14 (plan-024):
   8" reads `schema-notes` rule 1 since task-115 (`f9ed431d`): the custom `wingfoil-cli` removed for
   `governance/wingfoil-dogfood`'s, its schema-note rule kept as `schema-notes` (dl-055 Q6).
   Listed at the wave's close (`repository-practice` rule 8). The body stays as approved.
+- 2026-12-11, plan-106 (ruling C, dl-020): erratum. §3.3's index format: the index moves to format
+  3, `pack_format` 3 allowed and `index/catalog-index.v2.schema.json` keeping format 2 frozen; it is
+  written at format 3 once it holds a `pack_format` of 3, at 2 until then, so that it changes only
+  as §3.3 says (task-122). Listed at plan-106's close (`repository-practice` rule 8). The body stays
+  as approved.

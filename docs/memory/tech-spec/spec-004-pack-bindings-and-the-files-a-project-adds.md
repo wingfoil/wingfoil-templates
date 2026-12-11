@@ -476,3 +476,8 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   sentence; the lint on the `default`, parameters having no examples; §6.2 recorded beyond point 9;
   a parameter in a token only in a format-3 pack) and one nit (where §18's clause goes); none
   changes a decision, a rule or a scope. All applied in the commit that records this note.
+- 2026-12-11, plan-106 (ruling C, dl-020): erratum. §9 does not list the index:
+  `index/catalog-index.schema.json` moves to format 3 (`pack_format` 3 allowed,
+  `catalog-index.v2.schema.json` frozen) and the index is written at format 3 once it holds a
+  `pack_format` of 3, made by task-122. Listed at plan-106's close (`repository-practice` rule 8).
+  The body stays as approved.

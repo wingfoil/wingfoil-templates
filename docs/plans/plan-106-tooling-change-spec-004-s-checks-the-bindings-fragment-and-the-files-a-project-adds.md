@@ -279,3 +279,21 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   of point 2, `formats.bindings`, is spec-004 §3.5's own text). Findings for WingFoil: none new
   beyond F-058. Next: the CI shards' `tooling-change` plan, then `governance/pull-request-merge`'s
   `author`. Next free: plan-107, task-124, bug-019, dl-062, F-059, W-23, spec-005, prel-013.
+- 2026-12-11: independent review of the close (dl-017, `0720af82`): approve after amendments; no
+  blocker or major; one medium (ruling C's errata recorded only here: now in spec-004's and
+  spec-002's Execution Notes, as `repository-practice` rule 8 asks), three minor (rulings A, B and D
+  listed per tech-spec; the register's closed row naming ruling A's answer; the close push's CI and
+  the run's leaving `workflow status`) and two nits (the task branches; the CI step mirrored in
+  `intake.yml`), all applied in the commit that records this note.
+- 2026-12-11: the close, completed by its review. dl-020, per tech-spec, the wave's errata and
+  rulings: spec-004, the erratum of ruling C (§9 does not list the index; its Execution Notes
+  2026-12-11), ruling A (no `extras` in a conditional entry: §4 and spec-001 §6.5 as written),
+  ruling B (the catalog's bump by hand: §3.5's "moves to format 3 when it first lists" as written)
+  and ruling D (no bindings schema: §9 met without one), A, B and D needing no fold-back; spec-002,
+  the erratum of ruling C (§3.3's index format; its Execution Notes 2026-12-11); spec-001, none. The
+  approver names who folds the two errata back, or rules that none is needed. The CI step of
+  task-123 runs on shard 1 of `ci.yml` and in `intake.yml`'s verify. `workflow status` read against
+  `engine-practice` rule 9: plan-106 its standing `tooling-change` row, nothing new; after `active →
+  done` its run leaves the list (W-21). The runs of this close's push are left to the next plan
+  (dl-038 C3). The branches `task/task-122-formats` and `task/task-123-bindings` are kept, locally
+  and on origin, their worktrees removed, their removal not asked.
