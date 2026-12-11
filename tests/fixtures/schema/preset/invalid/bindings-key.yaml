@@ -1,0 +1,12 @@
+# expect: additionalProperties /
+format: 1
+id: with-bindings
+title: "With bindings"
+description: "A preset never carries a project map (spec-001 §15, spec-004 §3.3)."
+packs:
+  - methodology/kanban@^1
+bindings:
+  format: 1
+  actions:
+    forge.open_pr: { manual: true }
+  checks: {}
