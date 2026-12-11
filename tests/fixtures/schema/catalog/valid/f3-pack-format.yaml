@@ -1,4 +1,5 @@
-# expect: const /format
+# spec-001 §11 at format 3 (spec-004 §3.5): pack_format 3 on one entry, 2 and absent on others;
+# bindings in a version's formats.
 format: 3
 foundation: [base, software]
 axes:
@@ -41,12 +42,14 @@ packs:
       - version: 1.0.0
         commit: 0123456789abcdef0123456789abcdef01234567
         digest: "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-        formats: { workflow: 1 }
+        formats: { workflow: 1, bindings: 1, mcp: 1 }
         requires_capabilities: []
         requires: [base@^1]
         conflicts: []
         conditional:
           - with: software@^1
+          - with: governance/strict@^1
+        pack_format: 3
         wingfoil: ">=0.3.0 <=0.3.2"
 transitions:
   - id: prototype-to-production

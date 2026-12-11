@@ -6,28 +6,42 @@ import { describe, it } from 'node:test';
 import Ajv2020 from 'ajv/dist/2020';
 
 import {
-  FROZEN_KINDS, SCHEMA_KINDS, loadSchemas, readsFormatOne, schemaFile,
+  FROZEN_FORMATS, SCHEMA_KINDS, frozenFormat, loadSchemas, readsFormatOne, schemaFile,
 } from '../src/schemas';
+import type { SchemaKind } from '../src/schemas';
 import { parseYaml } from '../src/yaml-load';
 import { FIXTURES, REPO_ROOT } from './support/paths';
 
 /** task-082's base commit: the schemas of format 1, as they were before format 2 (Acceptance 2). */
 const BASE = '493651fe3d57e40e23523ad01350c453085ab949';
+/** task-122's base commit: pack and catalog at format 2, compat at format 1, the index at 2. */
+const BASE_122 = '9630781e';
 const ID_ROOT = 'https://github.com/wingfoil/wingfoil-templates/';
 
-/** The nine schema files, relative to the root (task-082 Acceptance 5). */
+/** The thirteen schema files, relative to the root (task-082 Acceptance 5, task-122 4). */
 const SCHEMA_FILES = [
-  'schema/catalog.schema.json', 'schema/catalog.v1.schema.json', 'schema/compat.schema.json',
-  'schema/pack.schema.json', 'schema/pack.v1.schema.json', 'schema/preset.schema.json',
-  'schema/transition.schema.json',
+  'schema/catalog.schema.json', 'schema/catalog.v1.schema.json', 'schema/catalog.v2.schema.json',
+  'schema/compat.schema.json', 'schema/compat.v1.schema.json',
+  'schema/pack.schema.json', 'schema/pack.v1.schema.json', 'schema/pack.v2.schema.json',
+  'schema/preset.schema.json', 'schema/transition.schema.json',
   'index/catalog-index.schema.json', 'index/catalog-index.v1.schema.json',
+  'index/catalog-index.v2.schema.json',
 ];
 
-/** Each frozen copy and the file it was copied from at the base commit. */
+/**
+ * Each frozen copy, the file it was copied from, the section its $comment names, the format it
+ * freezes and the base commit it equals (task-082 Acceptance 2, task-122 1 … 3, 5).
+ */
 const FROZEN = [
-  ['schema/pack.v1.schema.json', 'schema/pack.schema.json', 'spec-001 §5'],
-  ['schema/catalog.v1.schema.json', 'schema/catalog.schema.json', 'spec-001 §5'],
-  ['index/catalog-index.v1.schema.json', 'index/catalog-index.schema.json', 'spec-002 §3.3'],
+  ['schema/pack.v1.schema.json', 'schema/pack.schema.json', 'spec-001 §5', 1, BASE],
+  ['schema/catalog.v1.schema.json', 'schema/catalog.schema.json', 'spec-001 §5', 1, BASE],
+  ['index/catalog-index.v1.schema.json', 'index/catalog-index.schema.json', 'spec-002 §3.3', 1,
+    BASE],
+  ['schema/pack.v2.schema.json', 'schema/pack.schema.json', 'spec-001 §5', 2, BASE_122],
+  ['schema/catalog.v2.schema.json', 'schema/catalog.schema.json', 'spec-001 §5', 2, BASE_122],
+  ['schema/compat.v1.schema.json', 'schema/compat.schema.json', 'spec-001 §5', 1, BASE_122],
+  ['index/catalog-index.v2.schema.json', 'index/catalog-index.schema.json', 'spec-002 §3.3', 2,
+    BASE_122],
 ] as const;
 
 const schemas = loadSchemas();
@@ -52,7 +66,8 @@ describe('loadSchemas', () => {
     assert.deepEqual(schemas.warnings, []);
   });
 
-  it('compiles each of the nine schema files on its own, in strict mode, with no warning', () => {
+  it('compiles each of the thirteen schema files on its own, in strict mode, with no warning',
+    () => {
     const listed = readdirSync(join(REPO_ROOT, 'schema')).filter((name) => name.endsWith('.json'))
       .map((name) => `schema/${name}`).sort();
     assert.deepEqual(listed, SCHEMA_FILES.filter((file) => file.startsWith('schema/')));
@@ -67,7 +82,7 @@ describe('loadSchemas', () => {
       ajv.compile(JSON.parse(readFileSync(join(REPO_ROOT, file), 'utf8')) as object);
       assert.deepEqual(warnings, [], file);
     }
-  });
+    });
 
   it('drops the if meta-errors and keeps the then error', () => {
     const errors = schemas.validate('pack', {
@@ -90,16 +105,17 @@ describe('loadSchemas', () => {
   });
 });
 
-describe('format 1, frozen (task-082 Acceptance 2)', () => {
-  for (const [copy, source, section] of FROZEN) {
-    it(`${copy} equals ${source} at the base commit but its $id and $comment`, () => {
+describe('the frozen formats (task-082 Acceptance 2, task-122 Acceptance 1 … 3, 5)', () => {
+  for (const [copy, source, section, format, base] of FROZEN) {
+    it(`${copy} equals ${source} at ${base.slice(0, 8)} but its $id and $comment`, () => {
       assert.ok(existsSync(join(REPO_ROOT, copy)), `${copy} exists`);
       const frozen = JSON.parse(readFileSync(join(REPO_ROOT, copy), 'utf8')) as
         Record<string, unknown>;
-      const before = JSON.parse(execFileSync('git', ['show', `${BASE}:${source}`],
+      const before = JSON.parse(execFileSync('git', ['show', `${base}:${source}`],
         { cwd: REPO_ROOT, encoding: 'utf8' })) as Record<string, unknown>;
       assert.equal(frozen['$id'], `${ID_ROOT}${copy}`);
-      assert.ok(String(frozen['$comment']).startsWith(`Format 1, frozen (${section})`), copy);
+      assert.ok(String(frozen['$comment']).startsWith(`Format ${format}, frozen (${section})`),
+        copy);
       const rest = (schema: Record<string, unknown>): string[] => Object.keys(schema)
         .filter((key) => key !== '$id' && key !== '$comment');
       assert.deepEqual(rest(frozen), rest(before), 'the same keys, in the same order');
@@ -116,18 +132,64 @@ describe('the schema by format (task-082 Acceptance 5)', () => {
     }
   });
 
-  it('names the v1 file of a frozen kind for format 1, the current one otherwise', () => {
-    assert.deepEqual([...FROZEN_KINDS], ['pack', 'catalog']);
-    assert.equal(schemaFile('pack', { format: 1 }), 'pack.v1.schema.json');
-    assert.equal(schemaFile('catalog', { format: 1 }), 'catalog.v1.schema.json');
-    assert.equal(schemaFile('pack', { format: 2 }), 'pack.schema.json');
-    assert.equal(schemaFile('catalog', {}), 'catalog.schema.json');
-    assert.equal(schemaFile('compat', { format: 1 }), 'compat.schema.json');
+  it('holds each kind\'s frozen formats: pack and catalog 1 and 2, compat 1 (task-122)', () => {
+    const frozen = Object.fromEntries(SCHEMA_KINDS.map((kind) =>
+      [kind, [...(FROZEN_FORMATS[kind] ?? [])]]));
+    assert.deepEqual(frozen,
+      { pack: [1, 2], catalog: [1, 2], compat: [1], preset: [], transition: [] });
+  });
+
+  /** Each kind, a format and the file it reads; absent and unknown formats read the current one. */
+  const BY_FORMAT: [SchemaKind, unknown, number | undefined, string][] = [
+    ['pack', { format: 1 }, 1, 'pack.v1.schema.json'],
+    ['pack', { format: 2 }, 2, 'pack.v2.schema.json'],
+    ['pack', { format: 3 }, undefined, 'pack.schema.json'],
+    ['pack', { format: 4 }, undefined, 'pack.schema.json'],
+    ['pack', {}, undefined, 'pack.schema.json'],
+    ['pack', { format: '2' }, undefined, 'pack.schema.json'],
+    ['catalog', { format: 1 }, 1, 'catalog.v1.schema.json'],
+    ['catalog', { format: 2 }, 2, 'catalog.v2.schema.json'],
+    ['catalog', { format: 3 }, undefined, 'catalog.schema.json'],
+    ['catalog', {}, undefined, 'catalog.schema.json'],
+    ['compat', { format: 1 }, 1, 'compat.v1.schema.json'],
+    ['compat', { format: 2 }, undefined, 'compat.schema.json'],
+    ['compat', {}, undefined, 'compat.schema.json'],
+    ['preset', { format: 1 }, undefined, 'preset.schema.json'],
+    ['transition', { format: 1 }, undefined, 'transition.schema.json'],
+    ['pack', null, undefined, 'pack.schema.json'],
+    ['catalog', [], undefined, 'catalog.schema.json'],
+  ];
+
+  it('chooses the frozen format a file reads, or none for the current schema (task-122)', () => {
+    for (const [kind, data, format] of BY_FORMAT) {
+      assert.equal(frozenFormat(kind, data), format, `${kind} ${JSON.stringify(data)}`);
+    }
+  });
+
+  it('names the file of each kind at each format (task-122 Acceptance 4)', () => {
+    for (const [kind, data, , file] of BY_FORMAT) {
+      assert.equal(schemaFile(kind, data), file, `${kind} ${JSON.stringify(data)}`);
+    }
+  });
+
+  it('validates each kind at each frozen format against its frozen copy (task-122)', () => {
+    // A key only the current format has: refused at each frozen format, by that copy's own rule.
+    const pack = (format: number): unknown => parseYaml(readFileSync(join(FIXTURES, 'schema',
+      'pack', 'valid', 'f3-bindings-extras-match.yaml'), 'utf8').replace('format: 3',
+      `format: ${format}`), 'pack').data;
+    assert.deepEqual(schemas.validate('pack', pack(3)), []);
+    for (const format of [1, 2]) {
+      const errors = schemas.validate('pack', pack(format));
+      assert.ok(errors.some((error) => error.instancePath === '/contents'
+        && error.keyword === 'additionalProperties'), `${format}: ${JSON.stringify(errors)}`);
+      assert.ok(!errors.some((error) => error.instancePath === '/format'),
+        `${format}: ${JSON.stringify(errors)}`);
+    }
   });
 
   it('reports a missing or unknown format against the current schema', () => {
-    assert.equal(schemaFile('pack', { format: 3 }), 'pack.schema.json');
-    const errors = schemas.validate('pack', { format: 3 });
+    assert.equal(schemaFile('pack', { format: 4 }), 'pack.schema.json');
+    const errors = schemas.validate('pack', { format: 4 });
     assert.ok(errors.some((error) => error.keyword === 'const' && error.instancePath === '/format'),
       JSON.stringify(errors));
   });

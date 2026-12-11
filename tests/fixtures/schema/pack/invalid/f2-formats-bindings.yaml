@@ -1,0 +1,13 @@
+# expect: propertyNames /formats
+format: 2
+id: blueprint/forge
+axis: blueprint
+name: forge
+title: "Forge"
+description: "Binds the forge's tokens."
+version: 1.0.0
+requires_capabilities: []
+requires:
+  - base@^1
+formats: { bindings: 1 }
+contents: {}

@@ -1,0 +1,27 @@
+# spec-004 §3.5, §4: format 3, the bindings fragment before mcp, its formats key, extras and an
+# anchored match.
+format: 3
+id: blueprint/forge
+axis: blueprint
+name: forge
+title: "Forge"
+description: "Binds the forge's tokens."
+version: 1.0.0
+requires_capabilities: []
+requires:
+  - base@^1
+formats: { roles: 1, bindings: 1, mcp: 1, directive: 1 }
+parameters:
+  integration_branch:
+    type: string
+    default: main
+    match: "^[A-Za-z0-9._/-]+$"
+    description: "The branch merged into."
+contents:
+  fragments: [roles, bindings, mcp]
+  directives: [merge-rules]
+  extras: [github/workflows/pull-request-gate.yml, github/pull_request_template.md]
+conditional:
+  - with: software@^1
+    contents:
+      directives: [merge-software]
