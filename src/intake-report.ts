@@ -22,8 +22,8 @@ export const CHANGELOG_MAX_BYTES = 1 << 20;
 /** The shards of each Node.js version: shard 1 runs every check, shard 2 the tests (task-089). */
 export const SHARDS = [1, 2] as const;
 /** The shards that run each check (task-124): `test` on both, `runs` and two overlays on 2. */
-export const CHECK_SHARDS: Record<CheckId, readonly (1 | 2)[]> = Object.fromEntries(
-  CHECK_IDS.map((id) => [id, [] as (1 | 2)[]])) as Record<CheckId, readonly (1 | 2)[]>;
+export const CHECK_SHARDS = Object.fromEntries(CHECK_IDS.map((id) => [id, []])) as unknown as
+  Record<CheckId, readonly (1 | 2)[]>;
 
 /** The checks a shard runs, in `CHECK_IDS`'s order (task-124). */
 export function checksOf(shard: 1 | 2): CheckId[] {
