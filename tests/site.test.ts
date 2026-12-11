@@ -155,7 +155,7 @@ describe('npm run site (task-024)', () => {
       const one = runSite(['--tree', tree, '--out', join(tree, 'site')]);
       assert.equal(one.code, 1);
       assert.match(one.lines.join('\n'), /breaks index\/catalog-index\.v1\.schema\.json: /);
-      writeFileSync(join(tree, 'catalog-index.json'), '{"format": 2}\n');
+      writeFileSync(join(tree, 'catalog-index.json'), '{"format": 3}\n');
       const two = runSite(['--tree', tree, '--out', join(tree, 'site')]);
       assert.equal(two.code, 1);
       assert.match(two.lines.join('\n'), /breaks index\/catalog-index\.schema\.json: /);

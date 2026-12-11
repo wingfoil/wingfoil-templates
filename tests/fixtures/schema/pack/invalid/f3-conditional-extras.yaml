@@ -1,0 +1,19 @@
+# expect: additionalProperties /conditional/0/contents
+format: 3
+id: blueprint/forge
+axis: blueprint
+name: forge
+title: "Forge"
+description: "Binds the forge's tokens."
+version: 1.0.0
+requires_capabilities: []
+requires:
+  - base@^1
+formats: { directive: 1 }
+contents:
+  directives: [merge-rules]
+conditional:
+  - with: software@^1
+    contents:
+      directives: [merge-software]
+      extras: [github/workflows/pull-request-gate.yml]

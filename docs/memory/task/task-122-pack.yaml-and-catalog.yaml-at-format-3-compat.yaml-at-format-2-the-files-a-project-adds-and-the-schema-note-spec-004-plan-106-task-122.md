@@ -2,7 +2,7 @@
 id: task-122-pack.yaml-and-catalog.yaml-at-format-3-compat.yaml-at-format-2-the-files-a-project-adds-and-the-schema-note-spec-004-plan-106-task-122
 type: task
 title: "pack.yaml and catalog.yaml at format 3, compat.yaml at format 2, the files a project adds and the schema note (spec-004, plan-106 task-122)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-106 task-122
 depends_on: []
@@ -106,7 +106,52 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-122-formats` from `main` at `eb9f18c0`. The interfaces the tests need, committed as
+stubs with this section (each stub throws or returns nothing, so the tests fail on behaviour, not
+on compilation):
+- `src/resolve.ts`: `PackContents.extras` and `ParameterDeclaration.match`, optional.
+- `src/schemas.ts`: `FROZEN_FORMATS` (each kind's frozen formats: pack 1 and 2, catalog 1 and 2,
+  compat 1) and `frozenFormat(kind, data)` (the frozen format a file reads, or undefined for the
+  current schema); `schemaFile` and `loadSchemas` move onto them in the build, `readsFormatOne`
+  kept for its callers.
+- `src/index-schema.ts`: `INDEX_SCHEMA_V2`; `indexSchemaFile` and `indexSchema` choose `v1`, `v2`
+  or the current schema by the same rule (`IndexSchemas` gains `v2` in the build).
+- `src/index-model.ts`: `indexFormat(packs)` (3 once a version's `pack_format` is 3, else 2);
+  `CatalogIndex.format` is `2 | 3`.
+- `src/pack-rules.ts`: `bindingsPendingProblems(pack)` (the interim refusal, criterion 7) and
+  `extrasProblems(tree, pack)` (criterion 6); the build calls them from the lint
+  (`check-packs.ts`, beside the format rules) and the resolver (`resolve.ts`, the refusal first
+  beside `mcpProblems`, the extras with the inventory).
+- `src/publish.ts`: no new interface; `packFormatFor` refuses a format-3 pack into a catalog below
+  format 3 (criterion 8).
+
+The red steps, each a test written by the tester before the code:
+1. `tests/schemas.test.ts`: `SCHEMA_FILES` with `pack.v2`, `catalog.v2`, `compat.v1` and
+   `catalog-index.v2`; the `FROZEN` table with a base per entry, the new copies against `9630781e`,
+   each differing only in `$id` and `$comment`; `frozenFormat` and `schemaFile` for each kind at
+   each format (absent and unknown formats reading the current schema); schema fixtures under
+   `tests/fixtures/schema/`: a valid format-3 pack with `bindings`, `extras`, `formats.bindings`
+   and an anchored `match`; invalid ones (a format-2 pack with each of the four keys, an unanchored
+   `match`, `extras` in a conditional entry); a format-3 catalog with `pack_format` 3 and
+   `formats.bindings`, a format-2 one refusing them; a format-2 compat with `bindings`, a format-1
+   one refusing it (criteria 1 … 4).
+2. `tests/compat.test.ts` and `tests/support/published-repo.ts`: `compat.yaml` at format 2 with
+   `kinds.bindings` and `bindings: [1]` from 0.3.0, the golden copy equal, `FROZEN_COMPAT` at
+   format 2 and a prefix, the intake fixture loading at format 1; a pack naming `bindings: 1` gets a
+   range from 0.3.0 against `compat.yaml` (criterion 3).
+3. `tests/index-model.test.ts` (and the index schema's tests): `indexFormat`, an index with a
+   format-3 version written at format 3 and valid, `indexSchemaFile` for 1, 2, 3 and absent; the
+   generated outputs unchanged (criteria 4, 5).
+4. `tests/check-packs.test.ts` (or `pack-rules`' tests) and the resolver's: `extras/` unlisted,
+   missing, listed twice, nested, a leading dot; a secret in an extra reported; the digest moving
+   with an extra; `bindingsPendingProblems` in the lint and the resolver; the `formats` rule both
+   ways beside the refusal; `formats.bindings` alone left to `formatKindsProblems` (criteria 6, 7).
+5. `tests/compose-*.test.ts`: an extra holding `{{name}}` and `${{ x }}` in no output (criterion 6).
+6. `tests/publish.test.ts`: a format-3 pack into a format-2 catalog refused, exit 1, the message
+   naming the move to format 3 (criterion 8).
+
+F-058 (criterion 9) and the schema files themselves are the build's: they are what the red tests
+check. No step is too large to list, so no split.
 
 ## Execution Notes
 
@@ -129,3 +174,56 @@ resolver; `src/publish.ts` (`packFormatFor`) refuses a format-2 pack into a form
 - 2026-12-11: re-review (`engine-practice` rule 6) of `d12863a9`: approve, the thirteen findings
   fixed, every criterion verifiable; one optional nit (the `pattern` accepts an escaped final `$`),
   applied in the commit that records this note by leaving that case to task-123's lint.
+- 2026-12-11: red run (dl-018, dl-058 T3) after the tester's commits `e30845a0` test(schemas),
+  `3c1e5793` test(compat), `2296fe52` test(index), `bbaf8af4` test(pack-rules) and `f44ad920`
+  test(publish), each `… red (task-122)` with `Role: tester`: `npm test` fails 284 of 1795 tests,
+  all on behaviour (no compilation error): 111 suites' trees hold `FROZEN_COMPAT` at format 2,
+  which the format-1 compat schema refuses; the rest are the format-3 schemas, the frozen copies
+  not yet written, the stubs (`frozenFormat`, `indexFormat`, `bindingsPendingProblems`,
+  `extrasProblems`) and `packFormatFor`'s missing refusal.
+- 2026-12-11: build (Role: developer), three commits on the red ones: `f7751c0c` feat(schemas)
+  (pack and catalog at format 3, compat at format 2, the frozen `pack.v2`, `catalog.v2`,
+  `compat.v1` and `catalog-index.v2` from `9630781e`, the index at format 3, `FROZEN_FORMATS` and
+  `frozenFormat`, `indexFormat`, `compat.yaml` and its golden copy, F-058 with dl-049 D4's
+  requests), `8297ee26` feat(pack-rules) (`extrasProblems`, `bindingsPendingProblems` in the lint
+  and the resolver, `extras/` in the layout, `bindings` in `FRAGMENT_ORDER`) and `307a563c`
+  feat(publish) (`packFormatFor`'s refusal). F-058's generated `Expected` line was wrapped at 100
+  characters for the hook (dl-046); its digest line and listing are as generated, and the schema
+  files were staged before `feedback:note` ran, since its listing counts only tracked files.
+  - The fragment-order message names the order the pack's format reads (`bindings` only from
+    format 3), so the existing format-2 test's message holds unchanged.
+  - Three existing tests, not red ones, changed in `f7751c0c` because the format moves made them
+    wrong (dl-058 T3 findings): `tests/compose-cli.test.ts` › "exits 1 on a catalog that breaks
+    its schema" wrote `format: 3` as an unknown catalog format, now valid: moved to 4, as the
+    tester moved the `f3-format` fixtures; `tests/site.test.ts` › "names the schema the index was
+    read against" wrote `{"format": 2}` to reach the current schema, which format 2 no longer
+    reads (criterion 5): moved to 3; `tests/feedback-note.test.ts` named F-047 as the inbox's
+    newest schema note, now F-058 (as task-082 moved it to F-047).
+  - Green: `npm test` 1795 of 1795; `build`, `lint`, `check:schemas`, `check:packs`, `validate`,
+    `check:composition` and `check:texts -- --base origin/main` exit 0; `git diff main --stat --
+    packs .wingfoil` and the generated outputs of criterion 5 are empty.
+- 2026-12-11: independent build review (dl-017) of `26a5f4b0`: approve after amendments; red first
+  checked (the five red commits carry their marker and touch only `tests/` and this file, no red
+  test changed by the build; the three existing tests' changes valid), criteria 1 … 10 verified;
+  no blocker, major or medium; three minor (`publish`'s format-3 refusal also firing on a format-1
+  catalog with a wrong message: guarded to a catalog at format 2, format 1 keeping its refusal;
+  `readsFormatOne` with no caller left: removed, and its assertions in `tests/schemas.test.ts`
+  moved onto `frozenFormatOf([1], …)`, the same rule, a finding of this review (dl-058 T3); a
+  header line of `src/layout-rules.ts` over 100: rewrapped) and three nits (the index's validators
+  keyed by format; an extra under a pack below format 3 told that `extras/` needs format 3;
+  `indexFormat` reading `>= 3`). All applied in the commit that records this note; `npm test` 1795
+  of 1795, `lint`, `check:schemas`, `check:packs`, `validate` and `check:composition` exit 0. A red
+  test's assertions moved: a re-review follows (`engine-practice` rule 6).
+- 2026-12-11: re-review (`engine-practice` rule 6) of `f8789ed5`: approve, the six fixes and the
+  moved assertions checked (the same rule, not weakened); one optional nit (the import order in
+  `tests/schemas.test.ts`), applied in the commit that records this note. The code is frozen here
+  for dl-039's checks.
+- 2026-12-11: dl-039's checks on the frozen commit `17f7d604`. The branch CI 48770522719
+  `success`: `validate (22.12.0, 1)` 16 min 12 s, `validate (22.12.0, 2)` 9 min 25 s,
+  `validate (22.21.0, 1)` 11 min 54 s, `validate (22.21.0, 2)` 6 min 8 s, none over 25 minutes
+  (R3). From a clean worktree on that commit, Node.js 22.21.0 and npm 11.6.2, after `npm ci` and
+  `npm run build`: `npm run validate:publication`, the golden tree in publication mode and `npm run
+  -s wingfoil -- workflow list` each exit 0 (R1). No clean clone (`src/matrix.ts` unchanged). This
+  note is documentation-only, after the checks: no new run. Criteria 1 … 11 hold; 12 is the
+  delivery. Then `in-progress → in-review`; SA-1 (`engine-practice` rule 8) applies: dl-039's
+  evidence green and the build review approving with no open finding.

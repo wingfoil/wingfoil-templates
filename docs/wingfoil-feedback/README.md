@@ -107,6 +107,7 @@ full element ids. Read beyond `COLLABORATION.md`'s table (plan-091 point 6):
 | [F-055](F-055-a-main-s-last-phase-with-no-action-reads-complete-early-and-workflow-end-refuses-a-plan-without-waiting.md) | A main's last phase with no action reads complete before its work, and workflow end refuses a plan with no waiting state | gap | open | |
 | [F-056](F-056-an-iterate-over-include-cannot-take-a-new-element-the-step-that-creates-it-never-reads-created.md) | An iterate_over include cannot take a new element: the step that creates it never reads created | gap | open | |
 | [F-057](F-057-a-sub-s-step-stays-finalizable-on-an-element-that-has-left-its-main-s-where.md) | A sub's step stays finalizable on an element that has left its main's where | defect | open | |
+| [F-058](F-058-schema-3529bc0148ff.md) | The pack schemas changed (sha256:3529bc0148ff) | request | open | |
 
 ## Context
 

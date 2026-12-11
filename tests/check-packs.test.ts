@@ -11,12 +11,17 @@ import { runCheckPacks } from '../src/check-packs';
 import { loadCatalog } from '../src/catalog';
 import { composeDocuments } from '../src/compose-documents';
 import type { CheckPacksResult } from '../src/check-packs';
+import { bindingsPendingProblems, extrasProblems } from '../src/pack-rules';
+import type { PackLike } from '../src/pack-rules';
 import { formatProblem } from '../src/problems';
+import type { Problem } from '../src/problems';
+import type { PackManifest } from '../src/resolve';
+import { parseYaml } from '../src/yaml-load';
 import { FIXTURES, FIXTURE_CATALOG, REPO_ROOT } from './support/paths';
 import { FROZEN_COMPAT } from './support/published-repo';
 import {
   BASE_COMPOSABLE as BASE, DELIVERY, FOUNDATION_COMPOSABLE as FOUNDATION, KANBAN, RELEASE_TYPE,
-    SOFTWARE_COMPOSABLE, subWorkflow,
+    SOFTWARE_COMPOSABLE, manifestFor, subWorkflow,
   withPackTree,
 } from './support/pack-tree';
 import type { PackSpec } from './support/pack-tree';
@@ -1288,6 +1293,153 @@ describe('format 2: conditional entries, tensions, scopes and mcp (spec-001 §6.
     assert.deepEqual(of(always, 'parameter-scope'), ['packs/stage/s/workflows/s-board.yaml: '
       + 'packs/stage/s/workflows/s-board.yaml: {{g_param}} names no parameter in the scope of '
       + 'stage/s'], always.lines.join('\n'));
+  });
+});
+
+// task-122: format 3's extras/ and the interim refusal of the bindings fragment and of a
+// parameter's match until task-123 (spec-004 §3.5, §4). The rule ids are the build's: each test
+// takes the id from the rule's own function and checks that the lint reports it.
+describe('format 3: extras/ and the bindings refusal (spec-004 §3.5, §4; task-122)', () => {
+  const GATE = 'github/workflows/pull-request-gate.yml';
+  const GATE_TEXT = 'name: gate\non: pull_request\njobs:\n  gate:\n    runs-on: ubuntu-latest\n';
+  const TEMPLATE = 'github/pull_request_template.md';
+
+  /** methodology/kanban at format 3, listing `listed` in contents.extras, with `files` there. */
+  function withExtras(listed: string[], files: Record<string, string>): PackSpec {
+    return { ...KANBAN, format: 3, manifest: { contents: { workflows: ['delivery'],
+      extras: listed } },
+    extraFiles: Object.fromEntries(Object.entries(files)
+      .map(([path, text]) => [`extras/${path}`, text])) };
+  }
+
+  /** The PackLike the rules read, from the manifest the helper writes. */
+  function packLike(spec: PackSpec): PackLike {
+    const path = `packs/${spec.id}`;
+    const source = parseYaml(stringify(manifestFor(spec)), `${path}/pack.yaml`);
+    return { id: spec.id, path, manifest: source.data as PackManifest, source };
+  }
+
+  /** extrasProblems on the tree the lint reads, and the lint's result on it. */
+  function extras(spec: PackSpec): { unit: Problem[]; result: CheckPacksResult } {
+    let unit: Problem[] = [];
+    const result = lint([...FOUNDATION, spec], (root) => {
+      unit = extrasProblems(root, packLike(spec));
+    });
+    return { unit, result };
+  }
+
+  const text = (problems: Problem[]): string => problems
+    .map((problem) => `${problem.file}: ${problem.message}`).join('\n');
+
+  /** The lint fails on extras/ with exactly the rule extrasProblems reports, naming `path`. */
+  function extrasFails(spec: PackSpec, path: string): void {
+    const { unit, result } = extras(spec);
+    assert.ok(unit.length > 0, 'extrasProblems reports it');
+    assert.ok(text(unit).includes(path), text(unit));
+    assert.equal(result.code, 1, result.lines.join('\n'));
+    assert.deepEqual(rules(result), [...new Set(unit.map((problem) => problem.rule))].sort(),
+      result.lines.join('\n'));
+  }
+
+  it('passes a format-3 pack whose extras, nested, are each listed once', () => {
+    const spec = withExtras([GATE, TEMPLATE], { [GATE]: GATE_TEXT, [TEMPLATE]: '## Summary\n' });
+    const { unit, result } = extras(spec);
+    assert.deepEqual(unit, []);
+    assert.equal(result.code, 0, result.lines.join('\n'));
+  });
+
+  it('extras: a file under extras/ not listed, at any depth', () => {
+    extrasFails(withExtras([GATE], { [GATE]: GATE_TEXT, 'github/other.yml': 'x: 1\n' }),
+      'github/other.yml');
+    extrasFails(withExtras([GATE], { [GATE]: GATE_TEXT, 'notes.txt': 'x\n' }), 'notes.txt');
+  });
+
+  it('extras: a listed path that is missing, or that is a directory', () => {
+    extrasFails(withExtras([GATE, 'github/missing.yml'], { [GATE]: GATE_TEXT }),
+      'github/missing.yml');
+    extrasFails(withExtras([GATE, 'github/workflows'], { [GATE]: GATE_TEXT }),
+      'github/workflows');
+  });
+
+  it('extras: a path listed twice fails the lint, and extrasProblems names it', () => {
+    const { unit, result } = extras(withExtras([GATE, GATE], { [GATE]: GATE_TEXT }));
+    assert.ok(text(unit).includes(GATE), text(unit));
+    assert.equal(result.code, 1, result.lines.join('\n'));
+  });
+
+  it('layout: a segment of extras/ starting with a dot (spec-001 §6.1)', () => {
+    const { result } = extras(withExtras([GATE],
+      { [GATE]: GATE_TEXT, '.github/workflows/gate.yml': GATE_TEXT }));
+    assert.equal(result.code, 1, result.lines.join('\n'));
+    assert.ok(rules(result).includes('layout'), result.lines.join('\n'));
+    assert.ok(!rules(result).includes('schema'), result.lines.join('\n'));
+  });
+
+  it('schema: contents.extras below format 3', () => {
+    failsWith('schema', [...FOUNDATION, { ...withExtras([GATE], { [GATE]: GATE_TEXT }),
+      format: 2 }]);
+  });
+
+  it('secret: a private key block in an extra', () => {
+    const block = ['-----BEGIN ', 'OPENSSH PRIVATE', ' KEY-----'].join('');
+    failsWith('secret', [...FOUNDATION, withExtras([GATE],
+      { [GATE]: `${GATE_TEXT}# ${block}\n` })]);
+  });
+
+  /** methodology/kanban at format 3 with the bindings fragment, its file and formats.bindings. */
+  const BINDINGS: PackSpec = { ...KANBAN, format: 3, fragments: ['bindings'],
+    extraFiles: { 'fragments/bindings.yaml': 'format: 1\nactions: {}\nchecks: {}\n' } };
+  const MATCH: PackSpec = { ...KANBAN, format: 3, manifest: { parameters: { branch: {
+    type: 'string', default: 'main', match: '^[a-z]+$', description: 'The branch.' } } } };
+
+  /** The refusal's one problem, checked to name the pack, spec-004 and task-123; its rule. */
+  function refusal(spec: PackSpec): string {
+    const problems = bindingsPendingProblems(packLike(spec));
+    assert.equal(problems.length, 1, text(problems));
+    const [problem] = problems;
+    assert.ok(problem !== undefined);
+    assert.match(problem.message, /spec-004/);
+    assert.match(problem.message, /task-123/);
+    assert.match(problem.message, /methodology\/kanban/);
+    assert.notEqual(problem.rule, 'formats');
+    assert.equal(problem.file, 'packs/methodology/kanban/pack.yaml');
+    return problem.rule;
+  }
+
+  it('refuses the bindings fragment until task-123, beside the format rules', () => {
+    const rule = refusal(BINDINGS);
+    const result = lint([...FOUNDATION, BINDINGS]);
+    assert.equal(result.code, 1, result.lines.join('\n'));
+    assert.deepEqual(rules(result), [rule], result.lines.join('\n'));
+  });
+
+  it('refuses a parameter\'s match until task-123', () => {
+    const rule = refusal(MATCH);
+    const result = lint([...FOUNDATION, MATCH]);
+    assert.deepEqual(rules(result), [rule], result.lines.join('\n'));
+  });
+
+  it('formats, both ways beside the refusal: the fragment without formats.bindings fails',
+    () => {
+      const spec: PackSpec = { ...BINDINGS, manifest: { formats: { workflow: 1 } } };
+      const rule = refusal(spec);
+      const result = lint([...FOUNDATION, spec]);
+      assert.deepEqual(rules(result), ['formats', rule].sort(), result.lines.join('\n'));
+    });
+
+  it('formats, both ways: formats.bindings without the fragment is formats\' alone', () => {
+    const spec: PackSpec = { ...KANBAN, format: 3,
+      manifest: { formats: { workflow: 1, bindings: 1 } } };
+    assert.deepEqual(bindingsPendingProblems(packLike(spec)), []);
+    const result = lint([...FOUNDATION, spec]);
+    assert.deepEqual(rules(result), ['formats'], result.lines.join('\n'));
+    assert.ok(result.problems.some((problem) => problem.rule === 'formats'
+      && problem.message.includes('formats.bindings is declared')), result.lines.join('\n'));
+  });
+
+  it('refuses nothing in a pack with neither the fragment nor a match', () => {
+    assert.deepEqual(bindingsPendingProblems(packLike({ ...KANBAN, format: 3 })), []);
+    assert.deepEqual(bindingsPendingProblems(packLike(KANBAN)), []);
   });
 });
 

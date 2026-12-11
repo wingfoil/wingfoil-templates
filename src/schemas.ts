@@ -1,6 +1,6 @@
-// The JSON Schemas of schema/ (spec-001 §5, §6, §11, §12, §14, §15): one per kind, plus format 1's
-// frozen copies of pack and catalog, compiled once with Ajv2020 as adr-003 fixes it: strict, union
-// types allowed, every error reported.
+// The JSON Schemas of schema/ (spec-001 §5, §6, §11, §12, §14, §15): one per kind, plus the frozen
+// copies of its earlier formats (pack and catalog 1 and 2, compat 1), compiled once with Ajv2020
+// as adr-003 fixes it: strict, union types allowed, every error reported.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
@@ -9,22 +9,36 @@ import type { ErrorObject, ValidateFunction } from 'ajv';
 export const SCHEMA_KINDS = ['pack', 'catalog', 'compat', 'preset', 'transition'] as const;
 export type SchemaKind = (typeof SCHEMA_KINDS)[number];
 
-/** The kinds whose format 1 is kept, frozen, as `<kind>.v1.schema.json` (spec-001 §5). */
-export const FROZEN_KINDS = ['pack', 'catalog'] as const;
+/**
+ * Each kind's frozen formats, each kept as `<kind>.v<n>.schema.json` (spec-001 §5, spec-004 §3.5):
+ * pack and catalog 1 and 2, compat 1.
+ */
+export const FROZEN_FORMATS: Readonly<Partial<Record<SchemaKind, readonly number[]>>> = {
+  pack: [1, 2],
+  catalog: [1, 2],
+  compat: [1],
+};
 
 /**
- * spec-001 §5's rule, shared with the index's schema: a file whose `format` is 1 reads format 1's
- * frozen schema; any other value, absent included, reads the current one.
+ * spec-001 §5's rule, shared with the index's schema: the frozen format `data` reads, its `format`
+ * when that is one of `frozen`; undefined, for the current schema, for any other value, absent
+ * included.
  */
-export function readsFormatOne(data: unknown): boolean {
-  return typeof data === 'object' && data !== null && !Array.isArray(data)
-    && (data as Record<string, unknown>)['format'] === 1;
+export function frozenFormatOf(frozen: readonly number[], data: unknown): number | undefined {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return undefined;
+  const format = (data as Record<string, unknown>)['format'];
+  return typeof format === 'number' && frozen.includes(format) ? format : undefined;
 }
 
-/** The file under schema/ that validates `data` of `kind`, by the rule of `readsFormatOne`. */
+/** The frozen format `data` of `kind` reads, or undefined for the current schema. */
+export function frozenFormat(kind: SchemaKind, data: unknown): number | undefined {
+  return frozenFormatOf(FROZEN_FORMATS[kind] ?? [], data);
+}
+
+/** The file under schema/ that validates `data` of `kind`, by the rule of `frozenFormat`. */
 export function schemaFile(kind: SchemaKind, data: unknown): string {
-  const frozen = (FROZEN_KINDS as readonly string[]).includes(kind) && readsFormatOne(data);
-  return `${kind}${frozen ? '.v1' : ''}.schema.json`;
+  const frozen = frozenFormat(kind, data);
+  return `${kind}${frozen === undefined ? '' : `.v${frozen}`}.schema.json`;
 }
 
 export interface SchemaError {
@@ -70,10 +84,10 @@ export function loadSchemas(dir: string = SCHEMA_DIR): SchemaSet {
     allErrors: true,
     logger: { log: () => undefined, warn: record, error: record },
   });
-  // Keyed by file name: a frozen kind has two, chosen per file by `schemaFile`.
+  // Keyed by file name: a kind with frozen formats has one per format, chosen by `schemaFile`.
   const validators = new Map<string, ValidateFunction>();
-  const files = [...SCHEMA_KINDS.map((kind) => `${kind}.schema.json`),
-    ...FROZEN_KINDS.map((kind) => `${kind}.v1.schema.json`)];
+  const files = SCHEMA_KINDS.flatMap((kind) => [`${kind}.schema.json`,
+    ...(FROZEN_FORMATS[kind] ?? []).map((format) => `${kind}.v${format}.schema.json`)]);
   for (const file of files) {
     const schema = JSON.parse(readFileSync(join(dir, file), 'utf8')) as object;
     validators.set(file, ajv.compile(schema));

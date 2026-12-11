@@ -177,6 +177,24 @@ describe('npm run publish:pack (task-014, the dry run of W7)', () => {
     });
   });
 
+  it('refuses a format-3 pack into a catalog below format 3 (plan-106 ruling B, task-122)', () => {
+    withRepository((repo) => {
+      catalogAt(repo, 2);
+      editManifest(repo, 'methodology/kanban', (manifest) => { manifest['format'] = 3; });
+      repo.commitAll('kanban at format 3');
+      const before = state(repo);
+      const refused = publish(repo, ['--pack', 'methodology/kanban', ...WITH_KANBAN], () => {
+        throw new Error('refused before the publication validation');
+      });
+      assert.equal(refused.code, 1, refused.lines.join('\n'));
+      const text = refused.lines.join('\n');
+      // Naming the version, catalog.yaml's move to format 3 and spec-001 §11, as for format 2.
+      assert.match(text, /methodology\/kanban@1\.0\.0: catalog\.yaml /);
+      assert.match(text, /catalog\.yaml[^\n]*format 3[^\n]*\(spec-001 §11\)/);
+      assert.equal(state(repo), before);
+    });
+  });
+
   it('counts an example that contains the pack as a composition (task-022)', () => {
     withRepository((repo) => {
       const result = publish(repo, ['--pack', 'base']);

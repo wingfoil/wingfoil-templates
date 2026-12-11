@@ -10,8 +10,8 @@ import type { AxisSpec, Catalog } from './catalog';
 import { isCatalogPackId } from './digest';
 import { packLayoutProblems } from './layout-rules';
 import {
-  conditionalEntries, formatKindsProblems, foundationProblems, inventoryProblems, manifestProblems,
-  mcpProblems, slotProblems,
+  bindingsPendingProblems, conditionalEntries, extrasProblems, formatKindsProblems,
+  foundationProblems, inventoryProblems, manifestProblems, mcpProblems, slotProblems,
 } from './pack-rules';
 import type { Problem } from './problems';
 import { installListed, readmeProblems } from './readme-rules';
@@ -32,6 +32,8 @@ export interface PackContents {
   workflows?: string[];
   memory_templates?: string[];
   agents_section?: boolean;
+  /** Format 3: the files a project adds by hand, relative to `extras/` (spec-001 §6.4). */
+  extras?: string[];
 }
 
 /** A parameter declaration (spec-001 §8.1). */
@@ -39,11 +41,13 @@ export interface ParameterDeclaration {
   type: 'string' | 'integer' | 'boolean' | 'path' | 'pattern';
   default?: unknown;
   description: string;
+  /** Format 3: an anchored regular expression every value matches (spec-001 §8.1). */
+  match?: string;
 }
 
 /** The fields of pack.yaml the composer reads (spec-001 §6.2); the schema has checked them. */
 export interface PackManifest {
-  /** 1 or 2; a format-1 pack keeps format 1's rules (spec-001 §5). */
+  /** 1, 2 or 3; a format-1 pack keeps format 1's rules (spec-001 §5). */
   format?: number;
   id: string;
   axis?: string;
@@ -393,10 +397,13 @@ export function resolve(tree: string, catalog: Catalog, request: string[]): Reso
   checkConditional(packs);
   const listed = installListed(tree);
   for (const pack of byId) {
-    // The mcp kind, in fragments or formats, waits for its tooling's row (plan-066 ruling 6),
-    // refused before the inventory and formats checks.
+    // The mcp kind, in fragments or formats, waits for its tooling's row (plan-066 ruling 6), and
+    // the bindings fragment and a parameter's match for task-123 (spec-004 §3.5): both refused
+    // before the inventory and formats checks.
+    throwFirst(bindingsPendingProblems(pack));
     throwFirst(mcpProblems(pack));
     throwFirst(inventoryProblems(tree, pack));
+    throwFirst(extrasProblems(tree, pack));
     throwFirst(formatKindsProblems(pack));
     throwFirst(packLayoutProblems(tree, pack));
     throwFirst(readmeProblems(tree, pack, listed));
