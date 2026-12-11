@@ -11,13 +11,13 @@ tags: ["tooling","composer","lint"]
 
 ## Context
 
-plan-106's second task (outline points 1, 3, 5 … 8 and ruling D, the approver's OK of 2026-12-11,
-`9630781e`): the bindings of spec-004 (§3.1 … §3.4), folded back into spec-001 (§6.4, §7.9, §8.1,
-§15, §17, §18), on top of task-122's formats (merged at `7e99add0`). It lifts task-122's interim
-refusal (`bindingsPendingProblems`), so that a format-3 pack may ship `fragments/bindings.yaml` and
-declare a parameter's `match`. No pack under `packs/` changes, nor `.wingfoil/` nor `schema/`
-(ruling D: the fragment's and the project map's shape are checked in code, as the `dna`, `roles` and
-`memory` fragments are, so F-058 stays the only schema note).
+plan-106's second task (outline points 1, 3, 5 … 8 and ruling D, ruled by the approver on 2026-12-11
+at `dd1cfe6b`, submitted at `9630781e`): the bindings of spec-004 (§3.1 … §3.4), folded back into
+spec-001 (§6.4, §7.9, §8.1, §15, §17, §18), on top of task-122's formats (merged at `7e99add0`). It
+lifts task-122's interim refusal (`bindingsPendingProblems`), so that a format-3 pack may ship
+`fragments/bindings.yaml` and declare a parameter's `match`. No pack under `packs/` changes, nor
+`.wingfoil/` nor `schema/` (ruling D: the fragment's and the project map's shape are checked in
+code, as the `dna`, `roles` and `memory` fragments are, so F-058 stays the only schema note).
 
 What exists (`main` at `7e99add0`): `src/compose-documents.ts` (`composeDocuments`) merges the
 `dna`, `roles` and `memory` fragments and returns the tensions' notices, which `src/compose-cli.ts`
@@ -56,9 +56,11 @@ whole and commits it; `schema/preset.schema.json` is closed (no `bindings` key).
    matches the expression and holds none of `{`, `}`, `"`, `\` or whitespace, nor `,` or `)` when
    the parameter stands in a workflow token's argument. The composer checks it before substitution
    on the default and a given value alike; the preset and example lint (`tree-rules`'
-   `valueProblem`) checks a preset's values the same way. A value that fails stops the composition
-   (exit 1) or fails the lint, naming the parameter, the value and the rule. Tests for each
-   character class, a matching and a failing value, a default, a `--param` value and a preset value.
+   `valueProblem`) checks a preset's values against the match and the characters forbidden
+   everywhere; the `,` and `)` rule, which needs the workflows, is the composer's when `validate`
+   composes the preset. A value that fails stops the composition (exit 1) or fails the lint, naming
+   the parameter, the value and the rule. Tests for each character class, a matching and a failing
+   value, a default, a `--param` value and a preset value.
 4. **The bindings rules** (spec-001 §18), in one function the lint and the composer share (as
    `extrasProblems` is shared), on a pack's `fragments/bindings.yaml`: `format: 1`, only `actions`
    and `checks` (no `collections`, no `version`, no other key); a token's name is the text before
@@ -133,3 +135,7 @@ whole and commits it; `schema/preset.schema.json` is closed (no `bindings` key).
   refusal tests live, replaced in red; the ruling's commit; `match` in a token's argument too). All
   applied in the commit that records this note. The overlay's CI step and the map's keys refine
   plan-106 point 3: a re-review follows (`engine-practice` rule 6).
+- 2026-12-11: re-review (`engine-practice` rule 6) of `da13bfa3`: approve, fifteen of the sixteen
+  findings fixed; one minor (the preset lint cannot see the workflows: it checks the match and the
+  characters forbidden everywhere, the token rule left to the composer) and one nit (the ruling's
+  commit, not yet in the Context), both applied in the commit that records this note.
