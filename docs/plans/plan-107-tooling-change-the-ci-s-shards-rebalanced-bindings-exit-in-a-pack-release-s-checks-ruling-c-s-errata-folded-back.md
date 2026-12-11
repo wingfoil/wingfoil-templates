@@ -58,28 +58,34 @@ was added.
      no step reads another's output.
    - **The matrix's cache** (ruling D): restored on both shards, saved by shard 1 only
      (`actions/cache/restore` on shard 2), so that two shards of one version never race to save
-     one key; task-124's Design lists the releases each shard's commands select.
+     one key; task-124's Design lists the
+     releases each shard's commands select and shows shard 2's are a subset of shard 1's; if they
+     are not, a shard-1 step installs the union, or the cost goes to the approver.
    - **The intake mirror:** `intake.yml`'s verify job follows the split, without a cache (both its
-     shards install the releases; its `timeout-minutes: 40` holds); `src/intake-report.ts`'s
-     `parseLeg` and `nodeLines` accept and read each check from the shard that runs it.
+     shards install the releases; its `timeout-minutes: 40` holds); `src/intake-report.ts` gains one
+     mapping from each `CHECK_IDS` entry to its shard, which `parseLeg` and `nodeLines` read and
+     against which `intake.yml`'s and `tests/intake-workflow.test.ts`'s per-shard lists are checked.
    - **The comments** that describe the layout follow: `ci.yml`'s header, `intake.yml`'s verify
      comment, `intake-report.ts`'s `SHARDS` and `nodeLines`, the `SHARD_ONE` comment of
      `tests/ci-workflow.test.ts`.
    - **`bindings-exit` in a pack release's checks:** `check-release`'s `OVERLAYS` gains it, its
      pinned list in `tests/check-release.test.ts` with it.
-   - **Measured** (ruling C): in the branch CI on the frozen commit, for each Node.js version, the
-     two shards' step times (the job less its set-up, install and build) within 20% of each
-     other; each job under the row's 22 minutes and dl-039 R3's 25. A miss on one slow runner is
-     re-run once, not re-split; a miss on both runs moves the split before `in-review`.
-2. **The errata folded back** (plan step, documentation, no task): spec-004 §9 gains a bullet on
-   the index (`index/catalog-index.schema.json` at format 3, `index/catalog-index.v2.schema.json`
+      - **Measured** (ruling C): the hard gate is each job under the row's 22 minutes and dl-039
+        R3's
+   25, in the branch CI on the frozen commit. The balance is read on each shard's step times (the
+   job less its set-up steps: job set-up, checkout, Node.js, cache, install, build) summed over both
+   Node.js versions, so that each side adds two runners, and over the re-run when there is one:
+   within 20% of each other. A miss is re-run once; a miss that persists goes to the approver with
+   the step times, not to an automatic re-split.
+2. **The errata folded back** (plan step, documentation, no task): spec-004 §9 gains a bullet on the
+   index (`index/catalog-index.schema.json` at format 3, `index/catalog-index.v2.schema.json`
    frozen, the index written at format 3 once it holds a `pack_format` of 3, at 2 until then,
-   plan-106 ruling C); §3.5 stays as written (it lists the formats a pack's files bump, and the
-   index is spec-002's), said in its note; spec-002 §3.3's `format` bullet says format 3 the same
-   way, keeping `index/catalog-index.v1.schema.json` frozen and naming `catalog-index.v2`. Each
-   amended in place with an Execution Note naming plan-107, as plan-067 amended spec-001 and
-   spec-002 for their errata; an independent review, a re-review if an amendment changes a rule
-   (`engine-practice` rule 6); the register's row closed.
+   plan-106 ruling C); §3.5 stays as written (it lists the files of the contract with WingFoil, in
+   `schema/`, and the index lies outside it, spec-002 §3.3), said in its note; spec-002 §3.3's
+   `format` bullet says format 3 the same way, keeping `index/catalog-index.v1.schema.json` frozen
+   and naming `catalog-index.v2`. Each amended in place with an Execution Note naming plan-107, as
+   plan-067 amended spec-001 and spec-002 for their errata; an independent review, a re-review if an
+   amendment changes a rule (`engine-practice` rule 6); the register's row closed.
 3. **Rulings asked:**
    - **A. One task for the two tooling rows.** Recommended: **one**: both change the CI's checks
      and their tests, and `check-release` runs the same overlays the CI runs; the alternative is
@@ -87,9 +93,11 @@ was added.
    - **B. The split.** Recommended as in point 1; the alternative is a third shard (six jobs, 1.5
      times the proposed four's installs and cache restores) for a gain the two-shard split
      already gives.
-   - **C. The measure.** Recommended as in point 1 (the step times within 20% per version, the 22
-     and 25 minutes as limits, one re-run for a slow runner); the alternative compares the jobs'
-     durations, which varies about 1.6 times between runners on one commit.
+      - **C. The measure.** Recommended as in point 1 (the 22 and 25 minutes as the only hard gate;
+        the
+   balance on the step times summed over both versions, within 20%; one re-run, a persisting miss to
+   the approver); the alternative reads the balance per version, still two runners whose speed
+   varies about 1.6 times on one commit.
    - **D. The cache.** Recommended: **saved by shard 1 only**; the alternative is a key per shard,
      which stores the releases twice.
 4. **Red and green** (dl-018, dl-058): the tester writes the failing tests first, before the
@@ -156,3 +164,11 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   named; `tooling-delivery` 7 cited for every job). All applied in the commit that records this
   note; rulings C and D and the red files change the outline's decisions: a re-review follows
   (`engine-practice` rule 6).
+- 2026-12-11: re-review (`engine-practice` rule 6) of `e421bc13`: approve after amendments; the
+  twelve findings applied as asked, ruling D sound against the code; one medium (ruling C still
+  compared two runners per version: the balance now summed over both versions and the re-run, the
+  minutes the only hard gate, a persisting miss to the approver), two minor (shard 2's releases a
+  subset of shard 1's, shown in task-124's Design; §3.5's reason: the contract's files in `schema/`,
+  the index outside it) and two nits (the set-up steps named; one check-to-shard mapping in
+  `intake-report.ts`). All applied in the commit that records this note; ruling C changes again: a
+  second re-review follows.
