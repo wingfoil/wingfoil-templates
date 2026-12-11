@@ -175,3 +175,21 @@ The red steps, each a test written by the tester before the code:
   findings fixed; one minor (the preset lint cannot see the workflows: it checks the match and the
   characters forbidden everywhere, the token rule left to the composer) and one nit (the ruling's
   commit, not yet in the Context), both applied in the commit that records this note.
+- 2026-12-11: red run (dl-018, dl-058 T3) on `78f85239`: `npm test` 82 failing of 1874, all in the
+  five suites the red commits touch (`bindings` 36, `check-packs` 16, `compose-entries` 12,
+  `parameters` 10, `compose-cli` 8), each on behaviour: the stubs (`tokenName`, `isAnchored`,
+  `mergeBindings` throw; `bindingsShapeMessages`, `matchProblem` find nothing), task-122's refusal
+  still in the lint and the resolver (a case checks it is never the reason a refusal is reported),
+  and `compose` not taking `--bindings-map` (exit 3). Commits: `test(bindings): token names,
+  anchors, the shared rules and the merge red (task-123)`, `test(pack-rules): the bindings rules
+  through the lint, the refusal tests replaced red (task-123)`, `test(compose): bindings.yaml,
+  --bindings-map and the resolver refusal replaced red (task-123)`, `test(parameters): matchProblem
+  and a preset with bindings red (task-123)` and `test(fixtures): the bindings-exit overlay red
+  (task-123)`, each with "Role: tester". The preset's `bindings` key fails its schema already (a
+  characterization). `npm run validate -- --overlay tests/fixtures/bindings-exit` exits 1: the
+  overlay's own checks pass (6 files, 0 problems), its composition `alone` is refused by task-122's
+  refusal, so `overlay-unreached` follows and the matrix skips it. Choices the text leaves open:
+  the lint tests check that exactly one rule fails, not its id; the map's options reach
+  `composeDocuments` as `bindingsMap` holding the parsed map; a severity is `warn` or `reject`, as
+  WingFoil 0.3.2 reads it; `forge.merge_pr` is written with no argument in the overlay's workflow;
+  the overlay pack is not in `catalog.yaml`, as `feedback-exit`'s fixture packs are not.
