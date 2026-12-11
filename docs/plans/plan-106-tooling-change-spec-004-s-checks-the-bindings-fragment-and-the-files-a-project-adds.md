@@ -261,3 +261,21 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   `success`, the slowest job 16 min 12 s; `in-review → approved` by the approver on SA-1
   (`a9419a62`); merged `--no-ff` at `7e99add0`, `main` pushed by the approver, its CI 48774518267
   `success` (the slowest job 14 min 19 s); task-122 `approved → done`. F-058 written.
+- 2026-12-11: step 5, task-123 (its notes hold the reviews, the red runs, the build, its review and
+  dl-039's checks): `pending → backlog` by the approver (`79e06ea3`); the stubs (`548bec79`); the
+  red tests by the tester (`1a98873a` … `78f85239`, 82 of 1874 failing); the build (`059c669a`,
+  `775c2801`), the review's red cases by the tester (`6f448995`) and its fixes (`5435a7b0`); the
+  branch CI 48802374388 `success`, the slowest job 14 min 24 s, the bindings-exit step 42 s;
+  `in-review → approved` by the approver on SA-1 (`a64d45d6`); merged `--no-ff` at `136b06d7`,
+  `main` pushed by the approver, its CI 48814097973 `success` (the slowest job 14 min 27 s);
+  task-123 `approved → done`.
+- 2026-12-11: step 6, the close. The register: spec-004 §9's row closed by task-122 and task-123;
+  one row added by task-123's build review (`check-release`'s `OVERLAYS` without `bindings-exit`,
+  owner claude, trigger the next `tooling-change` plan or before `base`'s next release or
+  `governance/pull-request-merge`'s first). dl-020, per tech-spec: spec-004 §9 and spec-002 §3.3,
+  the errata of ruling C (the index at format 3, `catalog-index.v2` frozen, written at format 3 once
+  it holds a `pack_format` of 3), listed for the approver to name who folds them back or to rule
+  that none is needed; spec-001: no erratum (task-122 and task-123 found none; task-122's completion
+  of point 2, `formats.bindings`, is spec-004 §3.5's own text). Findings for WingFoil: none new
+  beyond F-058. Next: the CI shards' `tooling-change` plan, then `governance/pull-request-merge`'s
+  `author`. Next free: plan-107, task-124, bug-019, dl-062, F-059, W-23, spec-005, prel-013.

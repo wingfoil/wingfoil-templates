@@ -266,3 +266,7 @@ The red steps, each a test written by the tester before the code:
   run. Criteria 1 … 8 hold; 9 is the delivery. Then `in-progress → in-review`; SA-1
   (`engine-practice` rule 8) applies: dl-039's evidence green and the build review approving with
   no open finding.
+- 2026-12-11: the delivery: merged `--no-ff` on the approver's OK at `136b06d7`; `main` pushed by
+  the approver; its CI 48814097973 `success` (`validate (22.12.0, 1)` 14 min 27 s, `validate
+  (22.21.0, 1)` 14 min 14 s, `validate (22.12.0, 2)` 5 min 4 s, `validate (22.21.0, 2)` 4 min 52 s),
+  Pages 48814097833 `success`. Criterion 9 holds: `approved → done`.
