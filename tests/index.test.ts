@@ -199,9 +199,10 @@ describe('the index\'s schemas by format (task-082 Acceptance 4, 5, 6)', () => {
   type Index = { packs: { versions: Record<string, unknown>[] }[] };
   const format2 = (): Index => JSON.parse(readFileSync(FORMAT_2, 'utf8')) as Index;
 
-  it('reads the root index at format 2 (task-088 Acceptance 2)', () => {
+  it('reads the root index at format 2, through the frozen v2 (task-088 Acc. 2, task-122 5)', () => {
     const data = JSON.parse(readFileSync(join(REPO_ROOT, 'catalog-index.json'), 'utf8')) as object;
-    assert.equal(indexSchemaFile(data), 'index/catalog-index.schema.json');
+    assert.equal((data as { format: unknown }).format, 2);
+    assert.equal(indexSchemaFile(data), 'index/catalog-index.v2.schema.json');
     assert.deepEqual(indexSchemaErrors(data), []);
   });
 
@@ -214,7 +215,7 @@ describe('the index\'s schemas by format (task-082 Acceptance 4, 5, 6)', () => {
 
   it('accepts a format-2 index and refuses a version without pack_format', () => {
     const data = format2();
-    assert.equal(indexSchemaFile(data), 'index/catalog-index.schema.json');
+    assert.equal(indexSchemaFile(data), 'index/catalog-index.v2.schema.json');
     assert.equal(indexSchemaFile({}), 'index/catalog-index.schema.json');
     assert.deepEqual(indexSchemaErrors(data), []);
     const version = data.packs[2]?.versions[0];
@@ -223,6 +224,29 @@ describe('the index\'s schemas by format (task-082 Acceptance 4, 5, 6)', () => {
     const errors = indexSchemaErrors(data);
     assert.ok(errors.some((error) => error.startsWith('/packs/2/versions/0 ')
       && error.includes('pack_format')), errors.join('; '));
+  });
+
+  it('chooses v1, v2 or the current schema by format, absent reading the current (task-122)',
+    () => {
+      assert.equal(indexSchemaFile({ format: 1 }), 'index/catalog-index.v1.schema.json');
+      assert.equal(indexSchemaFile({ format: 2 }), 'index/catalog-index.v2.schema.json');
+      assert.equal(indexSchemaFile({ format: 3 }), 'index/catalog-index.schema.json');
+      assert.equal(indexSchemaFile({}), 'index/catalog-index.schema.json');
+      assert.equal(indexSchemaFile({ format: 4 }), 'index/catalog-index.schema.json');
+      assert.deepEqual(indexSchema().warnings, []);
+    });
+
+  it('accepts pack_format 3 at format 3 only (plan-106 ruling C, task-122 Acceptance 5)', () => {
+    const data = format2() as Index & { format: number };
+    const version = data.packs[2]?.versions[0];
+    assert.ok(version !== undefined);
+    version['pack_format'] = 3;
+    const v2 = indexSchemaErrors(data);
+    assert.ok(v2.some((error) => error.startsWith('/packs/2/versions/0/pack_format ')),
+      v2.join('; '));
+    data.format = 3;
+    assert.equal(indexSchemaFile(data), 'index/catalog-index.schema.json');
+    assert.deepEqual(indexSchemaErrors(data), []);
   });
 
   it('declares the format-2 keys in spec-002 §3.3\'s order, the axis order kept', () => {

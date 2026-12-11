@@ -6,8 +6,9 @@ import { after, before, describe, it } from 'node:test';
 import { parse, stringify } from 'yaml';
 
 import {
-  axisAndSlot, buildIndex, conditionalParts, excerptOf, tensionsOf, unionOf,
+  axisAndSlot, buildIndex, conditionalParts, excerptOf, indexFormat, tensionsOf, unionOf,
 } from '../src/index-model';
+import { indexSchemaErrors, indexSchemaFile } from '../src/index-schema';
 import { renderCatalog } from '../src/index-render';
 import type { CatalogIndex, IndexPack } from '../src/index-model';
 import { IndexError } from '../src/index-source';
@@ -350,5 +351,35 @@ describe('memory_types of a published version (task-070, plan-057)', () => {
     }));
     assert.deepEqual(warnings, []);
     assert.deepEqual(types, ['note']);
+  });
+});
+
+describe('the index\'s format (plan-106 ruling C, task-122 Acceptance 5)', () => {
+  const packOf = (formats: number[]): IndexPack => ({ versions: formats.map((format) =>
+    ({ pack_format: format })) }) as unknown as IndexPack;
+
+  it('is 3 once a version\'s pack_format is 3, 2 until then', () => {
+    assert.equal(indexFormat([]), 2);
+    assert.equal(indexFormat([packOf([1]), packOf([1, 2])]), 2);
+    assert.equal(indexFormat([packOf([1, 2]), packOf([2, 3])]), 3);
+    assert.equal(indexFormat([packOf([3])]), 3);
+  });
+
+  it('writes an index holding a format-3 version at format 3, valid against its schema', () => {
+    withRepo((repo) => {
+      writePack(repo.dir, { ...BASE_COMPOSABLE, format: 3 });
+      repo.write('catalog.yaml', readFileSync(FIXTURE_CATALOG, 'utf8')
+        .replace(/^format: 2$/m, 'format: 3'));
+      repo.write('compat.yaml', fixtureCompat());
+      repo.commitAll('base at format 3');
+      publishByHand(repo, 'base', { index: false });
+      const index = buildIndex(repo.dir);
+      assert.equal(index.format, 3);
+      assert.deepEqual(index.packs.find((entry) => entry.id === 'base')?.versions
+        .map((version) => version.pack_format), [3]);
+      const data = JSON.parse(JSON.stringify(index)) as unknown;
+      assert.equal(indexSchemaFile(data), 'index/catalog-index.schema.json');
+      assert.deepEqual(indexSchemaErrors(data), []);
+    });
   });
 });
