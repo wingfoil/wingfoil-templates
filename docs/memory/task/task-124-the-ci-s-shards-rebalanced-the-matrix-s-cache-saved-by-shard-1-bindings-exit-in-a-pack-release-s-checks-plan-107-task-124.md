@@ -157,3 +157,33 @@ both, and no union step is needed.
   (an absent shard's own checks missing). Added: the restore step's test, `CHECK_SHARDS` and
   `checksOf`, `parseChecks` per shard, `nodeLines` per shard; `bindings-exit` in check-release's
   list. The script-running tests run from the repository's root, where the build writes `dist/`.
+- 2026-12-11: the build (`6028c218`): `CHECK_SHARDS`, an explicit map over `CHECK_IDS` (`test` on 1
+  and 2; `kanban-exit`, `feedback-exit` and `runs` on 2; the others on 1), `checksOf`, `parseChecks`
+  and `nodeLines` reading it; `ci.yml`'s restore step (`actions/cache/restore`, the cache's SHA,
+  `path` and `key`) on shard 2 off tags, before Install, and the three checks moved there;
+  `intake.yml`'s `if`s and its outcome step reading `checksOf` from the built
+  `dist/src/intake-report.js` under `GITHUB_WORKSPACE`; `OVERLAYS` with `bindings-exit`; the
+  comments. The four changed test files pass, 101 of 101; `npm test` on Node.js 22.21.0 passes 1882
+  of 1882; `lint` and `check:pins` exit 0.
+- 2026-12-11: independent build review (dl-017) of `6028c218`: approve; no blocker, major or medium;
+  two minor (`ci.yml`'s header: shard 2 restores off tags; the cache test's message, now wrong) and
+  four nits (the `SHARD_ONE` comment's form; a 104-character line in `nodeLines`; the tests' own
+  constants, kept on purpose so that they pin the mapping; the register's rows, closed at the plan's
+  close). A mutation (`bindings-exit` on shard 2) fails 12 tests. Applied: the header and the line
+  (`2fc9b16b`), the test's message and comment by the tester as recorded findings (`3091e8c0`,
+  dl-058 T3); the constants and the rows not, for the reasons given.
+- 2026-12-11: dl-039's checks on the frozen commit `2fc9b16b`. From a clean worktree on Node.js
+  22.21.0 after `npm ci` and `npm run build`: `validate:publication`, the golden tree in publication
+  mode and `workflow list` exit 0. Branch CI 48845605315 `success`, attempt 1: `validate (22.12.0,
+  1)` 15 min 37 s, `validate (22.21.0, 1)` 9 min 54 s, `validate (22.12.0, 2)` 9 min 31 s, `validate
+  (22.21.0, 2)` 8 min 59 s; attempt 2 (the re-run of criterion 7): `validate (22.21.0, 1)` 16 min 24
+  s, `validate (22.12.0, 2)` 14 min 21 s, `validate (22.12.0, 1)` 10 min 3 s, `validate (22.21.0,
+  2)` 9 min 15 s. Every job under 22 minutes.
+- 2026-12-11: criterion 7's balance. The step times less the set-up and post steps, summed over both
+  versions: attempt 1, shard 1 1481 s, shard 2 1061 s, 28% apart, a miss, from one slow runner
+  (`validate (22.12.0, 1)`'s tests 574 s against 357 s); re-run once as the criterion says;
+  attempt 2, shard 1 1542 s, shard 2 1372 s (here a slow shard-2 runner, its tests 452 s against
+  290 s). Over the run and its re-run, shard 1 3023 s and shard 2 2433 s, 19.5% of the larger:
+  within 20%, the criterion holds. Before this task, on 48814097973, `validate (22.12.0, 1)`'s
+  steps took about 840 s and `validate (22.12.0, 2)`'s about 281 s. The runners' spread (tests of
+  one shard from 357 s to 611 s) is the noise ruling C reads through.
