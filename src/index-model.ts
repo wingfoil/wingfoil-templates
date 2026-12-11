@@ -345,7 +345,7 @@ export function buildIndex(tree: string, source: TreeSource = workingTree(tree))
   const foundation = strings(catalog['foundation']);
   const packs = byId(entries.flatMap((entry) => packOf(tree, entry, presets, foundation) ?? []));
   return {
-    format: 2,
+    format: indexFormat(packs),
     repository: REPOSITORY,
     install: installReleases(source),
     packs,
@@ -354,11 +354,7 @@ export function buildIndex(tree: string, source: TreeSource = workingTree(tree))
   };
 }
 
-/**
- * The index's format (plan-106 ruling C): 3 once a version's `pack_format` is 3, 2 until then.
- * Stub (task-122 design).
- */
+/** The index's format (plan-106 ruling C): 3 once a version's `pack_format` is 3, 2 until then. */
 export function indexFormat(packs: IndexPack[]): 2 | 3 {
-  void packs;
-  throw new Error('indexFormat: not implemented (task-122)');
+  return packs.some((pack) => pack.versions.some((version) => version.pack_format === 3)) ? 3 : 2;
 }

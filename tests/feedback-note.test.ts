@@ -71,8 +71,8 @@ describe('npm run feedback:note -- --schema (schema-notes rule 1)', () => {
       assert.match(note.body, /^\nNew note \(task-015\)\./);
       assert.match(note.body, /at its release planning \(`schema-notes` rule 1\)/);
       // Since the newest schema note of the inbox: F-017, the baseline, then F-031 (task-031),
-      // then F-047 (task-082).
-      assert.match(note.body, /Changed since F-047:\n\n- changed: `schema\/pack\.schema\.json`/);
+      // then F-047 (task-082), then F-058 (task-122).
+      assert.match(note.body, /Changed since F-058:\n\n- changed: `schema\/pack\.schema\.json`/);
       assertInbox(join(tree, INBOX));
       assert.equal(runCheckPacks(tree).code, 0, runCheckPacks(tree).lines.join('\n'));
       assert.match(runFeedbackNote(['--schema', '--from', 'task-015', '--tree', tree]).lines
