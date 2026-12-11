@@ -2,7 +2,7 @@
 id: task-123-the-bindings-fragment-composed-the-project-map-a-parameter-s-match-and-the-bindings-lint-spec-004-plan-106-task-123
 type: task
 title: "The bindings fragment composed, the project map, a parameter's match and the bindings lint (spec-004, plan-106 task-123)"
-status: in-progress
+status: in-review
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-106 task-123
 depends_on: ["task-122-pack.yaml-and-catalog.yaml-at-format-3-compat.yaml-at-format-2-the-files-a-project-adds-and-the-schema-note-spec-004-plan-106-task-122"]
