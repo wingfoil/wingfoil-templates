@@ -26,9 +26,11 @@ const [job] = Object.values(jobs);
 assert.ok(job !== undefined, 'one job');
 const steps = job['steps'] as Step[];
 
-/** Every check but the shard's tests runs once per Node.js version (task-089), in shard 1 but
+/**
+ * Every check but the shard's tests runs once per Node.js version (task-089), in shard 1 but
  * `check:runs` and the kanban-exit and feedback-exit overlays, which run in shard 2 off tags
- * (task-124). */
+ * (task-124).
+ */
 const SHARD_ONE = 'matrix.shard == 1';
 /** Shard 2's checks and its cache restore: on branches only, a tag's shard 2 runs the tests. */
 const SHARD_TWO = `matrix.shard == 2 && github.ref_type != 'tag'`;
@@ -90,7 +92,8 @@ describe('the CI workflow (task-013)', () => {
   it('caches the matrix releases by runner, Node.js version and the release lockfiles', () => {
     const cache = steps.find((step) => step.uses?.startsWith('actions/cache@'));
     assert.equal(cache?.with?.['path'], '.cache/wingfoil-matrix');
-    assert.equal(cache?.if, SHARD_ONE, 'shard 1 alone restores and saves it (task-124)');
+    assert.equal(cache?.if, SHARD_ONE,
+      'shard 1 alone runs actions/cache, restoring and saving it (task-124)');
     const key = String(cache?.with?.['key']);
     for (const part of ['runner.os', 'matrix.node',
       "hashFiles('src/matrix/wingfoil-*/package-lock.json')"]) {
