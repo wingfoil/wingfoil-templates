@@ -145,3 +145,15 @@ both, and no union step is needed.
   order unchanged; the restore before Install); all applied in the commit that records this note.
   They make the criteria follow the plan's rulings and change none: no re-review (`engine-practice`
   rule 6).
+- 2026-12-11: red (dl-018, dl-058 T3) at `2b22a231`, "Role: tester": `npm test` fails 20 of 1882,
+  all in the four files: `tests/ci-workflow.test.ts` 4, `tests/intake-workflow.test.ts` 5,
+  `tests/intake-report.test.ts` 10, `tests/check-release.test.ts` 1. Inverted: in ci-workflow, the
+  `everyJob` loop (shard 2 restores the cache and runs `check:runs` and two overlays, nothing
+  else), the branch condition of `check:runs`, `kanban-exit` and `feedback-exit`, the pin test (one
+  sub-path); in intake-workflow, every check's `if` on shard 1, `feedback-exit`'s `if`, the outcome
+  step's fixed ids (now `checksOf` of the built mapping, no list of its own), shard 1's recorded
+  ids and "records shard 2's tests alone" (now test, kanban-exit, feedback-exit, runs); in
+  intake-report, `legText` (each shard its checks), the shard-2 refusals, the `nodeLines` lines
+  (an absent shard's own checks missing). Added: the restore step's test, `CHECK_SHARDS` and
+  `checksOf`, `parseChecks` per shard, `nodeLines` per shard; `bindings-exit` in check-release's
+  list. The script-running tests run from the repository's root, where the build writes `dist/`.
