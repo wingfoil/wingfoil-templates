@@ -22,6 +22,7 @@ function legCommands(first: boolean): string[] {
     'npm run validate -- --overlay tests/fixtures/scrum-exit',
     'npm run validate -- --overlay tests/fixtures/kanban-exit',
     'npm run validate -- --overlay tests/fixtures/feedback-exit',
+    'npm run validate -- --overlay tests/fixtures/bindings-exit',
     'npm run -s wingfoil -- workflow list', 'npm run check:runs', 'npm audit --omit=dev',
     'npm audit (src/matrix/wingfoil-0.3.0)', 'npm audit (src/matrix/wingfoil-0.3.2)',
   ];

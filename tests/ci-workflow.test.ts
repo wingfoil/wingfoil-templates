@@ -26,8 +26,15 @@ const [job] = Object.values(jobs);
 assert.ok(job !== undefined, 'one job');
 const steps = job['steps'] as Step[];
 
-/** Every check but the shard's tests runs once per Node.js version, in shard 1 (task-089). */
+/** Every check but the shard's tests runs once per Node.js version (task-089), in shard 1 but
+ * `check:runs` and the kanban-exit and feedback-exit overlays, which run in shard 2 off tags
+ * (task-124). */
 const SHARD_ONE = 'matrix.shard == 1';
+/** Shard 2's checks and its cache restore: on branches only, a tag's shard 2 runs the tests. */
+const SHARD_TWO = `matrix.shard == 2 && github.ref_type != 'tag'`;
+/** The checks shard 2 runs besides its tests (task-124, ruling B). */
+const ON_SHARD_TWO = ['npm run validate -- --overlay tests/fixtures/kanban-exit',
+  'npm run validate -- --overlay tests/fixtures/feedback-exit', 'npm run check:runs'];
 
 function stepRunning(command: string): Step | undefined {
   return steps.find((step) => step.run?.split('\n').some((line) => line.trim() === command));
@@ -62,11 +69,12 @@ describe('the CI workflow (task-013)', () => {
     assert.equal(typeof job['timeout-minutes'], 'number');
   });
 
-  it('pins every action to a full commit SHA', () => {
+  it('pins every action to a full commit SHA, one sub-path allowed (task-124)', () => {
     const actions = steps.filter((step) => step.uses !== undefined);
-    assert.ok(actions.length >= 3);
+    assert.ok(actions.length >= 4);
     for (const step of actions) {
-      assert.match(step.uses ?? '', /^[a-z0-9-]+\/[a-z0-9-]+@[0-9a-f]{40}$/, step.uses);
+      assert.match(step.uses ?? '', /^[a-z0-9-]+\/[a-z0-9-]+(\/[a-z0-9-]+)?@[0-9a-f]{40}$/,
+        step.uses);
     }
   });
 
@@ -82,13 +90,34 @@ describe('the CI workflow (task-013)', () => {
   it('caches the matrix releases by runner, Node.js version and the release lockfiles', () => {
     const cache = steps.find((step) => step.uses?.startsWith('actions/cache@'));
     assert.equal(cache?.with?.['path'], '.cache/wingfoil-matrix');
-    assert.equal(cache?.if, SHARD_ONE, 'only shard 1 runs the matrix (task-089)');
+    assert.equal(cache?.if, SHARD_ONE, 'shard 1 alone restores and saves it (task-124)');
     const key = String(cache?.with?.['key']);
     for (const part of ['runner.os', 'matrix.node',
       "hashFiles('src/matrix/wingfoil-*/package-lock.json')"]) {
       assert.ok(key.includes(part), `${part} in ${key}`);
     }
   });
+
+  it('restores the same cache on shard 2 off tags, never saving it, before Install (task-124)',
+    () => {
+      const cache = steps.find((step) => step.uses?.startsWith('actions/cache@'));
+      const restores = steps.filter((step) => step.uses?.startsWith('actions/cache/restore@'));
+      assert.ok(cache !== undefined, 'the cache step');
+      assert.equal(restores.length, 1, 'one restore step');
+      const [restore] = restores;
+      assert.ok(restore !== undefined);
+      assert.equal(restore.if, SHARD_TWO, 'shard 2, not on a tag');
+      assert.equal(restore.uses?.split('@')[1], cache.uses?.split('@')[1],
+        'the same commit SHA as actions/cache');
+      assert.deepEqual(restore.with, cache.with, 'the same path and key');
+      assert.equal(steps.filter((step) => step.uses?.startsWith('actions/cache')).length, 2,
+        'no other cache step');
+      const install = steps.findIndex((step) => step.run?.trim() === 'npm ci');
+      assert.ok(install >= 0, 'the Install step');
+      const at = steps.indexOf(cache);
+      assert.ok(at < steps.indexOf(restore) && steps.indexOf(restore) < install,
+        'the cache, then the restore, both before Install');
+    });
 
   it('runs install, build and the shard\'s tests in every job (task-089)', () => {
     for (const command of ['npm ci', 'npm run build']) {
@@ -103,7 +132,7 @@ describe('the CI workflow (task-013)', () => {
     assert.equal(stepRunning('npm test'), undefined, 'the whole suite runs in no job');
   });
 
-  it('runs every other check in shard 1 only, on every path (task-089)', () => {
+  it('runs every other check in one shard only, shard 2 three of them off tags (task-124)', () => {
     for (const command of ['npm run lint', 'npm run check:pins', 'npm run check:schemas',
       'npm run check:packs', 'npm audit --omit=dev',
       'npm run site -- --out "$RUNNER_TEMP/site"']) {
@@ -117,12 +146,20 @@ describe('the CI workflow (task-013)', () => {
       'npm audit in every release folder, a failure failing the step');
     assert.equal(matrixAudit?.if, SHARD_ONE);
     const everyJob = new Set(['npm ci', 'npm run build', 'npm run test:shard']);
+    const onTwo: string[] = [];
     for (const step of steps) {
-      if (step.uses !== undefined && !step.uses.startsWith('actions/cache@')) continue;
+      if (step.uses !== undefined && !step.uses.startsWith('actions/cache')) continue;
       if (step.run !== undefined && everyJob.has(step.run.trim())) continue;
+      const what = step.name ?? step.run ?? step.uses;
+      if (step.if === SHARD_TWO) {
+        onTwo.push(step.run?.trim() ?? step.uses?.split('@')[0] ?? '');
+        continue;
+      }
       assert.ok(step.if === SHARD_ONE || step.if?.startsWith(`${SHARD_ONE} && `),
-        `${step.name ?? step.run ?? step.uses} in shard 1 only`);
+        `${what} in shard 1 only, or in shard 2 off tags`);
     }
+    assert.deepEqual(onTwo, ['actions/cache/restore', ...ON_SHARD_TWO],
+      'shard 2 restores the cache and runs check:runs and two overlays, nothing else');
     assert.ok(steps.every((step) => !Object.hasOwn(step, 'continue-on-error')));
   });
 
@@ -133,9 +170,11 @@ describe('the CI workflow (task-013)', () => {
       'npm run validate -- --tree tests/fixtures/compose/tree --param project_name=Golden',
       'npm run validate -- --overlay tests/fixtures/software-exit',
       'npm run validate -- --overlay tests/fixtures/scrum-exit',
-      'npm run validate -- --overlay tests/fixtures/kanban-exit',
-      'npm run validate -- --overlay tests/fixtures/feedback-exit', 'npm run check:runs']) {
-      assert.equal(stepRunning(command)?.if, branch, command);
+      'npm run validate -- --overlay tests/fixtures/bindings-exit']) {
+      assert.equal(stepRunning(command)?.if, branch, `${command} in shard 1`);
+    }
+    for (const command of ON_SHARD_TWO) {
+      assert.equal(stepRunning(command)?.if, SHARD_TWO, `${command} in shard 2 (task-124)`);
     }
     assert.equal(stepRunning('npm run validate:publication')?.if, tag);
     const onTag = steps.filter((step) => step.if === tag);
