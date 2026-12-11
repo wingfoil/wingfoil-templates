@@ -2,7 +2,7 @@
 id: task-124-the-ci-s-shards-rebalanced-the-matrix-s-cache-saved-by-shard-1-bindings-exit-in-a-pack-release-s-checks-plan-107-task-124
 type: task
 title: "The CI's shards rebalanced, the matrix's cache saved by shard 1, bindings-exit in a pack release's checks (plan-107 task-124)"
-status: in-progress
+status: in-review
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-107 task-124
 depends_on: []
