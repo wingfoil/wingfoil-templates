@@ -2,7 +2,7 @@
 id: task-122-pack.yaml-and-catalog.yaml-at-format-3-compat.yaml-at-format-2-the-files-a-project-adds-and-the-schema-note-spec-004-plan-106-task-122
 type: task
 title: "pack.yaml and catalog.yaml at format 3, compat.yaml at format 2, the files a project adds and the schema note (spec-004, plan-106 task-122)"
-status: pending
+status: backlog
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-106 task-122
 depends_on: []
