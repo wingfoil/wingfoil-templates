@@ -249,3 +249,8 @@ Before every commit, the privacy check and the staged `check:texts`; after it, `
   review found point 2's pack schema missing `$defs.formats`' `bindings`, which spec-004 §3.5 asks
   and the outline's lint rule implies: a completion of point 2, in task-122's criterion 1, so that
   F-058 covers it and task-123 changes no schema.
+- 2026-12-11: task-123 added and its Context and Acceptance written (`0f6a596b`). Its review found
+  that no test in `npm test` runs a real WingFoil release: point 3's matrix check is reached through
+  a new overlay (`tests/fixtures/bindings-exit/`) run by `npm run validate -- --overlay` and a CI
+  step on shard 1, beside the other overlays' (a step added, no shard rebalanced: the shards' plan
+  stays next); the project map holds `format: 1`, `actions` and `checks` only.

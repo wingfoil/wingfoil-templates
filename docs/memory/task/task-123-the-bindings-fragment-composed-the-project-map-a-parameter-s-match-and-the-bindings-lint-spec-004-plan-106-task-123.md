@@ -30,57 +30,79 @@ whole and commits it; `schema/preset.schema.json` is closed (no `bindings` key).
 
 ## Acceptance
 
-1. **The merge** (spec-004 §3.2): the composer writes `.wingfoil/workflows/bindings.yaml` with
-   `format: 1` and `version: 1`, then `actions` and `checks` (both written, `{}` when empty), from
-   the composed packs' fragments in composition order (spec-001 §7.1), each fragment's keys in its
-   own order; a token bound by two packs fails the composition, equal bindings included, the message
-   naming the token and both packs; no fragment and no project map: no file. Tests for each.
+1. **The merge** (spec-004 §3.2, spec-001 §7.9): the composer writes
+   `.wingfoil/workflows/bindings.yaml` with `format: 1` and `version: 1`, then `actions` and
+   `checks` (both written, `{}` when empty), from the composed packs' fragments in composition order
+   (spec-001 §7.1), each fragment's keys in its own order; a token bound by two packs fails the
+   composition, equal bindings included, the message naming the token and both packs. No token
+   bound, by any fragment or by the project map: no file (tests: no fragment; fragments with no
+   entry; an empty map and no pack binding).
 2. **The project map** (spec-004 §3.3): `compose --bindings-map <path>` (and the option of
-   `composeDocuments` behind it) reads a YAML file, checked as in 4 for its shape, its entries and
-   its placeholders; the pack-scoped rules (its pack's tokens, parameters, `match`) do not apply to
-   it. Merged after the packs: in `actions` an entry replaces a pack's binding of the same token,
-   and a notice naming the token and the pack is returned with the tensions' notices and printed on
-   stderr, the exit 0; in `checks` an entry for a token a pack binds fails the composition; a token
-   no pack binds is added after the packs' tokens, in the map's order. A map with no entry, and a
-   map with only new tokens, write the file. A missing or unreadable path exits 2 or 1 as
-   `compose`'s other inputs do. Tests for each; a preset holding a `bindings` key fails its schema
-   (a test, no code).
-3. **`match`** (spec-001 §8.1, spec-004 §3.4): before substitution the composer checks every value
-   of a parameter that declares `match`, the default and a given value alike: it matches the
-   expression, and holds none of `{`, `}`, `"`, `\` or whitespace, nor `,` or `)` when the parameter
-   stands in a workflow token's argument; a value that fails stops the composition, naming the
-   parameter, the value and the rule. Tests for each character class, a matching and a failing
-   value, a default and a `--param` value.
-4. **The lint** (spec-001 §18), on a pack's `fragments/bindings.yaml`: `format: 1`, only `actions`
-   and `checks` (no `collections`, no `version`, no other key); every token is used by an action or
-   a check of the pack's own workflows, its conditional entries' included; no built-in token
-   (`memory.add`, `memory.submit`, `memory.approve`, `memory.reject`, `memory.deprecate`,
-   `<type>.set_state`, `<type>.sync_state`, `element.set_release`, `config.init`, `agent.*`); each
-   entry exactly one of `run` (a non-empty list of strings, with `args`, and for a check an optional
-   `severity`) or `manual: true` (with neither); every placeholder `{name}` is a whole `run`
-   element, and has an `args` pattern anchored at both ends; a parameter stands in a `run` element
-   or an `args` pattern only as the whole of a double-quoted scalar (`"{{name}}"`), and a parameter
-   that stands in a `run` element, a pattern or a workflow token's argument declares `match`, which
-   its `default` passes. One test per rule, each failing alone on an otherwise valid pack.
+   `composeDocuments` behind it) reads a YAML file holding `format: 1`, `actions` and `checks` only
+   (no `version`, no `collections`, no other key), never substituted (spec-001 §8.2); its entries
+   are checked as a fragment's are in 4 (exactly one of `run` or `manual: true`, no built-in token,
+   every placeholder a whole `run` element with an anchored `args` pattern, every pattern
+   compiling); the pack-scoped rules (its pack's tokens, parameters, `match`) do not apply to it.
+   Merged after the packs: in `actions` an entry replaces a pack's binding of the same token, equal
+   or not, the token keeping its place; in `checks` an entry for a token a pack binds fails the
+   composition, equal or not; a token no pack binds is added after the packs' tokens, in the map's
+   order. Each replaced token gives one notice, `notice: <token>: the project map replaces <pack>'s
+   binding` (the `notice:` prefix of `src/notices.ts`), after the tensions' notices, in the order
+   the tokens are written, printed on stderr, the exit 0. A missing or unreadable path exits 2, a
+   YAML syntax error exits 1, a shape or rule error exits 1; `compose`'s usage text and header
+   comment name the option. Tests for each; a preset holding a `bindings` key fails its schema (a
+   test, no code).
+3. **`match`** (spec-001 §8.1, spec-004 §3.4): every value of a parameter that declares `match`
+   matches the expression and holds none of `{`, `}`, `"`, `\` or whitespace, nor `,` or `)` when
+   the parameter stands in a workflow token's argument. The composer checks it before substitution
+   on the default and a given value alike; the preset and example lint (`tree-rules`'
+   `valueProblem`) checks a preset's values the same way. A value that fails stops the composition
+   (exit 1) or fails the lint, naming the parameter, the value and the rule. Tests for each
+   character class, a matching and a failing value, a default, a `--param` value and a preset value.
+4. **The bindings rules** (spec-001 §18), in one function the lint and the composer share (as
+   `extrasProblems` is shared), on a pack's `fragments/bindings.yaml`: `format: 1`, only `actions`
+   and `checks` (no `collections`, no `version`, no other key); a token's name is the text before
+   its first `(` or `:` (spec-004 §2); every token under `actions` is used by an action of the
+   pack's own workflows and every token under `checks` by a check, its conditional entries'
+   workflows included; no built-in token (`memory.add`, `memory.submit`, `memory.approve`,
+   `memory.reject`, `memory.deprecate`, `<type>.set_state`, `<type>.sync_state`,
+   `element.set_release`, `config.init`, `agent.*`); each entry exactly one of `run` (a non-empty
+   list of strings, with `args` a mapping holding an anchored pattern for each placeholder and no
+   key naming none, and for a check an optional `severity`) or `manual: true` (with neither); every
+   placeholder `{name}` is a whole `run` element; a pattern, `args`' or a parameter's `match`,
+   anchors both ends, a final `$` that is escaped not counting, and compiles as a regular expression
+   (the composer reports one that does not as a composition error, exit 1, never a crash); a
+   parameter stands in a `run` element or an `args` pattern only as the whole of a double-quoted
+   scalar (`"{{name}}"`), and a parameter that stands in a `run` element, a pattern or a workflow
+   token's argument declares `match`, which its `default` passes. One lint test per rule, each
+   failing alone on an otherwise valid pack, and one composition test refusing a bad fragment.
 5. **The interim refusal lifted:** `bindingsPendingProblems` and its calls removed; task-122's
-   refusal tests replaced by tests that a format-3 pack with a valid fragment and a `match` passes
-   the lint and composes. The `formats` rule both ways stays (task-122 criterion 7).
-6. **The matrix** (plan-106 point 3): no change to `src/matrix.ts`. A fixture pack under
-   `tests/fixtures/` (never under `packs/`), format 3, ships a workflow whose actions use
-   `forge.open_pr` and `forge.merge_pr` and a fragment binding them (one by `run` with anchored
-   `args`, one by `manual: true`), and a parameter with `match` standing in a `run` element;
-   composed with the foundation, it passes the matrix on WingFoil 0.3.0 and 0.3.2 with no warning
-   and no `W_WORKFLOW_UNBOUND_TOKEN`, as `pack-compatibility` reads it. The test's time in the CI is
-   recorded and read against the shards' row (22 minutes on `main`).
+   refusal tests (`tests/check-packs.test.ts`, `tests/compose-entries.test.ts`) replaced in red by
+   tests that a format-3 pack with a valid fragment and a `match` passes the lint and composes. The
+   `formats` rule both ways stays (task-122 criterion 7).
+6. **The releases** (plan-106 point 3): no change to `src/matrix.ts`. A new overlay
+   `tests/fixtures/bindings-exit/` (`packs/` and `compositions/<name>/example.yaml`, as
+   `feedback-exit` is) holds a format-3 governance-axis fixture pack requiring only `base`, composed
+   with `base` alone: it ships a workflow whose actions use `forge.open_pr` and `forge.merge_pr`, a
+   fragment binding them (one by `run` with anchored `args`, one by `manual: true`), and a parameter
+   with `match` standing both in a `run` element and in a workflow token's argument
+   (`"forge.open_pr(to: {{name}})"`). `npm run validate -- --overlay tests/fixtures/bindings-exit`
+   exits 0: on WingFoil 0.3.0 and 0.3.2 the composition passes with no warning and no
+   `W_WORKFLOW_UNBOUND_TOKEN`, as `pack-compatibility` reads it. A step of
+   `.github/workflows/ci.yml` runs it on shard 1, beside the other overlays' steps; its duration is
+   recorded on both shard-1 jobs, the longest job read against the shards' row (22 minutes on
+   `main`).
 7. **Green** (`tooling-delivery` › build): `npm run build`, `npm run lint`, `npm test`, `npm run
-   check:schemas`, `npm run check:packs`, `npm run validate` and `npm run check:composition` exit 0;
-   `git diff main --stat -- packs .wingfoil schema index` is empty, and no generated output moves
-   (`catalog-index.json`, `CATALOG.md`, `llms.txt`, root and golden).
+   check:schemas`, `npm run check:packs`, `npm run validate`, `npm run validate -- --overlay
+   tests/fixtures/bindings-exit` and `npm run check:composition` exit 0; `git diff main --stat --
+   packs .wingfoil schema index catalog-index.json CATALOG.md llms.txt
+   tests/fixtures/compose/tree/catalog-index.json tests/fixtures/compose/tree/CATALOG.md
+   tests/fixtures/compose/tree/llms.txt tests/fixtures/index/expected` is empty.
 8. **Checks on the frozen commit** (dl-039): the branch CI `success`, every job's duration recorded
    (R3); from a clean worktree on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run
    validate:publication`, `npm run validate:publication -- --tree tests/fixtures/compose/tree
-   --param project_name=Golden` and `npm run -s wingfoil -- workflow list`, each exit 0. No clean
-   clone (`src/matrix.ts` unchanged).
+   --param project_name=Golden`, `npm run validate -- --overlay tests/fixtures/bindings-exit` and
+   `npm run -s wingfoil -- workflow list`, each exit 0. No clean clone (`src/matrix.ts` unchanged).
 9. **Delivery:** the work on `task/task-123-bindings` in a worktree of its own; the pre-commit hook
    passing on every commit (dl-061), never bypassed; merged into `main` with `--no-ff` on the
    approver's OK; `main` pushed by the approver, its CI read, the run and every job's duration in
@@ -98,3 +120,16 @@ whole and commits it; `schema/preset.schema.json` is closed (no `bindings` key).
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-11: independent review (dl-017) of `0f6a596b`: approve after amendments; no blocker, two
+  major (no file when no token is bound, as spec-001 §7.9 and spec-004 §3.2 say, not only with no
+  fragment and no map; no test in `npm test` runs a real release: the releases reached through a
+  new overlay, `bindings-exit`, and its CI step on shard 1, composed with `base` alone), four medium
+  (the bindings rules shared by the lint and the composer; an escaped final `$` not anchoring,
+  task-122's debt; a pattern that does not compile refused, never a crash; the map's built-in rule,
+  its exact keys, never substituted), seven minor (the map's exit codes; the notice's text and
+  order, equal replacements; a replaced token keeping its place; `actions` tokens used by actions
+  and `checks` by checks, the token's name; `args` one pattern per placeholder, no extra key;
+  presets' values checked by the lint; the generated outputs' command) and three nits (where the
+  refusal tests live, replaced in red; the ruling's commit; `match` in a token's argument too). All
+  applied in the commit that records this note. The overlay's CI step and the map's keys refine
+  plan-106 point 3: a re-review follows (`engine-practice` rule 6).
