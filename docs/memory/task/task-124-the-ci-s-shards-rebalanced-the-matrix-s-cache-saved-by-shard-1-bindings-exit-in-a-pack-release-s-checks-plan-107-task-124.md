@@ -23,8 +23,11 @@ restores and saves the matrix's release cache (`actions/cache`) and runs every o
 19 s, `check:runs` 2 min 23 s) and shard 2 5 min 4 s; on 48820608431 shard 1 took up to 18 min 32 s.
 `.github/workflows/intake.yml`'s verify job mirrors the checks without a cache;
 `src/intake-report.ts` holds `CHECK_IDS` and `SHARDS`, and its `parseLeg` and `nodeLines` take every
-check but `test` from shard 1 only. `tests/ci-workflow.test.ts` (`SHARD_ONE`),
-`tests/intake-workflow.test.ts` and `tests/intake-report.test.ts` pin that layout.
+check but `test` from shard 1 only. verify's step "Write each check's outcome" keeps its own
+per-shard id list (`["test"]` on shard 2). `tests/ci-workflow.test.ts` (`SHARD_ONE`, the cache's
+`if`, the `everyJob` loop, the SHA pin of every action), `tests/intake-workflow.test.ts` (every
+check but the tests on shard 1, `feedback-exit`'s `if`, "records shard 2's tests alone") and
+`tests/intake-report.test.ts` (shard 2 refused beyond its tests, `legText`) pin that layout.
 `src/check-release.ts` › `OVERLAYS` lists `software-exit`, `scrum-exit`, `kanban-exit` and
 `feedback-exit`, pinned by `tests/check-release.test.ts`.
 
@@ -32,19 +35,26 @@ check but `test` from shard 1 only. `tests/ci-workflow.test.ts` (`SHARD_ONE`),
 
 1. **The split** (ruling B): in `ci.yml`, shard 2 runs `npm run check:runs` and the `kanban-exit`
    and `feedback-exit` overlay steps, each with the same `github.ref_type != 'tag'` condition as
-   today; every other check stays on shard 1; the tests' split is unchanged. Each step runs on one
-   shard only (`tests/ci-workflow.test.ts`).
-2. **The cache** (ruling D): `ci.yml` restores the matrix's cache on both shards, with the same
-   `path` and `key` as today; shard 1 alone saves it (`actions/cache` on shard 1,
-   `actions/cache/restore` on shard 2, both pinned to a full commit SHA as today). The Design lists
-   the releases each shard's commands select and shows shard 2's are among shard 1's; otherwise a
-   shard-1 step installs the union or the cost goes to the approver before `in-review`. Tests pin
-   both steps.
+   today; every other check stays on shard 1; the tests' split is unchanged. Each check other than
+   the tests runs on one shard only (`tests/ci-workflow.test.ts`).
+2. **The cache** (ruling D): `ci.yml` restores the matrix's cache on shard 1 on every path and on
+   shard 2 when `github.ref_type != 'tag'` (on a tag shard 2 runs the tests alone, which never read
+   it), at the cache step's place, before Install, with the same `path` and `key` as today; shard 1
+   alone saves it (`actions/cache` on shard 1, `actions/cache/restore` on shard 2, pinned to the
+   same commit SHA as `actions/cache`, the pin test in `tests/ci-workflow.test.ts` accepting one
+   sub-path as `tests/intake-workflow.test.ts`'s `SHA` does). The Design lists the releases each
+   shard's commands select and shows shard 2's are among shard 1's; otherwise a shard-1 step
+   installs the union or the cost goes to the approver before `in-review`. Tests pin both steps and
+   their conditions.
 3. **The intake mirror:** `intake.yml`'s verify job runs each check on the shard `ci.yml` runs it
-   on, still without a cache, its `timeout-minutes: 40` unchanged; `src/intake-report.ts` holds one
-   mapping from each `CHECK_IDS` entry to its shard, which `parseLeg` (a check accepted only from
-   its shard) and `nodeLines` (each check read from its shard, `test` from both) read;
-   `tests/intake-workflow.test.ts` checks the verify job's per-shard ids against that mapping and
+   on, still without a cache, its `timeout-minutes: 40` unchanged, its steps in `CHECK_IDS`'s order
+   (unchanged; only the `if`s change); `src/intake-report.ts` holds one mapping from each
+   `CHECK_IDS` entry to its shard, which `parseLeg` (a check accepted only from its shard) and
+   `nodeLines` (each check read from its shard, `test` from both) read; the step "Write each check's
+   outcome" takes its per-shard lists from that mapping (read from the built
+   `dist/src/intake-report.js`) or `tests/intake-workflow.test.ts` checks them against it.
+   `tests/intake-workflow.test.ts`'s script-running tests cover the change (shard 2 recording
+   `test`, `kanban-exit`, `feedback-exit` and `runs`, shard 1 none of the three);
    `tests/intake-report.test.ts` covers a check on shard 2 accepted, refused on shard 1, and read.
 4. **The comments** that describe the layout follow it: `ci.yml`'s header, `intake.yml`'s verify
    comment, `intake-report.ts`'s `SHARDS` and `nodeLines`, the `SHARD_ONE` comment of
@@ -52,15 +62,18 @@ check but `test` from shard 1 only. `tests/ci-workflow.test.ts` (`SHARD_ONE`),
 5. **`bindings-exit` in a pack release's checks:** `check-release`'s `OVERLAYS` lists
    `bindings-exit` after `feedback-exit`, and `tests/check-release.test.ts` pins the command list
    with it.
-6. **Red and green** (dl-018, dl-058): the tester writes the failing tests of 1 … 3 and 5 first,
-   in `tests/` only, committed `test(<scope>): … red (task-124)` with the trailer "Role: tester";
-   the red run's command and its failing count recorded; then `npm test` passes, `npm run lint`,
-   `npm run check:texts -- --base origin/main` and `npm run check:pins` exit 0.
+6. **Red and green** (dl-018, dl-058): the tester writes the failing tests of 1 … 3 and 5 first, in
+   `tests/` only, committed `test(<scope>): … red (task-124)` with the trailer "Role: tester",
+   inverting the tests that pin the old layout (Context) rather than only adding to them; the red
+   run's command and its failing count recorded; then `npm test` passes, `npm run lint`, `npm run
+   check:texts -- --base origin/main` and `npm run check:pins` exit 0.
 7. **Measured** (ruling C): in the branch CI on the frozen commit every job `success` and under 22
-   minutes (dl-059 D3; dl-039 R3's 25); each shard's step times (the job less job set-up, checkout,
-   Node.js, cache, install and build), summed over both Node.js versions, within 20% of each other.
-   A miss is re-run once; a miss that persists goes to the approver with the step times, not to an
-   automatic re-split. Every job's duration and both sums recorded (`tooling-delivery` 7 › review).
+   minutes (dl-059 D3; dl-039 R3's 25), the hard gate. Each shard's step times (the job less job
+   set-up, checkout, Node.js, cache, install, build and the post steps), summed over both Node.js
+   versions and over the re-run when there is one, differ by at most 20% of the larger. A miss of
+   either, the minutes or the balance, is re-run once; a miss that persists goes to the approver
+   with the step times, not to an automatic re-split. Every job's duration and both sums recorded
+   (`tooling-delivery` 7 › review).
 8. **Checks on the frozen commit** (dl-039): from a clean worktree on Node.js 22.21.0, after `npm
    ci` and `npm run build`: `npm run validate:publication`, `npm run validate:publication -- --tree
    tests/fixtures/compose/tree --param project_name=Golden` and `npm run -s wingfoil -- workflow
@@ -82,3 +95,12 @@ check but `test` from shard 1 only. `tests/ci-workflow.test.ts` (`SHARD_ONE`),
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-11: independent review (dl-017) of `eb21a5c1`: approve after amendments; one major
+  (verify's "Write each check's outcome" keeps its own per-shard list: named, following the mapping,
+  its script-running tests covered), two medium (the restore step's SHA pin and the pin test's
+  sub-path; the tests that pin the old layout named, inverted by red), three minor (shard 2's
+  restore skipped on tags; "each check other than the tests"; ruling C's sum over the re-run, the
+  re-run covering the minutes too, 20% of the larger, the post steps) and two nits (`CHECK_IDS`'s
+  order unchanged; the restore before Install); all applied in the commit that records this note.
+  They make the criteria follow the plan's rulings and change none: no re-review (`engine-practice`
+  rule 6).
