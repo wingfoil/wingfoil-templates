@@ -7,10 +7,11 @@ import { join } from 'node:path';
 
 import { corePack, isFoundation, softwarePack } from './catalog';
 import type { AxisSpec, Catalog } from './catalog';
+import { bindingsProblems } from './bindings';
 import { isCatalogPackId } from './digest';
 import { packLayoutProblems } from './layout-rules';
 import {
-  bindingsPendingProblems, conditionalEntries, extrasProblems, formatKindsProblems,
+  conditionalEntries, extrasProblems, formatKindsProblems,
   foundationProblems, inventoryProblems, manifestProblems, mcpProblems, slotProblems,
 } from './pack-rules';
 import type { Problem } from './problems';
@@ -397,13 +398,13 @@ export function resolve(tree: string, catalog: Catalog, request: string[]): Reso
   checkConditional(packs);
   const listed = installListed(tree);
   for (const pack of byId) {
-    // The mcp kind, in fragments or formats, waits for its tooling's row (plan-066 ruling 6), and
-    // the bindings fragment and a parameter's match for task-123 (spec-004 §3.5): both refused
-    // before the inventory and formats checks.
-    throwFirst(bindingsPendingProblems(pack));
+    // The mcp kind, in fragments or formats, waits for its tooling's row (plan-066 ruling 6):
+    // refused before the inventory and formats checks.
     throwFirst(mcpProblems(pack));
     throwFirst(inventoryProblems(tree, pack));
     throwFirst(extrasProblems(tree, pack));
+    // spec-001 §18, spec-004 §3: the bindings fragment's rules and a parameter's match (task-123).
+    throwFirst(bindingsProblems(tree, pack));
     throwFirst(formatKindsProblems(pack));
     throwFirst(packLayoutProblems(tree, pack));
     throwFirst(readmeProblems(tree, pack, listed));

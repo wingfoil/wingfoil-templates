@@ -1,6 +1,10 @@
-// `npm run compose -- --tree <dir> --out <dir> [--param <name>=<value>]… <entry>…`: the reference
-// composer (adr-001) from the command line. The catalog is the tree's catalog.yaml. Exit 0; 1 on a
-// composition, resolution or catalog error; 2 on an I/O error or a non-empty --out; 3 on bad usage.
+// `npm run compose -- --tree <dir> --out <dir> [--param <name>=<value>]…
+// [--bindings-map <path>] <entry>…`: the reference composer (adr-001) from the command line. The
+// catalog is the tree's catalog.yaml; --bindings-map names the project map (spec-004 §3.3), a
+// YAML file merged last into .wingfoil/workflows/bindings.yaml and never substituted. Exit 0; 1 on
+// a composition, resolution or catalog error, or a map with a YAML syntax error or that breaks a
+// rule; 2 on an I/O error (a map missing or unreadable included) or a non-empty --out; 3 on bad
+// usage.
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -9,16 +13,17 @@ import { composeDocuments } from './compose-documents';
 import { CompositionError } from './composition-error';
 import { OutputError, planOutput, writeOutput } from './output';
 import { ResolveError } from './resolve';
-import { YamlError } from './yaml-load';
+import { YamlError, loadYamlFile } from './yaml-load';
 
-const USAGE = 'usage: compose --tree <dir> --out <dir> [--param <name>=<value>]... <entry>...';
+const USAGE = 'usage: compose --tree <dir> --out <dir> [--param <name>=<value>]... '
+  + '[--bindings-map <path>] <entry>...';
 
 class UsageError extends Error {}
 
 interface Outcome {
   code: number;
   message?: string;
-  /** The tensions' notices of a composition that succeeded (spec-001 §17 step 8). */
+  /** The notices of a composition that succeeded: the tensions', then the map's (§17 step 8). */
   notices?: string[];
 }
 
@@ -41,6 +46,7 @@ function parseCompose(argv: string[]) {
       tree: { type: 'string' },
       out: { type: 'string' },
       param: { type: 'string', multiple: true },
+      'bindings-map': { type: 'string' },
     },
     allowPositionals: true,
     strict: true,
@@ -54,14 +60,16 @@ function compose(argv: string[]): string[] {
   } catch (error) {
     throw new UsageError(error instanceof Error ? error.message : String(error));
   }
-  const { tree, out, param } = parsed.values;
+  const { tree, out, param, 'bindings-map': mapPath } = parsed.values;
   if (tree === undefined || out === undefined || parsed.positionals.length === 0) {
     throw new UsageError('--tree, --out and at least one entry are required');
   }
   const given = parameters(param ?? []);
+  // A map missing or unreadable is an I/O error (exit 2), one that does not parse a syntax error.
+  const bindingsMap = mapPath === undefined ? undefined : loadYamlFile(mapPath, mapPath).data;
   const catalog = loadCatalog(join(tree, 'catalog.yaml'));
   const composed = composeDocuments(tree, catalog, parsed.positionals, given,
-    { givenAsText: true });
+    { givenAsText: true, ...(bindingsMap === undefined ? {} : { bindingsMap }) });
   writeOutput(out, planOutput(composed, catalog));
   return composed.notices;
 }

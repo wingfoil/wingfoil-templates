@@ -394,24 +394,6 @@ export function formatKindsProblems(pack: PackLike): Problem[] {
       `${pack.id}: formats.${kind} is declared, but the pack ships no ${kind} file (spec-001 §5)`));
 }
 
-/**
- * spec-004 §3.5 until task-123: a pack listing `bindings` in `contents.fragments` or declaring a
- * parameter's `match` is refused, as the mcp kind is (`mcpProblems`): one problem, on pack.yaml.
- * `formats.bindings` alone is `formatKindsProblems`'.
- */
-export function bindingsPendingProblems(pack: PackLike): Problem[] {
-  const { manifest } = pack;
-  const fragment = (manifest.contents.fragments ?? []).includes('bindings');
-  const matched = Object.entries(manifest.parameters ?? {})
-    .filter(([, declaration]) => declaration.match !== undefined).map(([name]) => name);
-  if (!fragment && matched.length === 0) return [];
-  const what = [...(fragment ? ['the bindings fragment'] : []),
-    ...matched.map((name) => `a match on parameter ${name}`)].join(' and ');
-  return [at(pack, fragment ? '/contents/fragments' : `/parameters/${matched[0] ?? ''}/match`,
-    'bindings', `${pack.id}: ships ${what} (spec-004 §3.5), refused until the bindings' tooling, `
-      + 'task-123')];
-}
-
 /** The files under a directory of the tree, recursively, relative to it, in byte order. */
 function filesBelow(dir: string, prefix = ''): string[] {
   return listSorted(dir).flatMap((entry) => entry.isDirectory
