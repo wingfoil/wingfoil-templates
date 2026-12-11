@@ -200,6 +200,10 @@ jobs:
         if: matrix.shard == 1
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/feedback-exit
+      - id: bindings-exit
+        if: matrix.shard == 1
+        continue-on-error: true
+        run: npm run validate -- --overlay tests/fixtures/bindings-exit
       - id: runs
         if: matrix.shard == 1
         continue-on-error: true
@@ -219,7 +223,8 @@ jobs:
             const shard = Number(process.env.SHARD);
             const ids = shard === 2 ? ["test"] : ["test", "lint", "pins", "schemas", "packs",
               "site", "audit-root", "audit-pins", "validate", "golden", "software-exit",
-              "scrum-exit", "kanban-exit", "feedback-exit", "runs", "publication"];
+              "scrum-exit", "kanban-exit", "feedback-exit", "bindings-exit", "runs",
+              "publication"];
             const steps = JSON.parse(process.env.STEPS);
             const checks = Object.fromEntries(
               ids.map((id) => [id, steps[id]?.outcome ?? "skipped"]));
