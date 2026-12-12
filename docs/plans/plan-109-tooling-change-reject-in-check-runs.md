@@ -132,3 +132,9 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   a failing `memory reject` tested), all applied in the commit that records this note. The
   amendments make the recommendation precise and change no decision: no re-review
   (`engine-practice` rule 6).
+- 2026-12-12: `main`'s CI before `submit` (step 1): the push of plan-108's commits up to
+  `fbd964f0`, run 48957931135 `success` (`validate (22.12.0, 1)` 15 min 29 s, `validate (22.21.0,
+  1)` 10 min 13 s, `validate (22.12.0, 2)` 9 min 12 s, `validate (22.21.0, 2)` 8 min 48 s), Pages
+  48957931096 `success`.
+- 2026-12-12: the approver's rulings on the outline, recorded above ("Sì, come raccomandi",
+  `f0e00c50`); `draft → active`.
