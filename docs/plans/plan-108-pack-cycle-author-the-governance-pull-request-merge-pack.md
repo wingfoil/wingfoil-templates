@@ -282,6 +282,29 @@ Each point has a recommendation.
 
 11. **No feedback note** to WingFoil (dl-021 R1; F-057 and F-058 carry the design's).
 
+## The approver's rulings
+
+Given on 2026-12-12, in chat: "Come raccomandi". Points 1 … 11 stand as recommended:
+- three pack tasks, task-125 (the pack, the charter's tasks 1, 3 and 5), task-127 (the fake
+  forge) and task-128 (the evidence), the split recorded on the charter at close (point 1);
+- task-125's content as point 2 says: format 3, the amended tokens, the directive at `Precedence:
+  governance`, the gate script in Node.js with no dependency, the CI file's fixed values, the
+  examples `base-only`, `with-kanban` and `with-scrum` (point 2);
+- two presets, `pull-request` and `kanban-pull-request`, their `catalog.yaml` entries at
+  `first-release` (point 3);
+- a main ended only when the project stops using the pack, with no item between review and
+  `merge` (point 4);
+- option (a): plan-109, a `tooling-change` plan beside this one, task-126 adding `reject` to
+  `check:runs`; the register row kept open for `memory park`, `set_state` and an expected refusal,
+  its trigger moved by plan-109's close (point 5);
+- option (c): the read-only `gh` calls recorded from an existing public repository, every identity
+  field fictional, the approver authorizing that read; the outputs of `create` and `merge` written
+  by hand and replaced at `first-release`'s live run, an owed row (point 6);
+- `done` after `merge` read as the directive's procedure, spec-004 §6.4 unchanged (point 7);
+- no run by hand, a further change under `src/` a tooling task of its own (point 8); the order
+  task-125 and task-126 at once, then task-127, then task-128 (point 9); the criteria table (point
+  10); no feedback note (point 11).
+
 ## Steps
 
 The plan and the task bodies are committed on `main`; each task's work happens on its own branch,
@@ -348,3 +371,5 @@ close.
   48946781729 `success` (`validate (22.12.0, 1)` 15 min 48 s, `validate (22.12.0, 2)` 14 min 4 s,
   `validate (22.21.0, 2)` 12 min 39 s, `validate (22.21.0, 1)` 11 min 41 s), Pages 48946781753
   `success`.
+- 2026-12-12: the approver's rulings on the outline, recorded above ("Come raccomandi"); `draft →
+  active`.
