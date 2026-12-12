@@ -344,3 +344,7 @@ close.
   plan-109's close; task-126 in Done when) and two nits (the SHA comment's reason dropped; the two
   presets' profiles told apart), all applied in the commit that records this note. No fix changes
   a decision: no further re-review (`engine-practice` rule 6).
+- 2026-12-12: `main`'s CI before `submit`: the push of `162d08a8` (plan-107's close), run
+  48946781729 `success` (`validate (22.12.0, 1)` 15 min 48 s, `validate (22.12.0, 2)` 14 min 4 s,
+  `validate (22.21.0, 2)` 12 min 39 s, `validate (22.21.0, 1)` 11 min 41 s), Pages 48946781753
+  `success`.
