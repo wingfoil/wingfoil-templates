@@ -102,3 +102,6 @@ What exists (`main` at `ada1ddab`, plan-109 `active`):
   line; the transitions legal only in that order and the report line), all applied in the commit
   that records this note. The reviewer probed the route with a minimal `reject` on 0.3.0 and 0.3.2:
   `runs: 20 runs, 0 failed`. The medium adds a test: re-review (`engine-practice` rule 6).
+- 2026-12-12: re-review of the amendments (`55ccd4a3`): approve; no finding at any severity; the
+  developer's run and the tester's pin consistent with dl-058 T4 and dl-018, the single run's `fail
+  at` line and the report's 20 runs checked against `src/runs.ts`.
