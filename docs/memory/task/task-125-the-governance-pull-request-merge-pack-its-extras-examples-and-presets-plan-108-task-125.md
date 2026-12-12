@@ -244,3 +244,10 @@ task-128's, with the fake forge.
   branch's range left to the Design) and one nit (no change needed), applied in the commit that
   records this note. No fix changes a decision beyond the reading sent to the approver: no
   further re-review (`engine-practice` rule 6).
+- 2026-12-12: the approver's rulings on the two readings sent with this body (dl-019), in chat,
+  "Sì, come raccomandi": the presets' profiles are "Code reviewer" (`pull-request`) and "Team
+  developer" (`kanban-pull-request`), `04_personas.md` §2's adoption profiles, in place of
+  plan-108's "Small team on GitHub"; the push check reads the item's id from the gate finalize's
+  `WingFoil-Element` trailer among the commits the pull request brings, cross-checked with the
+  merge message's title, a reading that tightens spec-004 §6.4. `pending → backlog` by the
+  approver (`fbd964f0`).

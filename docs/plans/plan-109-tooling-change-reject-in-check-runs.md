@@ -76,6 +76,18 @@ at `60684045`, and task-126 free on every branch at that commit.
    task; task-128 (plan-108) waits for task-126's `done`.
 4. **No feedback note** (dl-021 R1): the step calls an existing command.
 
+## The approver's rulings
+
+Given on 2026-12-12, in chat: "Sì, come raccomandi". Points 1 … 4 stand as recommended:
+- one tooling task, task-126: the step `reject: <element>`, `added` or a label, run as the
+  composition's approver with the fixed reason "check:runs scenario rejection"; the header's two
+  places and `base.yaml`'s comment; the unit tests and `base.yaml`'s run `base-task-template`
+  extended on `core-records` (point 1);
+- the register row narrowed to `memory park`, `set_state` and an expected refusal at this plan's
+  close, its trigger "the next tooling task on `runs.ts` after plan-109" (point 2);
+- task-126 beside task-125, task-128 waiting for task-126's `done` (point 3); no feedback note
+  (point 4).
+
 ## Steps
 
 On `main` for this plan, on `task/task-126-<slug>` from `main` for the task, in a worktree of its

@@ -373,3 +373,7 @@ close.
   `success`.
 - 2026-12-12: the approver's rulings on the outline, recorded above ("Come raccomandi"); `draft →
   active`.
+- 2026-12-12: task-125 added, its body reviewed and re-reviewed, submitted (`7ce87c8b`); the
+  approver ruled its two readings as recommended (the presets' profiles from `04_personas.md` §2;
+  the push check's item id from the gate finalize's trailer) and moved it `pending → backlog`
+  (`fbd964f0`); the rulings recorded in the task's Execution Notes.
