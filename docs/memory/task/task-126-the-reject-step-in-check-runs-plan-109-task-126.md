@@ -4,18 +4,73 @@ type: task
 title: "The reject step in check:runs (plan-109 task-126)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery v7), plan-109 task-126
 depends_on: []
 tags: ["tooling","runs"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-109's task (outline point 1, ruled by the approver on 2026-12-12, "Sì, come raccomandi",
+recorded at `f0e00c50`), for plan-108's point 5, option (a): the charter of
+`governance/pull-request-merge` drives one item of each main "rejected and resubmitted on the way"
+in its `check:runs` scenario (task-128), and `check:runs` has no step that rejects. No pack,
+`.wingfoil/`, `schema/` or `src/matrix.ts` changes; no file under `src/` but `src/runs.ts`.
+
+What exists (`main` at `ada1ddab`, plan-109 `active`):
+- `src/runs.ts` reads eleven step kinds (`Step`: `start`, `end`, `next`, `finalize`,
+  `commit_inside`, `commit_copy`, `add`, `submit`, `approve`, `set`, `write`). `approve: <element>`
+  names `added` or a label (`elementRef`); the chain's checks refuse `added` before any `add` and a
+  label not added before. It runs as the composition's approver (`approver_name`,
+  `approver_email`; `no approver_email` when the e-mail is empty) `memory approve <id> --reason
+  "check:runs scenario approval"` (`APPROVAL_REASON`), then restores the agent. A failed step ends
+  its run, reported `fail at <step>: <message>`. The file's header says the composition's approver
+  makes "an approval" and that "`submit`, `approve` and `set` name `added` or a label".
+- `memory reject <id> --reason <text>` (WingFoil 0.3.0 … 0.3.2) moves a gated element to its
+  gate's reject target and needs the approver role: `base`'s task gate is `in-review: { reject:
+  in-progress }`.
+- `tests/runs.test.ts` pins `approve`'s parse, its command line and its identity through a fake
+  WingFoil that records each call.
+- `tests/fixtures/runs/base.yaml`: its comment says "the approver of each composition approves";
+  its run `base-task-template` (main `decision-log-ingest`, `only: [core-records]`, the one example
+  whose `task_path` has no `{release}` token) starts and adds a task. plan-109's review probed the
+  route below on 0.3.0 and 0.3.2 in scratch repositories: it ends `approved`.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+1. **The step** in `src/runs.ts`: `reject: <element>`, a `Step` of kind `reject`, read as
+   `approve` is (`added` or a label, the same chain checks); it runs as the composition's approver
+   `memory reject <id> --reason "check:runs scenario rejection"` (a constant beside
+   `APPROVAL_REASON`) and restores the agent after; an empty `approver_email` fails the step with
+   `no approver_email`, as `approve`'s does.
+2. **The comments:** the header of `src/runs.ts` says the composition's approver makes an approval
+   or a rejection, and that `submit`, `approve`, `reject` and `set` name `added` or a label;
+   `tests/fixtures/runs/base.yaml`'s comment says the approver of each composition approves and
+   rejects.
+3. **The run on a real release:** `base.yaml`'s run `base-task-template` labels its task, then
+   `submit` (pending), `approve` (backlog), `submit` (in-progress), `submit` (in-review), `reject`
+   (in-progress), `submit` (in-review), `approve` (approved); `only` and `name` unchanged; `npm run
+   check:runs -- tests/fixtures/runs/base.yaml` exits 0 on Node.js 22.21.0, the run passing on each
+   selected release (0.3.0 and 0.3.2).
+4. **Red and green** (dl-018, dl-058): the tester writes the failing tests first, in `tests/` only,
+   committed `test(runs): … red (task-126)` with the trailer "Role: tester": in
+   `tests/runs.test.ts`, the parse (`added`, a label, an unknown label, a label before its `add`,
+   `added` before any `add`, a value that is not a string), the command line with the fixed reason,
+   the approver's identity on `memory reject` and the agent's on the commands after it, an empty
+   `approver_email`, a failing `memory reject` ending the run `fail at reject` (and the next run
+   going on). The red run's command and its failing count recorded; then `npm test` passes, `npm
+   run lint`, `npm run check:texts -- --base origin/main` and `npm run check:pins` exit 0.
+5. **What does not change:** no other file under `src/`; no scenario beyond `base.yaml`'s run and
+   comment; no `.wingfoil/`, `packs/`, `schema/` or `.github/` file.
+6. **Checks on the frozen commit** (dl-039): the branch CI `success`, every job's duration recorded
+   and each under 22 minutes (plan-107 ruling C); from a clean worktree on Node.js 22.21.0, after
+   `npm ci` and `npm run build`: `npm run validate:publication`, `npm run validate:publication --
+   --tree tests/fixtures/compose/tree --param project_name=Golden` and `npm run -s wingfoil --
+   workflow list`, each exit 0. No clean clone (R1: `src/matrix.ts` unchanged).
+7. **Delivery:** the work on `task/task-126-reject` in a worktree of its own; the pre-commit hook
+   passing on every commit (dl-061), never bypassed; merged into `main` with `--no-ff` on the
+   approver's OK; `main` pushed by the approver, its CI read in plan-109's notes; then `approved →
+   done`.
 
 ## Design
 
