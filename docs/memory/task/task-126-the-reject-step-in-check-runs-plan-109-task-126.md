@@ -29,8 +29,9 @@ What exists (`main` at `ada1ddab`, plan-109 `active`):
 - `memory reject <id> --reason <text>` (WingFoil 0.3.0 … 0.3.2) moves a gated element to its
   gate's reject target and needs the approver role: `base`'s task gate is `in-review: { reject:
   in-progress }`.
-- `tests/runs.test.ts` pins `approve`'s parse, its command line and its identity through a fake
-  WingFoil that records each call.
+- `tests/runs.test.ts` pins `approve`'s command line and identity through a fake WingFoil that
+  records each call; the label refusals are pinned on `submit` and `set`, and no test pins `no
+  approver_email`; `describe('tests/fixtures/runs/base.yaml')` pins the fixture's mains.
 - `tests/fixtures/runs/base.yaml`: its comment says "the approver of each composition approves";
   its run `base-task-template` (main `decision-log-ingest`, `only: [core-records]`, the one example
   whose `task_path` has no `{release}` token) starts and adds a task. plan-109's review probed the
@@ -41,32 +42,40 @@ What exists (`main` at `ada1ddab`, plan-109 `active`):
 1. **The step** in `src/runs.ts`: `reject: <element>`, a `Step` of kind `reject`, read as
    `approve` is (`added` or a label, the same chain checks); it runs as the composition's approver
    `memory reject <id> --reason "check:runs scenario rejection"` (a constant beside
-   `APPROVAL_REASON`) and restores the agent after; an empty `approver_email` fails the step with
-   `no approver_email`, as `approve`'s does.
+   `APPROVAL_REASON`) and restores the agent after; a missing or empty `approver_email` fails the
+   step with `no approver_email`, as `approve`'s does.
 2. **The comments:** the header of `src/runs.ts` says the composition's approver makes an approval
    or a rejection, and that `submit`, `approve`, `reject` and `set` name `added` or a label;
    `tests/fixtures/runs/base.yaml`'s comment says the approver of each composition approves and
-   rejects.
+   rejects; the comment of its run `base-task-template` adds that the run then drives the gated
+   route with one rejection (task-126).
 3. **The run on a real release:** `base.yaml`'s run `base-task-template` labels its task, then
    `submit` (pending), `approve` (backlog), `submit` (in-progress), `submit` (in-review), `reject`
-   (in-progress), `submit` (in-review), `approve` (approved); `only` and `name` unchanged; `npm run
-   check:runs -- tests/fixtures/runs/base.yaml` exits 0 on Node.js 22.21.0, the run passing on each
-   selected release (0.3.0 and 0.3.2).
+   (in-progress), `submit` (in-review), `approve` (approved), each transition legal only in that
+   order; `only` and `name` unchanged; `npm run check:runs -- tests/fixtures/runs/base.yaml` exits
+   0 on Node.js 22.21.0 and reports `runs: 20 runs, 0 failed`, the run passing on each selected
+   release (0.3.0 and 0.3.2). The developer writes the run in build, as the delivered scenario
+   (dl-058 T4: the tester's fixtures are only the tests' input); its red is the pin of criterion 4.
 4. **Red and green** (dl-018, dl-058): the tester writes the failing tests first, in `tests/` only,
    committed `test(runs): … red (task-126)` with the trailer "Role: tester": in
    `tests/runs.test.ts`, the parse (`added`, a label, an unknown label, a label before its `add`,
    `added` before any `add`, a value that is not a string), the command line with the fixed reason,
-   the approver's identity on `memory reject` and the agent's on the commands after it, an empty
-   `approver_email`, a failing `memory reject` ending the run `fail at reject` (and the next run
-   going on). The red run's command and its failing count recorded; then `npm test` passes, `npm
-   run lint`, `npm run check:texts -- --base origin/main` and `npm run check:pins` exit 0.
+   the approver's identity on `memory reject` and the agent's on the commands after it, a missing
+   and an empty `approver_email`, a failing `memory reject` in a single run ending it `fail at
+   reject: wingfoil memory reject <id> --reason check:runs scenario rejection exit 1: …` (and the
+   next run going on); in `describe('tests/fixtures/runs/base.yaml')`, a pin of
+   `base-task-template`'s route of criterion 3, steps in order. The red run's command and its
+   failing count recorded; then `npm test` passes, `npm run lint`, `npm run check:texts -- --base
+   origin/main` and `npm run check:pins` exit 0.
 5. **What does not change:** no other file under `src/`; no scenario beyond `base.yaml`'s run and
    comment; no `.wingfoil/`, `packs/`, `schema/` or `.github/` file.
 6. **Checks on the frozen commit** (dl-039): the branch CI `success`, every job's duration recorded
-   and each under 22 minutes (plan-107 ruling C); from a clean worktree on Node.js 22.21.0, after
-   `npm ci` and `npm run build`: `npm run validate:publication`, `npm run validate:publication --
-   --tree tests/fixtures/compose/tree --param project_name=Golden` and `npm run -s wingfoil --
-   workflow list`, each exit 0. No clean clone (R1: `src/matrix.ts` unchanged).
+   and each under 22 minutes, the register row's trigger (plan-107 ruling C; dl-039 R3's 25): a miss
+   is re-run once, a miss that persists goes to the approver with the step times; from a clean
+   worktree on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run validate:publication`,
+   `npm run validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`
+   and `npm run -s wingfoil -- workflow list`, each exit 0. No clean clone (R1: `src/matrix.ts`
+   unchanged).
 7. **Delivery:** the work on `task/task-126-reject` in a worktree of its own; the pre-commit hook
    passing on every commit (dl-061), never bypassed; merged into `main` with `--no-ff` on the
    approver's OK; `main` pushed by the approver, its CI read in plan-109's notes; then `approved →
@@ -84,3 +93,12 @@ What exists (`main` at `ada1ddab`, plan-109 `active`):
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-12: independent review of the body (dl-017, `a5d763a1`): approve after amendments; no
+  blocker or major; one medium (`base.yaml`'s run unassigned and its red unstated: the developer
+  writes it in build as the delivered scenario, dl-058 T4, its red a pin of the route in
+  `describe('tests/fixtures/runs/base.yaml')`), three minor (what the tests pin of `approve` today;
+  the 22 minutes cited as the register row's trigger with ruling C's re-run; the run's own comment
+  in `base.yaml`) and three nits (a missing or empty `approver_email`; the single run's `fail at`
+  line; the transitions legal only in that order and the report line), all applied in the commit
+  that records this note. The reviewer probed the route with a minimal `reject` on 0.3.0 and 0.3.2:
+  `runs: 20 runs, 0 failed`. The medium adds a test: re-review (`engine-practice` rule 6).
