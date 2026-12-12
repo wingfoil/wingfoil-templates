@@ -2,7 +2,7 @@
 id: plan-107-tooling-change-the-ci-s-shards-rebalanced-bindings-exit-in-a-pack-release-s-checks-ruling-c-s-errata-folded-back
 type: plan
 title: "tooling-change: the CI's shards rebalanced, bindings-exit in a pack release's checks, ruling C's errata folded back"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci"]
