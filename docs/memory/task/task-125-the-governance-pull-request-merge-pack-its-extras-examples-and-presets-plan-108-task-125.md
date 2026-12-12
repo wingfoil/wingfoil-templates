@@ -87,8 +87,8 @@ task-128's, with the fake forge.
      each action pinned by commit SHA with its version in a comment; `permissions: { contents:
      read, pull-requests: read }`; `GH_TOKEN` from the workflow's token; the pull request's title
      and body, or the push's range (`before..after`, a zero `before` for a new branch read as the
-     pushed commits alone), passed to the script through `env:`, never written into a `run:` line
-     (no script injection);
+     pushed commits alone, the Design fixing the range), passed to the script through `env:`,
+     never written into a `run:` line (no script injection);
    - `scripts/pull-request-gate.mjs`, target `scripts/pull-request-gate.mjs`: Node.js, no
      dependency, `node:process` and `node:console` imported; spec-004 §6.4's contract:
      - the item's id from the title or the `Implements:` line, its type from the prefix, a pull
@@ -100,8 +100,12 @@ task-128's, with the fake forge.
        pull-request-integration.gate completed` (`pull-request-bug-integration` for a bug) and
        `WingFoil-Element: <type>:<id>`, wherever they stand in its last paragraph;
      - on a push, each first-parent commit the push adds either a merge commit whose second
-       parent passes those checks, the item's id read from the merge commit's message (where
-       GitHub writes the pull request's title), or "a commit with no parent outside the
+       parent passes those checks, the item's id taken from the `WingFoil-Element` trailer of the
+       gate's finalize among the commits the pull request brings (`<first parent>..<second
+       parent>`), cross-checked against the title in the merge commit's message when one is
+       there, failing when no finalize is found or the two differ (a reading that tightens
+       spec-004 §6.4, which names no source for the push's id: the approver rules it with this
+       body, dl-019), or "a commit with no parent outside the
        integration branch that the forge did not create from a pull request" (spec-004 §6.4),
        read through the forge's commit-to-pull-requests call;
      - a non-zero exit with a message naming what is missing; it calls only the WingFoil CLI,
@@ -115,7 +119,8 @@ task-128's, with the fake forge.
      requests"`, a `description`, `software@^1`, `methodology/kanban@^1` and the pack,
      `parameters: {}`, profile "Team developer".
 
-   The profiles are personas of spec-001 §2, as §15 asks; plan-108's ruling named "Small team on
+   The profiles are adoption profiles of `docs/01_vision/04_personas.md` §2, as spec-001 §15
+   asks; plan-108's ruling named "Small team on
    GitHub", which is none: the deviation goes to the approver with this body (dl-019).
 
    `classic-scrum` and `classic-kanban` unchanged; `catalog.yaml`'s `presets:` unchanged (the
@@ -170,7 +175,8 @@ task-128's, with the fake forge.
       approved state); a bug at `resolved` with the bug sub's trailer (passes); a bug with the
       task sub's trailer (fails); a bug rejected from `resolved` to `in-progress` after its
       approve (fails); on a push, a first-parent merge commit whose second parent passes
-      (passes) and one whose second parent fails (fails). The non-merge commit's forge call is
+      (passes), one whose second parent fails (fails), and one whose message names an approved
+      item the second parent did not bring (fails). The non-merge commit's forge call is
       task-128's, with the fake forge.
 11. **Validation:**
     - `npm run lint`, `npm run check:packs`, `npm run index -- --check` and `npm run validate`
@@ -222,7 +228,7 @@ task-128's, with the fake forge.
   and leaving the finalize to the CI; the CI file's script injection, the texts through `env:`
   and `pull_request` only; the Delivery criterion added; the push check's item id read from the
   merge commit's message, its merge-commit cases tested here), four medium (the checkout at the
-  head SHA and the push range; the presets' profiles, spec-001 §2's personas, a deviation from
+  head SHA and the push range; the presets' profiles, `04_personas.md` §2's, a deviation from
   plan-108's ruling for the approver, dl-019; the `Precedence:` line after the title heading;
   another forge's bindings in the README), seven minor (the pull request's event types; spec-004
   §6.4 quoted; the test cases split and a bug with the task's trailer; `wip_in_review: 2`; the
@@ -230,3 +236,11 @@ task-128's, with the fake forge.
   and three nits (`--format` a global option; the README on a new pull request's failing gate;
   no `agents/section.md`, not asked by the charter, left), all applied but the last in the commit
   that records this note. The majors change what is built: re-review (`engine-practice` rule 6).
+- 2026-12-12: re-review of the amendments (`183b0908`): approve after amendments; no blocker or
+  major, one medium (the push check's item id from the message, which the merger can edit: now
+  from the gate finalize's `WingFoil-Element` trailer among the commits the pull request brings,
+  cross-checked with the message's title, a test of a message naming another item, the reading
+  sent to the approver with this body, dl-019), two minor (the personas' file cited; the new
+  branch's range left to the Design) and one nit (no change needed), applied in the commit that
+  records this note. No fix changes a decision beyond the reading sent to the approver: no
+  further re-review (`engine-practice` rule 6).
