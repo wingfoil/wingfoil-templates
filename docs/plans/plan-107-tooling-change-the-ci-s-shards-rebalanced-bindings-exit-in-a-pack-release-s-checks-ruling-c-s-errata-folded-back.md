@@ -214,3 +214,6 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   submit`), all applied in the commit that records this note. The dl-020 assessment confirmed: no
   tech-spec describes the shards, the intake mapping or `check-release`'s overlays. Next: the
   approver's dl-020 ruling, then `memory submit` (`active → done`).
+- 2026-12-12: dl-020: the approver ruled in chat ("Confermo") that no tech-spec needs an erratum
+  from this plan (spec-001 … spec-004 describe none of what task-124 changed; ruling C's errata
+  folded back at step 2) and that rulings A, B and D need no fold-back. `active → done`.
