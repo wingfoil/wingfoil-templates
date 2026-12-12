@@ -97,15 +97,16 @@ Each point has a recommendation.
      `pack.yaml` at format 3, the four workflows, the directive, the `roles.yaml` and bindings
      fragments, `integration_branch`, the three extras, README with its examples as fixtures,
      CHANGELOG and the presets (the charter's tasks 1, 3 and 5);
-   - **task-126, the fake forge and its contract test** (`kanban-delivery`, same `pack`; a
+   - **task-127, the fake forge and its contract test** (`kanban-delivery`, same `pack`; a
      developer change under `tests/` inside a pack task, as task-097's and task-105's): the
      charter's task 2 (point 6);
-   - **task-127, the evidence** (`kanban-delivery`, same `pack`): the offline end-to-end script,
+   - **task-128, the evidence** (`kanban-delivery`, same `pack`): the offline end-to-end script,
      the `check:runs` scenario and the adoption run prepared (the charter's task 4; point 7).
 
    The rejected item's step in `check:runs` is a change under `src/`: `pack-cycle` › `author`
    iterates only this pack's tasks and sends such a change to "a tooling task of its own" (plan-086
-   point 4), so it is point 5's, in a `tooling-change` plan beside this one. *Alternative:* the
+   point 4), so it is point 5's, task-126, in a `tooling-change` plan beside this one; the ids
+   follow the order the tasks are added (point 9). *Alternative:* the
    charter's five, task (1) writing a README with placeholder examples that task (5) rewrites: a
    README written twice and a merged pack that is not the one adopters read. The charter's tasks
    are "proposed" and "the `author` phase's plan rules the list": the split is this plan's ruling,
@@ -137,17 +138,17 @@ Each point has a recommendation.
      no change to `eslint.config.mjs`): the WingFoil CLI it calls already needs Node.js, so the CI
      file adds no runtime, and the tests run it as a process. *Alternative:* a POSIX shell script:
      the JSON of `memory history` parsed with `jq` or by hand, harder to test on every platform.
-   - **The CI file's fixed values** (an extra is never substituted, spec-004 §4), each stated in
-     the README's install step: the WingFoil CLI run at one version written once in the file's
-     `env:` (`wingfoil@0.3.2`, the newest `compat.yaml` lists), which the README tells the project
-     to set to its own pinned release; Node.js set up at the version `ci.yml` uses; each action
-     pinned by commit SHA with its version in a comment naming the commit (the secret lint's
-     reference words); `permissions: { contents: read, pull-requests: read }` and `GH_TOKEN` from
-     the workflow's token for the merge-method call; the branch filters on `main`, set by hand when
-     `integration_branch` is not `main`; the script's path. task-125's Design fixes the details.
+   - **The CI file's fixed values** (an extra is never substituted, spec-004 §4), each stated in the
+     README's install step: the WingFoil CLI run at one version written once in the file's `env:`
+     (`wingfoil@0.3.2`, the newest `compat.yaml` lists), which the README tells the project to set
+     to its own pinned release; Node.js set up at 22.21.0, the newer of `ci.yml`'s two; each action
+     pinned by commit SHA with its version in a comment; `permissions: { contents: read,
+     pull-requests: read }` and `GH_TOKEN` from the workflow's token for the merge-method call; the
+     branch filters on `main`, set by hand when `integration_branch` is not `main`; the script's
+     path. task-125's Design fixes the details.
    - **The script's unit tests** (the approve, the finalize's trailers and ancestry, the item's id
      from the title or the `Implements:` line, a task and a bug) run against fixture git
-     repositories with no forge; the merge-method check's tests are task-127's, with the fake
+     repositories with no forge; the merge-method check's tests are task-128's, with the fake
      forge.
    - **The examples** (spec-002 §2.4, fictional projects, `.example` addresses) under
      `tests/fixtures/examples/pull-request-merge/`: `base-only` (`base` and the pack), `with-kanban`
@@ -176,14 +177,14 @@ Each point has a recommendation.
      `first-release`); `classic-scrum` and `classic-kanban` unchanged.
 
 3. **The presets** (dl-049 Q5 (a): a preset per variant; the charter's Runs criterion).
-   *Recommended:* two, one per variant of the pack: `pull-request` ("Pull requests": `base@^2`
-   and `governance/pull-request-merge@^1`, no methodology, which spec-001 §15 allows without
-   `software`) and `kanban-pull-request` ("Kanban with pull requests": `software@^1`,
-   `methodology/kanban@^1` and the pack); no parameter, profile "Small team on GitHub". The lint
-   and `validate` accept them before the pack is in `catalog.yaml` (Reads); their `presets:`
-   entries in `catalog.yaml` are `first-release`'s, with the pack's. *Alternative:* one preset,
-   `kanban-pull-request`, the variant without `software` covered by the `base-only` example: a
-   departure from Q5 (a)'s "a preset per variant", recorded on the charter at close.
+   *Recommended:* two, one per variant of the pack: `pull-request` ("Pull requests": `base@^2` and
+   `governance/pull-request-merge@^1`, no methodology, which spec-001 §15 allows without `software`)
+   and `kanban-pull-request` ("Kanban with pull requests": `software@^1`, `methodology/kanban@^1`
+   and the pack); no parameter; profiles "Small team on GitHub, no methodology" and "Small team on
+   GitHub". The lint and `validate` accept them before the pack is in `catalog.yaml` (Reads); their
+   `presets:` entries in `catalog.yaml` are `first-release`'s, with the pack's. *Alternative:* one
+   preset, `kanban-pull-request`, the variant without `software` covered by the `base-only` example:
+   a departure from Q5 (a)'s "a preset per variant", recorded on the charter at close.
 
 4. **The mains' ending** (the charter's task (1), "the ending of the mains", left to `author`).
    Under F-039 a completed main takes each new item at review until it is ended, so ending it
@@ -194,27 +195,30 @@ Each point has a recommendation.
    would be missed.
 
 5. **The rejected item** (the charter's Runs criterion; `check:runs` has no `reject`, Reads).
-   *Recommended (a):* a `tooling-change` plan beside this one (plan-109), one task through
-   `tooling-delivery`: the step `reject: <element>` (`memory reject` with a fixed reason, by the
-   scenario's approver identity, as `approve` is: fixture data, no governance act), its parse and
-   its tests, `src/runs.ts` only. It meets the register row's trigger (Context): *recommended*,
+   *Recommended (a):* a `tooling-change` plan beside this one (plan-109), one task, task-126,
+   through `tooling-delivery`: the step `reject: <element>` (`memory reject` with a fixed reason, by
+   the scenario's approver identity, as `approve` is: fixture data, no governance act), its parse
+   and its tests, `src/runs.ts` only. It meets the register row's trigger (Context): *recommended*,
    the task takes `reject` only, and the row stays open for `memory park`, `set_state` and an
    expected refusal, its trigger moved to "the next tooling task on `runs.ts` after plan-109";
-   the alternative, the task takes the row's whole scope, delays task-127. Its task runs beside
-   task-125 (two tasks `in-progress`, within the repository's limit of 2; one per pack and one for
-   tooling). *Alternative (b):* the rejected and resubmitted item driven by hand on 0.3.0 and 0.3.2
-   and recorded in task-127 as `pack-compatibility`'s evidence rule says (dl-037 E2), the scenario
+   plan-109's close records the new trigger in the register (rule 4); the alternative, the task
+   takes the row's whole scope, delays task-128. Its task runs beside task-125 (two tasks
+   `in-progress`, within the repository's limit of 2; one per pack and one for tooling).
+   *Alternative (b):* the rejected and resubmitted item driven by hand on 0.3.0 and 0.3.2 and
+   recorded in task-128 as `pack-compatibility`'s evidence rule says (dl-037 E2), the scenario
    covering the straight path: no tooling change, but the criterion marked [V] would rest on a run
    CI does not repeat.
 
-6. **The fake forge** (task-126, the charter's Fake forge criterion). A stand-in `gh` on the
+6. **The fake forge** (task-127, the charter's Fake forge criterion). A stand-in `gh` on the
    tests' `PATH` (`tests/support/fake-forge/`), storing each pull request as a JSON file, covering
    `gh pr create`, `gh pr view --json`, `gh pr merge --merge` (refusing `--squash` and `--rebase`)
    and the one API call the merge-method check needs (a commit's pull requests, `gh api
    repos/{owner}/{repo}/commits/{sha}/pulls`); a merge writes a merge commit whose committer is
    not a team member, as GitHub's is (dl-049 D4). **The recorded outputs** the contract test reads:
    - *Recommended (c):* the read-only calls (`gh pr view --json`, the commit's pull requests)
-     recorded now from an existing public repository, with no write; the outputs of `create` and
+     recorded now from an existing public repository, with no write, every identity field (login,
+     name, e-mail, URL) replaced by a fictional `.example` value and the file marked as such, the
+     shape kept as `gh` returns it (spec-002 §2.4's fictional projects); the outputs of `create` and
      `merge` (a URL, a line) written by hand from `gh`'s documentation, marked as such, and
      replaced by outputs recorded at `first-release`'s live run (an owed row). The recording is a
      read of a public repository through `gh`, which the approver authorizes in the ruling;
@@ -224,7 +228,7 @@ Each point has a recommendation.
    - *(b):* every output recorded now from a sandbox repository created and written on GitHub: an
      outward action ahead of the live run that already does it.
 
-7. **task-127, the evidence.**
+7. **task-128, the evidence.**
    - **The offline end-to-end script** (a test under `tests/`, with the fake forge, on WingFoil
      0.3.2, the release the repository pins, on each variant: the `base-only` and `with-kanban`
      examples' compositions, dl-049 Q5 (a)): the gate fails before the approval and passes after
@@ -247,17 +251,17 @@ Each point has a recommendation.
      `tests/fixtures/runs/adoption-pull-request-merge.yaml`, once per `init` template on
      `with-kanban`, as `adoption-wingfoil-dogfood.yaml`'s.
    - **The CI:** `check:runs` grows by about 5 runs per selected release on shard 2, `validate` by
-     the 3 examples and 2 presets on shard 1, the tests on both; task-125 and task-127 each measure
+     the 3 examples and 2 presets on shard 1, the tests on both; task-125 and task-128 each measure
      both shards' jobs against plan-107 ruling C (22 minutes per job, the shards' balance within
      20%), and a miss goes to the approver.
 
 8. **No run by hand** beyond point 5 (b) if ruled; a change under `src/` found needed beyond
-   plan-109's stops the task and goes to the approver as a tooling task of its own. A finding that
+   task-126's stops the task and goes to the approver as a tooling task of its own. A finding that
    the charter or spec-004 does not hold goes to the approver when found (dl-019).
 
-9. **Order.** task-125 and plan-109's task at once; task-126 once task-125 is `done`; task-127
-   once task-126 and plan-109's task are `done`. Each task is added on `main` when it starts, on
-   its own `task/<id>-<slug>` branch, merged `--no-ff` on the approver's OK, `main`'s CI read
+9. **Order.** task-125 and task-126 (plan-109's) at once; task-127 once task-125 is `done`; task-128
+   once task-127 and task-126 (plan-109's) are `done`. Each task is added on `main` when it starts,
+   on its own `task/<id>-<slug>` branch, merged `--no-ff` on the approver's OK, `main`'s CI read
    after each merge.
 
 10. **Each criterion and its check:**
@@ -265,16 +269,16 @@ Each point has a recommendation.
    | Criterion | Check | Task |
    |---|---|---|
    | Composition [V] | `npm run validate` on the three examples and the two presets, on 0.3.0 and 0.3.2, no warning (`W_WORKFLOW_UNBOUND_TOKEN` gone); `requires`, `conflicts` read by the lint | 125 |
-   | Runs [V] | `pull-request-merge.yaml` on 0.3.0 and 0.3.2, two items per main to `merge`, one rejected and resubmitted | plan-109, 127 |
-   | Rules the engine does not hold [V] | the end-to-end script: the gate's refusals; `done` after `merge` as point 7 rules | 127 |
-   | Adoption run [V] | `adoption-pull-request-merge.yaml` prepared, run at `first-release` | 127 |
-   | Offline end-to-end [V] | the script on each variant: gate before and after approval, merge commit as `--no-ff`, squash refused | 127 |
-   | Fake forge [V] | the contract test against the recorded outputs, as point 6 rules (provisional for what is written by hand) | 126 |
+   | Runs [V] | `pull-request-merge.yaml` on 0.3.0 and 0.3.2, two items per main to `merge`, one rejected and resubmitted | 126, 128 |
+   | Rules the engine does not hold [V] | the end-to-end script: the gate's refusals; `done` after `merge` as point 7 rules | 128 |
+   | Adoption run [V] | `adoption-pull-request-merge.yaml` prepared, run at `first-release` | 128 |
+   | Offline end-to-end [V] | the script on each variant: gate before and after approval, merge commit as `--no-ff`, squash refused | 128 |
+   | Fake forge [V] | the contract test against the recorded outputs, as point 6 rules (provisional for what is written by hand) | 127 |
    | Live run [E] | `first-release` | — |
-   | Support claims [A] | the README's claims read at each task's review and `approve` | 125, 127 |
+   | Support claims [A] | the README's claims read at each task's review and `approve` | 125, 128 |
    | Examples [V] | the README rules on `base-only`, `with-kanban`, `with-scrum` | 125 |
    | Catalog [V] | CB-1 … CB-3, CB-6 at the first tag; `classic-scrum`, `classic-kanban` unchanged | 125 |
-   | Exit criterion | the above, every composition validated with no warning on the releases the matrix selects (0.3.0 and 0.3.2; 0.3.1 by range, as plan-086 read it) | 125 … 127 |
+   | Exit criterion | the above, every composition validated with no warning on the releases the matrix selects (0.3.0 and 0.3.2; 0.3.1 by range, as plan-086 read it) | 125 … 128 |
 
 11. **No feedback note** to WingFoil (dl-021 R1; F-057 and F-058 carry the design's).
 
@@ -288,13 +292,13 @@ Files staged by name.
 
 1. **This plan:** plan-107's close push's CI read; an independent review (dl-017), amended, and its
    re-review; the outline ruled; submitted (`draft → active`). If point 5 (a) is ruled, plan-109
-   is added, reviewed and ruled beside it.
+   is added, reviewed and ruled beside it, its scope including the register row's new trigger.
 2. **task-125** through `kanban-delivery`: added, its body reviewed, the approver's `pending →
    backlog`; Design, red (the tester), build, review, dl-039's checks, the approver's `in-review →
-   approved` and the merge's OK; merged, `main`'s CI read, `done`. plan-109's task the same way
-   through `tooling-delivery`, at the same time.
-3. **task-126**, the same way, once task-125 is `done`.
-4. **task-127**, the same way, once task-126 and plan-109's task are `done`.
+   approved` and the merge's OK; merged, `main`'s CI read, `done`. task-126 (plan-109's) the same
+   way through `tooling-delivery`, at the same time.
+3. **task-127**, the same way, once task-125 is `done`.
+4. **task-128**, the same way, once task-127 and task-126 (plan-109's) are `done`.
 5. **The close.** The charter's Execution Note of the `author` phase (the task split, the
    examples and presets, the mains' ending, the rejected item's evidence, the recorded outputs,
    `done` after `merge`, the exit criterion's evidence); owed items in `docs/owed-items.md` (rule
@@ -314,8 +318,8 @@ close.
   each task's `pending → backlog` and `in-review → approved`; each merge's OK; pushes `main`; rules
   dl-020 at the close.
 - **Gates:** the outline (open), each task's backlog and approval, each merge.
-- **Done when:** task-125 … task-127 are `done`, merged into `main` with its CI green, the
-  charter's Execution Note written, and this plan `done`.
+- **Done when:** task-125 … task-128 are `done` (task-126's plan closed by plan-109), merged into
+  `main` with its CI green, the charter's Execution Note written, and this plan `done`.
 
 ## Execution Notes
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
@@ -333,3 +337,10 @@ close.
   limits for task-127's Design; the matrix's selected releases in the exit criterion) and two
   nits (the CHANGELOG's first line; the index's packs unchanged), all applied in the commit that
   records this note. The amendments change points 1 … 7: re-review (`engine-practice` rule 6).
+- 2026-12-12: re-review of the amendments (`a2284d89`): approve after amendments; no blocker or
+  major, two medium (the task ids follow the order of `memory add`: plan-109's task is task-126,
+  the fake forge task-127, the evidence task-128; option (c)'s recordings with every identity field
+  fictional), three minor (Node.js 22.21.0 named; the register row's new trigger recorded by
+  plan-109's close; task-126 in Done when) and two nits (the SHA comment's reason dropped; the two
+  presets' profiles told apart), all applied in the commit that records this note. No fix changes
+  a decision: no further re-review (`engine-practice` rule 6).
