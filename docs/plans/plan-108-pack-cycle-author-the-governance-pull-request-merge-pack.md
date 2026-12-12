@@ -2,7 +2,7 @@
 id: plan-108-pack-cycle-author-the-governance-pull-request-merge-pack
 type: plan
 title: "pack-cycle author: the governance/pull-request-merge pack"
-status: draft
+status: active
 workflow: "pack-cycle"
 phase: "author"
 tags: ["packs","governance","forge","W17"]
