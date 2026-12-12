@@ -38,34 +38,42 @@ pack's tasks (plan-086 point 4). `tooling-change` and `tooling-delivery` are han
 **`main`'s CI before this plan** (dl-038 C3): run 48946781729 on `162d08a8` `success` (plan-108's
 Execution Notes); the push of plan-108's commits read in step 1.
 
-**Numbers** (`repository-practice` rule 4): expected task-126, free on every branch when this plan
-was added (task-125 is plan-108's pack task, added before it).
+**Numbers** (`repository-practice` rule 4): expected task-126: task-125, plan-108's pack task, added
+at `60684045`, and task-126 free on every branch at that commit.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
-1. **One tooling task, task-126** (`tooling-delivery`, `pack: ""`, `release: not-applicable`):
+1. **One tooling task, task-126** (`tooling-delivery` 7 under `tooling-change` 4, `pack: ""`,
+   `release: not-applicable`):
    - **The step** `reject: <element>`, `added` or a label, as `approve` reads it: the same label
      checks; run as the composition's approver, `memory reject <id> --reason "check:runs scenario
      rejection"`, the agent restored after; a missing `approver_email` fails the step as
      `approve`'s does. *Recommended:* a fixed reason, as `approve`'s, since the reason is fixture
      data and the scenario gains no key. *Alternative:* `reject: { element, reason }`: a second
      shape for one step, with nothing that reads the reason.
-   - **The header** of `src/runs.ts` names `reject` beside `submit` and `approve`.
+   - **The header** of `src/runs.ts` names `reject` in its list of steps and in the sentence on
+     the steps that name `added` or a label; the comment of `tests/fixtures/runs/base.yaml` says the
+     composition's approver approves and rejects.
    - **The tests** (`tests/runs.test.ts`, red first by the tester, dl-058): the parse (`added`, a
      label, an unknown label, before its `add`, a non-string), the command line and the approver's
-     identity, the agent restored, a missing `approver_email`; and one run on a real release:
-     *recommended*, a run in an existing scenario fixture of `base`
-     (`tests/fixtures/runs/base.yaml`) driving a task `in-review → in-progress` by `reject`, then
-     resubmitted and approved (`base`'s gate `in-review: { reject: in-progress }`), so CI
+     identity, the agent restored, a missing `approver_email`, a failing `memory reject` ending the
+     run as `fail at reject`; and one run on a real release:
+     *recommended*, `tests/fixtures/runs/base.yaml`'s run `base-task-template` (main
+     `decision-log-ingest`, `only: [core-records]`, the one example whose `task_path` has no
+     `{release}` token) extended: its task labelled, then `submit` (pending), `approve` (backlog),
+     `submit` (in-progress), `submit` (in-review), `reject` (in-progress, `base`'s gate
+     `in-review: { reject: in-progress }`), `submit`, `approve`, so CI
      runs the step on 0.3.0 and 0.3.2; the alternative, unit tests only, leaves the step to
      task-128's scenario, which would be its first real run.
-   - **What does not change:** no other file under `src/`; no scenario of a published pack beyond
-     the `base` fixture run above; no `.wingfoil/` file.
+   - **What does not change:** no other file under `src/`; no scenario beyond `base.yaml`'s run
+     and comment above; no `.wingfoil/` file. The extended run costs about 2 s per release on the
+     `check:runs` shard: plan-107 ruling C's 22 minutes is not at stake.
 2. **The register row** (plan-108's ruling): at this plan's close the row stays open, its item
    narrowed to `memory park`, `set_state` and an expected refusal, its trigger "the next tooling
    task on `runs.ts` after plan-109".
-3. **Order.** task-126 beside plan-108's task-125 (two tasks `in-progress`, the repository's limit
-   of 2); task-128 (plan-108) waits for task-126's `done`.
+3. **Order.** task-126 beside plan-108's task-125: two tasks `in-progress`, within the
+   repository's limit of 2, `kanban-delivery`'s one per pack and `tooling-delivery`'s one tooling
+   task; task-128 (plan-108) waits for task-126's `done`.
 4. **No feedback note** (dl-021 R1): the step calls an existing command.
 
 ## Steps
@@ -79,8 +87,11 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
    (dl-017), amended; the outline ruled; submitted (`draft → active`).
 2. **task-126's `plan`:** added, its body (Context, Acceptance with the commands), an independent
    review, amended while pending; submitted; the approver's `pending → backlog`.
-3. **task-126's `design`, `red`, `build`, `review`:** as `tooling-delivery` says; the approver's
-   `in-review → approved` (SA-1 when it applies) and the merge's OK.
+3. **task-126's `design`, `red`, `build`, `review`:** as `tooling-delivery` 7 says, dl-039's
+   checks included (the branch CI on the frozen commit with every job's duration;
+   `validate:publication`, the golden tree and `workflow list` from a clean worktree; no clean
+   clone, `src/matrix.ts` untouched); the approver's `in-review → approved` (SA-1 when it applies)
+   and the merge's OK.
 4. **task-126's `deliver`:** merged `--no-ff`, `main` pushed by the approver, its CI read, the task
    `done`.
 5. **The close:** the register row narrowed and its trigger moved (point 2); dl-020 per tech-spec
@@ -100,3 +111,12 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-12: added (`19e3d154`); `workflow` and `phase` set by hand to `tooling-change` and
   `deliver` (F-038, `engine-practice` rule 1).
+- 2026-12-12: independent review of the outline (dl-017, `e3774899`): approve after amendments; no
+  blocker or major; one medium (the `base.yaml` run on `core-records` only, the other examples'
+  `task_path` holding `{release}`: now `base-task-template` extended, its route probed by the
+  reviewer on 0.3.0 and 0.3.2 in scratch repositories, ending `approved`), four minor (dl-039's
+  checks named and the CI time; the ids sentence; the header's two places and `base.yaml`'s
+  comment; both WIP limits cited) and two nits (`tooling-delivery` 7 and `tooling-change` 4 cited;
+  a failing `memory reject` tested), all applied in the commit that records this note. The
+  amendments make the recommendation precise and change no decision: no re-review
+  (`engine-practice` rule 6).
