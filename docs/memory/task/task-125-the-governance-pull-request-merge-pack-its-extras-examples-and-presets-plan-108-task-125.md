@@ -480,3 +480,10 @@ compositions and no behaviour changes:
     "validates this repository", the `software`, `methodology/scrum`, `methodology/kanban` and
     `governance/feedback` overlays and the publication run (`schemas: checked 13 files`, pinned
     10, and the counts that follow).
+- 2026-12-14: the approver's rulings on the Design's three open readings (dl-019), in chat, "Sì,
+  entrambi", as recommended: (1) the item's id read from the title first, both the title and the
+  `Implements:` line read, a pull request whose two name different items failing, a reading that
+  tightens spec-004 §6.4; (2) a pull request bringing the gate finalizes of two items, and a merge
+  commit of more than two parents, both failing; (3) the four schema fixtures of task-122 under
+  `tests/fixtures/schema/pack/` that hold `integration_branch` read under criterion 9's exception,
+  as they mirror spec-004 §3.5. The Design's case 16 is now the tester's.
