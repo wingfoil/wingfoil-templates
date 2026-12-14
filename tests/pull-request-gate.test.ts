@@ -6,9 +6,11 @@
 // the Design's open readings 1 and 2; the non-merge commit of a push is task-128's.
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import {
+  cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 import { loadCatalog } from '../src/catalog';
@@ -59,6 +61,11 @@ const scratch = mkdtempSync(join(tmpdir(), 'pull-request-gate-'));
 const repo = new TestRepo();
 /** The commits the cases name, by label. */
 const sha = new Map<string, string>();
+/** The clones of the review's findings 2 and 4, by name. */
+const clones = new Map<string, string>();
+/** The gate's PATH: git, and a gh that fails, so that no case reaches a forge. */
+const BIN = join(scratch, 'bin');
+const ZERO = '0'.repeat(40);
 
 after(() => {
   repo.dispose();
@@ -116,6 +123,13 @@ function merge(from: string, number: number, title: string): string {
 
 /** The fixture: one composed repository, a branch per state the cases read. */
 function build(): void {
+  mkdirSync(BIN);
+  const git = (process.env['PATH'] ?? '').split(delimiter).map((each) => join(each, 'git'))
+    .find((each) => existsSync(each));
+  assert.ok(git !== undefined, 'git on the PATH');
+  symlinkSync(git, join(BIN, 'git'));
+  writeFileSync(join(BIN, 'gh'), '#!/bin/sh\necho "gh: not in this test" >&2\nexit 3\n',
+    { mode: 0o755 });
   const catalog = loadCatalog(FIXTURE_CATALOG);
   const out = join(scratch, 'composed');
   writeOutput(out, planOutput(composeDocuments(REPO_ROOT, catalog, example.packs,
@@ -199,6 +213,39 @@ function build(): void {
   sha.set('merge-octopus', head());
   assert.equal(repo.git(['rev-list', '--parents', '-n', '1', 'HEAD']).trim().split(' ').length,
     4, 'the octopus merge has three parents');
+
+  // The review's finding 3: the bug's finalized branch merged into the approved task's branch.
+  branch('task-borrowed', 'task-approved');
+  repo.git(['merge', '--quiet', '--no-ff', '--no-edit', '-m', 'the bug\'s branch', 'bug-final']);
+  // The review's finding 4: the task's finalized branch updated from a trunk where the bug is
+  // already merged.
+  branch('task-updated', 'task-final');
+  repo.git(['merge', '--quiet', '--no-ff', '--no-edit', '-m', 'trunk into the branch',
+    commit('merge-bug')]);
+
+  // The origins of the review's findings 2 and 4: each a bare repository, its HEAD on trunk,
+  // and a clone, so that refs/remotes/origin/HEAD names the integration branch. `seed` holds the
+  // composed project, so that a zero before's range reads only what trunk adds to it.
+  clones.set('origin-fails', clone('origin-fails', { trunk: 'merge-fails', seed: 'base' }));
+  clones.set('origin-passes', clone('origin-passes', { trunk: 'merge-passes', seed: 'base' }));
+  clones.set('origin-merged', clone('origin-merged', { trunk: 'merge-bug' }, ['task-updated']));
+}
+
+/** A bare origin holding these branches at these commits, and a clone of it with `fetched`. */
+function clone(name: string, branches: Record<string, string>, fetched: string[] = []): string {
+  const bare = join(scratch, `${name}.git`);
+  const dir = join(scratch, name);
+  repo.git(['init', '--quiet', '--bare', '--initial-branch', INTEGRATION, bare]);
+  for (const [each, label] of Object.entries(branches)) {
+    repo.git(['push', '--quiet', bare, `${commit(label)}:refs/heads/${each}`]);
+  }
+  repo.git(['clone', '--quiet', bare, dir]);
+  for (const each of fetched) {
+    repo.git(['-C', dir, 'fetch', '--quiet', repo.dir, `${each}:${each}`]);
+  }
+  assert.equal(repo.git(['-C', dir, 'symbolic-ref', 'refs/remotes/origin/HEAD']).trim(),
+    `refs/remotes/origin/${INTEGRATION}`, `${name}: origin/HEAD names ${INTEGRATION}`);
+  return dir;
 }
 
 function commit(label: string): string {
@@ -212,12 +259,13 @@ function short(label: string): string {
 }
 
 /** The script at a branch, with only the environment the Design names. */
-function gate(at: string, variables: Record<string, string>): Gate {
-  repo.git(['switch', '--quiet', at]);
+function gate(at: string, variables: Record<string, string>, dir = repo.dir): Gate {
+  repo.git(['-C', dir, 'switch', '--quiet', at]);
   const env = Object.fromEntries(Object.entries(repo.env)
     .filter(([key]) => !key.startsWith('GATE_') && !key.startsWith('GH_')));
-  const result = spawnSync(process.execPath, [SCRIPT], { cwd: repo.dir, encoding: 'utf8',
-    env: { ...env, GATE_WINGFOIL_CLI: CLI, ...variables } });
+  const result = spawnSync(process.execPath, [SCRIPT], { cwd: dir, encoding: 'utf8',
+    env: { ...env, PATH: [BIN, dirname(process.execPath)].join(delimiter),
+      GATE_WINGFOIL_CLI: CLI, ...variables } });
   const lines = (text: string): string[] => text.split('\n').filter((line) => line !== '');
   return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr) };
 }
@@ -229,6 +277,26 @@ function pullRequest(at: string, title: string, body: string): Gate {
 function push(at: string, before: string, after: string): Gate {
   return gate(at, { GATE_EVENT: 'push', GATE_BEFORE: commit(before), GATE_AFTER: commit(after),
     GATE_BRANCH: INTEGRATION });
+}
+
+/** A push of a new branch (a zero before) in a clone, or in the fixture repository. */
+function pushNew(at: string, after: string, dir = repo.dir): Gate {
+  return gate(at, { GATE_EVENT: 'push', GATE_BEFORE: ZERO, GATE_AFTER: commit(after),
+    GATE_BRANCH: INTEGRATION }, dir);
+}
+
+function cloneDir(name: string): string {
+  const dir = clones.get(name);
+  assert.ok(dir !== undefined, `a clone ${name}`);
+  return dir;
+}
+
+/** An environment fault: exit 2, a line naming what is missing. */
+function refuses(result: Gate, line: RegExp): void {
+  assert.equal(result.code, 2, `exit 2; stdout: ${result.stdout.join(' | ')}; stderr: `
+    + result.stderr.join(' | '));
+  assert.ok(result.stderr.some((each) => line.test(each)), `stderr holds ${String(line)}: `
+    + JSON.stringify(result.stderr));
 }
 
 function passes(result: Gate, line: string): void {
@@ -357,6 +425,44 @@ describe('the merge gate\'s script on a fixture repository (task-125, criterion 
     it('a push whose merge commit has three parents fails', () => {
       fails(push('push-octopus', 'base', 'merge-octopus'),
         `${short('merge-octopus')}: 3 parents, not one pull request's merge`);
+    });
+  });
+
+  // The build review's findings (task-125, dl-058 T3, T5).
+  describe('the review\'s findings', () => {
+    const MISSING = new RegExp(`^${PREFIX}.*refs/remotes/origin/${INTEGRATION}`);
+
+    it('1. GATE_BRANCH set, its origin ref missing: a pull request exits 2 naming the ref', () => {
+      refuses(gate('task-final', { GATE_EVENT: 'pull_request', GATE_TITLE: `${TASK}: First item`,
+        GATE_BODY: BODY, GATE_BRANCH: INTEGRATION }), MISSING);
+    });
+
+    it('1. GATE_BRANCH set, its origin ref missing: a zero before\'s push exits 2 naming it',
+      () => {
+        refuses(pushNew('push-passes', 'merge-passes'), MISSING);
+      });
+
+    it('2. a zero before reads origin/HEAD as no integration ref: a failing merge fails', () => {
+      fails(pushNew(INTEGRATION, 'merge-fails', cloneDir('origin-fails')),
+        `${short('merge-fails')}: no gate finalize among the commits the pull request brings`);
+    });
+
+    it('3. another item\'s gate finalize on the branch does not stand for the item\'s', () => {
+      fails(pullRequest('task-borrowed', `${TASK}: First item`, BODY),
+        `${TASK}: no commit records ${TASK_SUB}.gate completed for task:${TASK}`);
+    });
+
+    it('4. a pull request bounded by origin/trunk: an earlier item\'s finalize there passes',
+      () => {
+        passes(gate('task-updated', { GATE_EVENT: 'pull_request',
+          GATE_TITLE: `${TASK}: First item`, GATE_BODY: BODY, GATE_BRANCH: INTEGRATION },
+        cloneDir('origin-merged')), approvedLine(`task:${TASK}`, 'task-approve',
+          'task-finalize'));
+      });
+
+    it('4. a zero before\'s push reads only the pushed commits', () => {
+      passes(pushNew(INTEGRATION, 'merge-passes', cloneDir('origin-passes')),
+        'push: 1 first-parent commits checked');
     });
   });
 });
