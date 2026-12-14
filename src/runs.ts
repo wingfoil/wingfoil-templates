@@ -4,23 +4,23 @@
 // and the runs to make on each: a `main` started, then its steps. Every run gets its own scratch
 // repository holding the composed output, committed; its git identity is set in that repository
 // only, never taken from the environment (task-045): the scenario's agent for every command, the
-// composition's approver for an approval. Those commits and approvals are fixture data. Each run
-// is made on every release the composition's matrix selects in self-test mode (the oldest and the
-// newest, task-058), each installed as the matrix installs it. A failed step ends its run; the
-// next run goes on. An adoption run (task-060, bug-007) starts instead from a project `wingfoil
-// init --template` wrote and takes the composed `.wingfoil/` as the packs' READMEs say: copied over
-// the project's, `custom/` kept, the `custom/` workflows and directives it names removed, the
-// `custom/` workflows left re-included, committed; then `workflow list` and `workflow next` exit
-// 0 with no diagnostic and no stderr line. The steps that drive a route (task-095, plan-076): a
-// run may be a `chain` of mains run in order in one repository, each link's `start` making the
-// instance its steps act on; `add` may name no step and may set a `label`; `submit`, `approve` and
-// `set` name `added` or a label; `set` writes frontmatter fields and a body line of an element,
-// `write` a file, each committed; `$<label>.id` stands for a labelled element's id in those
-// texts and in the keys of `next` and `finalize`; a run's `only` lists the compositions it runs
-// on, and its `name` names it in the report; a scenario's `overlay` composes on the merged tree
-// `validate --overlay` builds (src/overlay-tree.ts). Exit 0 every run passed, 1 a run
-// failed or a composition could not be composed, 2 an I/O error, 3 bad usage or a scenario it
-// cannot read.
+// composition's approver for an approval or a rejection. Those commits, approvals and rejections
+// are fixture data. Each run is made on every release the composition's matrix selects in self-test
+// mode (the oldest and the newest, task-058), each installed as the matrix installs it. A failed
+// step ends its run; the next run goes on. An adoption run (task-060, bug-007) starts instead from
+// a project `wingfoil init --template` wrote and takes the composed `.wingfoil/` as the packs'
+// READMEs say: copied over the project's, `custom/` kept, the `custom/` workflows and directives it
+// names removed, the `custom/` workflows left re-included, committed; then `workflow list` and
+// `workflow next` exit 0 with no diagnostic and no stderr line. The steps that drive a route
+// (task-095, plan-076): a run may be a `chain` of mains run in order in one repository, each link's
+// `start` making the instance its steps act on; `add` may name no step and may set a `label`;
+// `submit`, `approve`, `reject` and `set` name `added` or a label; `set` writes frontmatter fields
+// and a body line of an element, `write` a file, each committed; `$<label>.id` stands for a
+// labelled element's id in those texts and in the keys of `next` and `finalize`; a run's `only`
+// lists the compositions it runs on, and its `name` names it in the report; a scenario's `overlay`
+// composes on the merged tree `validate --overlay` builds (src/overlay-tree.ts). Exit 0 every run
+// passed, 1 a run failed or a composition could not be composed, 2 an I/O error, 3 bad usage or a
+// scenario it cannot read.
 import { spawnSync } from 'node:child_process';
 import {
   copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
@@ -86,6 +86,7 @@ const USAGE = 'usage: check:runs [--tree <dir>] [--cache <dir>] [<scenario file>
 const SCENARIOS = 'tests/fixtures/runs';
 const COMMAND_TIMEOUT_MS = 120_000;
 const APPROVAL_REASON = 'check:runs scenario approval';
+const REJECTION_REASON = 'check:runs scenario rejection';
 const INVENTORY = 'inventory.md';
 
 class UsageError extends Error {}
@@ -134,6 +135,7 @@ type Step =
   | { kind: 'add'; type: string; title: string; step?: string; label?: string }
   | { kind: 'submit'; element: string }
   | { kind: 'approve'; element: string }
+  | { kind: 'reject'; element: string }
   | { kind: 'set'; element: string; fields: [string, string | string[]][]; body?: string }
   | { kind: 'write'; path: string; text: string };
 
@@ -319,6 +321,7 @@ function readStep(raw: unknown, where: string): Step {
       return { kind: name, parameter: text(value, `${where}.${name}`) };
     case 'submit':
     case 'approve':
+    case 'reject':
       return { kind: name, element: elementRef(value, `${where}.${name}`) };
     case 'commit_copy': {
       const copy = isRecord(value) ? value : {};
@@ -404,7 +407,8 @@ function checkLinks(links: Link[], at: (link: number, step: number) => string): 
       const where = `${at(l, n)}.${step.kind}`;
       if (needsInstance(step) && !started) throw new KeyProblem(where, 'before the link\'s start');
       if (step.kind === 'start') started = true;
-      if (step.kind === 'submit' || step.kind === 'approve' || step.kind === 'set') {
+      if (step.kind === 'submit' || step.kind === 'approve' || step.kind === 'reject'
+        || step.kind === 'set') {
         if (step.element === ADDED) {
           if (!any) throw new KeyProblem(where, 'no element added before');
         } else {
@@ -729,14 +733,16 @@ function runOne(run: Run, composed: string, params: Record<string, string>, agen
           case 'submit':
             wingfoil(['memory', 'submit', element(step.element).id]);
             break;
-          case 'approve': {
+          case 'approve':
+          case 'reject': {
             const approver = { name: params['approver_name'] ?? '', email: params['approver_email']
               ?? '' };
             if (approver.email === '') throw new StepFailure('no approver_email');
             as(approver);
             // A failure ends the run, whose repository is its own: the agent is restored on
             // success.
-            wingfoil(['memory', 'approve', element(step.element).id, '--reason', APPROVAL_REASON]);
+            wingfoil(['memory', step.kind, element(step.element).id, '--reason',
+              step.kind === 'approve' ? APPROVAL_REASON : REJECTION_REASON]);
             as(agent);
             break;
           }

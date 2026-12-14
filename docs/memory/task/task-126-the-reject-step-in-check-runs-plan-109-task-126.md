@@ -2,7 +2,7 @@
 id: task-126-the-reject-step-in-check-runs-plan-109-task-126
 type: task
 title: "The reject step in check:runs (plan-109 task-126)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-109 task-126
 depends_on: []
@@ -83,7 +83,33 @@ What exists (`main` at `ada1ddab`, plan-109 `active`):
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-126-reject` from `main` at `0aaddb1f`, in a worktree of its own.
+
+**The interfaces** (committed with this section): `src/runs.ts`'s `Step` gains `{ kind: 'reject';
+element: string }`; the build adds `REJECTION_REASON = 'check:runs scenario rejection'` beside
+`APPROVAL_REASON` (an unread constant fails the build). The parse and the run do not read the
+kind yet: a `reject:` step is still refused as
+`unknown step`, so the tests fail on behaviour. The tests drive the step through scenarios, as
+`approve`'s do; no other signature changes.
+
+**The build:** the parse reads `reject` as `submit` and `approve` (`elementRef`); the chain's
+label checks cover it; the run takes `approve`'s branch with `memory reject` and
+`REJECTION_REASON`; the header's two places and `base.yaml`'s comments follow (criterion 2); the
+developer writes `base-task-template`'s route (criterion 3).
+
+**The red steps**, each written by the tester before the code, in `tests/runs.test.ts`:
+1. In `describe('check:runs: the steps of a route (task-095)')`: a run `add` labelled, `submit`,
+   `reject` by its label and by `added`, issuing `memory reject <id> --reason check:runs scenario
+   rejection` as the composition's approver and the commands after it as the agent (criterion 1).
+2. The same `describe`: a missing and an empty `approver_email` ending the run `fail at reject: no
+   approver_email`; a fake `memory reject` exiting 1 ending a single run `fail at reject: wingfoil
+   memory reject <id> --reason check:runs scenario rejection exit 1: …`, the next run going on
+   (criteria 1, 4).
+3. The refusals test: `reject` with an unknown label, a label before its `add`, `added` before any
+   `add`, and a value that is not a string, each refused naming `runs[0].steps[n].reject`
+   (criterion 4).
+4. In `describe('tests/fixtures/runs/base.yaml')`: `base-task-template`'s steps, in order, as
+   criterion 3 lists them (criterion 4).
 
 ## Execution Notes
 
@@ -105,3 +131,37 @@ What exists (`main` at `ada1ddab`, plan-109 `active`):
 - 2026-12-12: re-review of the amendments (`55ccd4a3`): approve; no finding at any severity; the
   developer's run and the tester's pin consistent with dl-058 T4 and dl-018, the single run's `fail
   at` line and the report's 20 runs checked against `src/runs.ts`.
+- 2026-12-14: red (dl-018, dl-058 T3) at `e3b9a7b5`, "Role: tester": `npm test` fails 5 of 1886,
+  `npm run -s build && node --test dist/tests/runs.test.js` fails 5 of 93, all on behaviour (no
+  compile error; `npm run -s lint` exits 0): in `check:runs: the steps of a route (task-095)`,
+  "rejects by a label and by added, as the composition's approver", "fails a reject with a
+  missing or an empty approver_email" and "ends a single run at a reject WingFoil refuses, and
+  goes on with the next" exit 3 instead of 0 or 1, the parse refusing `reject:` as `unknown step
+  "reject"`; the refusals test fails on its first `reject` refusal (`unknown step "reject"`, not
+  `runs[0].steps[1].reject: label item before its add`); in
+  `describe('tests/fixtures/runs/base.yaml')`, "drives base-task-template's task through the
+  gated route with one rejection" fails as the run's `add` has no label (criterion 3's route is
+  the developer's, dl-058 T4). Every other test passes.
+- 2026-12-14: the build (`9e2c491a`): `reject` read as `submit` and `approve` (`elementRef`), in
+  the chain's label checks, and run in `approve`'s branch with `memory reject` and
+  `REJECTION_REASON`; the header's two places and `base.yaml`'s two comments; the developer's
+  route of `base-task-template` (criterion 3, the task labelled `piano`). On Node.js 22.21.0:
+  `tests/runs.test.ts` passes 93 of 93; `npm test` passes 1886 of 1886 (run before the header's
+  comment was rewrapped, a comment-only change after it); `lint` and `check:pins` exit 0; `npm
+  run check:runs -- tests/fixtures/runs/base.yaml` exits 0 with `runs: 20 runs, 0 failed`,
+  `base-task-template` passing on 0.3.0 and 0.3.2.
+- 2026-12-14: independent build review (dl-017) of `bebee0d8`: approve; no blocker, major, medium
+  or minor; one nit (the header's "Those commits and approvals are fixture data", now naming the
+  rejections), applied in `3e50ed6c` and the header rewrapped within 100 characters in `37ba8765`,
+  comment-only changes: no re-review (`engine-practice` rule 6).
+  Criteria 1 … 5 checked, red first and its markers checked (`e3b9a7b5`, `6e0e23b4`); five
+  mutations, each caught (the reason, the identity, the label checks, the agent not restored,
+  `approve` sent as `memory reject`). The code is frozen at `37ba8765`.
+- 2026-12-14: dl-039's checks on the frozen commit `37ba8765` (criterion 6). Its own run
+  49249318243 was cancelled by the push of `82c6503b`, whose diff from it is documentation-only
+  (this file): branch CI 49249360941 `success`, `validate (22.21.0, 2)` 13 min 59 s, `validate
+  (22.12.0, 1)` 10 min 9 s, `validate (22.21.0, 1)` 9 min 56 s, `validate (22.12.0, 2)` 9 min 32
+  s, every job under 22 minutes. From a clean worktree at `37ba8765` on Node.js 22.21.0 after `npm
+  ci` and `npm run build`: `validate:publication`, the golden tree in publication mode and
+  `workflow list` exit 0. No clean clone (`src/matrix.ts` unchanged). This note is a
+  documentation-only commit after the checks: no new run.
