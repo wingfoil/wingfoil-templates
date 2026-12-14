@@ -498,3 +498,35 @@ compositions and no behaviour changes:
   one pull request's merge`. A pull request (not a push) bringing two finalizes has no line the
   Design fixes: the test asserts exit 1 and a `pull-request-gate: ` line naming both items, so the
   stub's line does not pass it.
+- 2026-12-14: the build (`5ffd0c77`, the pack; `b7c94f44`, the counts): the stubs filled as the
+  Design fixes them: `global: [pull-request-merge]`; spec-004 §6.1's bindings; `open`'s token
+  `"forge.open_pr(to: {{integration_branch}})"` and `merge`'s `forge.merge_pr` in both subs, each
+  phase's description (criterion 3) and the loops'; the directive's rules (criterion 4); the CI
+  file, the template and the gate's script (Node.js, no dependency, the Design's interface, exit
+  codes and messages); the README's written sections and `npm run index` rerun ("What it adds"
+  now reads `pull-request-merge`: global). No red test changed. One reading the Design leaves
+  open, for the approver: a pull request (not a push) bringing two items' gate finalizes reads the
+  commits the pull request brings as `HEAD` not `refs/remotes/origin/<GATE_BRANCH>` when that ref
+  is fetched (the CI's checkout fetches it; `GATE_BRANCH` is in the CI file's `env:`), and `HEAD`'s
+  whole history otherwise (the fixture's case 16), its line `the gate's finalizes name <a> and
+  <b>`, unprefixed. The counts (criterion 12, dl-018), measured on Node.js 22.21.0:
+  - `tests/check-packs.test.ts` "passes this repository": `lint: checked` 101 → 119 files;
+  - `tests/index.test.ts` "is up to date in this repository and in the golden tree": `index:
+    checked` 9 → 10 files;
+  - `tests/validate-2-run.test.ts` "validates this repository": schemas 10 → 13, lint 101 → 119,
+    compositions 16 → 21, self-test runs 32 → 42; the publication run 32 → 42; the `software`,
+    `methodology/scrum` and `methodology/kanban` overlays' compositions 20 → 25 and runs 40 → 50;
+    `governance/feedback`'s 24 → 29 and 48 → 58; the titles name the pack, four presets and
+    seventeen examples. `bindings-exit` (not pinned): 22 compositions, 44 runs.
+
+  Results on Node.js 22.21.0: `npm run -s build` 0; `npm test` 1921 tests, 1921 pass, 0 fail
+  (749 s; `pull-request-gate` 19 of 19, `pull-request-merge-pack` 20 of 20); `npm run lint` 0;
+  `npm run check:packs` 0 (`lint: checked 119 files, 0 problems`); `npm run index -- --check` 0
+  (10 files); `npm run validate` 0 (42 runs, 0 failed, `tolerance applied: none`); the overlays
+  `software-exit`, `scrum-exit`, `kanban-exit` (50 runs each), `feedback-exit` (58) and
+  `bindings-exit` (44), each 0 failed, `tolerance applied: none`; `validate:publication` 42 runs,
+  0 failed; the golden tree 26 runs, 0 failed (its 0.2.2 tolerance as before); `npm run
+  check:runs` 98 runs, 0 failed, no scenario of this pack and no change under `tests/fixtures/runs`
+  or `src/` on the branch; `npm run check:pins` 0; criterion 11's `git diff --exit-code main --
+  presets/classic-kanban.yaml presets/classic-scrum.yaml catalog.yaml CATALOG.md
+  catalog-index.json llms.txt .github/` 0. No `W_WORKFLOW_UNBOUND_TOKEN` in any run.
