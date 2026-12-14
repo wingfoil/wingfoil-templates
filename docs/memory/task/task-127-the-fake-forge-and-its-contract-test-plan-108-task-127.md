@@ -267,3 +267,12 @@ and task-126 `done`).
   nit (the recordings' sentence), all applied in `71b13bed`. Final check of `71b13bed`: approve; one
   nit for the Design (the shim calling Node.js by its absolute path, `process.execPath`), left to
   the Design.
+- 2026-12-14: red run (tester, dl-058 T5) of `tests/fake-forge.test.ts` on Node.js 22.21.0 with the
+  stub `gh.mjs`: `npm run -s build && node --test dist/tests/fake-forge.test.js`, 25 tests, 4 pass,
+  21 fail. The 4 passing are the recordings' own checks (criterion 3, first point): the two `pr
+  view` recordings hold every field non-null at least once, the pulls recording is non-empty, the
+  hand-written outputs' form, and the shape rule run on the recordings themselves (each accepted, a
+  changed type, key, state or URL refused); they read the committed files, not the fake. The 21
+  failing each run the fake and fail on the stub's `fake forge: not implemented`. The unknown-branch
+  case of `create` asserts no message (the Design names none): the refusals' exit and an unchanged
+  store, then a valid `create` numbered 1.
