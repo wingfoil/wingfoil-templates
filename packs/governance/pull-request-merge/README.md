@@ -15,14 +15,16 @@ approver's approval and the gate's record by a CI file the project adds, and it 
 merge commit, so that the history WingFoil reads after the merge is the one a local merge with no
 fast-forward would leave. The pack runs beside the methodology's item loop and changes none of it:
 the approver is asked once, at the methodology's gate, and a forge approval is only a signal. It
-composes with `base` alone, or with `software` and any methodology. Its presets serve the adoption
+composes with `base` alone, or with `software` and Scrum or Kanban. Its presets serve the adoption
 profiles "Code reviewer" (`pull-request`, `base` and the pack) and "Team developer"
 (`kanban-pull-request`, `software`, `methodology/kanban` and the pack).
 
 A project on another forge does not use it as shipped: it binds the two forge tokens to its own
 forge's program in its project map, and the CI file and its script read GitHub's events and API. A
-project that merges by squash or rebase does not use it either: the pack never offers them, and the
-gate fails a push that brings one. A project with no forge, merging locally, does not need it.
+project that merges by squash or rebase does not use it either: the pack never offers them, and on a
+push the gate asks the forge whether a commit that is not a merge was created from a pull request
+(a path tested with a fake forge from task-128). A project with no forge, merging locally, does not
+need it.
 
 ## Install and update
 
@@ -59,9 +61,13 @@ pack's range (see its catalog entry):
 6. Protect the integration branch on GitHub so that a pull request is merged only with a merge
    commit (squash and rebase merges off) and only once the gate's check passes. Where the project
    has a `service` type, record the protection as a `service` element. The records after `merge`
-   (its finalize, the item's `done` or `closed`) reach the branch as that protection allows: through
-   a pull request of their own, or a direct push of commits that no pull request created, which the
-   gate accepts.
+   (its finalize, the item's `done` or `closed`) reach the branch only by a direct push of commits
+   that no pull request created, which the protection allows to the roles that record them (for
+   example as a bypass actor): a pull request of their own fails the gate, its item no longer at its
+   approved state. On such a push the gate asks the forge whether each commit came from a pull
+   request (a path tested with a fake forge from task-128). Since a pull request runs its own copy
+   of the gate, require a code owner's review (CODEOWNERS) or a required review on
+   `scripts/pull-request-gate.mjs` and `.github/workflows/`.
 7. The forge's bindings bind `forge.open_pr` and `forge.merge_pr` to GitHub's CLI. A project on
    another forge binds the two tokens in its own project map to its forge's program and arguments,
    never by editing the pack's fragment; the CI file and its script are then the project's to

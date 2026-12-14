@@ -47,8 +47,9 @@ merges one.
 - The methodology's `done` (a bug's `closed`) is recorded only after the item's `merge` is
   recorded: the engine does not order them.
 - The records after `merge` (its finalize, the item's `done` or `closed`) reach the integration
-  branch as the project's branch protection allows: through a pull request of their own, or a
-  direct push where the protection allows it for commits that no pull request created.
+  branch only by a direct push of commits that no pull request created, which the project's branch
+  protection allows to the roles that record them (for example as a bypass actor): the gate
+  refuses a pull request carrying them, since it names no item at its approved state.
 
 ## The mains
 

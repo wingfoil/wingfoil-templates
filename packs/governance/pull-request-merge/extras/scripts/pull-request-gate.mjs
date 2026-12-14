@@ -3,8 +3,10 @@
 // repository's top folder. It reads only its environment:
 // - GATE_EVENT: `pull_request` or `push`;
 // - on a pull request: GATE_TITLE and GATE_BODY, the head being the checkout's HEAD; GATE_BRANCH,
-//   when set and fetched, bounds the commits the pull request brings;
-// - on a push: GATE_BEFORE, GATE_AFTER and GATE_BRANCH (the integration branch);
+//   when set, bounds the commits the pull request brings by refs/remotes/origin/<GATE_BRANCH>,
+//   which must then exist; unset, the head's whole history is read;
+// - on a push: GATE_BEFORE, GATE_AFTER and GATE_BRANCH (the integration branch), whose
+//   refs/remotes/origin/<GATE_BRANCH> must exist for a new branch's push (a zero GATE_BEFORE);
 // - GATE_WINGFOIL_CLI (optional): the WingFoil CLI's JavaScript entry, run with this Node.js;
 //   unset, `wingfoil` on PATH;
 // - GH_TOKEN and GH_REPO for `gh`, called only for a push's first-parent commit that is not a
@@ -79,6 +81,15 @@ function isAncestor(ancestor, descendant, cwd) {
 
 function refExists(ref, cwd = '.') {
   return run('git', ['rev-parse', '--verify', '--quiet', ref], cwd).status === 0;
+}
+
+/** The integration branch's remote ref, which must exist. */
+function originRef(branch) {
+  const ref = `refs/remotes/origin/${branch}`;
+  if (!refExists(ref)) {
+    throw new EnvironmentError(`${ref} is missing: fetch the integration branch ${branch}`);
+  }
+  return ref;
 }
 
 /** The first item id in a text, or undefined. */
@@ -210,6 +221,11 @@ function checkItem(ref, type, cwd, prefix) {
 
 /** A pull request: its item from the title and the Implements: line, at the checkout's HEAD. */
 function pullRequest() {
+  // The commits the pull request brings: those the integration branch does not hold; with no
+  // GATE_BRANCH, the head's whole history.
+  const branch = process.env['GATE_BRANCH'];
+  const range = branch === undefined || branch === '' ? ['HEAD']
+    : ['HEAD', '--not', originRef(branch)];
   const title = process.env['GATE_TITLE'];
   if (title === undefined) throw new EnvironmentError('GATE_TITLE is not set');
   const body = process.env['GATE_BODY'] ?? '';
@@ -225,12 +241,6 @@ function pullRequest() {
     fail(`the title names ${fromTitle}, the Implements: line ${fromBody}`);
   }
   const success = checkItem(ref, typeOf(ref), '.', '');
-  // The commits the pull request brings: those the integration branch does not hold, when it is
-  // fetched; otherwise the head's whole history.
-  const branch = process.env['GATE_BRANCH'];
-  const base = branch === undefined || branch === '' ? undefined
-    : `refs/remotes/origin/${branch}`;
-  const range = base !== undefined && refExists(base) ? ['HEAD', '--not', base] : ['HEAD'];
   const items = finalizedItems(range, '.');
   if (items.length > 1) fail(`the gate's finalizes name ${names(items)}`);
   return failures.length === 0 ? success : undefined;
@@ -290,9 +300,14 @@ function push() {
   const before = required('GATE_BEFORE');
   const after = required('GATE_AFTER');
   const branch = required('GATE_BRANCH');
-  const range = ZERO.test(before)
-    ? [after, '--not', `--exclude=refs/remotes/origin/${branch}`, '--remotes=origin']
-    : [`${before}..${after}`];
+  let range = [`${before}..${after}`];
+  if (ZERO.test(before)) {
+    // A new branch: the pushed commits no other branch of origin holds. --exclude matches the
+    // names --remotes lists, without their refs/remotes/ prefix.
+    originRef(branch);
+    range = [after, '--not', `--exclude=origin/${branch}`, '--exclude=origin/HEAD',
+      '--remotes=origin'];
+  }
   const list = git(['rev-list', '--first-parent', '--reverse', ...range]).split('\n')
     .map((each) => each.trim()).filter((each) => each !== '');
   for (const sha of list) {
