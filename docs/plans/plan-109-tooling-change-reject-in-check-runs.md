@@ -164,3 +164,6 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   that records this note. The dl-020 assessment confirmed: no tech-spec describes `check:runs`, its
   steps or its scenarios. Next: the approver's dl-020 ruling, then `memory submit` (`active →
   done`).
+- 2026-12-14: dl-020: the approver ruled in chat ("Confermo") that no tech-spec needs an erratum
+  from this plan (spec-001 … spec-004 describe none of what task-126 changed) and that the
+  outline's rulings need no fold-back. `active → done`.
