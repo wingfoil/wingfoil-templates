@@ -131,3 +131,14 @@ developer writes `base-task-template`'s route (criterion 3).
 - 2026-12-12: re-review of the amendments (`55ccd4a3`): approve; no finding at any severity; the
   developer's run and the tester's pin consistent with dl-058 T4 and dl-018, the single run's `fail
   at` line and the report's 20 runs checked against `src/runs.ts`.
+- 2026-12-14: red (dl-018, dl-058 T3) at `e3b9a7b5`, "Role: tester": `npm test` fails 5 of 1886,
+  `npm run -s build && node --test dist/tests/runs.test.js` fails 5 of 93, all on behaviour (no
+  compile error; `npm run -s lint` exits 0): in `check:runs: the steps of a route (task-095)`,
+  "rejects by a label and by added, as the composition's approver", "fails a reject with a
+  missing or an empty approver_email" and "ends a single run at a reject WingFoil refuses, and
+  goes on with the next" exit 3 instead of 0 or 1, the parse refusing `reject:` as `unknown step
+  "reject"`; the refusals test fails on its first `reject` refusal (`unknown step "reject"`, not
+  `runs[0].steps[1].reject: label item before its add`); in
+  `describe('tests/fixtures/runs/base.yaml')`, "drives base-task-template's task through the
+  gated route with one rejection" fails as the run's `add` has no label (criterion 3's route is
+  the developer's, dl-058 T4). Every other test passes.
