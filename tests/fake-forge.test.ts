@@ -4,7 +4,8 @@
 // bare origin, the repository the fake acts on, and a clone the commands run in.
 import { strict as assert } from 'node:assert';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -153,8 +154,13 @@ class World {
 
   /** `gh <args>` in the clone, against the fake. */
   gh(...args: string[]): Run {
-    const result = spawnSync('gh', args, { cwd: this.repo.dir, env: this.forge.env(this.repo.env),
-      encoding: 'utf8' });
+    return this.ghWith({}, ...args);
+  }
+
+  /** `gh <args>` in the clone, against the fake, with `extra` added to its environment. */
+  ghWith(extra: NodeJS.ProcessEnv, ...args: string[]): Run {
+    const result = spawnSync('gh', args, { cwd: this.repo.dir,
+      env: { ...this.forge.env(this.repo.env), ...extra }, encoding: 'utf8' });
     return { status: result.status, stdout: result.stdout, stderr: result.stderr };
   }
 
@@ -214,6 +220,12 @@ class World {
   /** The pull requests' numbers `commits/<sha>/pulls --jq '.[].number'` gives. */
   lookup(sha: string, path = 'repos/{owner}/{repo}'): string {
     return this.ok('api', `${path}/commits/${sha}/pulls`, '--jq', '.[].number');
+  }
+
+  /** The store's files, byte for byte, by name. */
+  storeFiles(): Record<string, string> {
+    return Object.fromEntries(readdirSync(this.forge.state).sort()
+      .map((name) => [name, readFileSync(join(this.forge.state, name), 'utf8')]));
   }
 
   /** `gh <args>` refused: a non-zero exit, `message` on stderr, nothing written. */
@@ -551,5 +563,66 @@ describe('the fake forge: its behaviour', () => {
     for (const args of [['pr', 'list'], ['repo', 'view'], ['pr', 'close', '1']]) {
       world.refused(`fake forge: unsupported: gh ${args.join(' ')}`, ...args);
     }
+  }));
+});
+
+describe('the fake forge: the build review\'s cases', () => {
+  it('a refusal after the head moved leaves the store\'s files byte-identical', () => withWorld(
+    (world) => {
+      const brought = world.branch('feature/one', 'one.txt', 'one\n');
+      world.create('feature/one');
+      world.push('feature/one', 'two.txt', 'two\n');
+      for (const args of [['pr', 'merge', '1', '--squash'],
+        ['pr', 'view', '1', '--json', 'number,labels'],
+        ['api', `repos/other-owner/other-repo/commits/${brought}/pulls`, '--jq', '.[].number']]) {
+        const files = world.storeFiles();
+        const refs = world.snapshot().refs;
+        const result = world.gh(...args);
+        assert.notEqual(result.status, 0, `gh ${args.join(' ')} exited 0`);
+        assert.deepEqual(world.storeFiles(), files, `gh ${args.join(' ')}: the store rewritten`);
+        assert.equal(world.snapshot().refs, refs, `gh ${args.join(' ')}: a ref moved`);
+      }
+    }));
+
+  it('the caller\'s GIT_* variables are dropped', () => withWorld((world) => {
+    world.branch('feature/one', 'one.txt', 'one\n');
+    world.create('feature/one');
+    const base = world.tip('main');
+    const clone = world.repo.git(['for-each-ref', '--format=%(refname) %(objectname)']);
+    const scratch = mkdtempSync(join(tmpdir(), 'fake-forge-index-'));
+    try {
+      const result = world.ghWith({ GIT_DIR: join(world.repo.dir, '.git'),
+        GIT_INDEX_FILE: join(scratch, 'index') }, 'pr', 'merge', '1', '--merge');
+      assert.equal(result.status, 0, result.stderr);
+    } finally {
+      rmSync(scratch, { recursive: true, force: true });
+    }
+    const merge = world.tip('main');
+    assert.notEqual(merge, base, 'the origin\'s main moved');
+    assert.equal(world.forge.readPull(1).mergeCommit, merge);
+    assert.equal(world.originGit('rev-parse', `${merge}^1`).trim(), base);
+    assert.equal(world.repo.git(['for-each-ref', '--format=%(refname) %(objectname)']), clone,
+      'the clone\'s refs unchanged');
+  }));
+
+  it('view prints the object compact on one line, its keys sorted', () => withWorld((world) => {
+    world.branch('feature/one', 'one.txt', 'one\n');
+    world.create('feature/one');
+    for (const fields of [FIELDS, ['url', 'number', 'state'], [...FIELDS].reverse()]) {
+      const stdout = world.ok('pr', 'view', '1', '--json', fields.join(','));
+      const object = asObject(JSON.parse(stdout) as Json, 'pr view');
+      const sorted = Object.fromEntries(Object.keys(object).sort()
+        .map((key) => [key, object[key]]));
+      assert.equal(stdout, `${JSON.stringify(sorted)}\n`);
+    }
+  }));
+
+  it('api without --jq prints one JSON array text', () => withWorld((world) => {
+    const brought = world.branch('feature/one', 'one.txt', 'one\n');
+    world.create('feature/one');
+    const stdout = world.ok('api', `repos/{owner}/{repo}/commits/${brought}/pulls`);
+    const parsed = JSON.parse(stdout) as Json;
+    assert.ok(Array.isArray(parsed) && parsed.length === 1);
+    assert.match(stdout.trim(), /^\[[\s\S]*\]$/);
   }));
 });

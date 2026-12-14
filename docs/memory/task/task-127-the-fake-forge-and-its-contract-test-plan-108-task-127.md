@@ -291,3 +291,11 @@ and task-126 `done`).
   --test dist/tests/fake-forge.test.js`: 25 tests, 25 pass. `npm test` on Node.js 22.21.0: 1956
   tests in 319 suites, 1956 pass, 0 fail; no count a tooling test takes moved. `npm run -s lint`,
   `npm run -s check:pins` and `npm run -s check:texts -- --base origin/main` exit 0.
+- 2026-12-14: the build review's cases (tester, on `54adadbb`): four tests added to
+  `tests/fake-forge.test.ts`, `npm run -s build && node --test dist/tests/fake-forge.test.js` on
+  Node.js 22.21.0: 29 tests, 28 pass, 1 fail. Failing: a refusal after the head moved (`merge
+  --squash`, `view` of an unserved field, `api` on another repository) must leave the store's files
+  byte-identical; the fake rewrites the open pull request's `headRefOid` and `commits` on its
+  refresh before it refuses. Passing on this build: the caller's `GIT_DIR` and `GIT_INDEX_FILE`
+  dropped (the origin's `main` moved, the clone's refs unchanged), `view`'s stdout compact on one
+  line with its keys sorted, and `api` with no `--jq` printing one JSON array text.
