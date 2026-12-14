@@ -5,21 +5,22 @@
 // repository holding the composed output, committed; its git identity is set in that repository
 // only, never taken from the environment (task-045): the scenario's agent for every command, the
 // composition's approver for an approval or a rejection. Those commits, approvals and rejections
-// are fixture data. Each run is made on every release the composition's matrix selects in self-test mode (the
-// oldest and the newest, task-058), each installed as the matrix installs it. A failed step ends
-// its run; the next run goes on. An adoption run (task-060, bug-007) starts instead from a project
-// `wingfoil init --template` wrote and takes the composed `.wingfoil/` as the packs' READMEs say:
-// copied over the project's, `custom/` kept, the `custom/` workflows and directives it names
-// removed, the `custom/` workflows left re-included, committed; then `workflow list` and `workflow
-// next` exit 0 with no diagnostic and no stderr line. The steps that drive a route (task-095,
-// plan-076): a run may be a `chain` of mains run in order in one repository, each link's `start`
-// making the instance its steps act on; `add` may name no step and may set a `label`; `submit`,
-// `approve`, `reject` and `set` name `added` or a label; `set` writes frontmatter fields and a body
-// line of an element, `write` a file, each committed; `$<label>.id` stands for a labelled element's
-// id in those texts and in the keys of `next` and `finalize`; a run's `only` lists the compositions
-// it runs on, and its `name` names it in the report; a scenario's `overlay` composes on the merged
-// tree `validate --overlay` builds (src/overlay-tree.ts). Exit 0 every run passed, 1 a run failed
-// or a composition could not be composed, 2 an I/O error, 3 bad usage or a scenario it cannot read.
+// are fixture data. Each run is made on every release the composition's matrix selects in self-test
+// mode (the oldest and the newest, task-058), each installed as the matrix installs it. A failed
+// step ends its run; the next run goes on. An adoption run (task-060, bug-007) starts instead from
+// a project `wingfoil init --template` wrote and takes the composed `.wingfoil/` as the packs'
+// READMEs say: copied over the project's, `custom/` kept, the `custom/` workflows and directives it
+// names removed, the `custom/` workflows left re-included, committed; then `workflow list` and
+// `workflow next` exit 0 with no diagnostic and no stderr line. The steps that drive a route
+// (task-095, plan-076): a run may be a `chain` of mains run in order in one repository, each link's
+// `start` making the instance its steps act on; `add` may name no step and may set a `label`;
+// `submit`, `approve`, `reject` and `set` name `added` or a label; `set` writes frontmatter fields
+// and a body line of an element, `write` a file, each committed; `$<label>.id` stands for a
+// labelled element's id in those texts and in the keys of `next` and `finalize`; a run's `only`
+// lists the compositions it runs on, and its `name` names it in the report; a scenario's `overlay`
+// composes on the merged tree `validate --overlay` builds (src/overlay-tree.ts). Exit 0 every run
+// passed, 1 a run failed or a composition could not be composed, 2 an I/O error, 3 bad usage or a
+// scenario it cannot read.
 import { spawnSync } from 'node:child_process';
 import {
   copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
