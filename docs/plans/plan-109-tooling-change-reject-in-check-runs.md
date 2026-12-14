@@ -145,3 +145,15 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   approved` by the approver on SA-1 (`2be91697`); merged `--no-ff` at `7df4c131` on the approver's
   OK; `main`'s CI 49259178699 `success` (longest job 12 min 26 s), Pages 49259178911 `success`;
   the task `done` (steps 2 … 4). Next: the close (step 5).
+- 2026-12-14: step 5, the close. The register's row "`check:runs` scenarios of the full scrum and
+  kanban runs" narrowed (point 2): `memory reject` left out, settled by task-126 (merged at
+  `7df4c131`), the item now `memory park`, `set_state` and an expected refusal, its trigger "the
+  next tooling task on `runs.ts` after plan-109", its Source extended with plan-108's ruling and
+  this close. dl-020, per tech-spec: spec-001, spec-002, spec-003 and spec-004, no erratum (none
+  describes `check:runs` or its steps; task-126 changes `src/runs.ts`, `tests/runs.test.ts` and
+  `tests/fixtures/runs/base.yaml`); the outline's rulings settle the task's shape, not a
+  specification, and need no fold-back. The approver rules that none is needed or names who folds
+  one back. Findings for WingFoil: none new. `workflow status` read against `engine-practice` rule
+  9: plan-109 its standing `tooling-change` row, nothing new. The runs of the close's push are left
+  to the next plan (dl-038 C3). The branch `task/task-126-reject` is kept on origin, its worktree
+  and local branch removed.
