@@ -2,8 +2,8 @@
 // a process on one fixture repository, composed from the with-kanban example and committed, its
 // items driven with the pinned WingFoil CLI by the agent's identity and approved by the approver's,
 // the gate's finalizes recorded by `workflow finalize`. Each case is a branch of its own; the
-// script runs at that branch with no forge. Case 16 (two items) waits for the approver's ruling on
-// the Design's open questions 1 and 2; the non-merge commit of a push is task-128's.
+// script runs at that branch with no forge. Case 16 (two items) follows the approver's rulings on
+// the Design's open readings 1 and 2; the non-merge commit of a push is task-128's.
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, rmSync } from 'node:fs';
@@ -187,6 +187,18 @@ function build(): void {
   branch('push-other', commit('base'));
   sha.set('merge-bug', merge('bug-final', 3, `${BUG}: A bug`));
   sha.set('merge-other', merge('task-final', 4, `${BUG}: A bug`));
+
+  // Case 16: one pull request bringing two items' gate finalizes, and a merge of three parents.
+  branch('two-items', 'task-final');
+  repo.git(['merge', '--quiet', '--no-ff', '--no-edit', '-m', 'both items', 'bug-final']);
+  branch('push-two', commit('base'));
+  sha.set('merge-two', merge('two-items', 5, `${TASK}: First item`));
+  branch('push-octopus', commit('base'));
+  repo.git(['merge', '--quiet', '--no-ff', '--no-edit', '-m', 'Merge two pull requests at once',
+    'task-final', 'bug-final']);
+  sha.set('merge-octopus', head());
+  assert.equal(repo.git(['rev-list', '--parents', '-n', '1', 'HEAD']).trim().split(' ').length,
+    4, 'the octopus merge has three parents');
 }
 
 function commit(label: string): string {
@@ -321,4 +333,30 @@ describe('the merge gate\'s script on a fixture repository (task-125, criterion 
         + `${short('merge-other')}: the message names ${BUG}, the gate's finalize `
         + `(task:)?${TASK}$`));
     });
+
+  // Case 16, after the approver's rulings on the Design's open readings 1 and 2 (2026-12-14).
+  describe('16. two items', () => {
+    it('a title and an Implements: line naming two different items fail', () => {
+      fails(pullRequest('task-final', `${TASK}: First item`, `Implements: ${BUG}\n`),
+        `the title names ${TASK}, the Implements: line ${BUG}`);
+    });
+
+    it('a pull request whose commits carry two items\' gate finalizes fails', () => {
+      // The Design fixes this line for a push only: here the prefix, the exit code and a line
+      // naming both items, so that the stub's line does not pass it.
+      fails(pullRequest('two-items', `${TASK}: First item`, BODY),
+        new RegExp(`^${PREFIX}(?=.*${TASK})(?=.*${BUG})`));
+    });
+
+    it('a push whose merge brings two items\' gate finalizes fails, naming both', () => {
+      const items = `(task:)?${TASK} and (bug:)?${BUG}|(bug:)?${BUG} and (task:)?${TASK}`;
+      fails(push('push-two', 'base', 'merge-two'), new RegExp(`^${PREFIX}${short('merge-two')}: `
+        + `the gate's finalizes name (${items})$`));
+    });
+
+    it('a push whose merge commit has three parents fails', () => {
+      fails(push('push-octopus', 'base', 'merge-octopus'),
+        `${short('merge-octopus')}: 3 parents, not one pull request's merge`);
+    });
+  });
 });
