@@ -458,3 +458,25 @@ compositions and no behaviour changes:
   `WingFoil-Element` trailer among the commits the pull request brings, cross-checked with the
   merge message's title, a reading that tightens spec-004 §6.4. `pending → backlog` by the
   approver (`fbd964f0`).
+- 2026-12-14: red (dl-018, dl-058 T3, T5) at `302f3dfe`, "Role: tester": the Design's red steps 1
+  and 2, cases 1 … 15 of step 2 (case 16 waits for the approver's ruling on Open 1 and 2). On
+  Node.js 22.21.0, `npm run build`, `npm run lint` exit 0, then `npm test`: 1917 tests, 1876 pass,
+  41 fail, all on content or behaviour, none on a compile error:
+  - `node --test dist/tests/pull-request-gate.test.js`: 15 tests, 15 fail, 15.8 s (the fixture,
+    one repository composed from `with-kanban`, its task and bug driven by the pinned CLI, built
+    once, a branch per case): the stub exits 1 with `pull-request-gate: not implemented`, so cases
+    1, 2, 6, 10 and 13 fail on their exit code, the others on their message line;
+  - `node --test dist/tests/pull-request-merge-pack.test.js`: 20 tests, 18 fail, 0.9 s: (1) the
+    open and merge tokens of both subs and with-kanban's composed `forge.open_pr(to: trunk)` (the
+    stub's tokens); (2) the fragment (`manual: true`); (3) no extra named in "Install and
+    update"; (4) `global` without `pull-request-merge` and (5) the bindings `manual: true`, in each
+    of the three examples; (6) the CI file's seven checks and the template's (stubs). The two
+    tests of `gate` (`[agent.execute]`, no `approval:`) pass: the stub's `gate` phase is already
+    as criterion 3 asks, only `open`'s and `merge`'s tokens are stubs;
+  - the count tests the layout moves, 8, not the tester's (the build updates them, the Design's
+    "counts that move"): `tests/check-packs.test.ts` "passes this repository" (`lint: checked 119
+    files`, pinned 101); `tests/index.test.ts` "is up to date in this repository and in the golden
+    tree" (`index: checked 10 files`, pinned 9); `tests/validate-2-run.test.ts`, six tests:
+    "validates this repository", the `software`, `methodology/scrum`, `methodology/kanban` and
+    `governance/feedback` overlays and the publication run (`schemas: checked 13 files`, pinned
+    10, and the counts that follow).
