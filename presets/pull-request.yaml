@@ -1,0 +1,9 @@
+format: 1
+id: pull-request
+title: "Pull requests"
+description: "Each task merged through a pull request into the integration branch; no methodology."
+profile: "Code reviewer"
+packs:
+  - base@^2
+  - governance/pull-request-merge@^1
+parameters: {}

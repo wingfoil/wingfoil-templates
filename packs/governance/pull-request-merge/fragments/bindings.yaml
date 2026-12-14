@@ -1,0 +1,9 @@
+format: 1
+# A stub (task-125's Design): both tokens bound by hand until the build writes spec-004 §6.1's
+# run vectors.
+actions:
+  forge.open_pr:
+    manual: true
+  forge.merge_pr:
+    manual: true
+checks: {}

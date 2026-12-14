@@ -1,0 +1,10 @@
+format: 1
+id: kanban-pull-request
+title: "Kanban with pull requests"
+description: "Kanban on the software layer, each task and bug merged through a pull request."
+profile: "Team developer"
+packs:
+  - software@^1
+  - methodology/kanban@^1
+  - governance/pull-request-merge@^1
+parameters: {}

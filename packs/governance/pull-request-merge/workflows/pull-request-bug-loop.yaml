@@ -1,0 +1,12 @@
+format: 1
+# Each bug from review until its pull request is merged; with software only.
+name: pull-request-bug-loop
+kind: main
+description: "Bring each bug in review to the integration branch through a pull request"
+version: 1
+phases:
+  - name: integrate-bugs
+    description: "A stub (task-125's Design): each bug in review or resolved, until it is merged."
+    iterate_over: bug
+    where: { status: [in-review, resolved] }
+    include: pull-request-bug-integration

@@ -212,7 +212,214 @@ task-128's, with the fake forge.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-125-pull-request-merge` from `main` at `0aaddb1f`, in a worktree of its own.
+
+**The layout** (criteria 1 … 8), committed with this section; *stub* marks a file the build
+rewrites, the others are final:
+- `packs/governance/pull-request-merge/`:
+  - `pack.yaml` (final: criterion 1 whole, every file below listed once);
+  - `fragments/roles.yaml` (stub: `format: 1` alone), `fragments/bindings.yaml` (stub: both tokens
+    `manual: true`);
+  - `workflows/pull-request-loop.yaml`, `workflows/pull-request-bug-loop.yaml` (final but their
+    phase's description), `workflows/pull-request-integration.yaml`,
+    `workflows/pull-request-bug-integration.yaml` (stub: `open`'s action `forge.open_pr` with no
+    argument, `merge`'s `"forge.merge_pr(method: merge)"`, the charter's; the descriptions);
+  - `directives/pull-request-merge.md` (stub: its frontmatter, title and `Precedence: governance`
+    final, its rules the build's);
+  - `extras/github/workflows/pull-request-gate.yml` (stub: `on: workflow_dispatch`, no job),
+    `extras/github/pull_request_template.md` (stub: a comment),
+    `extras/scripts/pull-request-gate.mjs` (stub: imports `node:console` and `node:process`, prints
+    `pull-request-gate: not implemented`, exits 1);
+  - `README.md` (stub: the nine headings, the generated sections written by `npm run index`, the
+    three examples' headings with their `Fixture:` lines, each written section a sentence saying
+    the build writes it, no extra named), `CHANGELOG.md` (final);
+- `presets/pull-request.yaml`, `presets/kanban-pull-request.yaml` (final, criterion 6);
+- `tests/fixtures/examples/pull-request-merge/{base-only,with-kanban,with-scrum}/example.yaml`
+  (final, criterion 7: Petrel Atlas, Kittiwake Rides with `integration_branch: trunk` and
+  `wip_in_review: 2`, Guillemot Ledger);
+- the tester's `tests/pull-request-merge-pack.test.ts` and `tests/pull-request-gate.test.ts`.
+
+**The stub/final split.** What the red tests read is a stub, so that they fail on content and not on
+a missing file: the tokens, the bindings fragment, the roles fragment, the extras and the README's
+install steps. What no new test reads (the manifest, the loops, the presets, the examples, the
+CHANGELOG) is final, so the repository-wide checks run on the real composition set now. The stubs
+are valid: the bindings stub binds the two tokens by hand (`manual: true`, spec-004 §3.1), which
+removes `W_WORKFLOW_UNBOUND_TOKEN` as a run vector does (spec-004 §7), so `validate` and the
+overlays pass on the stub and only the counts of criterion 12 move. Measured on the stub: `npm run
+check:packs`, `npm run lint` and `npm run index -- --check` exit 0; `npm run validate` exits 0 with
+no warning (42 runs, 0 failed, `tolerance applied: none`), and so does the `software-exit` overlay.
+The build re-runs `npm run index` once `roles.yaml` assigns the directive (the README's "What it
+adds" then reads `global`).
+
+**The interfaces the tests read:**
+- **Paths:** the pack's files above; the script at
+  `packs/governance/pull-request-merge/extras/scripts/pull-request-gate.mjs`, run as a process.
+- **The extras' targets** (criteria 5, 8): `github/workflows/pull-request-gate.yml` →
+  `.github/workflows/pull-request-gate.yml`, `github/pull_request_template.md` →
+  `.github/pull_request_template.md`, `scripts/pull-request-gate.mjs` →
+  `scripts/pull-request-gate.mjs`. The README's "Install and update" names each in one list item
+  holding both code spans, `` `extras/<path>` `` and `` `<target>` ``.
+- **The script's command line:** `node <script>` in the repository's top folder, no argument; it
+  reads only its environment:
+  - `GATE_EVENT`: `pull_request` or `push` (the CI's `github.event_name`);
+  - on `pull_request`: `GATE_TITLE` and `GATE_BODY` (the pull request's title and body), the head
+    being the checkout's `HEAD`;
+  - on `push`: `GATE_BEFORE`, `GATE_AFTER` (the push's SHAs) and `GATE_BRANCH` (the integration
+    branch, written once in the CI file's `env:` beside the branch filters);
+  - `GATE_WINGFOIL_CLI` (optional): the JavaScript entry of the WingFoil CLI, run with the running
+    Node.js; unset, `wingfoil` on `PATH` (the CI installs `wingfoil@${WINGFOIL_VERSION}`
+    globally). The tests set it to the pinned CLI's `dist/cli.js` under `node_modules/wingfoil`;
+  - `gh` on `PATH`, with `GH_TOKEN` and `GH_REPO`, only for a non-merge first-parent commit of a
+    push (task-128's, with the fake forge).
+- **Exit codes:** 0 every check passed; 1 a check failed, one stderr line per failed check (every
+  check runs, so a case can assert the line its criterion names); 2 the environment (a variable
+  missing, `GATE_EVENT` unknown, a program that cannot run, a git error).
+- **Messages,** each line `pull-request-gate: ` then:
+  - `no item: neither the title nor an Implements: line names a task-… or bug-… id`;
+  - `the title names <a>, the Implements: line <b>`;
+  - `<ref>: memory history failed: <WingFoil's error>`;
+  - `<id>: the last state change is <operation> <from> → <to> at <sha7>, not the approve to
+    <state>`;
+  - `<id>: at <status>, not at <state>`;
+  - `<id>: no commit records <sub>.gate completed for <type>:<id>`;
+  - `<id>: the gate's finalize <sha7> does not descend from the approve <sha7>`;
+  - on a push, each prefixed `<merge sha7>: `: the lines above for its second parent; `no gate
+    finalize among the commits the pull request brings`; `the gate's finalizes name <a> and <b>`;
+    `the message names <a>, the gate's finalize <b>`; `<n> parents, not one pull request's merge`;
+    and, unprefixed, `<sha7>: created from pull request #<n>, a squash or a rebase` (task-128);
+  - on success, on stdout: `<type>:<id> approved at <sha7>, its gate finalized at <sha7>`, or
+    `push: <n> first-parent commits checked`.
+- **The item:** the first match of `\b(task|bug)-[0-9]+(-[a-z0-9]+)*` in `GATE_TITLE`, and in the
+  first line of `GATE_BODY` starting `Implements:`; the type from the prefix; the id passed to
+  `memory history`, whose JSON `id` is the full id used after. WingFoil 0.3.0's `memory history`
+  resolves only a full id (`document not found: task-001`), 0.3.2's a prefix too (probed
+  2026-12-14): the template and the README ask for the full id.
+- **`memory history --format json`** (probed on 0.3.0 and 0.3.2, 2026-12-14, the same on both):
+  `{ id, path, entries }`, each entry `{ sha, author, timestamp, operation, from, to, approver,
+  reason, subject, wingfoil }`; the entries **oldest first, in the order of the commits' graph, not
+  of their dates** (a commit dated 2001 stands at its place); a commit that is not a `wf()` one has
+  `operation: null` and `from` equal to `to` when it moves no state; `--format json` is accepted
+  before and after the command; an unknown id prints `{"error":"document not found: <ref>"}` and
+  exits 1. The script reads the item's state as the last entry's `to`, and its last state change as
+  the last entry whose `from` differs from its `to` (an `add`'s `from` is `null`): the approve is
+  that entry with `operation: approve` and `to` the type's approved state (`approved`, `resolved`).
+  `approve` and `reject` need `--reason` on both releases (the tests' fixture steps).
+- **The finalize:** every commit reachable from `HEAD` whose trailers (git's own parser,
+  `%(trailers:unfold)`, so their order in the last paragraph does not matter) hold `WingFoil-Phase:
+  <sub>.gate completed` and `WingFoil-Element: <type>:<id>`; one of them must descend from the
+  approve commit (`git merge-base --is-ancestor`, the commit itself excluded). Searching all of
+  `HEAD`'s history, not `<approve>..HEAD`, is what tells "does not descend" from "no finalize".
+- **The push range:** `git rev-list --first-parent --reverse <before>..<after>`; a zero `before`
+  (forty `0`s, a new branch) reads `git rev-list --first-parent --reverse <after> --not
+  --exclude=refs/remotes/origin/<GATE_BRANCH> --remotes=origin`, the pushed commits the remote did
+  not already hold on another branch. For a merge commit `M`: the item from the `WingFoil-Element`
+  trailers of the gate finalizes in `M^1..M^2`; the title cross-check reads the first id in the
+  message's paragraphs after its subject (where GitHub writes the pull request's title), skipped
+  when the message is a subject alone; `memory history` runs at `M^2` in a detached worktree
+  (`git worktree add --detach`, removed after), where 0.3.0 and 0.3.2 read it as at a checkout.
+- **The CI file** (criterion 5): `on.pull_request` (`types: [opened, synchronize, reopened,
+  edited]`, `branches: [main]`) and `on.push` (`branches: [main]`); `permissions: { contents: read,
+  pull-requests: read }`; `env: { WINGFOIL_VERSION: 0.3.2, GATE_BRANCH: main }`; one job: checkout
+  at `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1` (`ci.yml`'s pin) with
+  `fetch-depth: 0` and `ref: ${{ github.event.pull_request.head.sha || github.sha }}`; Node.js
+  22.21.0 at `actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0`; `npm install
+  --global "wingfoil@${WINGFOIL_VERSION}"`; `node scripts/pull-request-gate.mjs` with `GH_TOKEN: ${{
+  github.token }}`, `GH_REPO`, `GATE_EVENT`, `GATE_TITLE`, `GATE_BODY`, `GATE_BEFORE`, `GATE_AFTER`
+  in its `env:`; no `run:` line holds `${{`.
+- **The template:** a line `Implements: task-<n>-<slug>` (an unfilled template names no item), and
+  a checklist of `- [ ]` lines (the approve on the branch, the gate's finalize pushed, the title
+  naming the id, a merge commit).
+
+**Open readings fixed here** (the task leaves them to the Design): the push range of a zero
+`before`, above; the title read before the `Implements:` line and both read, a disagreement failing
+(Open for the approver, 1); a pull request whose finalizes name two items failing, and a merge
+commit of more than two parents failing (Open, 2); the cross-check's place in the merge message,
+above.
+
+**Names** (criterion 9), checked 2026-12-14: the workflows `pull-request-loop`,
+`pull-request-integration`, `pull-request-bug-loop`, `pull-request-bug-integration`; the directive
+`pull-request-merge`; the parameter `integration_branch`; the presets `pull-request`,
+`kanban-pull-request`. None equals a built-in of WingFoil 0.3.0, 0.3.1 or 0.3.2 (no built-in
+workflow, `workflows/built-in/` empty; the directives `architecture`, `code-quality`,
+`code-review`, `documentation`, `security`, `testing`), a `custom/` file of `init --template
+Scrum` or `--template Kanban` on those releases (`adr-ingest`, `bug-ingest`,
+`decision-log-ingest`, `kanban-delivery`, `scrum-delivery`, `sw-life-cycle`; `determinism`,
+`doc-versioning`, `security-secrets`, `traceability`), a `custom/` file of this repository, or a
+file, id, workflow, directive or parameter name under `packs/`, `presets/` or `tests/fixtures/`,
+except `integration_branch`: in `bindings-exit`'s `forge-fixture`, the exception the criterion
+names, and in four schema fixtures of task-122 (Open, 3).
+
+**The red steps,** written by the tester before the build, each case asserting what the stub
+cannot give:
+1. `tests/pull-request-merge-pack.test.ts` (criteria 2, 3, 5, 8, 10):
+   1. the tokens as written: `open`'s action `"forge.open_pr(to: {{integration_branch}})"` and
+      `merge`'s `forge.merge_pr`, in both subs, `gate`'s `[agent.execute]` with no `approval:`,
+      the roles `product-owner` and `developer` (red: the stub's tokens);
+   2. the bindings fragment equal to spec-004 §6.1's, parsed, the expected object written in the
+      test (red: `manual: true`);
+   3. each `contents.extras` entry named in "Install and update" with its target (red: none named);
+   4. each example's composed `roles.yaml` holding `pull-request-merge` in `global` (red: empty);
+   5. each example's composed `bindings.yaml` binding both tokens by §6.1's `run` vectors,
+      `--merge` in `forge.merge_pr`'s (red: `manual: true`);
+   6. added by this Design (criterion 5): the CI file as above, read as YAML (triggers and types,
+      no `pull_request_target`, permissions, the version once in `env:`, checkout's `fetch-depth`
+      and `ref`, Node.js 22.21.0, every `uses:` pinned by a 40-hex SHA with a version comment, no
+      `${{` in a `run:` line), and the template's `Implements:` line and checklist (red: stubs).
+2. `tests/pull-request-gate.test.ts` (criteria 5, 10): one fixture repository per file, composed
+   from `with-kanban` (tasks and bugs; its WIP limits allow two items in review), committed, its
+   items driven with the pinned CLI by the agent's identity and approved by the approver's; each
+   case on a branch of its own, the script run with `cwd` at that branch; each asserts the exit
+   code and its message line:
+   1. a title naming an approved and finalized task: 0;
+   2. an `Implements:` line naming it, a title naming none: 0;
+   3. no item: 1, `no item: …`;
+   4. before the approve (`in-review`): 1, the last-state-change line;
+   5. after the approve, no finalize: 1, `no commit records …`;
+   6. after the approve and the finalize: 0;
+   7. a finalize recorded before the approve: 1, `does not descend`;
+   8. rejected from `in-review` to `in-progress`, a finalize recorded before the reject: 1, the
+      last-state-change line (`reject`);
+   9. moved past `approved` to `done`: 1, `at done, not at approved`;
+   10. a bug at `resolved` with the bug sub's trailer: 0;
+   11. a bug with the task sub's trailer: 1, `no commit records pull-request-bug-integration…`;
+   12. a bug rejected from `resolved` to `in-progress` after its approve: 1, the last-state-change
+       line;
+   13. a push whose one first-parent commit is a merge commit whose second parent passes: 0;
+   14. one whose second parent fails (no finalize): 1, prefixed by the merge's SHA;
+   15. one whose message names an approved item the second parent did not bring: 1, `the message
+       names …`;
+   16. if the approver rules Open 1 and 2 as recommended: a title and an `Implements:` line naming
+       two items, and a pull request bringing two items' finalizes: 1 each.
+
+   Red: the stub exits 1 with `not implemented`, so every case fails on its code or its line. A
+   push with a zero `before` and a non-merge first-parent commit call `gh`: task-128's, with the
+   fake forge.
+
+**The counts that move** (criterion 12), measured on the stub (this repository and
+`software-exit`; the other overlays add the same five compositions), each test updated by the build
+with the pack (the tester writes only the new files), since they count this tree's files and
+compositions and no behaviour changes:
+- `tests/check-packs.test.ts` ("passes this repository") and `tests/validate-2-run.test.ts`
+  ("validates this repository"): `lint: checked 101 files` → 119 (the pack's 13 files, three
+  examples, two presets);
+- `tests/validate-2-run.test.ts`: `schemas: checked 10 files` → 13 (the pack's manifest, two
+  presets), `compositions: 16` → 21 and `matrix: self-test, 32 runs` → 42 on this repository; the
+  publication run's 32 → 42; the `software-exit`, `scrum-exit` and `kanban-exit` overlays'
+  `compositions: 20` → 25 and 40 → 50 runs; `feedback-exit`'s 24 → 29 and 48 → 58 runs;
+- `tests/index.test.ts`: `index: checked 9 files` → 10 (the pack's README);
+- the test titles naming "fourteen examples and the two presets" follow; no test pins the
+  `bindings-exit` overlay's counts; `check:runs` and the golden tree do not move.
+
+**Open for the approver** (dl-019; the work on them waits, the rest goes on):
+1. spec-004 §6.4 reads the id "from the pull request's title or the template's `Implements:`
+   line" and names no order: *recommended*, the title first, both read, a pull request whose two
+   name different items failing (a tightening).
+2. A pull request bringing the gate finalizes of two items, and a merge commit of more than two
+   parents, are neither allowed nor refused by spec-004 §6.4: *recommended*, both fail.
+3. Criterion 9's one exception for `integration_branch` names `bindings-exit`'s `forge-fixture`;
+   the parameter is also in four schema fixtures of task-122 (`tests/fixtures/schema/pack/`,
+   `valid/f3-bindings-extras-match.yaml` and three under `invalid/`), which mirror spec-004 §3.5:
+   *recommended*, read under the same exception.
 
 ## Execution Notes
 

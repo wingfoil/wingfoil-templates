@@ -1,0 +1,23 @@
+format: 1
+# One task's pull request: opened, checked, merged.
+name: pull-request-integration
+kind: sub
+element: task
+description: "Open one task's pull request, check it, and merge it"
+version: 1
+phases:
+  - name: open
+    description: "A stub (task-125's Design): the build writes what the role does."
+    role: product-owner
+    actions:
+      - forge.open_pr
+  - name: gate
+    description: "A stub (task-125's Design): the build writes what the role does."
+    role: product-owner
+    actions:
+      - agent.execute
+  - name: merge
+    description: "A stub (task-125's Design): the build writes what the role does."
+    role: product-owner
+    actions:
+      - "forge.merge_pr(method: merge)"

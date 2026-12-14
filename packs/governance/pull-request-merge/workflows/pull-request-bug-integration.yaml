@@ -1,0 +1,23 @@
+format: 1
+# One bug's pull request: opened, checked, merged; with software only.
+name: pull-request-bug-integration
+kind: sub
+element: bug
+description: "Open one bug's pull request, check it, and merge it"
+version: 1
+phases:
+  - name: open
+    description: "A stub (task-125's Design): the build writes what the role does."
+    role: developer
+    actions:
+      - forge.open_pr
+  - name: gate
+    description: "A stub (task-125's Design): the build writes what the role does."
+    role: developer
+    actions:
+      - agent.execute
+  - name: merge
+    description: "A stub (task-125's Design): the build writes what the role does."
+    role: developer
+    actions:
+      - "forge.merge_pr(method: merge)"

@@ -1,0 +1,14 @@
+format: 1
+id: base-only
+title: "Base only"
+description: >-
+  Petrel Atlas, a fictional map publisher with no methodology, merges each task through a pull
+  request into main.
+packs:
+  - base@^2
+  - governance/pull-request-merge@^1
+parameters:
+  project_name: "Petrel Atlas"
+  approver_name: "Petrel Lead"
+  approver_email: "lead@petrel-atlas.example"
+  agent_name: "Petrel Agent"

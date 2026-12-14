@@ -1,0 +1,6 @@
+# The merge gate's CI file (spec-004 §6.3, §6.4), copied by a project to
+# .github/workflows/pull-request-gate.yml.
+# A stub (task-125's Design): the build writes its triggers, permissions and steps.
+name: pull-request-gate
+on: workflow_dispatch
+jobs: {}
