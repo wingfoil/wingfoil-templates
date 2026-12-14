@@ -30,21 +30,21 @@ describe('npm run validate', () => {
   });
 
   it('validates this repository: base, software, methodology/scrum, methodology/kanban, '
-    + 'governance/feedback and governance/wingfoil-dogfood, their two presets and fourteen '
-    + 'examples, on 0.3.0 and the newest release (task-039, task-047, task-055, task-059, '
-    + 'task-067, task-074, task-079, task-090, task-096, task-104)',
+    + 'governance/feedback, governance/wingfoil-dogfood and governance/pull-request-merge, their '
+    + 'four presets and seventeen examples, on 0.3.0 and the newest release (task-039, task-047, '
+    + 'task-055, task-059, task-067, task-074, task-079, task-090, task-096, task-104, task-125)',
   () => {
       const result = validate(['--tree', REPO_ROOT]);
       assert.equal(result.code, 0, result.lines.join('\n'));
-      assert.ok(result.lines.includes('schemas: checked 10 files, 0 problems'));
-      assert.ok(result.lines.includes('lint: checked 101 files, 0 problems'));
-      assert.ok(result.lines.includes('compositions: 16'));
+      assert.ok(result.lines.includes('schemas: checked 13 files, 0 problems'));
+      assert.ok(result.lines.includes('lint: checked 119 files, 0 problems'));
+      assert.ok(result.lines.includes('compositions: 21'));
       assert.ok(result.lines.includes(
-        'matrix: self-test, 32 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
+        'matrix: self-test, 42 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
     });
 
   it('validates software through its fixture methodology: the four governed repositories\' '
-    + 'parameter sets (task-047, task-049, task-067, task-096, task-104)', () => {
+    + 'parameter sets (task-047, task-049, task-067, task-096, task-104, task-125)', () => {
     const result = validate(['--tree', REPO_ROOT, '--overlay', 'tests/fixtures/software-exit']);
     assert.equal(result.code, 0, result.lines.join('\n'));
     for (const id of ['defaults', 'flat-releases', 'release-folders', 'release-folders-lean']) {
@@ -52,13 +52,13 @@ describe('npm run validate', () => {
         + `tests/fixtures/software-exit/compositions/${id}/example.yaml: composed twice, `)),
       `${id}\n${result.lines.join('\n')}`);
     }
-    assert.ok(result.lines.includes('compositions: 20'), result.lines.join('\n'));
+    assert.ok(result.lines.includes('compositions: 25'), result.lines.join('\n'));
     assert.ok(result.lines.includes(
-      'matrix: self-test, 40 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
+      'matrix: self-test, 50 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
   });
 
   it('validates methodology/scrum with the four governed repositories\' parameter sets (task-056, '
-    + 'task-067, task-096, task-104)',
+    + 'task-067, task-096, task-104, task-125)',
     () => {
       const result = validate(['--tree', REPO_ROOT, '--overlay', 'tests/fixtures/scrum-exit']);
       assert.equal(result.code, 0, result.lines.join('\n'));
@@ -67,13 +67,13 @@ describe('npm run validate', () => {
           + `tests/fixtures/scrum-exit/compositions/${id}/example.yaml: composed twice, `)),
         `${id}\n${result.lines.join('\n')}`);
       }
-      assert.ok(result.lines.includes('compositions: 20'), result.lines.join('\n'));
+      assert.ok(result.lines.includes('compositions: 25'), result.lines.join('\n'));
       assert.ok(result.lines.includes(
-        'matrix: self-test, 40 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
+        'matrix: self-test, 50 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
     });
 
   it('validates methodology/kanban with the four governed repositories\' parameter sets (task-068, '
-    + 'task-096, task-104)',
+    + 'task-096, task-104, task-125)',
     () => {
       const result = validate(['--tree', REPO_ROOT, '--overlay', 'tests/fixtures/kanban-exit']);
       assert.equal(result.code, 0, result.lines.join('\n'));
@@ -82,13 +82,13 @@ describe('npm run validate', () => {
           + `tests/fixtures/kanban-exit/compositions/${id}/example.yaml: composed twice, `)),
         `${id}\n${result.lines.join('\n')}`);
       }
-      assert.ok(result.lines.includes('compositions: 20'), result.lines.join('\n'));
+      assert.ok(result.lines.includes('compositions: 25'), result.lines.join('\n'));
       assert.ok(result.lines.includes(
-        'matrix: self-test, 40 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
+        'matrix: self-test, 50 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
     });
 
   it('validates governance/feedback with each published methodology, alone, and beside its '
-    + 'fixture packs (task-097, task-104, FA-1, FA-8)', () => {
+    + 'fixture packs (task-097, task-104, task-125, FA-1, FA-8)', () => {
     const result = validate(['--tree', REPO_ROOT, '--overlay', 'tests/fixtures/feedback-exit']);
     assert.equal(result.code, 0, result.lines.join('\n'));
     for (const id of ['defaults', 'flat-releases', 'release-folders', 'release-folders-lean',
@@ -97,19 +97,19 @@ describe('npm run validate', () => {
         + `tests/fixtures/feedback-exit/compositions/${id}/example.yaml: composed twice, `)),
       `${id}\n${result.lines.join('\n')}`);
     }
-    assert.ok(result.lines.includes('compositions: 24'), result.lines.join('\n'));
+    assert.ok(result.lines.includes('compositions: 29'), result.lines.join('\n'));
     assert.ok(result.lines.includes(
-      'matrix: self-test, 48 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
+      'matrix: self-test, 58 runs, 0 failed, tolerance applied: none'), result.lines.join('\n'));
   });
 
-  it('passes a publication run of this repository: the two presets and fourteen examples on '
+  it('passes a publication run of this repository: the four presets and seventeen examples on '
     + '0.3.0 and the newest release (task-039, task-055, task-059, task-067, task-074, task-079, '
-    + 'task-090, task-096, task-104)',
+    + 'task-090, task-096, task-104, task-125)',
     () => {
       const result = validate(['--tree', REPO_ROOT], { mode: 'publication' });
       assert.equal(result.code, 0, result.lines.join('\n'));
       assert.ok(result.lines.includes(
-        'matrix: publication, 32 runs, 0 failed, tolerance applied: none'),
+        'matrix: publication, 42 runs, 0 failed, tolerance applied: none'),
       result.lines.join('\n'));
     });
 

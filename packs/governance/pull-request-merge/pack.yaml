@@ -1,0 +1,38 @@
+format: 3
+id: governance/pull-request-merge
+axis: governance
+name: pull-request-merge
+title: "Pull request merge"
+description: >-
+  Each item of a WingFoil project on GitHub reaches its integration branch through a pull
+  request: opened once the item is in review, checked against the approver's approval and the
+  gate's record, and merged with a merge commit, so that the history after the merge is the one a
+  local merge with no fast-forward would leave.
+version: 1.0.0
+formats:
+  roles: 1
+  workflow: 1
+  directive: 1
+  bindings: 1
+requires:
+  - base@^2
+conflicts: []
+requires_capabilities: [workflow-engine]
+parameters:
+  integration_branch:
+    type: string
+    default: main
+    match: "^[A-Za-z0-9._/-]+$"
+    description: "The branch an item's pull request is merged into"
+contents:
+  fragments: [roles, bindings]
+  directives: [pull-request-merge]
+  workflows: [pull-request-loop, pull-request-integration]
+  extras:
+    - github/workflows/pull-request-gate.yml
+    - github/pull_request_template.md
+    - scripts/pull-request-gate.mjs
+conditional:
+  - with: software@^1
+    contents:
+      workflows: [pull-request-bug-loop, pull-request-bug-integration]

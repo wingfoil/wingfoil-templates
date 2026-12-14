@@ -1,0 +1,14 @@
+format: 1
+# Each task from review until its pull request is merged.
+name: pull-request-loop
+kind: main
+description: "Bring each task in review to the integration branch through a pull request"
+version: 1
+phases:
+  - name: integrate
+    description: >-
+      Each task in review or approved runs pull-request-integration until its pull request is
+      merged; a task that reaches review while the run is open joins it.
+    iterate_over: task
+    where: { status: [in-review, approved] }
+    include: pull-request-integration

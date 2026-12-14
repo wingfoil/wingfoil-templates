@@ -1,0 +1,17 @@
+format: 1
+id: with-kanban
+title: "With Kanban"
+description: >-
+  Kittiwake Rides, a fictional ride-sharing service flowing its work with Kanban, merges each task
+  and bug through a pull request into trunk, two items in review at once.
+packs:
+  - software@^1
+  - methodology/kanban@^1
+  - governance/pull-request-merge@^1
+parameters:
+  project_name: "Kittiwake Rides"
+  approver_name: "Kittiwake Lead"
+  approver_email: "lead@kittiwake-rides.example"
+  agent_name: "Kittiwake Agent"
+  integration_branch: "trunk"
+  wip_in_review: 2

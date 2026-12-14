@@ -1,0 +1,15 @@
+format: 1
+id: with-scrum
+title: "With Scrum"
+description: >-
+  Guillemot Ledger, a fictional bookkeeping service running Sprints, merges each task and bug
+  through a pull request into main.
+packs:
+  - software@^1
+  - methodology/scrum@^1
+  - governance/pull-request-merge@^1
+parameters:
+  project_name: "Guillemot Ledger"
+  approver_name: "Guillemot Lead"
+  approver_email: "lead@guillemot-ledger.example"
+  agent_name: "Guillemot Agent"

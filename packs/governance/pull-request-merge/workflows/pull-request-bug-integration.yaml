@@ -1,0 +1,31 @@
+format: 1
+# One bug's pull request: opened, checked, merged; with software only.
+name: pull-request-bug-integration
+kind: sub
+element: bug
+description: "Open one bug's pull request, check it, and merge it"
+version: 1
+phases:
+  - name: open
+    description: >-
+      The developer pushes the bug's branch and opens its pull request into the integration branch,
+      its title naming the bug's id; the step is recorded with `workflow finalize`.
+    role: developer
+    actions:
+      - "forge.open_pr(to: {{integration_branch}})"
+  - name: gate
+    description: >-
+      Before it records the step, the developer checks that the bug is at `resolved` in the main's
+      `where` and that the bug's branch carries the approve commit to `resolved`, and refuses the
+      step otherwise; then it records `workflow finalize` on the bug's branch and pushes it. The CI
+      then checks the approve, the finalize, and that the finalize descends from the approve.
+    role: developer
+    actions:
+      - agent.execute
+  - name: merge
+    description: >-
+      The developer merges the pull request with a merge commit, never a squash or a rebase; the
+      step is recorded with `workflow finalize`.
+    role: developer
+    actions:
+      - forge.merge_pr
