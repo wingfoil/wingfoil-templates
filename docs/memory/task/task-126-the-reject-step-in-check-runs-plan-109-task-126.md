@@ -152,8 +152,8 @@ developer writes `base-task-template`'s route (criterion 3).
   `base-task-template` passing on 0.3.0 and 0.3.2.
 - 2026-12-14: independent build review (dl-017) of `bebee0d8`: approve; no blocker, major, medium
   or minor; one nit (the header's "Those commits and approvals are fixture data", now naming the
-  rejections), applied in `3e50ed6c` and its comment rewrapped in the next commit, comment-only
-  changes: no re-review (`engine-practice` rule 6).
+  rejections), applied in `3e50ed6c` and the header rewrapped within 100 characters in `37ba8765`,
+  comment-only changes: no re-review (`engine-practice` rule 6).
   Criteria 1 … 5 checked, red first and its markers checked (`e3b9a7b5`, `6e0e23b4`); five
   mutations, each caught (the reason, the identity, the label checks, the agent not restored,
-  `approve` sent as `memory reject`). The code is frozen at `3e50ed6c`.
+  `approve` sent as `memory reject`). The code is frozen at `37ba8765`.
