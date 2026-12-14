@@ -22,9 +22,9 @@ profiles "Code reviewer" (`pull-request`, `base` and the pack) and "Team develop
 A project on another forge does not use it as shipped: it binds the two forge tokens to its own
 forge's program in its project map, and the CI file and its script read GitHub's events and API. A
 project that merges by squash or rebase does not use it either: the pack never offers them, and on a
-push the gate asks the forge whether a commit that is not a merge was created from a pull request
-(a path tested with a fake forge from task-128). A project with no forge, merging locally, does not
-need it.
+push the gate asks the forge whether a commit that is not a merge was created from a pull request,
+a path the pack's checks do not yet cover. A project with no forge, merging locally, does not need
+it.
 
 ## Install and update
 
@@ -65,8 +65,8 @@ pack's range (see its catalog entry):
    that no pull request created, which the protection allows to the roles that record them (for
    example as a bypass actor): a pull request of their own fails the gate, its item no longer at its
    approved state. On such a push the gate asks the forge whether each commit came from a pull
-   request (a path tested with a fake forge from task-128). Since a pull request runs its own copy
-   of the gate, require a code owner's review (CODEOWNERS) or a required review on
+   request, a path the pack's checks do not yet cover. Since a pull request runs its own copy of
+   the gate, require a code owner's review (CODEOWNERS) or a required review on
    `scripts/pull-request-gate.mjs` and `.github/workflows/`.
 7. The forge's bindings bind `forge.open_pr` and `forge.merge_pr` to GitHub's CLI. A project on
    another forge binds the two tokens in its own project map to its forge's program and arguments,
