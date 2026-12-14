@@ -6,7 +6,9 @@ description: "Bring each bug in review to the integration branch through a pull 
 version: 1
 phases:
   - name: integrate-bugs
-    description: "A stub (task-125's Design): each bug in review or resolved, until it is merged."
+    description: >-
+      Each bug in review or resolved runs pull-request-bug-integration until its pull request is
+      merged; a bug that reaches review while the run is open joins it.
     iterate_over: bug
     where: { status: [in-review, resolved] }
     include: pull-request-bug-integration

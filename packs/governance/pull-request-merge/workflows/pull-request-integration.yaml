@@ -7,17 +7,26 @@ description: "Open one task's pull request, check it, and merge it"
 version: 1
 phases:
   - name: open
-    description: "A stub (task-125's Design): the build writes what the role does."
+    description: >-
+      The product-owner pushes the task's branch and opens its pull request into the integration
+      branch, its title naming the task's id; the step is recorded with `workflow finalize`.
     role: product-owner
     actions:
-      - forge.open_pr
+      - "forge.open_pr(to: {{integration_branch}})"
   - name: gate
-    description: "A stub (task-125's Design): the build writes what the role does."
+    description: >-
+      Before it records the step, the product-owner checks that the task is at `approved` in the
+      main's `where` and that the task's branch carries the approve commit to `approved`, and
+      refuses the step otherwise; then it records `workflow finalize` on the task's branch and
+      pushes it. The CI then checks the approve, the finalize, and that the finalize descends from
+      the approve.
     role: product-owner
     actions:
       - agent.execute
   - name: merge
-    description: "A stub (task-125's Design): the build writes what the role does."
+    description: >-
+      The product-owner merges the pull request with a merge commit, never a squash or a rebase; the
+      step is recorded with `workflow finalize`.
     role: product-owner
     actions:
-      - "forge.merge_pr(method: merge)"
+      - forge.merge_pr

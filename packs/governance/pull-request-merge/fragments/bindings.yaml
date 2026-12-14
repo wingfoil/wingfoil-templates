@@ -1,9 +1,11 @@
 format: 1
-# A stub (task-125's Design): both tokens bound by hand until the build writes spec-004 §6.1's
-# run vectors.
+# spec-004 §6.1: the two forge tokens bound to GitHub's CLI. Before its v1.0 WingFoil runs neither
+# vector: the phase's role runs the command and records the step with `workflow finalize`.
 actions:
   forge.open_pr:
-    manual: true
+    run: [gh, pr, create, --base, "{to}", --head, "{from}", --title, "{title}",
+          --body-file, .github/pull_request_template.md]
+    args: { to: "^[A-Za-z0-9._/-]+$", from: "^[A-Za-z0-9._/-]+$", title: "^[^\\n]+$" }
   forge.merge_pr:
-    manual: true
-checks: {}
+    run: [gh, pr, merge, "{pr}", --merge]
+    args: { pr: "^[0-9]+$" }

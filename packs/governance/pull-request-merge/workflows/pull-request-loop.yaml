@@ -6,7 +6,9 @@ description: "Bring each task in review to the integration branch through a pull
 version: 1
 phases:
   - name: integrate
-    description: "A stub (task-125's Design): each task in review or approved, until it is merged."
+    description: >-
+      Each task in review or approved runs pull-request-integration until its pull request is
+      merged; a task that reaches review while the run is open joins it.
     iterate_over: task
     where: { status: [in-review, approved] }
     include: pull-request-integration
