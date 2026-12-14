@@ -138,3 +138,10 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   48957931096 `success`.
 - 2026-12-12: the approver's rulings on the outline, recorded above ("Sì, come raccomandi",
   `f0e00c50`); `draft → active`.
+- 2026-12-14: task-126 added, its body reviewed and re-reviewed, submitted (`0ccac653`), `pending
+  → backlog` by the approver (`0aaddb1f`). `main`'s CI on that push, 49239336419 `success`
+  (`validate (22.12.0, 1)` 15 min 24 s, the other jobs 9 min 21 s … 9 min 46 s), Pages `success`.
+- 2026-12-14: task-126 built and reviewed on its branch, red first by the tester; `in-review →
+  approved` by the approver on SA-1 (`2be91697`); merged `--no-ff` at `7df4c131` on the approver's
+  OK; `main`'s CI 49259178699 `success` (longest job 12 min 26 s), Pages 49259178911 `success`;
+  the task `done` (steps 2 … 4). Next: the close (step 5).

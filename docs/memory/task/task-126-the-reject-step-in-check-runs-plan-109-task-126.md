@@ -165,3 +165,7 @@ developer writes `base-task-template`'s route (criterion 3).
   ci` and `npm run build`: `validate:publication`, the golden tree in publication mode and
   `workflow list` exit 0. No clean clone (`src/matrix.ts` unchanged). This note is a
   documentation-only commit after the checks: no new run.
+- 2026-12-14: the delivery: merged `--no-ff` on the approver's OK at `7df4c131`; `main` pushed by
+  the approver; its CI 49259178699 `success` (`validate (22.21.0, 1)` 12 min 26 s, `validate
+  (22.12.0, 1)` 10 min 6 s, `validate (22.21.0, 2)` 9 min 20 s, `validate (22.12.0, 2)` 9 min 12
+  s), Pages 49259178911 `success`. Criterion 7 holds: `approved → done`.
