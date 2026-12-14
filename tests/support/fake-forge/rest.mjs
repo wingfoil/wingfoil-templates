@@ -192,6 +192,7 @@ export function restPull(pull, fullName, baseSha) {
     updated_at: MERGE_DATE,
     closed_at: closed,
     merged_at: pull.mergedAt,
+    // GitHub gives an open pull request's test merge here; the fake has none, so null.
     merge_commit_sha: pull.mergeCommit,
     assignee: null,
     assignees: [],

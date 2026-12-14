@@ -24,6 +24,12 @@ value's JSON type are kept, as are the values of `state`, `type`, `user_view_typ
 `author_association` and `visibility`, and empty strings. The repository recorded is named in no
 file.
 
+`gh` printed each output compact on one line; the files are re-indented, two spaces, their keys in
+the order `gh` printed them (`pr view`'s sorted, the API's in GitHub's order). The scrub cut the
+URI templates of `commit-pulls.json` (`{/other_user}`, `{/collaborator}`, `{/number}`, …) after
+their `{/`; they were restored afterwards to GitHub's templates, as its REST documentation gives
+them, every other value kept.
+
 ## Written by hand
 
 `written/outputs.json` holds the standard output of `gh pr create` (the pull request's URL on one

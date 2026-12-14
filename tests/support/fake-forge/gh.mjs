@@ -21,6 +21,8 @@ import { MERGE_DATE, restPull } from './rest.mjs';
 const COMMITTER = { name: 'GitHub', email: 'noreply@github.example' };
 const FIELDS = ['baseRefName', 'body', 'headRefName', 'headRefOid', 'isDraft', 'mergeCommit',
   'mergedAt', 'number', 'state', 'title', 'url'];
+// The lookup's path: `{owner}` and `{repo}` both or neither, names compared case-sensitively,
+// the commit a SHA (full or abbreviated), not a ref.
 const PULLS_PATH = /^\/?repos\/([^/]+)\/([^/]+)\/commits\/([^/]+)\/pulls$/;
 const BUFFER = 64 * 1024 * 1024;
 
@@ -102,11 +104,24 @@ function storedPulls() {
     .map((number) => JSON.parse(readFileSync(join(state(), `${number}.json`), 'utf8')));
 }
 
-function writePull(pull) {
-  writeFileSync(join(state(), `${pull.number}.json`), `${JSON.stringify(pull, null, 2)}\n`);
+/** The pull requests to write, by number: written only once the command succeeds. */
+const staged = new Map();
+
+function stage(pull) {
+  staged.set(pull.number, pull);
 }
 
-/** Every pull request, its open ones' head and brought commits read again from their branches. */
+/** Write the staged pull requests: the command succeeded. */
+function commitStore() {
+  for (const pull of staged.values()) {
+    writeFileSync(join(state(), `${pull.number}.json`), `${JSON.stringify(pull, null, 2)}\n`);
+  }
+}
+
+/**
+ * Every pull request, its open ones' head and brought commits read again from their branches, in
+ * memory: those that changed are staged, written only if the command succeeds.
+ */
 function refreshed() {
   return storedPulls().map((pull) => {
     if (pull.state !== 'OPEN') return pull;
@@ -114,7 +129,7 @@ function refreshed() {
     const base = tip(pull.baseRefName);
     if (head === null || base === null) return pull;
     const next = { ...pull, headRefOid: head, commits: brought(base, head) };
-    if (JSON.stringify(next) !== JSON.stringify(pull)) writePull(next);
+    if (JSON.stringify(next) !== JSON.stringify(pull)) stage(next);
     return next;
   });
 }
@@ -162,6 +177,7 @@ function create(args) {
       + '(createPullRequest)');
   }
   const pulls = storedPulls();
+  // One open pull request per head whatever its base: stricter than GitHub, as criterion 1 asks.
   const open = pulls.find((pull) => pull.state === 'OPEN' && pull.headRefName === head);
   if (open !== undefined) {
     throw new Refusal(`a pull request for branch "${head}" into branch "${open.baseRefName}" `
@@ -178,7 +194,7 @@ function create(args) {
     headRefOid: headTip, url: `https://github.example/${fullName}/pull/${number}`,
     mergeCommit: null, mergedAt: null, commits,
   };
-  writePull(pull);
+  stage(pull);
   process.stdout.write(`${pull.url}\n`);
 }
 
@@ -226,6 +242,12 @@ function merge(args) {
     throw new Refusal('only one of --merge, --rebase, or --squash can be enabled');
   }
   const pull = pullNumbered(refreshed(), number);
+  if (pull.state === 'MERGED') {
+    // As `gh` outside a terminal (the approver's ruling): a warning, exit 0, nothing written.
+    staged.clear();
+    console.error(`! Pull request #${pull.number} was already merged`);
+    return;
+  }
   if (flags[0] === '--squash') {
     throw new Refusal('GraphQL: Squash merges are not allowed on this repository. '
       + '(mergePullRequest)');
@@ -234,15 +256,15 @@ function merge(args) {
     throw new Refusal('GraphQL: Rebase merges are not allowed on this repository. '
       + '(mergePullRequest)');
   }
-  if (pull.state !== 'OPEN') throw new Refusal(`Pull request #${pull.number} is not open`);
+  if (pull.state !== 'OPEN') throw new Refusal(`Pull request #${pull.number} is closed`);
   const identity = author();
+  const unmergeable = new Refusal(`Pull request #${pull.number} is not mergeable: the merge `
+    + 'commit cannot be cleanly created.');
   const base = tip(pull.baseRefName);
   const head = tip(pull.headRefName);
-  if (base === null || head === null) {
-    throw new Refusal(`Pull request #${pull.number} is not mergeable`);
-  }
+  if (base === null || head === null) throw unmergeable;
   const tree = gitRun(['merge-tree', '--write-tree', base, head]);
-  if (tree.status === 1) throw new Refusal(`Pull request #${pull.number} is not mergeable`);
+  if (tree.status === 1) throw unmergeable;
   if (tree.status !== 0) throw new Refusal(`fake forge: git merge-tree: ${tree.stderr.trim()}`);
   const { owner } = repository();
   const commit = git(['commit-tree', tree.stdout.split('\n')[0], '-p', base, '-p', head,
@@ -254,7 +276,7 @@ function merge(args) {
     GIT_COMMITTER_DATE: MERGE_DATE,
   }).trim();
   git(['update-ref', `refs/heads/${pull.baseRefName}`, commit, base]);
-  writePull({ ...pull, state: 'MERGED', headRefOid: head, mergeCommit: commit,
+  stage({ ...pull, state: 'MERGED', headRefOid: head, mergeCommit: commit,
     mergedAt: MERGE_DATE, commits: brought(base, head) });
 }
 
@@ -299,6 +321,7 @@ function main() {
 
 try {
   main();
+  commitStore();
 } catch (error) {
   if (!(error instanceof Refusal)) throw error;
   console.error(error.message);

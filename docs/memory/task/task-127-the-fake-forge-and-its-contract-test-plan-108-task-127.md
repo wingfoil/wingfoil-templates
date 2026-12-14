@@ -178,14 +178,15 @@ rewrites, the others are final:
 - `tests/support/fake-forge/gh.mjs` (stub: prints `fake forge: not implemented`, exits 1), so
   that the red tests fail on behaviour, not on a missing file.
 - `tests/fixtures/fake-forge/recorded/pr-view-merged.json`, `pr-view-open.json` and
-  `commit-pulls.json` (final): recorded on 2026-12-14 with `gh` 2.45.0, read only, as `gh` printed
-  them outside a terminal (`pr view`'s one JSON object, its keys sorted; the API's array as GitHub
-  sends it); then replaced by a script kept outside the repository: every person, organization and
-  repository name, id, URL (host on `.example`, path names replaced, its form kept), title, body,
-  description, branch, label and topic name, language, license name, SHA (a fictional 40-hex), date
-  and count; the values of `state`, `type`, `user_view_type`, `author_association`, `visibility` and
-  empty strings kept. A check of every raw value against the output found none left but those enum
-  values. The recorded repository's name and the raw files are in no file of this repository.
+  `commit-pulls.json` (final): recorded on 2026-12-14 with `gh` 2.45.0, read only, outside a
+  terminal, then re-indented (`pr view`'s one JSON object, its keys sorted; the API's array, its
+  keys in GitHub's order); then replaced by a script kept outside the repository: every person,
+  organization and repository name, id, URL (host on `.example`, path names replaced, its form
+  kept), title, body, description, branch, label and topic name, language, license name, SHA (a
+  fictional 40-hex), date and count; the values of `state`, `type`, `user_view_type`,
+  `author_association`, `visibility` and empty strings kept. A check of every raw value against the
+  output found none left but those enum values. The recorded repository's name and the raw files are
+  in no file of this repository.
 - `tests/fixtures/fake-forge/written/outputs.json` (final): `pr create`'s stdout (the URL and a
   newline) and `pr merge --merge`'s (empty), written by hand.
 - `tests/fixtures/fake-forge/README.md` (final): criterion 2's statement.
