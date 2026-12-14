@@ -592,3 +592,20 @@ compositions and no behaviour changes:
   and by git); seven mutations, six caught. The tester's tests unchanged by the fixes. The medium's
   fix is wording only: no further re-review (`engine-practice` rule 6). The code is frozen at
   `26224a88`.
+- 2026-12-14: dl-039's checks on the frozen commit `26224a88` (criterion 13). Its own run
+  49283690747 was cancelled by the push of `0994fafc`, whose diff from it is documentation-only
+  (this file): branch CI 49283729401 `success`, `validate (22.21.0, 2)` 14 min 39 s, `validate
+  (22.12.0, 2)` 13 min 19 s, `validate (22.12.0, 1)` 11 min 51 s, `validate (22.21.0, 1)` 11 min 14
+  s, every job under 22 minutes; the shards' step times (less set-up, checkout, Node.js, cache,
+  install, build and post steps) summed over both versions, shard 1 1344 s and shard 2 1637 s,
+  17.9% of the larger, within plan-107 ruling C's 20%. From a clean worktree at `26224a88` on
+  Node.js 22.21.0 after `npm ci` and `npm run build`: `validate:publication` (42 runs, 0 failed,
+  `tolerance applied: none`), the golden tree in publication mode (26 runs, 0 failed) and
+  `workflow list` exit 0. No clean clone (`src/matrix.ts` unchanged). The privacy check of the
+  branch's diff (`repository-practice` rule 2, criterion 16): no local path, no session or personal
+  text, no address but `.example` and `.invalid`, no secret; `GH_TOKEN` only as the workflow's
+  token. Support claims (criterion 14), each against its check, as the build review lists them:
+  the gate's pull request checks by cases 1 … 12 and 16, the composition by `validate` and
+  `validate:publication`, the extras and bindings by the pack tests; the forge's path on a push
+  stated as not yet covered by the pack's checks. This note is a documentation-only commit after
+  the checks: no new run.
