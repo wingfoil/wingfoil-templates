@@ -169,3 +169,24 @@ the fake forge, on each variant.
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-14: independent review of the body (dl-017, `e096719f`): approve after amendments; no
+  blocker, two major (the merge commit's author is the one who merged, only its committer GitHub's;
+  the head followed to its branch's tip, so the approve and the finalize pushed after `create` are
+  merged), five medium (the `pr view` fields named; the shape rule made non-vacuous: two `pr view`
+  recordings and a non-empty pulls array, recursive shapes, exact keys, the state's values and the
+  URL's form; the store's fields fixed by a typed writer and reader, with the commits a pull request
+  brought; every string naming or locating the recorded repository or its content replaced, SHAs
+  included, the repository named nowhere; the stand-in written as a shim by the helper, as
+  `stub-wingfoil.ts` does), four minor (three behaviour cases added; `gh`'s non-terminal output and
+  its refusal with no method flag, the squash and rebase refusals as the repository's settings; the
+  caller's `GIT_*` variables dropped and the merge's git commands named; both Node.js versions) and
+  three nits (dl-049 D6 cited for the fake forge; fixed dates; line lengths), all applied in
+  `df9ff8ed`. The majors change what is built: re-review (`engine-practice` rule 6).
+- 2026-12-14: re-review (`df9ff8ed`): approve after amendments; one major (the `.cjs` file the first
+  review proposed fails the repository's lint, `require` and `__dirname` undefined, checked with
+  ESLint: now `gh.mjs`, ES modules, `node:process` and `node:console` imported), three minor (the
+  brought commits fixed at the merge; the author's identity set by the helper through a variable of
+  the fake's own, a missing one refused and tested; dl-049 D4 cited for the committer only) and one
+  nit (the recordings' sentence), all applied in `71b13bed`. Final check of `71b13bed`: approve; one
+  nit for the Design (the shim calling Node.js by its absolute path, `process.execPath`), left to
+  the Design.
