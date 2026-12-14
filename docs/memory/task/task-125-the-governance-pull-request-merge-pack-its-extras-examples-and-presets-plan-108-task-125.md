@@ -478,8 +478,8 @@ compositions and no behaviour changes:
     files`, pinned 101); `tests/index.test.ts` "is up to date in this repository and in the golden
     tree" (`index: checked 10 files`, pinned 9); `tests/validate-2-run.test.ts`, six tests:
     "validates this repository", the `software`, `methodology/scrum`, `methodology/kanban` and
-    `governance/feedback` overlays and the publication run (`schemas: checked 13 files`, pinned
-    10, and the counts that follow).
+    `governance/feedback` validate tests and the publication run (`schemas: checked 13 files`,
+    pinned 10, and the counts that follow).
 - 2026-12-14: the approver's rulings on the Design's three open readings (dl-019), in chat, "Sì,
   entrambi", as recommended: (1) the item's id read from the title first, both the title and the
   `Implements:` line read, a pull request whose two name different items failing, a reading that
@@ -487,3 +487,14 @@ compositions and no behaviour changes:
   commit of more than two parents, both failing; (3) the four schema fixtures of task-122 under
   `tests/fixtures/schema/pack/` that hold `integration_branch` read under criterion 9's exception,
   as they mirror spec-004 §3.5. The Design's case 16 is now the tester's.
+- 2026-12-14: red of case 16 (dl-018, dl-058 T3, T5), "Role: tester", after the approver's rulings
+  on Open 1 and 2: four tests under `16. two items` in `tests/pull-request-gate.test.ts`, the
+  fixture adding a branch merging the task's and the bug's finalized branches, its pull request
+  merged into `trunk`, and an octopus merge of the two (three parents). `node --test
+  dist/tests/pull-request-gate.test.js`: 19 tests, 19 fail (the four new ones on their message
+  line, the stub printing `not implemented`). The title and `Implements:` line naming two items
+  asserts `the title names <a>, the Implements: line <b>`; the push bringing two finalizes `<sha7>:
+  the gate's finalizes name <a> and <b>` (either order); the three parents `<sha7>: 3 parents, not
+  one pull request's merge`. A pull request (not a push) bringing two finalizes has no line the
+  Design fixes: the test asserts exit 1 and a `pull-request-gate: ` line naming both items, so the
+  stub's line does not pass it.
