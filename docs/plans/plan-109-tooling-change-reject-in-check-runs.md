@@ -140,7 +140,8 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   `f0e00c50`); `draft → active`.
 - 2026-12-14: task-126 added, its body reviewed and re-reviewed, submitted (`0ccac653`), `pending
   → backlog` by the approver (`0aaddb1f`). `main`'s CI on that push, 49239336419 `success`
-  (`validate (22.12.0, 1)` 15 min 24 s, the other jobs 9 min 21 s … 9 min 46 s), Pages `success`.
+  (`validate (22.12.0, 1)` 15 min 24 s, the other jobs 9 min 21 s … 9 min 46 s), Pages
+  49239336468 `success`.
 - 2026-12-14: task-126 built and reviewed on its branch, red first by the tester; `in-review →
   approved` by the approver on SA-1 (`2be91697`); merged `--no-ff` at `7df4c131` on the approver's
   OK; `main`'s CI 49259178699 `success` (longest job 12 min 26 s), Pages 49259178911 `success`;
@@ -157,3 +158,9 @@ own. Before every commit, the privacy check and the staged `check:texts`; after 
   9: plan-109 its standing `tooling-change` row, nothing new. The runs of the close's push are left
   to the next plan (dl-038 C3). The branch `task/task-126-reject` is kept on origin, its worktree
   and local branch removed.
+- 2026-12-14: independent review of the close (dl-017, `e38575b5`): approve; no blocker, major,
+  medium or minor; one nit (the row's Source in the element-and-section form, "plan-108 › The
+  approver's rulings (point 5)"), applied with the Pages run id of the 0aaddb1f note in the commit
+  that records this note. The dl-020 assessment confirmed: no tech-spec describes `check:runs`, its
+  steps or its scenarios. Next: the approver's dl-020 ruling, then `memory submit` (`active →
+  done`).
