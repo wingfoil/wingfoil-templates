@@ -157,3 +157,11 @@ developer writes `base-task-template`'s route (criterion 3).
   Criteria 1 … 5 checked, red first and its markers checked (`e3b9a7b5`, `6e0e23b4`); five
   mutations, each caught (the reason, the identity, the label checks, the agent not restored,
   `approve` sent as `memory reject`). The code is frozen at `37ba8765`.
+- 2026-12-14: dl-039's checks on the frozen commit `37ba8765` (criterion 6). Its own run
+  49249318243 was cancelled by the push of `82c6503b`, whose diff from it is documentation-only
+  (this file): branch CI 49249360941 `success`, `validate (22.21.0, 2)` 13 min 59 s, `validate
+  (22.12.0, 1)` 10 min 9 s, `validate (22.21.0, 1)` 9 min 56 s, `validate (22.12.0, 2)` 9 min 32
+  s, every job under 22 minutes. From a clean worktree at `37ba8765` on Node.js 22.21.0 after `npm
+  ci` and `npm run build`: `validate:publication`, the golden tree in publication mode and
+  `workflow list` exit 0. No clean clone (`src/matrix.ts` unchanged). This note is a
+  documentation-only commit after the checks: no new run.
