@@ -377,3 +377,10 @@ close.
   approver ruled its two readings as recommended (the presets' profiles from `04_personas.md` §2;
   the push check's item id from the gate finalize's trailer) and moved it `pending → backlog`
   (`fbd964f0`); the rulings recorded in the task's Execution Notes.
+- 2026-12-14: `main`'s CI on plan-109's close (`b1dd8670`), left to this plan (dl-038 C3): run
+  49272833248 `success` (`validate (22.12.0, 2)` 14 min 27 s, the other jobs 9 min 18 s … 10 min 6
+  s), Pages 49272833470 `success`.
+- 2026-12-14: task-125 built and reviewed on its branch, red first by the tester; `in-review →
+  approved` by the approver (`6d0f381f`); merged `--no-ff` at `930dbb50` on the approver's OK;
+  `main`'s CI 49325889838 `success` (longest job 13 min 47 s), Pages 49325890129 `success`; the task
+  `done`. Next: task-127, the fake forge.

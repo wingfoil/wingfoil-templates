@@ -609,3 +609,9 @@ compositions and no behaviour changes:
   `validate:publication`, the extras and bindings by the pack tests; the forge's path on a push
   stated as not yet covered by the pack's checks. This note is a documentation-only commit after
   the checks: no new run.
+- 2026-12-14: the delivery: merged `--no-ff` on the approver's OK at `930dbb50` (after task-126's
+  merge, no conflict; on Node.js 22.21.0 `npm test` 1931 tests, 1931 pass, 0 fail, and lint,
+  `check:composition`, `check:pins`, `workflow list` exit 0); `main` pushed by the approver; its CI
+  49325889838 `success` (`validate (22.12.0, 2)` 13 min 47 s, `validate (22.12.0, 1)` 13 min 26 s,
+  `validate (22.21.0, 1)` 10 min 41 s, `validate (22.21.0, 2)` 10 min 14 s), Pages 49325890129
+  `success`. The delivery criterion holds: `approved → done`.
