@@ -545,3 +545,22 @@ compositions and no behaviour changes:
   (4) a pull request whose branch was updated from a trunk holding the bug's finalize passes, its
   range bounded by `origin/trunk`. Every gate run's PATH now holds only git, a `gh` that fails and
   Node.js, so that no case reaches a forge; the 19 earlier tests stay green on the build.
+- 2026-12-14: independent build review (dl-017) of `382e91ab`: approve after amendments; no
+  blocker; one major (the README and the directive offer a pull request of their own for the
+  records after `merge`, which the gate and spec-004 §6.4 refuse: that path dropped, the direct push
+  the protection allows kept), two medium (the README's two claims on the `gh` path, untested before
+  task-128, softened with task-128 named, criterion 8; a `GATE_BRANCH` whose `origin` ref is missing
+  read silently as the whole history, now exit 2), four minor (another item's finalize on the
+  branch and the ranges bounded by `origin` untested; `refs/remotes/origin/HEAD` in a zero-`before`
+  range, now excluded; a README sentence on CODEOWNERS for the gate's script and workflow) and two
+  nits ("any methodology" now Scrum or Kanban; three mutations no test can reach, no change). Twenty
+  mutations, fourteen caught; the four that matter are covered by the tester's findings
+  `32f64732`. Red first and its markers checked; the red tests unchanged by the build; the counts
+  per test as recorded. The author's open points: prefix-equal ids as one item, exit 2 on an
+  unexpected or `gh` error and the descend check skipped with no approve are the Design's readings,
+  no ruling needed; the commits a pull request brings go to the approver (below). The fixes change
+  behaviour: re-review (`engine-practice` rule 6).
+- 2026-12-14: the approver's ruling (dl-019), in chat, "Sì, come raccomandi": the commits a pull
+  request brings are read as `HEAD --not refs/remotes/origin/<GATE_BRANCH>`, the whole history only
+  when `GATE_BRANCH` is unset; a pull request bringing the gate finalizes of two items fails, a
+  refusal spec-004 §6.4 does not name, following the ruling of 2026-12-14 on two items.
