@@ -478,15 +478,22 @@ describe('the fake forge: its behaviour', () => {
       world.branch('feature/one', 'one.txt', 'one\n');
       world.create('feature/one');
       world.ok('pr', 'merge', '1', '--merge');
-      const files = world.storeFiles();
-      const refs = world.snapshot().refs;
-      const result = world.gh('pr', 'merge', '1', '--merge');
-      assert.equal(result.status, 0, result.stderr);
-      assert.equal(result.stdout, '');
-      assert.ok(result.stderr.includes('! Pull request #1 was already merged'),
-        `stderr ${JSON.stringify(result.stderr)}`);
-      assert.deepEqual(world.storeFiles(), files, 'the store rewritten');
-      assert.equal(world.snapshot().refs, refs, 'a ref moved');
+      // A second pull request whose head moved after its create: its refresh is not written.
+      world.branch('feature/two', 'two.txt', 'two\n');
+      world.create('feature/two');
+      world.push('feature/two', 'three.txt', 'three\n');
+      // The merged check comes before the method's refusal, as in gh.
+      for (const method of ['--merge', '--squash']) {
+        const files = world.storeFiles();
+        const refs = world.snapshot().refs;
+        const result = world.gh('pr', 'merge', '1', method);
+        assert.equal(result.status, 0, `${method}: ${result.stderr}`);
+        assert.equal(result.stdout, '');
+        assert.ok(result.stderr.includes('! Pull request #1 was already merged'),
+          `${method}: stderr ${JSON.stringify(result.stderr)}`);
+        assert.deepEqual(world.storeFiles(), files, `${method}: the store rewritten`);
+        assert.equal(world.snapshot().refs, refs, `${method}: a ref moved`);
+      }
     }));
 
   it('merge refuses a closed pull request not merged, nothing written', () => withWorld(
@@ -507,7 +514,8 @@ describe('the fake forge: its behaviour', () => {
     world.branch('feature/one', 'README.md', 'the feature\n');
     world.push('main', 'README.md', 'the base moved\n');
     world.create('feature/one');
-    world.refused('Pull request #1 is not mergeable', 'pr', 'merge', '1', '--merge');
+    world.refused('Pull request #1 is not mergeable: the merge commit cannot be cleanly created.',
+      'pr', 'merge', '1', '--merge');
     assert.equal(world.forge.readPull(1).state, 'OPEN');
   }));
 
@@ -646,6 +654,6 @@ describe('the fake forge: the build review\'s cases', () => {
     const stdout = world.ok('api', `repos/{owner}/{repo}/commits/${brought}/pulls`);
     const parsed = JSON.parse(stdout) as Json;
     assert.ok(Array.isArray(parsed) && parsed.length === 1);
-    assert.match(stdout.trim(), /^\[[\s\S]*\]$/);
+    assert.equal(stdout, JSON.stringify(parsed), 'compact, no trailing newline');
   }));
 });

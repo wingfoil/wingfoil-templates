@@ -343,3 +343,10 @@ and task-126 `done`).
   provoke without a race: it stays untested. Targeted run: 30 tests, 30 pass. `npm test` on Node.js
   22.21.0: 1961 tests in 320 suites, 1961 pass, 0 fail. `npm run -s lint`, `npm run -s check:pins`
   and `npm run -s check:texts -- --base origin/main` exit 0; `eslint` on the fake's files clean.
+- 2026-12-14: the re-review's pins (tester, on `f4d7f885`), not red: they pin behaviour the build
+  has. `api` with no `--jq` prints exactly `JSON.stringify` of its array (compact, no trailing
+  newline); `merge` of the merged pull request with `--merge` and with `--squash` exits 0 with the
+  warning and writes nothing, after a second pull request's head moved past its `create` (the
+  staged refresh not written); the conflict's full message `Pull request #<n> is not mergeable: the
+  merge commit cannot be cleanly created.`. `npm run -s build && node --test
+  dist/tests/fake-forge.test.js` on Node.js 22.21.0: 30 tests, 30 pass, 0 fail.
