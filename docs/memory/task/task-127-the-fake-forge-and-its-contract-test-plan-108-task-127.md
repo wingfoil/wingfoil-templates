@@ -317,3 +317,12 @@ and task-126 `done`).
   already merged gives `! Pull request #<n> was already merged` on stderr, exit 0 and nothing
   written; a closed one not merged stays refused. The behaviour rests on a static read of `gh` 2.45
   and is checked at `first-release`'s live run. The Acceptance text stays as approved.
+- 2026-12-14: the approver's ruling in the contract test (tester, on `a6922265`): case 17 now
+  expects `merge` of a merged pull request to exit 0 with `! Pull request #1 was already merged` on
+  stderr, nothing on stdout and nothing written (store files byte-identical, origin refs
+  unchanged); a new case refuses `merge` of a pull request stored `CLOSED` through the writer,
+  nothing written. `npm run -s build && node --test dist/tests/fake-forge.test.js` on Node.js
+  22.21.0: 30 tests, 28 pass, 2 fail. Failing: the merged case (the build exits 1 with `Pull
+  request #1 is not open`) and the build review's refusal after the head moved (the store rewritten
+  by the refresh, as noted above). The closed case passes on this build (it refuses any pull request
+  not open).

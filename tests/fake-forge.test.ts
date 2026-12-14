@@ -473,12 +473,35 @@ describe('the fake forge: its behaviour', () => {
     assert.equal(world.forge.pulls().length, 1);
   }));
 
-  it('merge refuses a merged pull request', () => withWorld((world) => {
-    world.branch('feature/one', 'one.txt', 'one\n');
-    world.create('feature/one');
-    world.ok('pr', 'merge', '1', '--merge');
-    world.refused('Pull request #1 is not open', 'pr', 'merge', '1', '--merge');
-  }));
+  it('merge of a merged pull request: as gh, exit 0, a warning, nothing written', () => withWorld(
+    (world) => {
+      world.branch('feature/one', 'one.txt', 'one\n');
+      world.create('feature/one');
+      world.ok('pr', 'merge', '1', '--merge');
+      const files = world.storeFiles();
+      const refs = world.snapshot().refs;
+      const result = world.gh('pr', 'merge', '1', '--merge');
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(result.stdout, '');
+      assert.ok(result.stderr.includes('! Pull request #1 was already merged'),
+        `stderr ${JSON.stringify(result.stderr)}`);
+      assert.deepEqual(world.storeFiles(), files, 'the store rewritten');
+      assert.equal(world.snapshot().refs, refs, 'a ref moved');
+    }));
+
+  it('merge refuses a closed pull request not merged, nothing written', () => withWorld(
+    (world) => {
+      world.branch('feature/one', 'one.txt', 'one\n');
+      world.create('feature/one');
+      world.forge.writePull({ ...world.forge.readPull(1), state: 'CLOSED' });
+      const files = world.storeFiles();
+      const refs = world.snapshot().refs;
+      const result = world.gh('pr', 'merge', '1', '--merge');
+      assert.notEqual(result.status, 0, 'merge of a closed pull request exited 0');
+      assert.deepEqual(world.storeFiles(), files, 'the store rewritten');
+      assert.equal(world.snapshot().refs, refs, 'a ref moved');
+      assert.equal(world.forge.readPull(1).state, 'CLOSED');
+    }));
 
   it('merge refuses a conflicting pull request', () => withWorld((world) => {
     world.branch('feature/one', 'README.md', 'the feature\n');
