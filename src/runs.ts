@@ -4,8 +4,8 @@
 // and the runs to make on each: a `main` started, then its steps. Every run gets its own scratch
 // repository holding the composed output, committed; its git identity is set in that repository
 // only, never taken from the environment (task-045): the scenario's agent for every command, the
-// composition's approver for an approval or a rejection. Those commits and approvals are fixture
-// data. Each run is made on every release the composition's matrix selects in self-test mode (the
+// composition's approver for an approval or a rejection. Those commits, approvals and rejections
+// are fixture data. Each run is made on every release the composition's matrix selects in self-test mode (the
 // oldest and the newest, task-058), each installed as the matrix installs it. A failed step ends
 // its run; the next run goes on. An adoption run (task-060, bug-007) starts instead from a project
 // `wingfoil init --template` wrote and takes the composed `.wingfoil/` as the packs' READMEs say:
