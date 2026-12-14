@@ -142,3 +142,11 @@ developer writes `base-task-template`'s route (criterion 3).
   `describe('tests/fixtures/runs/base.yaml')`, "drives base-task-template's task through the
   gated route with one rejection" fails as the run's `add` has no label (criterion 3's route is
   the developer's, dl-058 T4). Every other test passes.
+- 2026-12-14: the build (`9e2c491a`): `reject` read as `submit` and `approve` (`elementRef`), in
+  the chain's label checks, and run in `approve`'s branch with `memory reject` and
+  `REJECTION_REASON`; the header's two places and `base.yaml`'s two comments; the developer's
+  route of `base-task-template` (criterion 3, the task labelled `piano`). On Node.js 22.21.0:
+  `tests/runs.test.ts` passes 93 of 93; `npm test` passes 1886 of 1886 (run before the header's
+  comment was rewrapped, a comment-only change after it); `lint` and `check:pins` exit 0; `npm
+  run check:runs -- tests/fixtures/runs/base.yaml` exits 0 with `runs: 20 runs, 0 failed`,
+  `base-task-template` passing on 0.3.0 and 0.3.2.
