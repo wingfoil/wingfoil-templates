@@ -276,3 +276,18 @@ and task-126 `done`).
   failing each run the fake and fail on the stub's `fake forge: not implemented`. The unknown-branch
   case of `create` asserts no message (the Design names none): the refusals' exit and an unchanged
   store, then a valid `create` numbered 1.
+- 2026-12-14: build (developer, `092d9c51`): `tests/support/fake-forge/gh.mjs` replaces the stub
+  (`pr create`, `pr view --json`, `pr merge --merge` through `git merge-tree --write-tree`, `git
+  commit-tree` and `git update-ref` with the base's old tip, the `commits/<sha>/pulls` lookup; open
+  pull requests refreshed from their branches before `view`, `merge` and `api`, written only when
+  they change); `tests/support/fake-forge/rest.mjs` builds GitHub's REST pull object from a stored
+  pull request, written from GitHub's REST documentation, never from the recordings. The helper
+  and the test unchanged. Decided where the Design is open: an unknown branch on `create` refused
+  with GitHub's `Base ref must be a branch` or `Head ref must be a branch`, as `gh` prints a
+  GraphQL error; an unknown pull request number refused as `gh` does; an unknown commit in the
+  lookup refused with GitHub's `No commit found for SHA` (HTTP 422); the REST object's account is
+  the repository's owner (`author_association` `OWNER`), no label, reviewer or assignee, its other
+  values fictional and fixed, its dates the merge date. Targeted run `npm run -s build && node
+  --test dist/tests/fake-forge.test.js`: 25 tests, 25 pass. `npm test` on Node.js 22.21.0: 1956
+  tests in 319 suites, 1956 pass, 0 fail; no count a tooling test takes moved. `npm run -s lint`,
+  `npm run -s check:pins` and `npm run -s check:texts -- --base origin/main` exit 0.
