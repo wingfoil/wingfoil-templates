@@ -2,7 +2,7 @@
 id: task-126-the-reject-step-in-check-runs-plan-109-task-126
 type: task
 title: "The reject step in check:runs (plan-109 task-126)"
-status: approved
+status: done
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-109 task-126
 depends_on: []
