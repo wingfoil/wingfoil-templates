@@ -1,0 +1,8 @@
+{
+  "pr create": {
+    "stdout": "https://github.example/example-owner/example-repo/pull/7\n"
+  },
+  "pr merge --merge": {
+    "stdout": ""
+  }
+}

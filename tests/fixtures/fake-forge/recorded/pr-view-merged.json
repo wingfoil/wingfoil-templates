@@ -1,0 +1,15 @@
+{
+  "baseRefName": "main",
+  "body": "Fictional body",
+  "headRefName": "feature/fictional-change",
+  "headRefOid": "eeb69552a57ff727494e602900879e1449341ad2",
+  "isDraft": false,
+  "mergeCommit": {
+    "oid": "0259e09039a1a6a322fa570693488d6a5a328b41"
+  },
+  "mergedAt": "2026-01-15T10:00:00Z",
+  "number": 7,
+  "state": "MERGED",
+  "title": "Fictional title",
+  "url": "https://github.example/example-owner/example-repo/pull/7"
+}

@@ -159,7 +159,84 @@ the fake forge, on each variant.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-127-fake-forge` from `main` at `923c1aab`, in a worktree of its own.
+
+**The layout** (criteria 1 … 3), committed with this section; *stub* marks a file the build
+rewrites, the others are final:
+- `tests/support/fake-forge.ts` (final): the helper. `FakeForge({ repository, repo?, author? })`
+  writes into a temporary directory a `bin/gh` shim (`exec <process.execPath>
+  <REPO_ROOT>/tests/support/fake-forge/gh.mjs "$@"`, mode `0755`: Node.js by its absolute path,
+  so the shim does not depend on the `PATH` a test builds) and a `state/` directory; `env()`
+  gives the environment of a command run against the fake: `PATH` with the shim first, `GH_REPO`
+  (`example-owner/example-repo` by default), `FAKE_FORGE_STATE`, `FAKE_FORGE_REPOSITORY` and
+  `FAKE_FORGE_AUTHOR` (`Name <e-mail>`; a fictional developer on `kittiwake.example` by default,
+  absent with `author: null`). The store's typed reader and writer: `FakePull` (`number`,
+  `title`, `body`, `state`, `baseRefName`, `headRefName`, `headRefOid`, `url`, `mergeCommit` as
+  a SHA or null, `mergedAt`, `commits`), `readPull`, `writePull`, `pulls`, one
+  `state/<number>.json` per pull request. `GITHUB_COMMITTER` (`GitHub <noreply@github.example>`)
+  and `MERGE_DATE` (`2026-01-15T10:00:00Z`) exported for the tests.
+- `tests/support/fake-forge/gh.mjs` (stub: prints `fake forge: not implemented`, exits 1), so
+  that the red tests fail on behaviour, not on a missing file.
+- `tests/fixtures/fake-forge/recorded/pr-view-merged.json`, `pr-view-open.json` and
+  `commit-pulls.json` (final): recorded on 2026-12-14 with `gh` 2.45.0, read only, as `gh` printed
+  them outside a terminal (`pr view`'s one JSON object, its keys sorted; the API's array as GitHub
+  sends it); then replaced by a script kept outside the repository: every person, organization and
+  repository name, id, URL (host on `.example`, path names replaced, its form kept), title, body,
+  description, branch, label and topic name, language, license name, SHA (a fictional 40-hex), date
+  and count; the values of `state`, `type`, `user_view_type`, `author_association`, `visibility` and
+  empty strings kept. A check of every raw value against the output found none left but those enum
+  values. The recorded repository's name and the raw files are in no file of this repository.
+- `tests/fixtures/fake-forge/written/outputs.json` (final): `pr create`'s stdout (the URL and a
+  newline) and `pr merge --merge`'s (empty), written by hand.
+- `tests/fixtures/fake-forge/README.md` (final): criterion 2's statement.
+- the tester's `tests/fake-forge.test.ts`.
+
+**The fake's behaviour** (criterion 1), each refusal with exit 1, a message on stderr and nothing
+written:
+- **Arguments:** `pr create`, `pr view`, `pr merge` and `api` with exactly the options criterion 1
+  names, in any order; anything else `fake forge: unsupported: gh <args>`.
+- **Git:** run in `FAKE_FORGE_REPOSITORY` with the caller's `GIT_*` variables dropped. Branches are
+  `refs/heads/<name>` there.
+- **`create`:** both branches must exist; `commits` is `git rev-list --reverse <base>..<head>`,
+  empty refused (`No commits between <base> and <head>`, as GitHub says); a second open pull
+  request for the head refused (`a pull request for branch "<head>" into branch "<base>" already
+  exists`, as `gh` says); the body read from `--body-file` relative to the working directory;
+  `url` `https://github.example/<owner>/<repo>/pull/<n>`; stdout the URL.
+- **Before `view`, `merge` and `api`:** every open pull request's `headRefOid` and `commits` are
+  read again from its branches (a head follows its branch).
+- **`view`:** `--json` a comma list of criterion 1's fields; an unknown one refused (`Unknown JSON
+  field: "<f>"`, as `gh` says); stdout the object with those fields only, keys sorted, compact on
+  one line, `mergeCommit` as `{"oid": …}` or null, `isDraft` false.
+- **`merge`:** exactly one of `--merge`, `--squash`, `--rebase`; none refused as `gh` refuses
+  outside a terminal (`--merge, --rebase, or --squash required when not running interactively`);
+  `--squash` and `--rebase` refused with GitHub's message for a method the repository disallows
+  (`Squash merges are not allowed on this repository.`, `Rebase merges are …`); a pull request
+  not open refused (`Pull request #<n> is not open`); no `FAKE_FORGE_AUTHOR` refused
+  (`FAKE_FORGE_AUTHOR is not set`); then `git merge-tree --write-tree <base> <head>` (exit 1: a
+  conflict, refused, `Pull request #<n> is not mergeable`), `git commit-tree <tree> -p <base> -p
+  <head>` with the message `Merge pull request #<n> from <owner>/<head>`, a blank line and the
+  title, the author from `FAKE_FORGE_AUTHOR`, the committer `GITHUB_COMMITTER`, both dates
+  `MERGE_DATE`, and `git update-ref refs/heads/<base> <merge> <base's old tip>`; the pull
+  request stored `MERGED` with `mergeCommit`, `mergedAt` `MERGE_DATE` and its `commits` fixed;
+  stdout empty.
+- **`api`:** the path `repos/<owner>/<repo>/commits/<sha>/pulls`, `{owner}/{repo}` or the names
+  `GH_REPO` gives (another repository refused, `Not Found (HTTP 404)`, as GitHub says); the pull
+  requests, by number, whose `mergeCommit` is the SHA or whose `commits` hold it; with no `--jq`,
+  a JSON array of REST pull objects built by `tests/support/fake-forge/rest.mjs` from the stored
+  pull request (every key of GitHub's REST pull object, `user`, `head` and `base` with their
+  `repo` and `owner`, `_links`, written from GitHub's REST documentation, never read from the
+  recordings: the contract test compares the two); with `--jq '.[].number'`, one number per line;
+  another `--jq` expression refused.
+
+**The red tests read** the recordings, `written/outputs.json` and the helper; they run the shim on
+fixture repositories they build (a bare origin and a clone). With the stub, each case that expects
+an output or a merge fails. The recordings' own checks (criterion 3, first point) pass on the
+committed files: they test the recordings, not the fake.
+
+**What moves:** the tests' count (`npm test`); the lint covers `gh.mjs`, `rest.mjs`, the helper and
+the test; any count a tooling test takes on this repository that moves is measured at the build and
+stated (criterion 4). WIP: no task `in-progress` or `in-review` before this one's start (task-125
+and task-126 `done`).
 
 ## Execution Notes
 
