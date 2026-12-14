@@ -83,7 +83,33 @@ What exists (`main` at `ada1ddab`, plan-109 `active`):
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-126-reject` from `main` at `0aaddb1f`, in a worktree of its own.
+
+**The interfaces** (committed with this section): `src/runs.ts`'s `Step` gains `{ kind: 'reject';
+element: string }`; the build adds `REJECTION_REASON = 'check:runs scenario rejection'` beside
+`APPROVAL_REASON` (an unread constant fails the build). The parse and the run do not read the
+kind yet: a `reject:` step is still refused as
+`unknown step`, so the tests fail on behaviour. The tests drive the step through scenarios, as
+`approve`'s do; no other signature changes.
+
+**The build:** the parse reads `reject` as `submit` and `approve` (`elementRef`); the chain's
+label checks cover it; the run takes `approve`'s branch with `memory reject` and
+`REJECTION_REASON`; the header's two places and `base.yaml`'s comments follow (criterion 2); the
+developer writes `base-task-template`'s route (criterion 3).
+
+**The red steps**, each written by the tester before the code, in `tests/runs.test.ts`:
+1. In `describe('check:runs: the steps of a route (task-095)')`: a run `add` labelled, `submit`,
+   `reject` by its label and by `added`, issuing `memory reject <id> --reason check:runs scenario
+   rejection` as the composition's approver and the commands after it as the agent (criterion 1).
+2. The same `describe`: a missing and an empty `approver_email` ending the run `fail at reject: no
+   approver_email`; a fake `memory reject` exiting 1 ending a single run `fail at reject: wingfoil
+   memory reject <id> --reason check:runs scenario rejection exit 1: …`, the next run going on
+   (criteria 1, 4).
+3. The refusals test: `reject` with an unknown label, a label before its `add`, `added` before any
+   `add`, and a value that is not a string, each refused naming `runs[0].steps[n].reject`
+   (criterion 4).
+4. In `describe('tests/fixtures/runs/base.yaml')`: `base-task-template`'s steps, in order, as
+   criterion 3 lists them (criterion 4).
 
 ## Execution Notes
 

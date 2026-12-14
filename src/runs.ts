@@ -134,6 +134,7 @@ type Step =
   | { kind: 'add'; type: string; title: string; step?: string; label?: string }
   | { kind: 'submit'; element: string }
   | { kind: 'approve'; element: string }
+  | { kind: 'reject'; element: string }
   | { kind: 'set'; element: string; fields: [string, string | string[]][]; body?: string }
   | { kind: 'write'; path: string; text: string };
 
