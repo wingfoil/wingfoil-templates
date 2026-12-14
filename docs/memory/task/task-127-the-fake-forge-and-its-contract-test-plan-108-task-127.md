@@ -350,3 +350,12 @@ and task-126 `done`).
   staged refresh not written); the conflict's full message `Pull request #<n> is not mergeable: the
   merge commit cannot be cleanly created.`. `npm run -s build && node --test
   dist/tests/fake-forge.test.js` on Node.js 22.21.0: 30 tests, 30 pass, 0 fail.
+- 2026-12-14: re-review of the fixes (`f4d7f885`, after the tester's `3bec746a` and `322bbac4`):
+  approve after amendments; no blocker, major or medium; findings 1 and 3 … 11 resolved, finding 2
+  as ruled; the restored URI templates checked against GitHub's, no other value of
+  `commit-pulls.json` changed; two minor (the `api` output form not pinned; the already-merged
+  check's order before the method refusals untested) and two nits (the already-merged path's staged
+  refresh not exercised; the full conflict message not pinned), all four test-only, applied by the
+  tester as pins in `8a58df8c`. Final check of `8a58df8c`: approve; the five surviving mutations
+  caught; across the review 28 of 31 mutations caught, `update-ref`'s old value left untested (no
+  test can provoke the race). The code is frozen at `8a58df8c`.
