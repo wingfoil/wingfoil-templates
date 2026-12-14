@@ -327,3 +327,19 @@ and task-126 `done`).
   request #1 is not open`) and the build review's refusal after the head moved (the store rewritten
   by the refresh, as noted above). The closed case passes on this build (it refuses any pull request
   not open).
+- 2026-12-14: the build review's fixes (developer, `d26e1992`): (1) the refresh of open pull
+  requests is kept in memory, and the store written only once a command succeeds (a new pull
+  request, a merge's result, the refreshed ones); (2) the ruling: `merge` of a merged pull request
+  prints `! Pull request #<n> was already merged` on stderr, exits 0 and writes nothing, checked
+  before the method's refusals as `gh` does; a closed one refused, `Pull request #<n> is closed`;
+  (3) the conflict refused with `gh`'s `Pull request #<n> is not mergeable: the merge commit cannot
+  be cleanly created.`; (4) the 64 URI templates the scrub cut in `commit-pulls.json` restored to
+  GitHub's (`{/other_user}`, `{/collaborator}`, `{/number}`, `{/sha}`, …), every other value kept;
+  the README says the three recordings are re-indented (`gh` printed each compact on one line, the
+  API's array included) and the templates restored, and the Design's phrase now reads re-indented;
+  (5) comments: `create`'s one open pull request per head whatever its base, stricter than GitHub;
+  the `api` path's limits; an open pull request's `merge_commit_sha` null; (6) `update-ref`'s old
+  value guards the base against a move between the merge's read and its write, which no test can
+  provoke without a race: it stays untested. Targeted run: 30 tests, 30 pass. `npm test` on Node.js
+  22.21.0: 1961 tests in 320 suites, 1961 pass, 0 fail. `npm run -s lint`, `npm run -s check:pins`
+  and `npm run -s check:texts -- --base origin/main` exit 0; `eslint` on the fake's files clean.
