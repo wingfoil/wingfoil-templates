@@ -1,8 +1,8 @@
 # The scripted run of base's workflows on WingFoil (task-053, plan-049; bug-005, bug-006), run by
 # `npm run check:runs` and the CI on every branch push, on each selected release (task-058). Each
 # run starts one main of base in its own scratch repository holding a README example's
-# composition, committed; the approver of each
-# composition approves, the agent below runs every other command (fixture data, no governance act).
+# composition, committed; the approver of each composition approves and rejects, the agent below
+# runs every other command (fixture data, no governance act).
 format: 1
 compositions: tests/fixtures/examples/base
 identities:
@@ -11,13 +11,21 @@ runs:
   - main: decision-log-ingest
     steps: [start]
   # The optional fields of base's task template (task-108): a task added on core-records, whose
-  # task_path has no {release} token (the other two examples' has, which nothing in base fills).
+  # task_path has no {release} token (the other two examples' has, which nothing in base fills);
+  # then the gated route with one rejection, in-review back to in-progress (task-126).
   - main: decision-log-ingest
     only: [core-records]
     name: base-task-template
     steps:
       - start
-      - add: { type: task, title: "Tune the piano" }
+      - add: { type: task, title: "Tune the piano", label: piano }
+      - submit: piano
+      - approve: piano
+      - submit: piano
+      - submit: piano
+      - reject: piano
+      - submit: piano
+      - approve: piano
   - main: retrospective-periodic
     steps:
       - start
