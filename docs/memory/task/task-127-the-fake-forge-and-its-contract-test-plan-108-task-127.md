@@ -359,3 +359,20 @@ and task-126 `done`).
   tester as pins in `8a58df8c`. Final check of `8a58df8c`: approve; the five surviving mutations
   caught; across the review 28 of 31 mutations caught, `update-ref`'s old value left untested (no
   test can provoke the race). The code is frozen at `8a58df8c`.
+- 2026-12-14: dl-039's checks on the frozen commit `8a58df8c` (criterion 5). The branch CI ran on
+  `8b014618`, whose diff from it is documentation-only (this file): run 49385074893 `success`,
+  `validate (22.12.0, 2)` 11 min 21 s, `validate (22.21.0, 2)` 11 min 10 s, `validate (22.12.0, 1)`
+  9 min 55 s, `validate (22.21.0, 1)` 9 min 53 s, every job under 22 minutes; the shards' step times
+  (less set-up, checkout, Node.js, cache, install, build and post steps) summed over both versions,
+  shard 1 1149 s and shard 2 1318 s, 12.8% of the larger, within plan-107 ruling C's 20%. From a
+  clean worktree at `8a58df8c` on Node.js 22.21.0 after `npm ci` and `npm run build`:
+  `validate:publication` (42 runs, 0 failed, `tolerance applied: none`), the golden tree in
+  publication mode (26 runs, 0 failed) and `workflow list` exit 0. No clean clone (`src/matrix.ts`
+  unchanged). Scope (criterion 4): the branch's diff from `923c1aab` touches no file under `packs/`,
+  `src/`, `.wingfoil/`, `schema/`, `.github/` or `presets/`, nor `eslint.config.mjs`; no count a
+  tooling test takes moved. The privacy check of the branch's diff (`repository-practice` rule 2,
+  criterion 7): no local path, no session or personal text, no address but `.example` ones
+  (`developer@kittiwake.example`, `noreply@github.example`, `git@github.example`), no secret; the
+  recordings' replaced fields as the fixtures' README states, every raw value checked against them,
+  and the recorded repository named nowhere. This note is a documentation-only commit after the
+  checks: no new run.
