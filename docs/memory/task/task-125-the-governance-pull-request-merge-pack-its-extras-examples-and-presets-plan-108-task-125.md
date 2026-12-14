@@ -564,3 +564,21 @@ compositions and no behaviour changes:
   request brings are read as `HEAD --not refs/remotes/origin/<GATE_BRANCH>`, the whole history only
   when `GATE_BRANCH` is unset; a pull request bringing the gate finalizes of two items fails, a
   refusal spec-004 §6.4 does not name, following the ruling of 2026-12-14 on two items.
+- 2026-12-14: the review's fixes (`d9d41f7c`), the tester's tests at `32f64732` unchanged: (1) the
+  README's step 6 and the directive name one path for the records after `merge`, a direct push of
+  commits no pull request created that the protection allows (a bypass actor, for example), the
+  pull request of their own dropped; (2) the README's two claims on the push check's forge call
+  say that it asks the forge, tested with a fake forge from task-128; (3) with `GATE_BRANCH` set, a
+  missing `refs/remotes/origin/<GATE_BRANCH>` exits 2 naming the ref, on a pull request and on a
+  zero `before`'s push, the whole history read only with `GATE_BRANCH` unset (the approver's
+  ruling); (4) a zero `before`'s range excludes `origin/HEAD`. Found while fixing (4): `--exclude`
+  matches the names `--remotes` lists without their `refs/remotes/` prefix, so the build's
+  `--exclude=refs/remotes/origin/<GATE_BRANCH>` excluded nothing and the range of a new branch
+  read empty; both patterns now drop the prefix (`origin/<GATE_BRANCH>`, `origin/HEAD`), which the
+  tester's finding 4 (a zero `before`'s push, 1 commit checked) covers. (5) the README's step 6
+  recommends a CODEOWNERS or required review of `scripts/pull-request-gate.mjs` and
+  `.github/workflows/`; (6) "with `software` and Scrum or Kanban". On Node.js 22.21.0: `node
+  --test` of `pull-request-gate` 25 of 25 and `pull-request-merge-pack` 20 of 20; `npm run lint`
+  0; `npm run check:packs` 0 (119 files); `npm run index -- --check` 0 (10 files); `npm run
+  validate` 0 (13 schemas, 119 files, 21 compositions, 42 runs, 0 failed, `tolerance applied:
+  none`, no `W_WORKFLOW_UNBOUND_TOKEN`); `npm test` 1927 tests, 1927 pass, 0 fail (785 s).
