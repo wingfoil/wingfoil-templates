@@ -582,3 +582,13 @@ compositions and no behaviour changes:
   0; `npm run check:packs` 0 (119 files); `npm run index -- --check` 0 (10 files); `npm run
   validate` 0 (13 schemas, 119 files, 21 compositions, 42 runs, 0 failed, `tolerance applied:
   none`, no `W_WORKFLOW_UNBOUND_TOKEN`); `npm test` 1927 tests, 1927 pass, 0 fail (785 s).
+- 2026-12-14: re-review of the fixes (`f857dcd3`): approve after amendments; no blocker or major;
+  one medium (the README cited an internal task in two places and read as if the forge path were
+  tested: now "a path the pack's checks do not yet cover", as the published packs cite no task id)
+  and two nits (no integration branch with a `/` in the tests; `originRef`'s error class, near
+  equivalent), the medium applied in `26224a88`, the nits not (git's behaviour checked by the
+  reviewer; the exit code and message unchanged). The `--exclude` fix checked against git (prefix
+  dropped, `origin/HEAD` excluded, a branch with `/`, glob names refused by the parameter's `match`
+  and by git); seven mutations, six caught. The tester's tests unchanged by the fixes. The medium's
+  fix is wording only: no further re-review (`engine-practice` rule 6). The code is frozen at
+  `26224a88`.
