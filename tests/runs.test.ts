@@ -542,6 +542,28 @@ describe('tests/fixtures/runs/base.yaml', () => {
       assert.match(text, new RegExp(`- main: ${main}$`, 'm'));
     }
   });
+
+  it('drives base-task-template\'s task through the gated route with one rejection (task-126)',
+    () => {
+      const data = parseYaml(readFileSync(join(FIXTURES, 'runs', 'base.yaml'), 'utf8')) as {
+        runs: { name?: string; main?: string; only?: string[]; steps?: unknown[] }[] };
+      const runs = data.runs.filter((entry) => entry.name === 'base-task-template');
+      assert.equal(runs.length, 1);
+      const [route] = runs;
+      assert.equal(route?.main, 'decision-log-ingest');
+      assert.deepEqual(route?.only, ['core-records']);
+      const steps = route?.steps ?? [];
+      const add = (steps[1] ?? {}) as { add?: { type?: unknown; label?: unknown } };
+      const label = add.add?.label;
+      assert.equal(add.add?.type, 'task');
+      assert.ok(typeof label === 'string' && label !== '', 'the task is labelled');
+      assert.deepEqual(steps.map((step) => (typeof step === 'string' ? step
+        : Object.keys(step as object)[0])), ['start', 'add', 'submit', 'approve', 'submit',
+        'submit', 'reject', 'submit', 'approve']);
+      for (const step of steps.slice(2)) {
+        assert.equal(Object.values(step as object)[0], label, JSON.stringify(step));
+      }
+    });
 });
 
 // task-060 (plan-052): an adoption run. A project initialised by `wingfoil init --template` takes
@@ -1034,6 +1056,70 @@ describe('check:runs: the steps of a route (task-095)', () => {
       issued.join('\n'));
   });
 
+  // task-126: `reject` mirrors `approve`, with `memory reject` and its own fixed reason.
+  const REJECT_ROUTE = ['  - main: feedback-review', '    steps:', '      - start',
+    '      - add: { type: task, title: "Route it", label: item }', '      - submit: item',
+    '      - reject: item', '      - submit: item', '      - reject: added',
+    '      - submit: added'];
+
+  it('rejects by a label and by added, as the composition\'s approver (task-126)', () => {
+    const result = run(REJECT_ROUTE);
+    assert.equal(result.code, 0, result.lines.join('\n'));
+    assert.deepEqual(commands().filter((c) => !c.startsWith('memory search')), [
+      'workflow start feedback-review --format json',
+      'memory add --type task --title Route it',
+      'memory submit task-001-item',
+      'memory reject task-001-item --reason check:runs scenario rejection',
+      'memory submit task-001-item',
+      'memory reject task-001-item --reason check:runs scenario rejection',
+      'memory submit task-001-item',
+    ]);
+    const rejections = wingfoil.calls.filter((call) => call.args[1] === 'reject');
+    assert.equal(rejections.length, 2);
+    for (const call of wingfoil.calls) {
+      const rejecting = call.args[0] === 'memory' && call.args[1] === 'reject';
+      assert.equal(call.email, rejecting ? 'lead@demo.invalid' : 'agent@runs.invalid',
+        call.args.join(' '));
+    }
+    const after = wingfoil.calls.slice(wingfoil.calls.indexOf(rejections[1] as Call) + 1);
+    assert.ok(after.length > 0 && after.every((call) => call.email === 'agent@runs.invalid'),
+      'the agent again after the rejection');
+  });
+
+  it('fails a reject with a missing or an empty approver_email (task-126)', () => {
+    for (const email of [undefined, '']) {
+      wingfoil.calls.length = 0;
+      const result = run(REJECT_ROUTE, { compose: (t, e, p, o) => {
+        const composed = routeCompose(t, e, p, o);
+        const params = { ...composed.params };
+        if (email === undefined) delete params['approver_email'];
+        else params['approver_email'] = email;
+        return { ...composed, params };
+      } });
+      assert.equal(result.code, 1, `${String(email)}: ${result.lines.join('\n')}`);
+      assert.equal(result.lines[0], 'runs compositions/defaults/example.yaml feedback-review '
+        + 'wingfoil@0.3.0: fail at reject: no approver_email');
+      assert.ok(!commands().some((c) => c.startsWith('memory reject')), commands().join('\n'));
+    }
+  });
+
+  it('ends a single run at a reject WingFoil refuses, and goes on with the next (task-126)',
+    () => {
+      wingfoil.breaks.push((args) => (args[0] === 'memory' && args[1] === 'reject'
+        ? failed('task-001-item is not in a gated state') : undefined));
+      const result = run([...REJECT_ROUTE, '  - main: feedback-ingest', '    steps: [start]']);
+      assert.equal(result.code, 1);
+      assert.deepEqual(result.lines, [
+        'runs compositions/defaults/example.yaml feedback-review wingfoil@0.3.0: fail at reject: '
+          + 'wingfoil memory reject task-001-item --reason check:runs scenario rejection exit 1: '
+          + 'error: task-001-item is not in a gated state',
+        'runs compositions/defaults/example.yaml feedback-ingest wingfoil@0.3.0: pass',
+        'runs: 2 runs, 1 failed',
+      ]);
+      assert.equal(commands().filter((c) => c.startsWith('memory reject')).length, 1,
+        'the run ends at its first reject');
+    });
+
   it('writes fields that parse back as given, keeping every other line (criterion 4)', () => {
     const result = run(['  - main: feedback-ingest', '    steps:', '      - start',
       '      - add: { type: feedback, title: "T", step: feedback-ingest.capture, label: item }',
@@ -1132,6 +1218,14 @@ describe('check:runs: the steps of a route (task-095)', () => {
       /routes\.yaml: runs\[0\]\.steps\[1\]\.submit: label item before its add/);
     refused(steps(['start', 'submit: item']), /runs\[0\]\.steps\[1\]\.submit: unknown label item/);
     refused(steps(['start', 'submit: added']), /runs\[0\]\.steps\[1\]\.submit: no element added before/);
+    // task-126: reject names added or a label, as submit and approve do.
+    refused(steps(['start', 'reject: item', 'add: { type: task, title: "T", label: item }']),
+      /routes\.yaml: runs\[0\]\.steps\[1\]\.reject: label item before its add/);
+    refused(steps(['start', 'reject: item']), /runs\[0\]\.steps\[1\]\.reject: unknown label item/);
+    refused(steps(['start', 'reject: added']),
+      /runs\[0\]\.steps\[1\]\.reject: no element added before/);
+    refused(steps(['start', 'add: { type: task, title: "T", label: item }', 'reject: 1']),
+      /runs\[0\]\.steps\[2\]\.reject: a non-empty string is required/);
     refused(steps(['start', 'add: { type: task, title: "T" }',
       'set: { element: added, body: "$item.id" }', 'add: { type: task, title: "U", label: item }']),
     /runs\[0\]\.steps\[2\]\.set: label item before its add/);
