@@ -26,8 +26,9 @@ What exists (`main` at `9196ef50`):
   forge, that path left to task-128 with this task's fake forge.
 - **The charter's criterion** "Fake forge [V]": the fake covers the subset of `gh pr
   create|view|merge` the pack uses, stores each object as a JSON file, and a contract test checks
-  it against recorded outputs of `gh`; comments and reviews are the conversation pack's (dl-049
-  D8). dl-049 D4: a merge's commit has a committer who is not a team member, as GitHub's is.
+  it against recorded outputs of `gh` (dl-049 D6); comments and reviews are the conversation
+  pack's, which comes after (D8). dl-049 D4: a merge's commit has a committer who is not a team
+  member, as GitHub's is; its author is the one who merged.
 - **Ruling 6, option (c):** the read-only calls (`gh pr view --json`, a commit's pull requests)
   recorded now from an existing public repository, read only, with every identity field
   fictional and the file marked as such, the shape kept as `gh` returns it; the outputs of
@@ -42,63 +43,95 @@ the fake forge, on each variant.
 
 ## Acceptance
 
-1. **The fake forge**, under `tests/support/fake-forge/`: an executable `gh` (Node.js, no
-   dependency, git mode `100755`) and a helper that puts it first on a test's `PATH` with its
-   state directory and the repository it acts on (the project's `origin`, a bare repository
-   allowed). Its pull requests are JSON files in the state directory, one per pull request,
-   numbered from 1; a test may write one directly (task-128 writes a pull request whose merge
-   commit has one parent, to stand for a squash). It serves:
+1. **The fake forge**, under `tests/support/fake-forge/`: its logic in `gh.cjs` (Node.js,
+   CommonJS, no dependency, linted as the repository's JavaScript is; no type stripping and no API
+   newer than Node.js 22.12.0, since CI runs the tests on 22.12.0 and 22.21.0), and a helper that
+   writes a `gh` shim calling it into a temporary directory, as `stub-wingfoil.ts` does, found
+   from the repository's root (`tests/support/paths.ts`) so that it runs from `dist/` too. The
+   helper puts the shim first on a test's `PATH` with the fake's state directory, `GH_REPO` (a
+   fictional `<owner>/<repo>`) and the repository the fake acts on: the project's `origin`, a bare
+   repository allowed. The fake writes only in that repository, as GitHub writes only on the
+   remote: a test fetches after a merge. Its git calls drop the caller's `GIT_*` variables, as
+   `stub-wingfoil.ts`'s do (task-045).
+   - **The store:** one JSON file per pull request in the state directory, numbered from 1; its
+     fields fixed by a typed writer and reader the helper exports: the number, title, body,
+     state, base and head branch, the URL (`https://github.example/<owner>/<repo>/pull/<n>`), the
+     merge commit (none until merged) and the commits the pull request brought, taken at `create`
+     and updated whenever the fake reads the head. A test may write one through the writer:
+     task-128 writes a pull request whose merge commit has one parent, to stand for a squash; a
+     rebase rests on the fake's refusal (plan-108 point 7).
    - **`gh pr create`** with the bindings' arguments (`--base`, `--head`, `--title`,
-     `--body-file`): stores an open pull request (number, title, body, base and head branch, the
-     head's commit, URL, state); refuses an unknown branch, a head with no commit beyond its base
-     and a second open pull request for one head; prints the pull request's URL on stdout, as
-     `gh` does;
-   - **`gh pr view <number> --json <fields>`**: the stored pull request's requested fields, as
-     `gh` prints them; a field it does not serve refused with a non-zero exit;
-   - **`gh pr merge <number> --merge`**: writes in the repository a merge commit of the head into
-     the base (first parent the base, second the head), its message as GitHub writes one ("Merge
-     pull request #<n> from <owner>/<head>", a blank line, the title), its author and committer a
-     fixed identity that is no team member's (dl-049 D4), on a `.example` address; moves the base
-     branch to it and records the pull request merged with that commit. It refuses `--squash`,
-     `--rebase`, a pull request that is not open and a merge that conflicts, each with a non-zero
-     exit and nothing written;
+     `--body-file`): stores an open pull request; refuses an unknown branch, a head with no commit
+     beyond its base and a second open pull request for one head; prints the pull request's URL on
+     stdout, as `gh` does outside a terminal.
+   - **`gh pr view <number> --json <fields>`**, the fields `number`, `title`, `body`, `state`
+     (`OPEN`, `MERGED` or `CLOSED`), `url`, `baseRefName`, `headRefName`, `headRefOid`,
+     `mergeCommit` (`{ "oid": … }` or `null`), `mergedAt` and `isDraft` (always `false`), those
+     task-128's script may read: an object with exactly the fields asked, as `gh` prints it; a
+     field it does not serve refused with a non-zero exit. A head follows its branch, as on
+     GitHub: `headRefOid` is the head branch's tip in the repository at the call.
+   - **`gh pr merge <number> --merge`**: writes in the repository a merge commit of the head
+     branch's current tip into the base (`git merge-tree --write-tree`, then `git commit-tree`
+     with the base as first parent and the head as second, then `git update-ref`, all in git
+     2.43), its message as GitHub writes one ("Merge pull request #<n> from <owner>/<head>", a
+     blank line, the title), its author the caller's identity (the `git config user.*` of the
+     directory `gh` runs in) and its committer a fixed identity standing for GitHub, no team
+     member's (dl-049 D4), on a `.example` address, both dates fixed so the fixtures reproduce;
+     moves the base branch to it and records the pull request merged with that commit. Like `gh`
+     outside a terminal, it prints nothing on stdout, and with no method flag it fails as `gh`
+     does. `--squash` and `--rebase` are refused as GitHub refuses a method the repository's
+     settings disallow (the README's branch protection), with GitHub's message; a pull request
+     that is not open and a merge that conflicts are refused too; each refusal with a non-zero
+     exit and nothing written.
    - **`gh api repos/{owner}/{repo}/commits/<sha>/pulls`**, with `{owner}/{repo}` written as is
      or as `GH_REPO` names it, with or without `--jq '.[].number'` (the gate's call): the pull
-     requests the commit belongs to (its merge commit, or a commit the head brought), as JSON or
-     one number per line;
+     requests whose stored merge commit or brought commits hold the commit, as a JSON array of
+     pull objects or one number per line; a path naming another repository, and another `--jq`
+     expression, refused.
    - **anything else** fails with a non-zero exit and a line naming the unsupported command, so
      that no test passes on a call the fake does not model.
 2. **The recorded outputs**, under `tests/fixtures/fake-forge/`:
-   - `gh pr view <n> --json <the fields the fake serves>` and `gh api
-     repos/<owner>/<repo>/commits/<sha>/pulls`, recorded with `gh` from an existing public
-     repository, read only, no write on GitHub; every field naming a person, an organization or
-     the repository (logins, names, e-mail addresses, URLs, avatar URLs, node and numeric ids
-     of accounts) replaced by a fictional value on `.example`, the structure and every other
-     value's JSON type kept;
-   - the outputs of `gh pr create` and `gh pr merge --merge` written by hand from `gh`'s
-     documentation;
+   - `gh pr view <n> --json <criterion 1's fields>` of a merged pull request and of an open one,
+     and `gh api repos/<owner>/<repo>/commits/<sha>/pulls` of a commit a merged pull request
+     brought (a non-empty array), recorded with `gh` from an existing public repository, read
+     only, no write on GitHub;
+   - in each recording, every string that names or locates a person, an organization, the
+     repository or its content replaced by a fictional value: logins, names, e-mail addresses,
+     account ids, every URL (on `.example`), titles, bodies, branch and label names, descriptions,
+     and every commit SHA (a fictional 40-hex value); the structure and every value's JSON type
+     kept;
+   - the outputs of `gh pr create` (the URL line) and `gh pr merge --merge` (nothing on stdout)
+     written by hand from `gh`'s documentation;
    - a `README.md` saying, for each file, whether it is recorded or written by hand, the `gh`
      version and date of each recording, the fields replaced, and that the hand-written outputs
-     are replaced by recorded ones at `first-release`'s live run; it names no person and no
-     repository.
+     are replaced by recorded ones at `first-release`'s live run. The recorded repository is named
+     in no file, commit message or Execution Note, and no person is named.
 3. **The contract test**, `tests/fake-forge.test.ts`, red first by the tester (dl-058 T5), after
    the recorded outputs it reads (committed with the Design):
-   - **shape:** the fake's `pr view --json` output, and each element of its `commits/<sha>/pulls`
-     output, holds every top-level key of the matching recording with the same JSON type (a
-     recorded `null` matching any type); `pr create`'s and `pr merge`'s outputs match the
+   - **the recordings:** each holds every field of criterion 1 non-null at least once across the
+     two `pr view` recordings, and the pulls recording is non-empty;
+   - **shape:** the fake's `pr view --json` output has exactly the requested keys, each with the
+     recording's JSON shape, compared recursively (an array by its elements' shape), a recorded
+     `null` matching any type only where the other recording has the value; `state` among the
+     recorded values; the URL of the form `https://<host>/<owner>/<repo>/pull/<n>`; each element
+     of the fake's `commits/<sha>/pulls` output has every key of the recording's element with the
+     same shape, compared the same way; `pr create`'s and `pr merge`'s outputs match the
      hand-written ones, the number and the URL's names aside;
    - **behaviour:** on a fixture repository built by the test, a pull request created, viewed and
-     merged: the merge commit's parents, message, author and committer as criterion 1 says, the
-     base moved, the stored state merged; `--squash` and `--rebase` refused with nothing written;
-     the refusals of criterion 1 (`create` on an unknown branch, an empty head, a second open pull
-     request; `merge` of a merged pull request and of a conflicting one); `commits/<sha>/pulls`
-     giving the pull request's number for its merge commit and for a commit its head brought, and
-     nothing for a commit no pull request holds; with `--jq '.[].number'` one number per line; an
-     unsupported command failing.
+     merged: the merge commit's parents, message, author, committer and dates as criterion 1 says,
+     the base moved, the stored state merged; a commit pushed to the head after `create` shown by
+     `view` and merged; `--squash` and `--rebase` refused, and `merge` with no method, each with
+     nothing written; the other refusals of criterion 1 (`create` on an unknown branch, an empty
+     head, a second open pull request; `merge` of a merged pull request and of a conflicting one;
+     `view` of a field not served); `commits/<sha>/pulls` giving the pull request's number for its
+     merge commit and for a commit its head brought, nothing for a commit no pull request holds,
+     with `{owner}/{repo}` literal and with `GH_REPO`'s path, another repository's path and
+     another `--jq` refused, `--jq '.[].number'` one number per line; a stored one-parent merge
+     commit written through the writer reported by the lookup; an unsupported command failing.
 
-   The red run's command and failing count recorded (dl-018); then `npm test` passes, and `npm
-   run lint`, `npm run check:texts -- --base origin/main` and `npm run check:pins` exit 0, on
-   Node.js 22.21.0.
+   The red run's command and failing count recorded (dl-018); then `npm test` passes on Node.js
+   22.21.0 (CI runs it on 22.12.0 too), and `npm run lint`, `npm run check:texts -- --base
+   origin/main` and `npm run check:pins` exit 0.
 4. **What does not change:** no file under `packs/`, `src/`, `.wingfoil/`, `schema/`, `.github/`
    or `presets/`, nor `eslint.config.mjs`; no `check:runs` scenario; the gate script and its tests
    unchanged (its non-merge commit's forge call is task-128's). A count a tooling test takes on
@@ -117,8 +150,9 @@ the fake forge, on each variant.
 7. **Delivery:** the work on `task/task-127-<slug>` from `main`, in a worktree of its own; the
    pre-commit hook passing on every commit (dl-061), never bypassed; the privacy check of the
    branch's diff recorded (`repository-practice` rule 2), the recordings' replaced fields
-   included; merged into `main` with `--no-ff` on the approver's OK; `main` pushed by the
-   approver, its CI read in plan-108's notes; then `approved → done`.
+   included and the recorded repository named nowhere; merged into `main` with `--no-ff` on the
+   approver's OK; `main` pushed by the approver, its CI read in plan-108's notes; then `approved →
+   done`.
 
 ## Design
 
