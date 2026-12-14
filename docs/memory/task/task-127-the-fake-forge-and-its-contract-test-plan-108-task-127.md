@@ -299,3 +299,21 @@ and task-126 `done`).
   refresh before it refuses. Passing on this build: the caller's `GIT_DIR` and `GIT_INDEX_FILE`
   dropped (the origin's `main` moved, the clone's refs unchanged), `view`'s stdout compact on one
   line with its keys sorted, and `api` with no `--jq` printing one JSON array text.
+- 2026-12-14: build review (dl-017) of `54adadbb`: approve after amendments; no blocker or major;
+  two medium: (1) a refusal after the head moved rewrote the store (the refresh written before the
+  refusal), against criterion 1's "nothing written": the store is to be refreshed in memory and
+  written only on success; (2) a fact of `gh` criterion 1 does not follow (dl-019): `gh` 2.45,
+  outside a terminal, on a pull request already merged prints `! Pull request #<n> was already
+  merged` on stderr and exits 0 (read from the binary's strings, not run), where the criterion
+  refuses any pull request not open. Five minor (the `GIT_*` drop untested; the conflict message
+  shorter than `gh`'s; the recordings re-indented, not as `gh` printed them; URI templates cut by
+  the scrub in `commit-pulls.json`; `update-ref`'s old value untested) and four nits (the output
+  form untested; `create` stricter than GitHub on a second pull request for one head; the `api` path
+  narrower than GitHub's; an open pull request's `merge_commit_sha` null). Mutations: 15 of 19
+  caught; the four survivors are the `GIT_*` drop, `update-ref`'s old value, `view`'s key order and
+  `api`'s trailing newline.
+- 2026-12-14: the approver's ruling on medium (2) (dl-019), in chat, "Come gh (consigliato)":
+  criterion 1's refusal of a pull request not open reads, for `merge`, as `gh` does: a pull request
+  already merged gives `! Pull request #<n> was already merged` on stderr, exit 0 and nothing
+  written; a closed one not merged stays refused. The behaviour rests on a static read of `gh` 2.45
+  and is checked at `first-release`'s live run. The Acceptance text stays as approved.
