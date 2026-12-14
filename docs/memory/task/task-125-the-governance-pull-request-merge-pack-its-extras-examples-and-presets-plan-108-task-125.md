@@ -530,3 +530,18 @@ compositions and no behaviour changes:
   or `src/` on the branch; `npm run check:pins` 0; criterion 11's `git diff --exit-code main --
   presets/classic-kanban.yaml presets/classic-scrum.yaml catalog.yaml CATALOG.md
   catalog-index.json llms.txt .github/` 0. No `W_WORKFLOW_UNBOUND_TOKEN` in any run.
+- 2026-12-14: red of the build review's gate findings (dl-018, dl-058 T3, T5) at `32f64732`,
+  "Role: tester", on the build at `382e91ab`: six tests under `the review's findings` in
+  `tests/pull-request-gate.test.ts`. `node --test dist/tests/pull-request-gate.test.js`: 25 tests,
+  21 pass, 4 fail. Red, as asked: (1) `GATE_BRANCH` set, `refs/remotes/origin/trunk` missing,
+  exits 0 on a pull request (the head's whole history read) and, on a zero before's push, reaches
+  the `gh` call (exit 2 on `gh api`), where both must exit 2 naming the ref; (2) a zero before's
+  push in a clone whose `refs/remotes/origin/HEAD` names trunk, trunk's new commit a merge whose
+  second parent has no finalize: `--remotes=origin` matches origin/HEAD, the range is empty, exit
+  0 with nothing checked, where it must fail. Red too: (4) the zero before's push of a passing
+  merge in the same kind of clone prints `push: 0 first-parent commits checked`, not 1, the same
+  cause as (2), so the author's fix of (2) turns it green. Green now: (3) the bug's finalized
+  branch merged into the approved task's branch fails with `no commit records …` for the task;
+  (4) a pull request whose branch was updated from a trunk holding the bug's finalize passes, its
+  range bounded by `origin/trunk`. Every gate run's PATH now holds only git, a `gh` that fails and
+  Node.js, so that no case reaches a forge; the 19 earlier tests stay green on the build.
