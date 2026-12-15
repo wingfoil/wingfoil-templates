@@ -150,7 +150,69 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-128-evidence` from `main` at `e0aa90ce`, in a worktree of its own.
+
+**The probes** (criterion 2), run before the scenario is written, with `npm run check:runs` on a
+probe scenario kept outside the repository, on 0.3.0 and 0.3.2, each run `pass`:
+- `pull-request-loop` started with no candidate on each of the three examples: `start` passes (the
+  main's plan `active`), so W-22's empty start does not stop the scenario;
+- on `base-only` and `with-kanban`, a task that reaches `in-review` after the main's start is taken
+  live (F-039): `next` gives `pull-request-integration.open@task:<id>`;
+- on `with-kanban` and `with-scrum`, two tasks driven through `open`, a `reject` from `in-review`
+  and a resubmit, `gate`, `merge` and `submit` to `done`, the second taken after the first's
+  `done`, then `end`; one bug through its three gates, `open`, its `approve` to `resolved`, a
+  `reject` from `resolved`, resubmitted and approved, `gate`, `merge` and the `approve` to `closed`,
+  then `end`. Nothing found that the scenario cannot follow: no point goes to the approver.
+
+**The layout** (criteria 1 … 4); no stub, no helper: the end-to-end script reads the merged
+gate script, the fake forge and the pinned CLI, all on `main`.
+- `tests/pull-request-merge-e2e.test.ts` (the tester's): one `describe` per variant, `base-only`
+  (integration branch `main`, the agent `Petrel Agent <agent@petrel-atlas.example>`) and
+  `with-kanban` (`trunk`, `Kittiwake Agent <agent@kittiwake-rides.example>`, as the gate's tests);
+  the approver from the example. Its fixture per variant: a bare `origin`; a working clone holding
+  the composition written as `pull-request-gate.test.ts` writes it (`composeDocuments`,
+  `planOutput`, `writeOutput`), the three extras copied from the pack's `extras/` to their README
+  targets (`.github/workflows/pull-request-gate.yml`, `.github/pull_request_template.md`,
+  `scripts/pull-request-gate.mjs`), committed on the integration branch and pushed; a
+  `FakeForge` on the `origin` with the agent as `FAKE_FORGE_AUTHOR`; a second clone for the local
+  `--no-ff` comparison. The forge's commands read from the composed
+  `.wingfoil/workflows/bindings.yaml` (`forge.open_pr`'s and `forge.merge_pr`'s `run`), `{to}`
+  from the composed `pull-request-integration.yaml`'s `open` action, `{from}` the item's branch,
+  `{title}` the item's id and title, `{pr}` the number `create` printed; run with the fake's
+  `env()`. The gate script run with the pinned CLI as `GATE_WINGFOIL_CLI`, `GATE_BRANCH` the
+  integration branch, on the pull request's event (`GATE_TITLE`, `GATE_BODY` the template, the
+  item's branch checked out) and on the push's (`GATE_BEFORE` and `GATE_AFTER` the integration
+  branch's tips before and after, after a fetch).
+- The flow per item, each main started once on the integration branch and pushed before any
+  item's branch forks: the item added and driven to `in-review` on its branch; pushed; `open` run
+  and finalized; the gate's check (fails: not approved, no finalize); the approver's approve; the
+  check again (fails: no finalize); `gate` finalized and pushed; the check passes; `merge` run;
+  fetch; the push check; the comparison with the second clone (criterion 1's commands, at the
+  merge commit); then on the integration branch `merge`'s finalize and the item's `done`
+  (`closed`), pushed directly, and the push check on that push passes.
+- The refusals: a second task rejected from `in-review`, the check failing, then resubmitted,
+  approved, its gate finalized and the check passing; a task moved to `done` on its branch before
+  its merge, the check failing with the approve and the finalize present; with `software`, a bug
+  rejected from `resolved` after its gate's finalize, the check failing; `--squash` and
+  `--rebase` refused with nothing written; a one-parent commit pushed to the integration branch
+  and stored through `writePull` as a pull request's merge commit, the push check failing with
+  that number; a pull request whose branch carries `merge`'s finalize and the item's `done`,
+  the check failing.
+- `tests/fixtures/runs/pull-request-merge.yaml` (the developer's): five runs per release, the
+  probes' chains: `tasks-base-only`, `tasks-with-kanban` (`release: "n/a — …"` set),
+  `tasks-with-scrum` (`sprint: "n/a — …"` set), each `pull-request-loop` with two tasks, one
+  rejected from `in-review`; `bugs-with-kanban` and `bugs-with-scrum`, `pull-request-bug-loop`
+  with two bugs, one rejected from `resolved`; `next` steps on the open of each item; `end` last.
+- `tests/fixtures/runs/adoption-pull-request-merge.yaml` (the developer's): `Scrum` and `Kanban`
+  on `with-kanban`, the removal list `adoption-wingfoil-dogfood.yaml`'s with what the run shows,
+  stated in the Execution Notes.
+- `tests/runs.test.ts` (the tester's): the two scenarios' guards, criterion 2's and 3's.
+- `tests/pull-request-gate.test.ts`: its header's line on the push's non-merge commit points to
+  this task's script (the developer's, a comment only).
+
+**What moves:** `npm test`'s count; `check:runs` by 5 runs per release for the scenario and 2 for
+the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: no task
+`in-progress` or `in-review` before this one's start.
 
 ## Execution Notes
 
