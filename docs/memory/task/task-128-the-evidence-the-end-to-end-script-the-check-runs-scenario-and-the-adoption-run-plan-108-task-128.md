@@ -255,3 +255,24 @@ the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: 
     `chain`, the items' states traced through `base`'s and `software`'s `memory.yaml`.
   - No discrepancy found between the Acceptance and the merged gate script, fake forge, pack or
     WingFoil 0.3.2. The script's 284 s weigh on its CI shard (plan-107 ruling C).
+- 2026-12-15, the build (the developer, dl-058), Node.js 22.21.0, after `npm run -s build`:
+  - Commits: `03b1312a` `test(runs): the pull-request-merge scenario and its adoption run
+    (task-128)`; `3f5a471c` `test(pull-request-merge): the gate tests' header (task-128)` (a
+    comment only: the push's non-merge commit points to `tests/pull-request-merge-e2e.test.ts`).
+  - `tests/fixtures/runs/pull-request-merge.yaml`: the Design's five runs, the probes' chains; in
+    each the first item rejected between its open and its gate (a task from `in-review`, a bug
+    from `resolved`), both items' `open` preceded by a `next`; `release` and `sprint` set before
+    the first submit on `with-kanban` and `with-scrum`; nothing set on `base-only`.
+  - `tests/fixtures/runs/adoption-pull-request-merge.yaml`: `Scrum` and `Kanban` on
+    `with-kanban`, the removal list `adoption-wingfoil-dogfood.yaml`'s unchanged: both runs pass
+    with it on 0.3.0 and 0.3.2, so the run shows nothing to add.
+  - `node --test dist/tests/runs.test.js`: 117 tests, 117 pass, 0 fail (the tester's 24 guards
+    green, none changed).
+  - `npm run -s check:runs -- tests/fixtures/runs/pull-request-merge.yaml
+    tests/fixtures/runs/adoption-pull-request-merge.yaml`: 14 runs, 0 failed (7 per release:
+    5 scenario, 2 adoption), 214 s.
+  - `npm run -s check:runs` (every scenario): 112 runs, 0 failed, 56 per release on 0.3.0 and
+    0.3.2, 986 s; before the build 98 runs, 49 per release: +7 per release, +14 in all.
+  - `npm test`: 2022 tests, 2022 pass, 0 fail, 330 suites, 895 s; the developer's commits add no
+    test (the count moved by the tester's 37 end-to-end cases and 24 guards, recorded above).
+  - `npm run -s lint` and `npm run -s check:pins`: exit 0.
