@@ -198,9 +198,9 @@ gate script, the fake forge and the pinned CLI, all on `main`.
   and stored through `writePull` as a pull request's merge commit, the push check failing with
   that number; a pull request whose branch carries `merge`'s finalize and the item's `done`,
   the check failing.
-- `tests/fixtures/runs/pull-request-merge.yaml` (the developer's): five runs per release, the
-  probes' chains: `tasks-base-only`, `tasks-with-kanban` (`release: "n/a — …"` set),
-  `tasks-with-scrum` (`sprint: "n/a — …"` set), each `pull-request-loop` with two tasks, one
+- `tests/fixtures/runs/pull-request-merge.yaml` (the developer's): five runs per release, each
+  one main with the probes' steps: `tasks-base-only`, `tasks-with-kanban` (`release: "n/a — …"`
+  set), `tasks-with-scrum` (`sprint: "n/a — …"` set), each `pull-request-loop` with two tasks, one
   rejected from `in-review`; `bugs-with-kanban` and `bugs-with-scrum`, `pull-request-bug-loop`
   with two bugs, one rejected from `resolved`; `next` steps on the open of each item; `end` last.
 - `tests/fixtures/runs/adoption-pull-request-merge.yaml` (the developer's): `Scrum` and `Kanban`
@@ -259,7 +259,7 @@ the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: 
   - Commits: `03b1312a` `test(runs): the pull-request-merge scenario and its adoption run
     (task-128)`; `3f5a471c` `test(pull-request-merge): the gate tests' header (task-128)` (a
     comment only: the push's non-merge commit points to `tests/pull-request-merge-e2e.test.ts`).
-  - `tests/fixtures/runs/pull-request-merge.yaml`: the Design's five runs, the probes' chains; in
+  - `tests/fixtures/runs/pull-request-merge.yaml`: the Design's five runs, each one main; in
     each the first item rejected between its open and its gate (a task from `in-review`, a bug
     from `resolved`), both items' `open` preceded by a `next`; `release` and `sprint` set before
     the first submit on `with-kanban` and `with-scrum`; nothing set on `base-only`.
@@ -276,3 +276,24 @@ the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: 
   - `npm test`: 2022 tests, 2022 pass, 0 fail, 330 suites, 895 s; the developer's commits add no
     test (the count moved by the tester's 37 end-to-end cases and 24 guards, recorded above).
   - `npm run -s lint` and `npm run -s check:pins`: exit 0.
+- 2026-12-15: build review of `557dabf0` by an independent subagent (dl-017): approve after
+  amendments; no blocker or major, 2 medium, 3 minor, 3 nit. A mutation of the gate script (its
+  "at <state>, not at <approved>" check and `checkCommit`'s failure disabled) failed exactly the
+  three e2e cases that cover them on `base-only`; restored. Medium 1: this note adds
+  `npm run -s check:texts -- --base origin/main`, exit 0 at `557dabf0`; the privacy check and the
+  CI's timings come with dl-039's checks. Medium 2: the shard load, measured on the branch CI
+  49519241376 at `557dabf0` (`success`): `validate (22.21.0, 1)` 13 min 8 s, `validate (22.12.0,
+  2)` 12 min 50 s, `validate (22.21.0, 2)` 12 min 44 s, `validate (22.12.0, 1)` 10 min 52 s; the
+  shards' step times 1396 s and 1497 s, 6.7% apart; within plan-107 ruling C, so the script is not
+  split. The tester's `e09bc3e9` applies the three minor (the adoption guard an exact match of
+  `adoption-wingfoil-dogfood.yaml`'s list; the bug at `resolved` at the merge and the histories
+  non-empty in both comparisons; each variant's fixture built in `before`) and two nits (a comment
+  on the records' branch checked with the pull request's event; a blank line); `runs.test.js`
+  117/117, `pull-request-merge-e2e.test.js` 37/37, lint exit 0. The third nit ("the probes'
+  chains": each run is one main) amended in the Design and the build note. The README's claims
+  (criterion 7, [A]): two stale, "When to use it" and install step 6 saying the push's forge path
+  is one "the pack's checks do not yet cover", proposed "a path the pack's checks cover offline,
+  against a fake forge, not yet against GitHub", to the approver; the with-kanban example's bug
+  "beside a task in review" not shown by the evidence (the bug runs after the tasks), to the
+  approver as an illustration or a rewording. The amendments change tests, so a re-review follows
+  (`engine-practice` rule 6).
