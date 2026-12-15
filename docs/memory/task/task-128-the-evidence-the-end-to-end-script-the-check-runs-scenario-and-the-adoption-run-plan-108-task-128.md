@@ -11,8 +11,8 @@ tags: ["packs","governance","forge"]
 
 ## Context
 
-plan-108 (`pack-cycle › author` of `pack-governance-pull-request-merge`), points 1, 5, 7, 9 and 10
-and their rulings of 2026-12-12: the charter's task (4), the evidence, once task-127 and task-126
+plan-108 (`pack-cycle › author` of `pack-governance-pull-request-merge`), points 1, 5, 7, 8, 9 and
+10 and their rulings of 2026-12-12: the charter's task (4), the evidence, once task-127 and task-126
 (plan-109's) are `done` (both are: task-127 merged at `e69781e9`, task-126 at `7df4c131`). A
 developer change under `tests/` inside a pack task, as task-127's; no pack file changes.
 
@@ -33,7 +33,8 @@ What exists (`main` at `1eee5f1b`):
   request whose merge commit has one parent.
 - **The `reject` step** of `check:runs` (task-126, plan-109): `reject: <element>`, by the
   scenario's approver identity, with a fixed reason; a task's `in-review` rejects to
-  `in-progress` (`base`'s `memory.yaml`).
+  `in-progress` (`base`'s `memory.yaml`), a bug's `in-review` and `resolved` to `in-progress`
+  (`software`'s).
 - **The scenarios** `check:runs` runs are every file of `tests/fixtures/runs/`, on each release the
   matrix selects (0.3.0 and 0.3.2 for this pack's range), on CI's shard 2;
   `adoption-wingfoil-dogfood.yaml` is the pattern of an adoption run prepared for a first release
@@ -49,32 +50,43 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
 
 ## Acceptance
 
-1. **The offline end-to-end script**, a test file under `tests/` (its name in the Design), red
-   first by the tester (dl-058 T5), run by `npm test` on WingFoil 0.3.2 (the pinned CLI, as the
-   gate's tests), on each variant: the `base-only` and the `with-kanban` examples' compositions,
-   each written into a fixture project with its extras copied to their targets as the README's
-   install steps say, an `origin` the fake forge acts on, the agent's and the approver's
-   identities as the examples give them. The pack's forge steps run the commands the bindings
-   fragment writes, read from it and with its tokens filled, through the fake forge; `open`, `gate`
-   and `merge` recorded with `workflow finalize`; the gate script run as a process, as the CI file
-   runs it, on the pull request's event and on the push's. On each variant:
+1. **The offline end-to-end script**, a test file under `tests/` (its name in the Design), run by
+   `npm test` on WingFoil 0.3.2 (the pinned CLI, as the gate's tests), on each variant of the pack,
+   the two presets' (dl-049 Q5 (a)): the `base-only` and the `with-kanban` examples' compositions
+   (`with-scrum` runs in criterion 2's scenario, not here). Each variant is a fixture project: the
+   composition written and committed, the extras copied to their targets as the README's install
+   steps say, an `origin` the fake forge acts on; the approver's identity as the example gives it;
+   the agent's name from `agent_name`, its e-mail a `.example` address on the example's domain,
+   stated in the Design. The Design fixes: each main started on the integration branch before the
+   first item's branch forks from it; `open` and `gate` finalized on the item's branch, `merge`'s
+   finalize and the item's `done` (`closed`) committed on the integration branch and pushed
+   directly, as the directive says; the forge's commands those of the composed project's bindings,
+   their tokens filled (`to` the example's `integration_branch`, `trunk` on `with-kanban`); the gate
+   script run as a process, as the CI file runs it, on the pull request's event and on the push's,
+   `GATE_BRANCH` the integration branch. On each variant:
    - **the gate:** for a task, the pull request's check fails before the approver's `in-review →
      approved` and before the gate's finalize, each with its stderr line, and passes after both;
-   - **a rejected item:** a task rejected back from `in-review` (no longer in the main's `where`)
-     fails the gate's check, then passes once resubmitted, approved and its gate recorded;
+   - **an item that left the `where`:** a task rejected back from `in-review` fails the gate's
+     check, then passes once resubmitted, approved and its gate recorded; a task moved to `done`
+     before its merge, with its approve and its gate's finalize present, fails it too (and, with
+     `software`, a bug rejected from `resolved` after its gate's finalize);
    - **the merge:** the pull request merged through `forge.merge_pr`'s command; after a fetch, the
-     integration branch's first parent is its old tip and its second the task's branch; the push
-     check passes on that push; `memory history` of the item and the state WingFoil deduces for it
-     (`memory show`, and `workflow status` of the sub) equal those of the same branch merged locally
-     with `git merge --no-ff` in a second clone of the same `origin`;
+     integration branch's first parent is its old tip and its second the item's branch; the push
+     check passes on that push; compared at each clone's merge commit, before any later record and
+     the merge commit's own SHA aside, `memory history <id> --format json`, the item's state from
+     `memory search --type <type> --format json`, and `workflow status` and `workflow next` of the
+     main's instance (`--format json`) equal those of the same branch merged with `git merge
+     --no-ff` in a second clone of the same `origin`;
    - **`done` after `merge`:** the item moved `approved → done` (a bug `resolved → closed`) only
      after the sub's `merge` is recorded, as the directive's procedure (ruling 7); the script shows
      the order, no check of it is added;
    - **a squash and a rebase:** `gh pr merge --squash` and `--rebase` refused by the fake forge with
      nothing written; a one-parent commit standing for a squash (written to the integration branch
      and recorded through the store's writer as the pull request's merge commit) fails the push
-     check, the pull request's number on its stderr line; a commit pushed directly to the
-     integration branch, which no pull request holds, fails it too.
+     check, the pull request's number on its stderr line; the direct push of the records after
+     `merge` (the merge's finalize, the item's `done` or `closed`), commits no pull request holds,
+     passes it, and a pull request carrying them fails the pull request's check (the directive,
+     "After the merge");
    - **with `software`** (`with-kanban` only): a bug the same way, its type from the `bug-` prefix,
      its approved state `resolved`, its gate the `pull-request-bug-integration.gate` trailer; the
      `pull-request-bug-loop` main takes it.
@@ -83,38 +95,51 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
    0.3.2): on each example, `pull-request-loop` started once and driven for two tasks through
    `open`, `gate` and `merge` to `done`, one of them rejected from `in-review` by the `reject` step
    and resubmitted before its gate; on the examples with `software`, `pull-request-bug-loop` the
-   same way for two bugs to `closed`. Each run's chain follows the directive: an item joins the
-   main's run while it is open (F-039), the gate recorded after the approval, `done` (`closed`)
-   after `merge`, the main ended last with no item between review and `merge`. The Design probes
-   F-039's live take on 0.3.0 before the scenario is written; if 0.3.0 does not take an item that
-   reaches review while the main's run is open, that goes to the approver (criterion 6). Guard
-   tests in `tests/runs.test.ts`, as `wingfoil-dogfood.yaml`'s: the scenario's compositions, each
-   example's runs, the two tasks and two bugs, the `reject` step on one of each.
+   same way for two bugs to `closed`. The fields Kanban's and Scrum's task templates require
+   (`release`, `sprint`) are set by `set`; a bug goes through its gates by the approver's
+   `approve`, its `closed` included. The Design probes on 0.3.0, before the scenario is written,
+   the main's start with no candidate (W-22) and F-039's live take of an item that reaches review
+   while the main's run is open; a result the scenario cannot follow goes to the approver
+   (criterion 6). Guard tests in `tests/runs.test.ts`, as `wingfoil-dogfood.yaml`'s: the scenario's
+   compositions; each example's runs; the two tasks and two bugs; the `reject` step on one of
+   each; the step order in each run (the approve before the gate's `finalize`, the `merge`'s
+   `finalize` before the `submit` to `done` or the approve to `closed`, `end` last); and `next`
+   steps asserting WingFoil's next key where 0.3.0 and 0.3.2 agree.
 3. **The adoption run, prepared** (dl-032 E3):
    `tests/fixtures/runs/adoption-pull-request-merge.yaml`, one run per `init` template (`Scrum`
-   and `Kanban`) on `with-kanban`, as `adoption-wingfoil-dogfood.yaml`'s, its removal list the one
-   the release's run needs, its result cited at `first-release`; a guard test in
-   `tests/runs.test.ts`.
-4. **The checks:** the red run's command and failing count recorded (dl-018); then `npm test`
+   and `Kanban`) on `with-kanban`, as `adoption-wingfoil-dogfood.yaml`'s, its removal list that
+   file's unless the Design finds otherwise; it covers the README's install steps that write
+   `.wingfoil/` (the extras' copy is the end-to-end script's); a guard test in
+   `tests/runs.test.ts`. Its result is cited at `first-release`, not by this task.
+4. **Who writes what** (dl-058): the tester writes the end-to-end script and the guard tests in
+   `tests/runs.test.ts`, committed red where they can be (the guards until the developer's
+   scenario files exist); the developer writes the scenario files and any helper. The code under
+   test being merged, a case of the script that passes on its first run is recorded as such with
+   its command and count (dl-018), with no red claimed for it.
+5. **The checks:** each red run's command and failing count recorded (dl-018); then `npm test`
    passes on Node.js 22.21.0 (CI runs it on 22.12.0 too); `npm run check:runs` passes on 0.3.0 and
    0.3.2 with the new scenarios' runs counted; `npm run lint`, `npm run check:texts -- --base
    origin/main` and `npm run check:pins` exit 0. The counts that move (the tests', `check:runs`'
    runs per release) stated in the Execution Notes, measured.
-5. **What does not change:** no file under `packs/`, `src/`, `.wingfoil/`, `schema/`, `.github/`
+6. **What does not change:** no file under `packs/`, `src/`, `.wingfoil/`, `schema/`, `.github/`
    or `presets/`, nor `eslint.config.mjs`, `package.json` or `catalog.yaml`; the fake forge and its
    contract test unchanged but for a helper the script needs, stated in the Design and covered by
-   the contract test. Files touched: under `tests/` and this task's file only.
-6. **A criterion that cannot hold as written**, or a fact of the charter, spec-004 or WingFoil the
+   the contract test; `tests/pull-request-gate.test.ts` unchanged but its header's line handing
+   the push's non-merge commit to this task. On the branch, files under `tests/` and this task's
+   file only; plan-108's notes and any `docs/owed-items.md` row on `main` after the merge.
+   A criterion that cannot hold as written, or a fact of the charter, spec-004 or WingFoil the
    script or the scenario cannot follow, goes to the approver when found (dl-019), and the work on
-   it waits; a change under `src/` or `packs/` found needed stops the task (plan-108 point 8).
+   it waits; a change under `src/` or `packs/` found needed stops the task (plan-108 point 8). A
+   README claim the evidence makes stale (the push path "the pack's checks do not yet cover") goes
+   to the approver with the proposed wording; its change under `packs/` is not this task's.
 7. **Checks** (`kanban-delivery` › `review`, dl-039): the build review and its amendments; the
-   README's support claims read against the evidence (Support claims [A]); then, once, on the
-   frozen commit, the branch CI `success`, its run id and every job's duration recorded, measured
-   against plan-107 ruling C (22 minutes per job, the shards' step times within 20%; a miss to the
-   approver, with the shards' rebalance proposed); dl-039's local list on Node.js 22.21.0 from a
-   clean working tree after `npm ci` and `npm run build`: `npm run validate:publication`, the golden
-   tree in publication mode and `npm run -s wingfoil -- workflow list`, each exit 0. No clean clone
-   (`src/matrix.ts` unchanged).
+   reviewer reads the README's support claims against the evidence and the approver rules them at
+   `in-review → approved` (Support claims [A]); then, once, on the frozen commit, the branch CI
+   `success`, its run id and every job's duration recorded, measured against plan-107 ruling C (22
+   minutes per job, the shards' step times within 20%; a miss to the approver, with the shards'
+   rebalance proposed); dl-039's local list on Node.js 22.21.0 from a clean working tree after `npm
+   ci` and `npm run build`: `npm run validate:publication`, the golden tree in publication mode and
+   `npm run -s wingfoil -- workflow list`, each exit 0. No clean clone (`src/matrix.ts` unchanged).
 8. **Delivery:** the work on `task/task-128-<slug>` from `main`, in a worktree of its own; the
    pre-commit hook passing on every commit (dl-061), never bypassed; the privacy check of the
    branch's diff recorded (`repository-practice` rule 2), only `.example` and `.invalid` addresses;
@@ -133,3 +158,16 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-15: body review of `b17c8d66` by an independent subagent (dl-017): approve after
+  amendments; 1 blocker, 3 major, 3 medium, 7 minor, 3 nit, all applied. The blocker: a direct
+  push no pull request holds passes the push check (the gate script, spec-004 §6.4), and the
+  records after `merge` need it; the criterion now says so. The majors: WingFoil 0.3.2 has no
+  `memory show` and a sub no instance of its own (the comparison now `memory history`, `memory
+  search`, `workflow status` and `next` of the main); a README claim made stale goes to the
+  approver, its change not this task's; who writes what and what "red" means with the code under
+  test merged (criterion 4). The others: the comparison point, an item leaving the `where` after
+  its approve, the guard tests' step order, the 0.3.0 probe of the main's start, the templates'
+  required fields and the bug's gates, the end-to-end's branches and bindings, the agent's
+  e-mail, the adoption run's scope, the files on `main` after the merge, the [A] read's roles,
+  `with-scrum` left to the scenario, point 8 and the bug's reject targets in Context. The
+  amendments change criteria, so a re-review follows (`engine-practice` rule 6).
