@@ -384,3 +384,11 @@ close.
   approved` by the approver (`6d0f381f`); merged `--no-ff` at `930dbb50` on the approver's OK;
   `main`'s CI 49325889838 `success` (longest job 13 min 47 s), Pages 49325890129 `success`; the task
   `done`. Next: task-127, the fake forge.
+- 2026-12-15: `main`'s CI on task-125's `done` (`9196ef50`): run 49329405403 `success` (longest
+  job 16 min 21 s), Pages 49329405407 `success`; on task-127's `pending → backlog` (`923c1aab`):
+  run 49364573885 `success` (longest job 15 min 15 s), Pages 49364573773 `success`.
+- 2026-12-15: task-127 built and reviewed on its branch, red first by the tester; the approver
+  ruled an already merged pull request's `merge` as `gh` does (a warning, exit 0, nothing written);
+  `in-review → approved` by the approver (`a39b2bab`); merged `--no-ff` at `e69781e9` on the
+  approver's OK; `main`'s CI 49499940409 `success` (longest job 17 min 33 s), Pages 49499940142
+  `success`; the task `done`. Next: task-128, the evidence.

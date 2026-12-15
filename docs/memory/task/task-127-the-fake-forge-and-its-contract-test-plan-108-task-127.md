@@ -376,3 +376,9 @@ and task-126 `done`).
   recordings' replaced fields as the fixtures' README states, every raw value checked against them,
   and the recorded repository named nowhere. This note is a documentation-only commit after the
   checks: no new run.
+- 2026-12-15: the delivery: `in-review → approved` by the approver (`a39b2bab`); merged `--no-ff`
+  on the approver's OK at `e69781e9` (no conflict; on Node.js 22.21.0 `npm test` 1961 tests, 1961
+  pass, 0 fail, and build, lint, `check:composition`, `check:texts` and `workflow list` exit 0);
+  `main` pushed by the approver; its CI 49499940409 `success` (`validate (22.12.0, 2)` 17 min 33 s,
+  `validate (22.21.0, 2)` 17 min 4 s, `validate (22.21.0, 1)` 15 min 2 s, `validate (22.12.0, 1)`
+  11 min 53 s), Pages 49499940142 `success`. The delivery criterion holds: `approved → done`.
