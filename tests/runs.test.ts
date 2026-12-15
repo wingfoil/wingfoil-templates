@@ -1758,3 +1758,265 @@ describe('tests/fixtures/runs/adoption-wingfoil-dogfood.yaml (task-105)', () => 
       { only, adopt: { template: 'Kanban', remove } }]);
   });
 });
+
+// task-128 (plan-108, criteria 2 and 3): governance/pull-request-merge's scenario, composed from
+// the tree's packs with no overlay, each example's items driven through the subs' `open`, `gate`
+// and `merge` to `done` (a bug's `closed`), one of each run's items rejected; and the adoption
+// run prepared for the pack's first release (dl-032 E3).
+describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)', () => {
+  const EXAMPLES = join(FIXTURES, 'examples', 'pull-request-merge');
+  const scenario = (): FeedbackScenario => feedbackScenario('pull-request-merge.yaml');
+  interface ItemKind {
+    type: 'task' | 'bug'; loop: string; sub: string; approved: string; closed: string;
+    /** The step that moves an item from its approved state to its closed one. */
+    closing: 'submit' | 'approve';
+    /** The state a reject leaves. */
+    rejectedFrom: string;
+  }
+  const TASKS: ItemKind = { type: 'task', loop: 'pull-request-loop',
+    sub: 'pull-request-integration', approved: 'approved', closed: 'done', closing: 'submit',
+    rejectedFrom: 'in-review' };
+  const BUGS: ItemKind = { type: 'bug', loop: 'pull-request-bug-loop',
+    sub: 'pull-request-bug-integration', approved: 'resolved', closed: 'closed',
+    closing: 'approve', rejectedFrom: 'resolved' };
+  const RUNS: { name: string; only: string; kind: ItemKind; field?: string }[] = [
+    { name: 'tasks-base-only', only: 'base-only', kind: TASKS },
+    { name: 'tasks-with-kanban', only: 'with-kanban', kind: TASKS, field: 'release' },
+    { name: 'tasks-with-scrum', only: 'with-scrum', kind: TASKS, field: 'sprint' },
+    { name: 'bugs-with-kanban', only: 'with-kanban', kind: BUGS },
+    { name: 'bugs-with-scrum', only: 'with-scrum', kind: BUGS },
+  ];
+
+  interface StateMachine {
+    sequence: string[];
+    gates: Record<string, { reject?: string }>;
+  }
+  /** A type's states as its pack declares them: a task's `base`'s, a bug's `software`'s. */
+  const machine = (kind: ItemKind): StateMachine => {
+    const pack = kind.type === 'task' ? 'base' : 'software';
+    const document = parseYaml(readFileSync(join(REPO_ROOT, 'packs', pack, 'fragments',
+      'memory.yaml'), 'utf8')) as { types: Record<string, { states: StateMachine }> };
+    const states = document.types[kind.type]?.states;
+    assert.ok(states !== undefined, `${pack} declares the ${kind.type}'s states`);
+    return states;
+  };
+
+  /** A run's steps in order, a single main's or a chain's, each as [kind, value]. */
+  const flatSteps = (run: ScenarioRun): [string, unknown][] => {
+    const steps = run.chain !== undefined ? run.chain.flatMap((link) => link.steps)
+      : run.steps ?? [];
+    return steps.map((step): [string, unknown] => {
+      if (typeof step === 'string') return [step, undefined];
+      const [entry] = Object.entries(step as Record<string, unknown>);
+      assert.ok(entry !== undefined, 'a step names its kind');
+      return entry;
+    });
+  };
+
+  /** Each item label's state after each step, by WingFoil's moves: submit, approve, reject. */
+  interface Trace {
+    labels: string[];
+    /** The label's state before step n, for each step n (undefined before its add). */
+    before: Map<string, (string | undefined)[]>;
+    /** Illegal moves found, as text. */
+    illegal: string[];
+  }
+  const trace = (run: ScenarioRun, kind: ItemKind): Trace => {
+    const { sequence, gates } = machine(kind);
+    const steps = flatSteps(run);
+    const state = new Map<string, string>();
+    const labels: string[] = [];
+    const before = new Map<string, (string | undefined)[]>();
+    const illegal: string[] = [];
+    let last: string | undefined;
+    steps.forEach(([name, value], n) => {
+      for (const label of labels) {
+        const list = before.get(label) ?? [];
+        list[n] = state.get(label);
+        before.set(label, list);
+      }
+      if (name === 'add') {
+        const add = value as { type?: string; label?: string };
+        if (add.type !== kind.type) return;
+        const label = add.label ?? `added-${n}`;
+        labels.push(label);
+        before.set(label, Array(n + 1).fill(undefined) as undefined[]);
+        state.set(label, 'draft');
+        last = label;
+        return;
+      }
+      if (!['submit', 'approve', 'reject'].includes(name)) return;
+      const label = value === 'added' ? last : String(value);
+      const at = label === undefined ? undefined : state.get(label);
+      if (label === undefined || at === undefined) {
+        illegal.push(`step ${n}: ${name} on an unknown element ${String(value)}`);
+        return;
+      }
+      const gate = gates[at];
+      const index = sequence.indexOf(at);
+      let to: string | undefined;
+      if (name === 'submit' && gate === undefined) to = sequence[index + 1];
+      if (name === 'approve' && gate !== undefined) to = sequence[index + 1];
+      if (name === 'reject') to = gate?.reject;
+      if (to === undefined) {
+        illegal.push(`step ${n}: ${name} ${label} at ${at}`);
+        return;
+      }
+      state.set(label, to);
+    });
+    for (const label of labels) {
+      const list = before.get(label) ?? [];
+      list[steps.length] = state.get(label);
+      before.set(label, list);
+    }
+    return { labels, before, illegal };
+  };
+
+  /** The index of the first step `[name, value]`, or -1. */
+  const indexOf = (run: ScenarioRun, name: string, value: string): number =>
+    flatSteps(run).findIndex(([kind, given]) => kind === name && given === value);
+  const key = (kind: ItemKind, step: string, label: string): string =>
+    `${kind.sub}.${step}@${kind.type}:$${label}.id`;
+
+  it('drives the examples\' items from the tree\'s packs with no overlay, five runs', () => {
+    const { overlay, compositions, runs } = scenario();
+    assert.equal(overlay, undefined, 'no overlay');
+    assert.equal(compositions, 'tests/fixtures/examples/pull-request-merge', 'the compositions');
+    assert.deepEqual(runs.map((run) => [run.name, run.only]),
+      RUNS.map((row) => [row.name, [row.only]]), 'the runs and their only');
+    const examples = readdirSync(EXAMPLES).sort();
+    assert.deepEqual([...new Set(RUNS.map((row) => row.only))].sort(), examples,
+      'a task run on every example');
+    for (const example of examples) {
+      const packs = (parseYaml(readFileSync(join(EXAMPLES, example, 'example.yaml'), 'utf8')) as
+        { packs: string[] }).packs;
+      const software = packs.some((pack) => pack.startsWith('software@'));
+      assert.equal(RUNS.some((row) => row.only === example && row.kind === BUGS), software,
+        `${example}: a bug run exactly when it composes software`);
+    }
+  });
+
+  for (const row of RUNS) {
+    describe(row.name, () => {
+      const run = (): ScenarioRun => {
+        const found = scenario().runs.find((each) => each.name === row.name);
+        assert.ok(found !== undefined, `the run ${row.name}`);
+        return found;
+      };
+
+      it(`runs ${row.kind.loop} alone, started once first, ended last`, () => {
+        const found = run();
+        const mains = found.chain !== undefined ? found.chain.map((link) => link.main)
+          : [found.main];
+        assert.deepEqual(mains, [row.kind.loop], 'the run\'s one main');
+        const steps = flatSteps(found).map(([name]) => name);
+        assert.equal(steps[0], 'start', 'start first');
+        assert.equal(steps.filter((name) => name === 'start').length, 1, 'one start');
+        assert.equal(steps.at(-1), 'end', 'end last');
+        assert.equal(steps.filter((name) => name === 'end').length, 1, 'one end');
+      });
+
+      it(`adds two ${row.kind.type}s and moves each legally to ${row.kind.closed}`, () => {
+        const found = run();
+        const adds = stepsOf({ chain: [{ main: '', steps: flatSteps(found).map(([name, value]) =>
+          ({ [name]: value }) as ScenarioStep) }] }, 'add');
+        assert.deepEqual(adds.map((add) => add['type']), [row.kind.type, row.kind.type],
+          `two adds, each a ${row.kind.type}`);
+        assert.ok(adds.every((add) => typeof add['label'] === 'string'), 'each add labelled');
+        const { labels, before, illegal } = trace(found, row.kind);
+        assert.deepEqual(illegal, [], 'every submit, approve and reject a legal move');
+        for (const label of labels) {
+          assert.equal(before.get(label)?.at(-1), row.kind.closed,
+            `${label} ends at ${row.kind.closed}`);
+        }
+      });
+
+      it(`rejects one ${row.kind.type} from ${row.kind.rejectedFrom}, before its gate`, () => {
+        const found = run();
+        const steps = flatSteps(found);
+        const rejects = steps.flatMap(([name, value], n) => (name === 'reject' ? [[value, n]] :
+          [])) as [string, number][];
+        assert.equal(rejects.length, 1, 'one reject in the run');
+        const [[label, at]] = rejects as [[string, number]];
+        const { labels, before } = trace(found, row.kind);
+        assert.ok(labels.includes(label), `the reject names an added ${row.kind.type}: ${label}`);
+        assert.equal(before.get(label)?.[at], row.kind.rejectedFrom,
+          `${label} is at ${row.kind.rejectedFrom} when rejected`);
+        const open = indexOf(found, 'finalize', key(row.kind, 'open', label));
+        const gate = indexOf(found, 'finalize', key(row.kind, 'gate', label));
+        assert.ok(open >= 0 && open < at && at < gate,
+          `${label}: its open's finalize, the reject, then its gate's finalize`);
+      });
+
+      it('orders each item: next, open, the approve, gate, merge, then its close', () => {
+        const found = run();
+        const steps = flatSteps(found);
+        const { labels, before } = trace(found, row.kind);
+        assert.equal(labels.length, 2, 'two items');
+        for (const label of labels) {
+          const next = indexOf(found, 'next', key(row.kind, 'open', label));
+          const open = indexOf(found, 'finalize', key(row.kind, 'open', label));
+          const gate = indexOf(found, 'finalize', key(row.kind, 'gate', label));
+          const merge = indexOf(found, 'finalize', key(row.kind, 'merge', label));
+          assert.ok(next >= 0 && next < open, `${label}: a next on its open, before it`);
+          assert.ok(open < gate && gate < merge, `${label}: open, gate, merge finalized in order`);
+          const states = before.get(label) ?? [];
+          assert.equal(states[gate], row.kind.approved,
+            `${label}: at ${row.kind.approved} at its gate's finalize`);
+          const approve = steps.slice(0, gate).reverse().find(([name, value]) =>
+            ['submit', 'approve', 'reject'].includes(name) && value === label);
+          assert.deepEqual(approve, ['approve', label],
+            `${label}: the approve to ${row.kind.approved} is its last move before the gate`);
+          const closing = steps.findIndex(([name, value], n) => name === row.kind.closing
+            && value === label && states[n] === row.kind.approved);
+          assert.ok(closing > merge, `${label}: the ${row.kind.closing} to ${row.kind.closed} `
+            + 'after merge\'s finalize');
+          assert.ok(closing < steps.length - 1, `${label}: closed before the end`);
+        }
+      });
+
+      if (row.field !== undefined) {
+        const field = row.field;
+        it(`sets each task's ${field} field before its first submit`, () => {
+          const found = run();
+          const { labels } = trace(found, row.kind);
+          for (const label of labels) {
+            const value = fieldsOn(found.chain !== undefined ? found : { chain: [{ main: '',
+              steps: flatSteps(found).map(([name, given]) => ({ [name]: given }) as
+                ScenarioStep) }] }, label)[field];
+            assert.ok(typeof value === 'string' && value !== '', `${label}: ${field} set`);
+            const set = flatSteps(found).findIndex(([name, given]) => name === 'set'
+              && (given as { element?: string }).element === label);
+            assert.ok(set >= 0 && set < indexOf(found, 'submit', label),
+              `${label}: ${field} set before its first submit`);
+          }
+        });
+      }
+    });
+  }
+});
+
+describe('tests/fixtures/runs/adoption-pull-request-merge.yaml (task-128, criterion 3)', () => {
+  it('adopts with-kanban once per init template, the dogfood\'s removal list at least', () => {
+    const data = feedbackScenario('adoption-pull-request-merge.yaml');
+    assert.equal(data.overlay, undefined, 'no overlay');
+    assert.equal(data.compositions, 'tests/fixtures/examples/pull-request-merge',
+      'the compositions');
+    assert.deepEqual(data.runs.map((run) => [run.only, (run.adopt as { template?: string })
+      .template]), [[['with-kanban'], 'Scrum'], [['with-kanban'], 'Kanban']],
+    'one run per init template, on with-kanban');
+    for (const run of data.runs) {
+      assert.deepEqual(Object.keys(run).sort(), ['adopt', 'only'], 'an adoption run only');
+      const remove = (run.adopt as { remove: { workflows: string[]; directives: string[] } })
+        .remove;
+      for (const workflow of ADOPTION_REMOVE.workflows) {
+        assert.ok(remove.workflows.includes(workflow), `removes the workflow ${workflow}`);
+      }
+      for (const directive of ADOPTION_REMOVE.directives) {
+        assert.ok(remove.directives.includes(directive), `removes the directive ${directive}`);
+      }
+    }
+    assert.deepEqual(data.runs[0]?.adopt, { ...data.runs[1]?.adopt as object,
+      template: 'Scrum' }, 'the two runs remove the same');
+  });
+});
