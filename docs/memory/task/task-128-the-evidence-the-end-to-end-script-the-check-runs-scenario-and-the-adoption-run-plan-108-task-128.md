@@ -297,3 +297,26 @@ the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: 
   "beside a task in review" not shown by the evidence (the bug runs after the tasks), to the
   approver as an illustration or a rewording. The amendments change tests, so a re-review follows
   (`engine-practice` rule 6).
+- 2026-12-15: re-review of `bec675dd` (the tester's `e09bc3e9` and the note `bec675dd`) by the
+  same subagent: approve; the 8 findings resolved, none new. A mutation of the adoption guard (a
+  directive added to a run's removal list) failed it with "removal list, exactly"; restored.
+  `runs.test.js` 117/117, `pull-request-merge-e2e.test.js` 37/37 (242 s), lint exit 0. The code
+  is frozen at `bec675dd`.
+- 2026-12-15: dl-039's checks on the frozen commit `bec675dd` (criterion 7). The branch CI
+  49522724114 `success`: `validate (22.21.0, 2)` 13 min 41 s, `validate (22.12.0, 2)` 12 min 55
+  s, `validate (22.12.0, 1)` 11 min 50 s, `validate (22.21.0, 1)` 9 min 57 s, every job under 22
+  minutes; the shards' step times (less set-up, checkout, Node.js, cache, install, build and post
+  steps) summed over both versions, shard 1 1268 s and shard 2 1559 s, 18.7% of the larger,
+  within plan-107 ruling C's 20% (the earlier run at `557dabf0` measured 6.7%: the e2e file's
+  time varies between runs). From a clean worktree at `bec675dd` on Node.js 22.21.0 after `npm
+  ci` and `npm run build`: `validate:publication` (42 runs, 0 failed, `tolerance applied: none`),
+  the golden tree in publication mode (26 runs, 0 failed) and `workflow list` exit 0. No clean
+  clone (`src/matrix.ts` unchanged). Scope (criterion 6): the branch's diff from `e0aa90ce`
+  touches `tests/pull-request-merge-e2e.test.ts`, `tests/runs.test.ts`,
+  `tests/pull-request-gate.test.ts` (its header comment), the two scenario files under
+  `tests/fixtures/runs/` and this file; nothing under `packs/`, `src/`, `.wingfoil/`, `schema/`,
+  `.github/` or `presets/`, nor `eslint.config.mjs`, `package.json` or `catalog.yaml`; the fake
+  forge unchanged. The privacy check of the branch's diff (`repository-practice` rule 2,
+  criterion 8): no local path, no session or personal text, no secret, no URL, only the addresses
+  `agent@kittiwake-rides.example`, `agent@petrel-atlas.example` and `agent@runs.invalid`. This
+  note is a documentation-only commit after the checks: no new run.
