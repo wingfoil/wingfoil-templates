@@ -113,7 +113,8 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
    `tests/runs.test.ts`. Its result is cited at `first-release`, not by this task.
 4. **Who writes what** (dl-058): the tester writes the end-to-end script and the guard tests in
    `tests/runs.test.ts`, committed red where they can be (the guards until the developer's
-   scenario files exist); the developer writes the scenario files and any helper. The code under
+   scenario files exist); the developer writes the scenario files and any helper, its interface
+   committed with the Design before the red tests (dl-058 Q5). The code under
    test being merged, a case of the script that passes on its first run is recorded as such with
    its command and count (dl-018), with no red claimed for it.
 5. **The checks:** each red run's command and failing count recorded (dl-018); then `npm test`
@@ -127,6 +128,7 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
    the contract test; `tests/pull-request-gate.test.ts` unchanged but its header's line handing
    the push's non-merge commit to this task. On the branch, files under `tests/` and this task's
    file only; plan-108's notes and any `docs/owed-items.md` row on `main` after the merge.
+
    A criterion that cannot hold as written, or a fact of the charter, spec-004 or WingFoil the
    script or the scenario cannot follow, goes to the approver when found (dl-019), and the work on
    it waits; a change under `src/` or `packs/` found needed stops the task (plan-108 point 8). A
@@ -171,3 +173,8 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
   e-mail, the adoption run's scope, the files on `main` after the merge, the [A] read's roles,
   `with-scrum` left to the scenario, point 8 and the bug's reject targets in Context. The
   amendments change criteria, so a re-review follows (`engine-practice` rule 6).
+- 2026-12-15: re-review of `62dbdcbc` by the same subagent: approve; the 17 findings resolved;
+  criterion 4's split agrees with dl-058; a task moved to `done` before its merge is reachable on
+  0.3.2 and refused by the gate script today. One minor (a helper's interface committed with the
+  Design, dl-058 Q5) and one nit (criterion 6's escalation in a paragraph of its own), both
+  applied; neither changes a decision or a test.
