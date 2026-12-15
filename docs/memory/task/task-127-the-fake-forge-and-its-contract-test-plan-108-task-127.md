@@ -2,7 +2,7 @@
 id: task-127-the-fake-forge-and-its-contract-test-plan-108-task-127
 type: task
 title: "The fake forge and its contract test (plan-108 task-127)"
-status: in-review
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-merge"
 depends_on: ["task-125-the-governance-pull-request-merge-pack-its-extras-examples-and-presets-plan-108-task-125"]
