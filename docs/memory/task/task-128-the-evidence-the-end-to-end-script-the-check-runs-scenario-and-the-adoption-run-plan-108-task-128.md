@@ -240,3 +240,18 @@ the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: 
   0.3.2 and refused by the gate script today. One minor (a helper's interface committed with the
   Design, dl-058 Q5) and one nit (criterion 6's escalation in a paragraph of its own), both
   applied; neither changes a decision or a test.
+- 2026-12-15, the tester's runs (dl-018, dl-058 T3), Node.js 22.21.0, after `npm run -s build`:
+  - `node --test dist/tests/pull-request-merge-e2e.test.js` at `ef6d5265`: 37 tests, 37 pass, 0
+    fail (16 cases on `base-only`, 21 on `with-kanban`, 5 of them the bug's), 284 s. The code under
+    test being merged, the script passes on its first run (criterion 4): no red is claimed. Its
+    commit `test(pull-request-merge): the offline end-to-end script (task-128)`.
+  - `node --test dist/tests/runs.test.js` at `ac5a56b7`: 117 tests, 93 pass, 24 fail; the 24 are
+    the new guards of criteria 2 (23) and 3 (1), each failing on ENOENT for
+    `tests/fixtures/runs/pull-request-merge.yaml` or `adoption-pull-request-merge.yaml`, the
+    developer's files. Its commit `test(runs): the pull-request-merge scenarios' guards red
+    (task-128)`.
+  - The guards read the adoption's removal list as at least `adoption-wingfoil-dogfood.yaml`'s,
+    the Design leaving its additions to the run; the scenario's runs as a single `main` or a
+    `chain`, the items' states traced through `base`'s and `software`'s `memory.yaml`.
+  - No discrepancy found between the Acceptance and the merged gate script, fake forge, pack or
+    WingFoil 0.3.2. The script's 284 s weigh on its CI shard (plan-107 ruling C).
