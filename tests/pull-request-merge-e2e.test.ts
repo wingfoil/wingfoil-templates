@@ -444,6 +444,8 @@ class Project {
     const history = JSON.parse(this.wf('memory', 'history', item.id, '--format', 'json')) as
       { entries: Entry[] };
     item.closedHistory = history.entries;
+    // A local branch checked with the pull request's event, no pull request stored in the fake
+    // forge: the gate's pull-request path never calls `gh`, so the result is the same.
     const records = `records/${item.id}`;
     this.git('branch', '--quiet', records);
     item.gates.set('records-pull', this.pullCheck(records, item));
@@ -499,6 +501,16 @@ const noFinalize = (item: Item): string =>
 const approvedLine = (item: Item): string => `${item.kind.type}:${item.id} approved at `
   + `${short(item.approve)}, its gate finalized at ${short(item.gateFinalize)}`;
 
+/** The item's history at the merge: non-empty in both clones, and equal. */
+function assertHistory(item: Item): void {
+  for (const [clone, readings] of [['the forge\'s', item.forge], ['the local', item.local]] as
+    [string, Readings | undefined][]) {
+    const entries = (readings?.history as { entries?: unknown[] } | undefined)?.entries ?? [];
+    assert.ok(entries.length > 0, `${clone} merge: memory history has entries`);
+  }
+  assert.deepEqual(item.forge?.history, item.local?.history, 'memory history');
+}
+
 const VARIANTS = [
   { id: 'base-only', domain: 'petrel-atlas.example' },
   { id: 'with-kanban', domain: 'kittiwake-rides.example' },
@@ -506,105 +518,110 @@ const VARIANTS = [
 
 for (const variant of VARIANTS) {
   describe(`the pull request merge end to end on ${variant.id} (task-128, criterion 1)`, () => {
-    const project = new Project(variant.id, variant.domain);
+    // Built in `before`, so that a variant a test-name pattern skips leaves no folder behind.
+    let built: Project | undefined;
+    const project = (): Project => {
+      assert.ok(built !== undefined, `the ${variant.id} fixture is built`);
+      return built;
+    };
     const refusals = new Map<string, { run: Command; written: boolean; argv: string[] }>();
     const item = (label: string): Item => {
-      const found = project.items.get(label);
+      const found = project().items.get(label);
       assert.ok(found !== undefined, `the item ${label} was driven`);
       return found;
     };
 
     before(() => {
-      project.build();
-      const integration = project.integration;
+      built = new Project(variant.id, variant.domain);
+      project().build();
+      const integration = project().integration;
 
       // The first task: the gate, the merge, the comparison, done after merge.
-      const first = project.toReview(TASK, 'First item', 'first');
-      project.open(first);
-      first.gates.set('review', project.pullCheck(first.branch, first));
-      project.approveAndGate(first, '');
+      const first = project().toReview(TASK, 'First item', 'first');
+      project().open(first);
+      first.gates.set('review', project().pullCheck(first.branch, first));
+      project().approveAndGate(first, '');
       // A task moved to done before its merge, on a branch of its own: never pushed.
-      project.git('switch', '--quiet', '--create', `early-done/${first.id}`, first.branch);
-      project.wf('memory', 'submit', first.id);
-      first.gates.set('done-early', project.pullCheck(`early-done/${first.id}`, first));
-      project.git('switch', '--quiet', integration);
-      project.merge(first);
-      project.records(first);
+      project().git('switch', '--quiet', '--create', `early-done/${first.id}`, first.branch);
+      project().wf('memory', 'submit', first.id);
+      first.gates.set('done-early', project().pullCheck(`early-done/${first.id}`, first));
+      project().git('switch', '--quiet', integration);
+      project().merge(first);
+      project().records(first);
 
       // The second task: rejected from in-review, then resubmitted; squash and rebase refused.
-      const second = project.toReview(TASK, 'Second item', 'second');
-      project.open(second);
-      project.byApprover('memory', 'reject', second.id);
-      project.push(second.branch);
-      second.gates.set('rejected', project.pullCheck(second.branch, second));
-      project.wf('memory', 'submit', second.id);
-      project.approveAndGate(second, '');
+      const second = project().toReview(TASK, 'Second item', 'second');
+      project().open(second);
+      project().byApprover('memory', 'reject', second.id);
+      project().push(second.branch);
+      second.gates.set('rejected', project().pullCheck(second.branch, second));
+      project().wf('memory', 'submit', second.id);
+      project().approveAndGate(second, '');
       for (const method of ['--squash', '--rebase']) {
-        const pull = project.forge.readPull(second.number);
-        const tip = project.originTip();
-        const run = project.forgeRun('forge.merge_pr', { pr: String(second.number) }, method);
+        const pull = project().forge.readPull(second.number);
+        const tip = project().originTip();
+        const run = project().forgeRun('forge.merge_pr', { pr: String(second.number) }, method);
         refusals.set(`${variant.id}${method}`, { run, written: JSON.stringify(
-          project.forge.readPull(second.number)) !== JSON.stringify(pull)
-          || project.originTip() !== tip, argv: run.argv });
+          project().forge.readPull(second.number)) !== JSON.stringify(pull)
+          || project().originTip() !== tip, argv: run.argv });
       }
-      project.merge(second);
-      project.records(second);
+      project().merge(second);
+      project().records(second);
 
-      if (project.software) {
+      if (project().software) {
         // A bug the same way, taken by pull-request-bug-loop.
-        const bug = project.toReview(BUG, 'A bug', 'bug');
-        project.open(bug);
-        bug.gates.set('review', project.pullCheck(bug.branch, bug));
-        project.approveAndGate(bug, '');
-        project.git('switch', '--quiet', '--create', `rejected/${bug.id}`, bug.branch);
-        project.byApprover('memory', 'reject', bug.id);
-        bug.gates.set('rejected', project.pullCheck(`rejected/${bug.id}`, bug));
-        project.git('switch', '--quiet', integration);
-        project.merge(bug);
-        project.records(bug);
+        const bug = project().toReview(BUG, 'A bug', 'bug');
+        project().open(bug);
+        bug.gates.set('review', project().pullCheck(bug.branch, bug));
+        project().approveAndGate(bug, '');
+        project().git('switch', '--quiet', '--create', `rejected/${bug.id}`, bug.branch);
+        project().byApprover('memory', 'reject', bug.id);
+        bug.gates.set('rejected', project().pullCheck(`rejected/${bug.id}`, bug));
+        project().git('switch', '--quiet', integration);
+        project().merge(bug);
+        project().records(bug);
       }
 
       // The third task: a one-parent commit standing for its squash.
-      const third = project.toReview(TASK, 'Third item', 'third');
-      project.open(third);
-      project.approveAndGate(third, '');
-      project.git('switch', '--quiet', integration);
-      project.git('merge', '--quiet', '--ff-only', `origin/${integration}`);
-      const tip = project.head();
-      project.git('merge', '--quiet', '--squash', third.branch);
-      project.repo.commitIndex(`${third.id}: ${third.title} (#${third.number})`);
-      const squash = project.head();
-      project.push(integration);
-      const pull = project.forge.readPull(third.number);
-      project.forge.writePull({ ...pull, state: 'MERGED', mergeCommit: squash,
-        mergedAt: MERGE_DATE, headRefOid: project.at(project.origin, 'rev-parse',
+      const third = project().toReview(TASK, 'Third item', 'third');
+      project().open(third);
+      project().approveAndGate(third, '');
+      project().git('switch', '--quiet', integration);
+      project().git('merge', '--quiet', '--ff-only', `origin/${integration}`);
+      const tip = project().head();
+      project().git('merge', '--quiet', '--squash', third.branch);
+      project().repo.commitIndex(`${third.id}: ${third.title} (#${third.number})`);
+      const squash = project().head();
+      project().push(integration);
+      const pull = project().forge.readPull(third.number);
+      project().forge.writePull({ ...pull, state: 'MERGED', mergeCommit: squash,
+        mergedAt: MERGE_DATE, headRefOid: project().at(project().origin, 'rev-parse',
           `refs/heads/${third.branch}`).trim(),
-        commits: lines(project.git('rev-list', '--reverse', `${tip}..${third.branch}`)) });
+        commits: lines(project().git('rev-list', '--reverse', `${tip}..${third.branch}`)) });
       third.before = tip;
       third.after = squash;
-      third.gates.set('push-squash', project.pushCheck(tip, squash));
+      third.gates.set('push-squash', project().pushCheck(tip, squash));
     });
 
-    after(() => project.dispose());
-
+    after(() => built?.dispose());
 
     it('copies the extras to their README targets, the CI file set to the branch', () => {
       for (const [, to] of EXTRAS) {
-        assert.ok(project.git('ls-files', to).trim() === to, `${to} is committed`);
+        assert.ok(project().git('ls-files', to).trim() === to, `${to} is committed`);
       }
-      assert.ok(project.ci.includes(`branches: [${project.integration}]`)
-        && project.ci.includes(`GATE_BRANCH: ${project.integration}`),
+      assert.ok(project().ci.includes(`branches: [${project().integration}]`)
+        && project().ci.includes(`GATE_BRANCH: ${project().integration}`),
       'the CI file\'s branch filters and GATE_BRANCH name the integration branch');
     });
 
     it('opens the pull request with the composed binding, `to` the integration branch', () => {
       const first = item('first');
-      assert.deepEqual(first.open?.argv, ['gh', 'pr', 'create', '--base', project.integration,
+      assert.deepEqual(first.open?.argv, ['gh', 'pr', 'create', '--base', project().integration,
         '--head', first.branch, '--title', `${first.id}: ${first.title}`, '--body-file', TEMPLATE],
       'forge.open_pr\'s command, its tokens filled');
-      const pull = project.forge.readPull(first.number);
+      const pull = project().forge.readPull(first.number);
       assert.deepEqual([pull.baseRefName, pull.headRefName, pull.title],
-        [project.integration, first.branch, `${first.id}: ${first.title}`],
+        [project().integration, first.branch, `${first.id}: ${first.title}`],
       'the stored pull request: base, head and title');
     });
 
@@ -655,7 +672,7 @@ for (const variant of VARIANTS) {
       const first = item('first');
       assert.deepEqual(first.mergeRun?.argv, ['gh', 'pr', 'merge', String(first.number),
         '--merge'], 'forge.merge_pr\'s command, its token filled');
-      const pull = project.forge.readPull(first.number);
+      const pull = project().forge.readPull(first.number);
       assert.deepEqual([pull.state, pull.mergeCommit], ['MERGED', first.after],
         'the pull request merged, its merge commit the integration branch\'s new tip');
       assert.deepEqual(first.parents, [first.before, first.head],
@@ -669,7 +686,7 @@ for (const variant of VARIANTS) {
 
     it('the merge: WingFoil reads the forge\'s merge as a local --no-ff merge', () => {
       const first = item('first');
-      assert.deepEqual(first.forge?.history, first.local?.history, 'memory history');
+      assertHistory(first);
       assert.deepEqual(first.forge?.state, first.local?.state, 'the item\'s state');
       assert.deepEqual((first.forge?.state as { status?: string } | undefined)?.status,
         'approved', 'the item at approved at the merge');
@@ -685,8 +702,8 @@ for (const variant of VARIANTS) {
         'the last state change: the submit approved → done');
       assert.equal(last?.sha, first.closing, 'that change is the done\'s commit');
       assert.ok(first.mergeFinalize !== undefined && first.closing !== undefined
-        && first.after !== undefined && project.isAncestor(first.after, first.mergeFinalize)
-        && project.isAncestor(first.mergeFinalize, first.closing)
+        && first.after !== undefined && project().isAncestor(first.after, first.mergeFinalize)
+        && project().isAncestor(first.mergeFinalize, first.closing)
         && first.mergeFinalize !== first.closing,
       'the order: the merge commit, merge\'s finalize, then the done');
     });
@@ -733,7 +750,7 @@ for (const variant of VARIANTS) {
           const bug = item('bug');
           assert.equal(bug.nextKey, `${BUG.sub}.open@bug:${bug.id}`,
             'workflow next gives the bug\'s open');
-          assert.deepEqual(bug.open?.argv, ['gh', 'pr', 'create', '--base', project.integration,
+          assert.deepEqual(bug.open?.argv, ['gh', 'pr', 'create', '--base', project().integration,
             '--head', bug.branch, '--title', `${bug.id}: ${bug.title}`, '--body-file',
             TEMPLATE], 'forge.open_pr\'s command for the bug');
         });
@@ -760,8 +777,10 @@ for (const variant of VARIANTS) {
           assert.deepEqual(bug.parents, [bug.before, bug.head], 'the merge commit\'s parents');
           passes(result(bug, 'push-merge'), 'push: 1 first-parent commits checked',
             'the bug\'s merge push');
-          assert.deepEqual(bug.forge?.history, bug.local?.history, 'memory history');
+          assertHistory(bug);
           assert.deepEqual(bug.forge?.state, bug.local?.state, 'the bug\'s state');
+          assert.deepEqual((bug.forge?.state as { status?: string } | undefined)?.status,
+            'resolved', 'the bug at resolved at the merge');
           assert.deepEqual(bug.forge?.status, bug.local?.status, 'workflow status of the main');
           assert.deepEqual(bug.forge?.next, bug.local?.next, 'workflow next of the main');
         });
@@ -774,7 +793,7 @@ for (const variant of VARIANTS) {
             assert.deepEqual([last?.operation, last?.from, last?.to],
               ['approve', 'resolved', 'closed'], 'the last state change: the approve to closed');
             assert.ok(bug.mergeFinalize !== undefined && bug.closing !== undefined
-              && project.isAncestor(bug.mergeFinalize, bug.closing)
+              && project().isAncestor(bug.mergeFinalize, bug.closing)
               && bug.mergeFinalize !== bug.closing, 'merge\'s finalize, then the closed');
             passes(result(bug, 'push-records'), 'push: 2 first-parent commits checked',
               'the bug\'s records pushed directly');

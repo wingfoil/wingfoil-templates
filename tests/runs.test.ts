@@ -1997,7 +1997,7 @@ describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)', 
 });
 
 describe('tests/fixtures/runs/adoption-pull-request-merge.yaml (task-128, criterion 3)', () => {
-  it('adopts with-kanban once per init template, the dogfood\'s removal list at least', () => {
+  it('adopts with-kanban once per init template, the dogfood adoption\'s removal list', () => {
     const data = feedbackScenario('adoption-pull-request-merge.yaml');
     assert.equal(data.overlay, undefined, 'no overlay');
     assert.equal(data.compositions, 'tests/fixtures/examples/pull-request-merge',
@@ -2007,16 +2007,8 @@ describe('tests/fixtures/runs/adoption-pull-request-merge.yaml (task-128, criter
     'one run per init template, on with-kanban');
     for (const run of data.runs) {
       assert.deepEqual(Object.keys(run).sort(), ['adopt', 'only'], 'an adoption run only');
-      const remove = (run.adopt as { remove: { workflows: string[]; directives: string[] } })
-        .remove;
-      for (const workflow of ADOPTION_REMOVE.workflows) {
-        assert.ok(remove.workflows.includes(workflow), `removes the workflow ${workflow}`);
-      }
-      for (const directive of ADOPTION_REMOVE.directives) {
-        assert.ok(remove.directives.includes(directive), `removes the directive ${directive}`);
-      }
+      assert.deepEqual((run.adopt as { remove?: unknown }).remove, ADOPTION_REMOVE,
+        'adoption-wingfoil-dogfood.yaml\'s removal list, exactly');
     }
-    assert.deepEqual(data.runs[0]?.adopt, { ...data.runs[1]?.adopt as object,
-      template: 'Scrum' }, 'the two runs remove the same');
   });
 });
