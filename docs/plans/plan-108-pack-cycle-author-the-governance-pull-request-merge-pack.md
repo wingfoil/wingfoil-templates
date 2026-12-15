@@ -392,3 +392,9 @@ close.
   `in-review → approved` by the approver (`a39b2bab`); merged `--no-ff` at `e69781e9` on the
   approver's OK; `main`'s CI 49499940409 `success` (longest job 17 min 33 s), Pages 49499940142
   `success`; the task `done`. Next: task-128, the evidence.
+- 2026-12-15: task-128 built and reviewed on its branch, red first by the tester; `in-review →
+  approved` by the approver (`d75147eb`), who ruled the README's stale claims as recommended (an
+  owed row at this plan's close for the push's forge path, the with-kanban bug kept as an
+  illustration); merged `--no-ff` at `12a9a397` on the approver's OK; `main`'s CI 49551638292
+  `success` (longest job 13 min 17 s), Pages 49551638492 `success`; the task `done`. Next: this
+  plan's close.

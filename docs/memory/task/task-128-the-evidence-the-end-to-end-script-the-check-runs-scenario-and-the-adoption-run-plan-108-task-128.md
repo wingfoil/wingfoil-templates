@@ -320,3 +320,13 @@ the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: 
   criterion 8): no local path, no session or personal text, no secret, no URL, only the addresses
   `agent@kittiwake-rides.example`, `agent@petrel-atlas.example` and `agent@runs.invalid`. This
   note is a documentation-only commit after the checks: no new run.
+- 2026-12-15: the delivery: `in-review → approved` by the approver (`d75147eb`), with the ruling
+  on the README's claims as recommended (the push's forge path "not yet covered", in "When to use
+  it" and install step 6, becomes an owed row at plan-108's close, reworded at `first-release`;
+  the with-kanban example's bug "beside a task in review" accepted as an illustration); merged
+  `--no-ff` on the approver's OK at `12a9a397` (no conflict; on Node.js 22.21.0 `npm test` 2022
+  tests, 2022 pass, 0 fail, and build, lint, `check:composition`, `check:texts` and `workflow
+  list` exit 0); `main` pushed by the approver; its CI 49551638292 `success` (`validate (22.12.0,
+  2)` 13 min 17 s, `validate (22.21.0, 1)` 12 min 54 s, `validate (22.21.0, 2)` 12 min 42 s,
+  `validate (22.12.0, 1)` 9 min 55 s; shards 12.7% apart), Pages 49551638492 `success`. The
+  delivery criterion holds: `approved → done`.
