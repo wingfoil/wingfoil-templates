@@ -254,3 +254,53 @@ spec-001):
   ship under `extras/`. The gate reads the approve from `memory history` and the gate's finalize
   from the `git log` trailers after it (spec-004 §6.4). A `tooling-change` plan implements the
   format before `author`.
+- 2026-12-15, plan-108 (`author`), at its close; the approver's rulings of plan-108, the body
+  unchanged:
+  - **The tasks:** three pack tasks, not the five proposed, since the layout and README rules make
+    a pack task before the README's fail the branch's lint and the README names each extra's
+    target (plan-108 point 1): task-125 (the workflows, the directive, the bindings, the extras,
+    the examples and the presets, the proposed tasks 1, 3 and 5; merged at `930dbb50`), task-127
+    (the fake forge and its contract test, task 2; merged at `e69781e9`) and task-128 (the
+    end-to-end script, the `check:runs` scenario and the adoption run, task 4; merged at
+    `12a9a397`); beside them task-126 (plan-109, `tooling-change`) added the `reject` step to
+    `check:runs` (merged at `7df4c131`).
+  - **The examples and presets:** `base-only`, `with-kanban` (`integration_branch: trunk`) and
+    `with-scrum`; two presets, `pull-request` and `kanban-pull-request`, their `catalog.yaml`
+    entries at `first-release` (point 3), their profiles "Code reviewer" and "Team developer",
+    `04_personas.md` §2's, in place of point 3's (the approver's ruling on task-125's body,
+    dl-019); `classic-scrum` and `classic-kanban` unchanged.
+  - **The mains' ending:** a main is ended only when the project stops using the pack, and only
+    when no item is between review and `merge` (point 4).
+  - **The rejected item's evidence:** `check:runs`' `reject` step (point 5 (a)), each main of
+    `tests/fixtures/runs/pull-request-merge.yaml` driving one of its two items through a reject and
+    a resubmission.
+  - **The recorded outputs:** the read-only `gh` calls recorded from an existing public repository,
+    every identity field fictional; the outputs of `gh pr create` and `gh pr merge` written by hand
+    (point 6), and `merge` of an already merged pull request read as `gh` 2.45 does (a warning,
+    exit 0, nothing written; the approver's dl-019 ruling on task-127), both checked at
+    `first-release`'s live run (`docs/owed-items.md`).
+  - **`done` after `merge`:** the directive's procedure, shown by the end-to-end script, spec-004
+    §6.4 unchanged (point 7).
+  - **The gate's readings** the approver ruled on task-125 (dl-019), each tightening spec-004
+    §6.4: the push check's item id from the gate finalize's `WingFoil-Element` trailer,
+    cross-checked with the merge message's title; the title read first and the `Implements:` line
+    too, two different items failing; a pull request bringing two items' gate finalizes, and a
+    merge commit of more than two parents, failing; the commits a pull request brings read as
+    `HEAD --not refs/remotes/origin/<GATE_BRANCH>`.
+  - **The README's claims:** the push's forge path, which "When to use it" and install step 6 call
+    one "the pack's checks do not yet cover", is covered offline against the fake forge since
+    task-128; their rewording is owed at `first-release` (`docs/owed-items.md`); the `with-kanban`
+    example's bug "beside a task in review" stands as an illustration (the approver's ruling at
+    task-128's `approve`).
+  - **The exit criterion's evidence:** in task-125, Composition [V] (the three examples and the two
+    presets validated on 0.3.0 and 0.3.2, 0.3.1 by range as plan-086 read it; `validate` 42 runs
+    and the overlays with 0 failed, no `W_WORKFLOW_UNBOUND_TOKEN`), Examples [V] (the README rules
+    on the three examples) and Catalog [V] (`classic-scrum`, `classic-kanban` and `catalog.yaml`
+    unchanged); Fake forge [V] in task-127 (30 cases of `tests/fake-forge.test.ts`, provisional for
+    the outputs written by hand); in task-128, Runs [V] on task-126's `reject` step
+    (`pull-request-merge.yaml`'s five runs on 0.3.0 and 0.3.2, `check:runs` 98 → 112 runs), Rules
+    the engine does not hold [V] and Offline end-to-end [V] (`tests/pull-request-merge-e2e.test.ts`,
+    37 cases on `base-only` and `with-kanban` with WingFoil 0.3.2); Adoption run [V] prepared
+    (`tests/fixtures/runs/adoption-pull-request-merge.yaml`, Scrum and Kanban on `with-kanban`) for
+    `first-release` to cite; Support claims [A] read at task-125's and task-128's reviews and
+    `approve`. CB-1 … CB-3 and CB-6 are the first tag's; Live run [E] is `first-release`'s.

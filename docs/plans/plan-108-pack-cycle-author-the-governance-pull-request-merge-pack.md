@@ -398,3 +398,35 @@ close.
   illustration); merged `--no-ff` at `12a9a397` on the approver's OK; `main`'s CI 49551638292
   `success` (longest job 13 min 17 s), Pages 49551638492 `success`; the task `done`. Next: this
   plan's close.
+- 2026-12-15: `main`'s CI on task-128's `done` (`41bf91d9`), pushed by the approver: run
+  49558428169 `success` (longest job 13 min 46 s), Pages 49558428198 `success`.
+- 2026-12-15: independent close review (dl-017) of the note below, the charter's and the
+  register's: approve after amendments; no blocker, one major (dl-020's listing missing task-125's
+  four rulings that tighten spec-004 §6.4, and the approver's ruling stated before it was given),
+  three medium (the CI read left as a placeholder; the presets' profiles ruled on task-125; the
+  Catalog evidence read as task-125's CB checks), eight minor and three nits (wording, Runs [V] on
+  task-126's step, 0.3.1 by range, the close's usual items, the rows' Sources and items), all
+  applied in the commit that records this note, except the charter body's staleness (format 2, the
+  old tokens, "its preset"), left unchanged as plan-086 did. The amendments add a listing, not a
+  decision: no re-review (`engine-practice` rule 6).
+- 2026-12-15: step 5, the close: the charter's Execution Note of the `author` phase (the three tasks
+  and task-126, the examples and presets, the mains' ending, the rejected item's evidence, the
+  recorded outputs, `done` after `merge`, the gate's readings, the README's claims, the exit
+  criterion's evidence), in the commit that records this note. Owed items (`repository-practice`
+  rule 4), two rows of `docs/owed-items.md` in the same commit, written at the close as step 5
+  planned: the fake forge's outputs written by hand and `merge` of an already merged pull request,
+  checked at `first-release`'s live run (point 6; task-127's ruling); the README's claims on the
+  push's forge path, reworded at `first-release` (the approver's ruling at task-128's `approve`).
+  dl-020 R2, per tech-spec this plan built on: spec-001 and spec-002, no erratum or ruling;
+  spec-004, no erratum in its Execution Notes, §6.4 unchanged by point 7, and four rulings on
+  task-125 (dl-019) that tighten §6.4: the push check's item id from the gate finalize's
+  `WingFoil-Element` trailer, cross-checked with the merge message's title (2026-12-12); the title
+  read first and the `Implements:` line too, two different items failing (2026-12-14); a pull
+  request bringing two items' gate finalizes, and a merge commit of more than two parents, failing
+  (2026-12-14); the commits a pull request brings read as `HEAD --not
+  refs/remotes/origin/<GATE_BRANCH>` (2026-12-14). The approver rules that none is needed or names
+  who folds them back. Findings for WingFoil: none new. `workflow status` read against
+  `engine-practice` rule 9: plan-010's run and dl-007, its standing entries, nothing new. The
+  branches `task/task-125-pull-request-merge`, `task/task-127-fake-forge` and
+  `task/task-128-evidence` are kept on origin, their worktrees and local branches removed. The runs
+  of the close's push are left to the next plan (dl-038 C3).
