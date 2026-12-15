@@ -1,0 +1,13 @@
+{
+  "baseRefName": "main",
+  "body": "Fictional body",
+  "headRefName": "feature/fictional-change",
+  "headRefOid": "89f34b9ed136689de84197df895c06f5dc1b28ca",
+  "isDraft": false,
+  "mergeCommit": null,
+  "mergedAt": null,
+  "number": 7,
+  "state": "OPEN",
+  "title": "Fictional title",
+  "url": "https://github.example/example-owner/example-repo/pull/7"
+}

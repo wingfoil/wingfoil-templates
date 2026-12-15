@@ -2,7 +2,7 @@
 id: task-127-the-fake-forge-and-its-contract-test-plan-108-task-127
 type: task
 title: "The fake forge and its contract test (plan-108 task-127)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-merge"
 depends_on: ["task-125-the-governance-pull-request-merge-pack-its-extras-examples-and-presets-plan-108-task-125"]
@@ -159,7 +159,85 @@ the fake forge, on each variant.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-127-fake-forge` from `main` at `923c1aab`, in a worktree of its own.
+
+**The layout** (criteria 1 … 3), committed with this section; *stub* marks a file the build
+rewrites, the others are final:
+- `tests/support/fake-forge.ts` (final): the helper. `FakeForge({ repository, repo?, author? })`
+  writes into a temporary directory a `bin/gh` shim (`exec <process.execPath>
+  <REPO_ROOT>/tests/support/fake-forge/gh.mjs "$@"`, mode `0755`: Node.js by its absolute path,
+  so the shim does not depend on the `PATH` a test builds) and a `state/` directory; `env()`
+  gives the environment of a command run against the fake: `PATH` with the shim first, `GH_REPO`
+  (`example-owner/example-repo` by default), `FAKE_FORGE_STATE`, `FAKE_FORGE_REPOSITORY` and
+  `FAKE_FORGE_AUTHOR` (`Name <e-mail>`; a fictional developer on `kittiwake.example` by default,
+  absent with `author: null`). The store's typed reader and writer: `FakePull` (`number`,
+  `title`, `body`, `state`, `baseRefName`, `headRefName`, `headRefOid`, `url`, `mergeCommit` as
+  a SHA or null, `mergedAt`, `commits`), `readPull`, `writePull`, `pulls`, one
+  `state/<number>.json` per pull request. `GITHUB_COMMITTER` (`GitHub <noreply@github.example>`)
+  and `MERGE_DATE` (`2026-01-15T10:00:00Z`) exported for the tests.
+- `tests/support/fake-forge/gh.mjs` (stub: prints `fake forge: not implemented`, exits 1), so
+  that the red tests fail on behaviour, not on a missing file.
+- `tests/fixtures/fake-forge/recorded/pr-view-merged.json`, `pr-view-open.json` and
+  `commit-pulls.json` (final): recorded on 2026-12-14 with `gh` 2.45.0, read only, outside a
+  terminal, then re-indented (`pr view`'s one JSON object, its keys sorted; the API's array, its
+  keys in GitHub's order); then replaced by a script kept outside the repository: every person,
+  organization and repository name, id, URL (host on `.example`, path names replaced, its form
+  kept), title, body, description, branch, label and topic name, language, license name, SHA (a
+  fictional 40-hex), date and count; the values of `state`, `type`, `user_view_type`,
+  `author_association`, `visibility` and empty strings kept. A check of every raw value against the
+  output found none left but those enum values. The recorded repository's name and the raw files are
+  in no file of this repository.
+- `tests/fixtures/fake-forge/written/outputs.json` (final): `pr create`'s stdout (the URL and a
+  newline) and `pr merge --merge`'s (empty), written by hand.
+- `tests/fixtures/fake-forge/README.md` (final): criterion 2's statement.
+- the tester's `tests/fake-forge.test.ts`.
+
+**The fake's behaviour** (criterion 1), each refusal with exit 1, a message on stderr and nothing
+written:
+- **Arguments:** `pr create`, `pr view`, `pr merge` and `api` with exactly the options criterion 1
+  names, in any order; anything else `fake forge: unsupported: gh <args>`.
+- **Git:** run in `FAKE_FORGE_REPOSITORY` with the caller's `GIT_*` variables dropped. Branches are
+  `refs/heads/<name>` there.
+- **`create`:** both branches must exist; `commits` is `git rev-list --reverse <base>..<head>`,
+  empty refused (`No commits between <base> and <head>`, as GitHub says); a second open pull
+  request for the head refused (`a pull request for branch "<head>" into branch "<base>" already
+  exists`, as `gh` says); the body read from `--body-file` relative to the working directory;
+  `url` `https://github.example/<owner>/<repo>/pull/<n>`; stdout the URL.
+- **Before `view`, `merge` and `api`:** every open pull request's `headRefOid` and `commits` are
+  read again from its branches (a head follows its branch).
+- **`view`:** `--json` a comma list of criterion 1's fields; an unknown one refused (`Unknown JSON
+  field: "<f>"`, as `gh` says); stdout the object with those fields only, keys sorted, compact on
+  one line, `mergeCommit` as `{"oid": …}` or null, `isDraft` false.
+- **`merge`:** exactly one of `--merge`, `--squash`, `--rebase`; none refused as `gh` refuses
+  outside a terminal (`--merge, --rebase, or --squash required when not running interactively`);
+  `--squash` and `--rebase` refused with GitHub's message for a method the repository disallows
+  (`Squash merges are not allowed on this repository.`, `Rebase merges are …`); a pull request
+  not open refused (`Pull request #<n> is not open`); no `FAKE_FORGE_AUTHOR` refused
+  (`FAKE_FORGE_AUTHOR is not set`); then `git merge-tree --write-tree <base> <head>` (exit 1: a
+  conflict, refused, `Pull request #<n> is not mergeable`), `git commit-tree <tree> -p <base> -p
+  <head>` with the message `Merge pull request #<n> from <owner>/<head>`, a blank line and the
+  title, the author from `FAKE_FORGE_AUTHOR`, the committer `GITHUB_COMMITTER`, both dates
+  `MERGE_DATE`, and `git update-ref refs/heads/<base> <merge> <base's old tip>`; the pull
+  request stored `MERGED` with `mergeCommit`, `mergedAt` `MERGE_DATE` and its `commits` fixed;
+  stdout empty.
+- **`api`:** the path `repos/<owner>/<repo>/commits/<sha>/pulls`, `{owner}/{repo}` or the names
+  `GH_REPO` gives (another repository refused, `Not Found (HTTP 404)`, as GitHub says); the pull
+  requests, by number, whose `mergeCommit` is the SHA or whose `commits` hold it; with no `--jq`,
+  a JSON array of REST pull objects built by `tests/support/fake-forge/rest.mjs` from the stored
+  pull request (every key of GitHub's REST pull object, `user`, `head` and `base` with their
+  `repo` and `owner`, `_links`, written from GitHub's REST documentation, never read from the
+  recordings: the contract test compares the two); with `--jq '.[].number'`, one number per line;
+  another `--jq` expression refused.
+
+**The red tests read** the recordings, `written/outputs.json` and the helper; they run the shim on
+fixture repositories they build (a bare origin and a clone). With the stub, each case that expects
+an output or a merge fails. The recordings' own checks (criterion 3, first point) pass on the
+committed files: they test the recordings, not the fake.
+
+**What moves:** the tests' count (`npm test`); the lint covers `gh.mjs`, `rest.mjs`, the helper and
+the test; any count a tooling test takes on this repository that moves is measured at the build and
+stated (criterion 4). WIP: no task `in-progress` or `in-review` before this one's start (task-125
+and task-126 `done`).
 
 ## Execution Notes
 
@@ -190,3 +268,111 @@ the fake forge, on each variant.
   nit (the recordings' sentence), all applied in `71b13bed`. Final check of `71b13bed`: approve; one
   nit for the Design (the shim calling Node.js by its absolute path, `process.execPath`), left to
   the Design.
+- 2026-12-14: red run (tester, dl-058 T5) of `tests/fake-forge.test.ts` on Node.js 22.21.0 with the
+  stub `gh.mjs`: `npm run -s build && node --test dist/tests/fake-forge.test.js`, 25 tests, 4 pass,
+  21 fail. The 4 passing are the recordings' own checks (criterion 3, first point): the two `pr
+  view` recordings hold every field non-null at least once, the pulls recording is non-empty, the
+  hand-written outputs' form, and the shape rule run on the recordings themselves (each accepted, a
+  changed type, key, state or URL refused); they read the committed files, not the fake. The 21
+  failing each run the fake and fail on the stub's `fake forge: not implemented`. The unknown-branch
+  case of `create` asserts no message (the Design names none): the refusals' exit and an unchanged
+  store, then a valid `create` numbered 1.
+- 2026-12-14: build (developer, `092d9c51`): `tests/support/fake-forge/gh.mjs` replaces the stub
+  (`pr create`, `pr view --json`, `pr merge --merge` through `git merge-tree --write-tree`, `git
+  commit-tree` and `git update-ref` with the base's old tip, the `commits/<sha>/pulls` lookup; open
+  pull requests refreshed from their branches before `view`, `merge` and `api`, written only when
+  they change); `tests/support/fake-forge/rest.mjs` builds GitHub's REST pull object from a stored
+  pull request, written from GitHub's REST documentation, never from the recordings. The helper
+  and the test unchanged. Decided where the Design is open: an unknown branch on `create` refused
+  with GitHub's `Base ref must be a branch` or `Head ref must be a branch`, as `gh` prints a
+  GraphQL error; an unknown pull request number refused as `gh` does; an unknown commit in the
+  lookup refused with GitHub's `No commit found for SHA` (HTTP 422); the REST object's account is
+  the repository's owner (`author_association` `OWNER`), no label, reviewer or assignee, its other
+  values fictional and fixed, its dates the merge date. Targeted run `npm run -s build && node
+  --test dist/tests/fake-forge.test.js`: 25 tests, 25 pass. `npm test` on Node.js 22.21.0: 1956
+  tests in 319 suites, 1956 pass, 0 fail; no count a tooling test takes moved. `npm run -s lint`,
+  `npm run -s check:pins` and `npm run -s check:texts -- --base origin/main` exit 0.
+- 2026-12-14: the build review's cases (tester, on `54adadbb`): four tests added to
+  `tests/fake-forge.test.ts`, `npm run -s build && node --test dist/tests/fake-forge.test.js` on
+  Node.js 22.21.0: 29 tests, 28 pass, 1 fail. Failing: a refusal after the head moved (`merge
+  --squash`, `view` of an unserved field, `api` on another repository) must leave the store's files
+  byte-identical; the fake rewrites the open pull request's `headRefOid` and `commits` on its
+  refresh before it refuses. Passing on this build: the caller's `GIT_DIR` and `GIT_INDEX_FILE`
+  dropped (the origin's `main` moved, the clone's refs unchanged), `view`'s stdout compact on one
+  line with its keys sorted, and `api` with no `--jq` printing one JSON array text.
+- 2026-12-14: build review (dl-017) of `54adadbb`: approve after amendments; no blocker or major;
+  two medium: (1) a refusal after the head moved rewrote the store (the refresh written before the
+  refusal), against criterion 1's "nothing written": the store is to be refreshed in memory and
+  written only on success; (2) a fact of `gh` criterion 1 does not follow (dl-019): `gh` 2.45,
+  outside a terminal, on a pull request already merged prints `! Pull request #<n> was already
+  merged` on stderr and exits 0 (read from the binary's strings, not run), where the criterion
+  refuses any pull request not open. Five minor (the `GIT_*` drop untested; the conflict message
+  shorter than `gh`'s; the recordings re-indented, not as `gh` printed them; URI templates cut by
+  the scrub in `commit-pulls.json`; `update-ref`'s old value untested) and four nits (the output
+  form untested; `create` stricter than GitHub on a second pull request for one head; the `api` path
+  narrower than GitHub's; an open pull request's `merge_commit_sha` null). Mutations: 15 of 19
+  caught; the four survivors are the `GIT_*` drop, `update-ref`'s old value, `view`'s key order and
+  `api`'s trailing newline.
+- 2026-12-14: the approver's ruling on medium (2) (dl-019), in chat, "Come gh (consigliato)":
+  criterion 1's refusal of a pull request not open reads, for `merge`, as `gh` does: a pull request
+  already merged gives `! Pull request #<n> was already merged` on stderr, exit 0 and nothing
+  written; a closed one not merged stays refused. The behaviour rests on a static read of `gh` 2.45
+  and is checked at `first-release`'s live run. The Acceptance text stays as approved.
+- 2026-12-14: the approver's ruling in the contract test (tester, on `a6922265`): case 17 now
+  expects `merge` of a merged pull request to exit 0 with `! Pull request #1 was already merged` on
+  stderr, nothing on stdout and nothing written (store files byte-identical, origin refs
+  unchanged); a new case refuses `merge` of a pull request stored `CLOSED` through the writer,
+  nothing written. `npm run -s build && node --test dist/tests/fake-forge.test.js` on Node.js
+  22.21.0: 30 tests, 28 pass, 2 fail. Failing: the merged case (the build exits 1 with `Pull
+  request #1 is not open`) and the build review's refusal after the head moved (the store rewritten
+  by the refresh, as noted above). The closed case passes on this build (it refuses any pull request
+  not open).
+- 2026-12-14: the build review's fixes (developer, `d26e1992`): (1) the refresh of open pull
+  requests is kept in memory, and the store written only once a command succeeds (a new pull
+  request, a merge's result, the refreshed ones); (2) the ruling: `merge` of a merged pull request
+  prints `! Pull request #<n> was already merged` on stderr, exits 0 and writes nothing, checked
+  before the method's refusals as `gh` does; a closed one refused, `Pull request #<n> is closed`;
+  (3) the conflict refused with `gh`'s `Pull request #<n> is not mergeable: the merge commit cannot
+  be cleanly created.`; (4) the 64 URI templates the scrub cut in `commit-pulls.json` restored to
+  GitHub's (`{/other_user}`, `{/collaborator}`, `{/number}`, `{/sha}`, …), every other value kept;
+  the README says the three recordings are re-indented (`gh` printed each compact on one line, the
+  API's array included) and the templates restored, and the Design's phrase now reads re-indented;
+  (5) comments: `create`'s one open pull request per head whatever its base, stricter than GitHub;
+  the `api` path's limits; an open pull request's `merge_commit_sha` null; (6) `update-ref`'s old
+  value guards the base against a move between the merge's read and its write, which no test can
+  provoke without a race: it stays untested. Targeted run: 30 tests, 30 pass. `npm test` on Node.js
+  22.21.0: 1961 tests in 320 suites, 1961 pass, 0 fail. `npm run -s lint`, `npm run -s check:pins`
+  and `npm run -s check:texts -- --base origin/main` exit 0; `eslint` on the fake's files clean.
+- 2026-12-14: the re-review's pins (tester, on `f4d7f885`), not red: they pin behaviour the build
+  has. `api` with no `--jq` prints exactly `JSON.stringify` of its array (compact, no trailing
+  newline); `merge` of the merged pull request with `--merge` and with `--squash` exits 0 with the
+  warning and writes nothing, after a second pull request's head moved past its `create` (the
+  staged refresh not written); the conflict's full message `Pull request #<n> is not mergeable: the
+  merge commit cannot be cleanly created.`. `npm run -s build && node --test
+  dist/tests/fake-forge.test.js` on Node.js 22.21.0: 30 tests, 30 pass, 0 fail.
+- 2026-12-14: re-review of the fixes (`f4d7f885`, after the tester's `3bec746a` and `322bbac4`):
+  approve after amendments; no blocker, major or medium; findings 1 and 3 … 11 resolved, finding 2
+  as ruled; the restored URI templates checked against GitHub's, no other value of
+  `commit-pulls.json` changed; two minor (the `api` output form not pinned; the already-merged
+  check's order before the method refusals untested) and two nits (the already-merged path's staged
+  refresh not exercised; the full conflict message not pinned), all four test-only, applied by the
+  tester as pins in `8a58df8c`. Final check of `8a58df8c`: approve; the five surviving mutations
+  caught; across the review 28 of 31 mutations caught, `update-ref`'s old value left untested (no
+  test can provoke the race). The code is frozen at `8a58df8c`.
+- 2026-12-14: dl-039's checks on the frozen commit `8a58df8c` (criterion 5). The branch CI ran on
+  `8b014618`, whose diff from it is documentation-only (this file): run 49385074893 `success`,
+  `validate (22.12.0, 2)` 11 min 21 s, `validate (22.21.0, 2)` 11 min 10 s, `validate (22.12.0, 1)`
+  9 min 55 s, `validate (22.21.0, 1)` 9 min 53 s, every job under 22 minutes; the shards' step times
+  (less set-up, checkout, Node.js, cache, install, build and post steps) summed over both versions,
+  shard 1 1149 s and shard 2 1318 s, 12.8% of the larger, within plan-107 ruling C's 20%. From a
+  clean worktree at `8a58df8c` on Node.js 22.21.0 after `npm ci` and `npm run build`:
+  `validate:publication` (42 runs, 0 failed, `tolerance applied: none`), the golden tree in
+  publication mode (26 runs, 0 failed) and `workflow list` exit 0. No clean clone (`src/matrix.ts`
+  unchanged). Scope (criterion 4): the branch's diff from `923c1aab` touches no file under `packs/`,
+  `src/`, `.wingfoil/`, `schema/`, `.github/` or `presets/`, nor `eslint.config.mjs`; no count a
+  tooling test takes moved. The privacy check of the branch's diff (`repository-practice` rule 2,
+  criterion 7): no local path, no session or personal text, no address but `.example` ones
+  (`developer@kittiwake.example`, `noreply@github.example`, `git@github.example`), no secret; the
+  recordings' replaced fields as the fixtures' README states, every raw value checked against them,
+  and the recorded repository named nowhere. This note is a documentation-only commit after the
+  checks: no new run.
