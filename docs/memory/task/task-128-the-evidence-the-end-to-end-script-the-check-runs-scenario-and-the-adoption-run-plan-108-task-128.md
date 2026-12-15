@@ -2,7 +2,7 @@
 id: task-128-the-evidence-the-end-to-end-script-the-check-runs-scenario-and-the-adoption-run-plan-108-task-128
 type: task
 title: "The evidence: the end-to-end script, the check:runs scenario and the adoption run (plan-108 task-128)"
-status: in-review
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-merge"
 depends_on: ["task-127-the-fake-forge-and-its-contract-test-plan-108-task-127", "task-126-the-reject-step-in-check-runs-plan-109-task-126"]
