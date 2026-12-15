@@ -3,7 +3,8 @@
 // items driven with the pinned WingFoil CLI by the agent's identity and approved by the approver's,
 // the gate's finalizes recorded by `workflow finalize`. Each case is a branch of its own; the
 // script runs at that branch with no forge. Case 16 (two items) follows the approver's rulings on
-// the Design's open readings 1 and 2; the non-merge commit of a push is task-128's.
+// the Design's open readings 1 and 2; the non-merge commit of a push is in
+// tests/pull-request-merge-e2e.test.ts (task-128).
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import {

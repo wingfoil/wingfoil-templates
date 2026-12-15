@@ -1,0 +1,175 @@
+# governance/pull-request-merge's loops on its README examples (task-128, plan-108; criterion 2),
+# run by `npm run check:runs` and the CI on every branch push, on each selected release. The packs
+# are composed from the tree's packs, with no overlay. Each run starts one main once, with no
+# candidate, then adds two items it drives through the sub's `open`, `gate` and `merge` to `done`
+# (a bug's `closed`), the first rejected between its open and its gate and resubmitted: a task from
+# `in-review`, a bug from `resolved`. The approve to the approved state comes before the gate's
+# finalize, the move to `done` or `closed` after merge's finalize (the directive's procedure).
+# `release` (Kanban) and `sprint` (Scrum) are set before a task's first submit, as their
+# templates require. No forge acts here: the bindings' commands are the end-to-end script's
+# (tests/pull-request-merge-e2e.test.ts). The agent below runs it (fixture data, no governance act).
+format: 1
+compositions: tests/fixtures/examples/pull-request-merge
+identities:
+  agent: { name: "Runs Agent", email: "agent@runs.invalid" }
+runs:
+  - name: tasks-base-only
+    only: [base-only]
+    main: pull-request-loop
+    steps:
+      - start
+      - add: { type: task, title: "Redraw the coastline", label: a }
+      - add: { type: task, title: "Index the place names", label: b }
+      - submit: a
+      - approve: a
+      - submit: a
+      - submit: a
+      - submit: b
+      - approve: b
+      - submit: b
+      - submit: b
+      - next: pull-request-integration.open@task:$a.id
+      - finalize: pull-request-integration.open@task:$a.id
+      - reject: a
+      - submit: a
+      - approve: a
+      - finalize: pull-request-integration.gate@task:$a.id
+      - finalize: pull-request-integration.merge@task:$a.id
+      - submit: a
+      - next: pull-request-integration.open@task:$b.id
+      - finalize: pull-request-integration.open@task:$b.id
+      - approve: b
+      - finalize: pull-request-integration.gate@task:$b.id
+      - finalize: pull-request-integration.merge@task:$b.id
+      - submit: b
+      - end
+  - name: tasks-with-kanban
+    only: [with-kanban]
+    main: pull-request-loop
+    steps:
+      - start
+      - add: { type: task, title: "Fit the brakes", label: a }
+      - set: { element: a, fields: { release: "n/a — a scenario's task" } }
+      - add: { type: task, title: "Paint the frame", label: b }
+      - set: { element: b, fields: { release: "n/a — a scenario's task" } }
+      - submit: a
+      - approve: a
+      - submit: a
+      - submit: a
+      - submit: b
+      - approve: b
+      - submit: b
+      - submit: b
+      - next: pull-request-integration.open@task:$a.id
+      - finalize: pull-request-integration.open@task:$a.id
+      - reject: a
+      - submit: a
+      - approve: a
+      - finalize: pull-request-integration.gate@task:$a.id
+      - finalize: pull-request-integration.merge@task:$a.id
+      - submit: a
+      - next: pull-request-integration.open@task:$b.id
+      - finalize: pull-request-integration.open@task:$b.id
+      - approve: b
+      - finalize: pull-request-integration.gate@task:$b.id
+      - finalize: pull-request-integration.merge@task:$b.id
+      - submit: b
+      - end
+  - name: tasks-with-scrum
+    only: [with-scrum]
+    main: pull-request-loop
+    steps:
+      - start
+      - add: { type: task, title: "Round the totals", label: a }
+      - set: { element: a, fields: { sprint: "n/a — a scenario's task" } }
+      - add: { type: task, title: "Date the invoices", label: b }
+      - set: { element: b, fields: { sprint: "n/a — a scenario's task" } }
+      - submit: a
+      - approve: a
+      - submit: a
+      - submit: a
+      - submit: b
+      - approve: b
+      - submit: b
+      - submit: b
+      - next: pull-request-integration.open@task:$a.id
+      - finalize: pull-request-integration.open@task:$a.id
+      - reject: a
+      - submit: a
+      - approve: a
+      - finalize: pull-request-integration.gate@task:$a.id
+      - finalize: pull-request-integration.merge@task:$a.id
+      - submit: a
+      - next: pull-request-integration.open@task:$b.id
+      - finalize: pull-request-integration.open@task:$b.id
+      - approve: b
+      - finalize: pull-request-integration.gate@task:$b.id
+      - finalize: pull-request-integration.merge@task:$b.id
+      - submit: b
+      - end
+  - name: bugs-with-kanban
+    only: [with-kanban]
+    main: pull-request-bug-loop
+    steps:
+      - start
+      - add: { type: bug, title: "Brakes squeal", label: a }
+      - add: { type: bug, title: "Fare rounds down", label: b }
+      - submit: a
+      - approve: a
+      - approve: a
+      - approve: a
+      - submit: a
+      - submit: b
+      - approve: b
+      - approve: b
+      - approve: b
+      - submit: b
+      - next: pull-request-bug-integration.open@bug:$a.id
+      - finalize: pull-request-bug-integration.open@bug:$a.id
+      - approve: a
+      - reject: a
+      - submit: a
+      - approve: a
+      - finalize: pull-request-bug-integration.gate@bug:$a.id
+      - finalize: pull-request-bug-integration.merge@bug:$a.id
+      - approve: a
+      - next: pull-request-bug-integration.open@bug:$b.id
+      - finalize: pull-request-bug-integration.open@bug:$b.id
+      - approve: b
+      - finalize: pull-request-bug-integration.gate@bug:$b.id
+      - finalize: pull-request-bug-integration.merge@bug:$b.id
+      - approve: b
+      - end
+  - name: bugs-with-scrum
+    only: [with-scrum]
+    main: pull-request-bug-loop
+    steps:
+      - start
+      - add: { type: bug, title: "Totals drift", label: a }
+      - add: { type: bug, title: "Invoice dated tomorrow", label: b }
+      - submit: a
+      - approve: a
+      - approve: a
+      - approve: a
+      - submit: a
+      - submit: b
+      - approve: b
+      - approve: b
+      - approve: b
+      - submit: b
+      - next: pull-request-bug-integration.open@bug:$a.id
+      - finalize: pull-request-bug-integration.open@bug:$a.id
+      - approve: a
+      - reject: a
+      - submit: a
+      - approve: a
+      - finalize: pull-request-bug-integration.gate@bug:$a.id
+      - finalize: pull-request-bug-integration.merge@bug:$a.id
+      - approve: a
+      - next: pull-request-bug-integration.open@bug:$b.id
+      - finalize: pull-request-bug-integration.open@bug:$b.id
+      - approve: b
+      - finalize: pull-request-bug-integration.gate@bug:$b.id
+      - finalize: pull-request-bug-integration.merge@bug:$b.id
+      - approve: b
+      - end

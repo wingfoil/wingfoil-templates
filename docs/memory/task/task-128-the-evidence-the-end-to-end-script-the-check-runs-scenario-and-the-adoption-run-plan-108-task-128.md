@@ -2,7 +2,7 @@
 id: task-128-the-evidence-the-end-to-end-script-the-check-runs-scenario-and-the-adoption-run-plan-108-task-128
 type: task
 title: "The evidence: the end-to-end script, the check:runs scenario and the adoption run (plan-108 task-128)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-merge"
 depends_on: ["task-127-the-fake-forge-and-its-contract-test-plan-108-task-127", "task-126-the-reject-step-in-check-runs-plan-109-task-126"]
@@ -150,7 +150,69 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-128-evidence` from `main` at `e0aa90ce`, in a worktree of its own.
+
+**The probes** (criterion 2), run before the scenario is written, with `npm run check:runs` on a
+probe scenario kept outside the repository, on 0.3.0 and 0.3.2, each run `pass`:
+- `pull-request-loop` started with no candidate on each of the three examples: `start` passes (the
+  main's plan `active`), so W-22's empty start does not stop the scenario;
+- on `base-only` and `with-kanban`, a task that reaches `in-review` after the main's start is taken
+  live (F-039): `next` gives `pull-request-integration.open@task:<id>`;
+- on `with-kanban` and `with-scrum`, two tasks driven through `open`, a `reject` from `in-review`
+  and a resubmit, `gate`, `merge` and `submit` to `done`, the second taken after the first's
+  `done`, then `end`; one bug through its three gates, `open`, its `approve` to `resolved`, a
+  `reject` from `resolved`, resubmitted and approved, `gate`, `merge` and the `approve` to `closed`,
+  then `end`. Nothing found that the scenario cannot follow: no point goes to the approver.
+
+**The layout** (criteria 1 … 4); no stub, no helper: the end-to-end script reads the merged
+gate script, the fake forge and the pinned CLI, all on `main`.
+- `tests/pull-request-merge-e2e.test.ts` (the tester's): one `describe` per variant, `base-only`
+  (integration branch `main`, the agent `Petrel Agent <agent@petrel-atlas.example>`) and
+  `with-kanban` (`trunk`, `Kittiwake Agent <agent@kittiwake-rides.example>`, as the gate's tests);
+  the approver from the example. Its fixture per variant: a bare `origin`; a working clone holding
+  the composition written as `pull-request-gate.test.ts` writes it (`composeDocuments`,
+  `planOutput`, `writeOutput`), the three extras copied from the pack's `extras/` to their README
+  targets (`.github/workflows/pull-request-gate.yml`, `.github/pull_request_template.md`,
+  `scripts/pull-request-gate.mjs`), committed on the integration branch and pushed; a
+  `FakeForge` on the `origin` with the agent as `FAKE_FORGE_AUTHOR`; a second clone for the local
+  `--no-ff` comparison. The forge's commands read from the composed
+  `.wingfoil/workflows/bindings.yaml` (`forge.open_pr`'s and `forge.merge_pr`'s `run`), `{to}`
+  from the composed `pull-request-integration.yaml`'s `open` action, `{from}` the item's branch,
+  `{title}` the item's id and title, `{pr}` the number `create` printed; run with the fake's
+  `env()`. The gate script run with the pinned CLI as `GATE_WINGFOIL_CLI`, `GATE_BRANCH` the
+  integration branch, on the pull request's event (`GATE_TITLE`, `GATE_BODY` the template, the
+  item's branch checked out) and on the push's (`GATE_BEFORE` and `GATE_AFTER` the integration
+  branch's tips before and after, after a fetch).
+- The flow per item, each main started once on the integration branch and pushed before any
+  item's branch forks: the item added and driven to `in-review` on its branch; pushed; `open` run
+  and finalized; the gate's check (fails: not approved, no finalize); the approver's approve; the
+  check again (fails: no finalize); `gate` finalized and pushed; the check passes; `merge` run;
+  fetch; the push check; the comparison with the second clone (criterion 1's commands, at the
+  merge commit); then on the integration branch `merge`'s finalize and the item's `done`
+  (`closed`), pushed directly, and the push check on that push passes.
+- The refusals: a second task rejected from `in-review`, the check failing, then resubmitted,
+  approved, its gate finalized and the check passing; a task moved to `done` on its branch before
+  its merge, the check failing with the approve and the finalize present; with `software`, a bug
+  rejected from `resolved` after its gate's finalize, the check failing; `--squash` and
+  `--rebase` refused with nothing written; a one-parent commit pushed to the integration branch
+  and stored through `writePull` as a pull request's merge commit, the push check failing with
+  that number; a pull request whose branch carries `merge`'s finalize and the item's `done`,
+  the check failing.
+- `tests/fixtures/runs/pull-request-merge.yaml` (the developer's): five runs per release, each
+  one main with the probes' steps: `tasks-base-only`, `tasks-with-kanban` (`release: "n/a — …"`
+  set), `tasks-with-scrum` (`sprint: "n/a — …"` set), each `pull-request-loop` with two tasks, one
+  rejected from `in-review`; `bugs-with-kanban` and `bugs-with-scrum`, `pull-request-bug-loop`
+  with two bugs, one rejected from `resolved`; `next` steps on the open of each item; `end` last.
+- `tests/fixtures/runs/adoption-pull-request-merge.yaml` (the developer's): `Scrum` and `Kanban`
+  on `with-kanban`, the removal list `adoption-wingfoil-dogfood.yaml`'s with what the run shows,
+  stated in the Execution Notes.
+- `tests/runs.test.ts` (the tester's): the two scenarios' guards, criterion 2's and 3's.
+- `tests/pull-request-gate.test.ts`: its header's line on the push's non-merge commit points to
+  this task's script (the developer's, a comment only).
+
+**What moves:** `npm test`'s count; `check:runs` by 5 runs per release for the scenario and 2 for
+the adoption, on shard 2, measured at the build against plan-107 ruling C. WIP: no task
+`in-progress` or `in-review` before this one's start.
 
 ## Execution Notes
 
@@ -178,3 +240,83 @@ engine does not hold [V], Adoption run [V] (prepared), Offline end-to-end [V], a
   0.3.2 and refused by the gate script today. One minor (a helper's interface committed with the
   Design, dl-058 Q5) and one nit (criterion 6's escalation in a paragraph of its own), both
   applied; neither changes a decision or a test.
+- 2026-12-15, the tester's runs (dl-018, dl-058 T3), Node.js 22.21.0, after `npm run -s build`:
+  - `node --test dist/tests/pull-request-merge-e2e.test.js` at `ef6d5265`: 37 tests, 37 pass, 0
+    fail (16 cases on `base-only`, 21 on `with-kanban`, 5 of them the bug's), 284 s. The code under
+    test being merged, the script passes on its first run (criterion 4): no red is claimed. Its
+    commit `test(pull-request-merge): the offline end-to-end script (task-128)`.
+  - `node --test dist/tests/runs.test.js` at `ac5a56b7`: 117 tests, 93 pass, 24 fail; the 24 are
+    the new guards of criteria 2 (23) and 3 (1), each failing on ENOENT for
+    `tests/fixtures/runs/pull-request-merge.yaml` or `adoption-pull-request-merge.yaml`, the
+    developer's files. Its commit `test(runs): the pull-request-merge scenarios' guards red
+    (task-128)`.
+  - The guards read the adoption's removal list as at least `adoption-wingfoil-dogfood.yaml`'s,
+    the Design leaving its additions to the run; the scenario's runs as a single `main` or a
+    `chain`, the items' states traced through `base`'s and `software`'s `memory.yaml`.
+  - No discrepancy found between the Acceptance and the merged gate script, fake forge, pack or
+    WingFoil 0.3.2. The script's 284 s weigh on its CI shard (plan-107 ruling C).
+- 2026-12-15, the build (the developer, dl-058), Node.js 22.21.0, after `npm run -s build`:
+  - Commits: `03b1312a` `test(runs): the pull-request-merge scenario and its adoption run
+    (task-128)`; `3f5a471c` `test(pull-request-merge): the gate tests' header (task-128)` (a
+    comment only: the push's non-merge commit points to `tests/pull-request-merge-e2e.test.ts`).
+  - `tests/fixtures/runs/pull-request-merge.yaml`: the Design's five runs, each one main; in
+    each the first item rejected between its open and its gate (a task from `in-review`, a bug
+    from `resolved`), both items' `open` preceded by a `next`; `release` and `sprint` set before
+    the first submit on `with-kanban` and `with-scrum`; nothing set on `base-only`.
+  - `tests/fixtures/runs/adoption-pull-request-merge.yaml`: `Scrum` and `Kanban` on
+    `with-kanban`, the removal list `adoption-wingfoil-dogfood.yaml`'s unchanged: both runs pass
+    with it on 0.3.0 and 0.3.2, so the run shows nothing to add.
+  - `node --test dist/tests/runs.test.js`: 117 tests, 117 pass, 0 fail (the tester's 24 guards
+    green, none changed).
+  - `npm run -s check:runs -- tests/fixtures/runs/pull-request-merge.yaml
+    tests/fixtures/runs/adoption-pull-request-merge.yaml`: 14 runs, 0 failed (7 per release:
+    5 scenario, 2 adoption), 214 s.
+  - `npm run -s check:runs` (every scenario): 112 runs, 0 failed, 56 per release on 0.3.0 and
+    0.3.2, 986 s; before the build 98 runs, 49 per release: +7 per release, +14 in all.
+  - `npm test`: 2022 tests, 2022 pass, 0 fail, 330 suites, 895 s; the developer's commits add no
+    test (the count moved by the tester's 37 end-to-end cases and 24 guards, recorded above).
+  - `npm run -s lint` and `npm run -s check:pins`: exit 0.
+- 2026-12-15: build review of `557dabf0` by an independent subagent (dl-017): approve after
+  amendments; no blocker or major, 2 medium, 3 minor, 3 nit. A mutation of the gate script (its
+  "at <state>, not at <approved>" check and `checkCommit`'s failure disabled) failed exactly the
+  three e2e cases that cover them on `base-only`; restored. Medium 1: this note adds
+  `npm run -s check:texts -- --base origin/main`, exit 0 at `557dabf0`; the privacy check and the
+  CI's timings come with dl-039's checks. Medium 2: the shard load, measured on the branch CI
+  49519241376 at `557dabf0` (`success`): `validate (22.21.0, 1)` 13 min 8 s, `validate (22.12.0,
+  2)` 12 min 50 s, `validate (22.21.0, 2)` 12 min 44 s, `validate (22.12.0, 1)` 10 min 52 s; the
+  shards' step times 1396 s and 1497 s, 6.7% apart; within plan-107 ruling C, so the script is not
+  split. The tester's `e09bc3e9` applies the three minor (the adoption guard an exact match of
+  `adoption-wingfoil-dogfood.yaml`'s list; the bug at `resolved` at the merge and the histories
+  non-empty in both comparisons; each variant's fixture built in `before`) and two nits (a comment
+  on the records' branch checked with the pull request's event; a blank line); `runs.test.js`
+  117/117, `pull-request-merge-e2e.test.js` 37/37, lint exit 0. The third nit ("the probes'
+  chains": each run is one main) amended in the Design and the build note. The README's claims
+  (criterion 7, [A]): two stale, "When to use it" and install step 6 saying the push's forge path
+  is one "the pack's checks do not yet cover", proposed "a path the pack's checks cover offline,
+  against a fake forge, not yet against GitHub", to the approver; the with-kanban example's bug
+  "beside a task in review" not shown by the evidence (the bug runs after the tasks), to the
+  approver as an illustration or a rewording. The amendments change tests, so a re-review follows
+  (`engine-practice` rule 6).
+- 2026-12-15: re-review of `bec675dd` (the tester's `e09bc3e9` and the note `bec675dd`) by the
+  same subagent: approve; the 8 findings resolved, none new. A mutation of the adoption guard (a
+  directive added to a run's removal list) failed it with "removal list, exactly"; restored.
+  `runs.test.js` 117/117, `pull-request-merge-e2e.test.js` 37/37 (242 s), lint exit 0. The code
+  is frozen at `bec675dd`.
+- 2026-12-15: dl-039's checks on the frozen commit `bec675dd` (criterion 7). The branch CI
+  49522724114 `success`: `validate (22.21.0, 2)` 13 min 41 s, `validate (22.12.0, 2)` 12 min 55
+  s, `validate (22.12.0, 1)` 11 min 50 s, `validate (22.21.0, 1)` 9 min 57 s, every job under 22
+  minutes; the shards' step times (less set-up, checkout, Node.js, cache, install, build and post
+  steps) summed over both versions, shard 1 1268 s and shard 2 1559 s, 18.7% of the larger,
+  within plan-107 ruling C's 20% (the earlier run at `557dabf0` measured 6.7%: the e2e file's
+  time varies between runs). From a clean worktree at `bec675dd` on Node.js 22.21.0 after `npm
+  ci` and `npm run build`: `validate:publication` (42 runs, 0 failed, `tolerance applied: none`),
+  the golden tree in publication mode (26 runs, 0 failed) and `workflow list` exit 0. No clean
+  clone (`src/matrix.ts` unchanged). Scope (criterion 6): the branch's diff from `e0aa90ce`
+  touches `tests/pull-request-merge-e2e.test.ts`, `tests/runs.test.ts`,
+  `tests/pull-request-gate.test.ts` (its header comment), the two scenario files under
+  `tests/fixtures/runs/` and this file; nothing under `packs/`, `src/`, `.wingfoil/`, `schema/`,
+  `.github/` or `presets/`, nor `eslint.config.mjs`, `package.json` or `catalog.yaml`; the fake
+  forge unchanged. The privacy check of the branch's diff (`repository-practice` rule 2,
+  criterion 8): no local path, no session or personal text, no secret, no URL, only the addresses
+  `agent@kittiwake-rides.example`, `agent@petrel-atlas.example` and `agent@runs.invalid`. This
+  note is a documentation-only commit after the checks: no new run.
