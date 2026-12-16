@@ -3,33 +3,123 @@ id: plan-112-tooling-change-bug-019-the-semver-pin-moved-to-7.8.6-past-ghsa-rfgr
 type: plan
 title: "tooling-change: bug-019, the semver pin moved to 7.8.6 past GHSA-rfgr-cjwv-66j6"
 status: draft
-workflow: ""
-phase: ""
+workflow: "tooling-change"
+phase: "deliver"
 tags: ["tooling","ci","dependencies"]
 ---
 
 ## Context
 
-<!-- Why this phase runs now, its preconditions, and what it produces. Keep it coherent with the
-     workflow definition's phases, roles and produces. A plan that opens a wave names the
-     tech-specs its work builds on and their errata not yet folded back; the wave starts after
-     their amendment, or after the approver rules it may start without (dl-020). -->
+bug-019 (`major`, tooling, `triaged` by the approver at `315851c6`): since the publication of
+GHSA-rfgr-cjwv-66j6 (2026-12-15, 21:16 UTC; moderate, ReDoS in `semver`'s range parsing,
+`>=7.0.0 <7.8.6`), `main`'s CI fails at "Audit the root lockfile" (`npm audit --omit=dev`) on both
+shard-1 jobs, because `package.json` pins the runtime dependency `semver` at 7.8.5. plan-111
+(`bug-ingest`, done at `d3907b57`) named the fix a `tooling-change` plan of its own; plan-110
+(`pack-cycle` › `first-release` of `governance/pull-request-merge`, `draft`) waits for it before its
+re-review. `workflow start` leaves `workflow` and `phase` empty (F-038), so this plan was added
+with `memory add` and those fields edited by hand (`engine-practice` rule 1), as plan-103's.
+
+**`main`'s CI before this plan** (dl-038 C3): run 49753511182 on `634595ea` `failure`, bug-019's
+cause and no other (the shard-2 jobs and Pages `success`). The commits since, plan-110's,
+plan-111's and this plan's, are unpushed; their CI is read after the approver's push, expected red
+on the same step until this plan's merge.
+
+**The probe** (2026-12-16, a throwaway worktree of `e7730f30`, npm 11.6.2 on Node.js 22.21.0, its
+results only, nothing committed): `semver` 7.8.5 → 7.8.6 in `package.json`, `npm install`: the
+lockfile's root `dependencies` entry and `node_modules/semver` (version, resolved, integrity) move,
+nothing else; `@typescript-eslint/typescript-estree` 8.75.0 (`^7.7.3`) deduplicated on 7.8.6; `npm
+audit --omit=dev` and `npm audit` exit 0; `npm run build` and `npm run check:pins` exit 0; `npm
+audit signatures` 190 packages verified. 7.8.6 was published on npm on 2026-11-02.
+
+**`repository-practice` rule 3** asks a fix within the dependents' ranges when one exists: 7.8.6
+is within `@typescript-eslint/typescript-estree`'s `^7.7.3`; the root's own range is its exact pin
+(adr-002, adr-003), which the fix moves (bug-019 › Expected), not an override.
+
+**No wave opens here** (dl-020): no tech-spec is built on.
+
+## Proposed outline (ruled by the approver before `submit`)
+
+1. **The fix:** one tooling task (`tooling-delivery`, `pack: ""`, named by purpose,
+   `repository-practice` rule 4), on its own `task/<id>-<slug>` branch from `main` in a worktree of
+   its own, merged `--no-ff` on the approver's OK: `package.json`'s `semver` 7.8.6, exact;
+   `package-lock.json` regenerated with npm 11.6.2 on Node.js 22.21.0 (`/usr/local/bin`, `npm -v`
+   checked first, the npm that keeps the `"peer"` flags, plan-092); the moved entries as the
+   probe's, any other move to the approver (dl-019). The matrix lockfiles (`src/matrix/*`) hold no
+   `semver` and stay unchanged. `@types/semver` 7.8.0 stays: its latest is read and recorded, and it
+   describes the 7.x API `src/` uses.
+2. **The pins named elsewhere,** in the same task, as task-121's: `.wingfoil/dna.yaml`'s and
+   `composition.yaml`'s `semver` stack version 7.8.5 → 7.8.6, and `dna.yaml`'s `version` 12.4 →
+   12.5 (doc-versioning); adr-003 (`amendable`): its table's `semver` row 7.8.5 → 7.8.6 with a
+   dated note naming the task and the advisory. Data only: no rule, role or Memory type changes,
+   so a tooling task (adr-003 gives the stack versions to the task that upgrades a dependency).
+3. **Red and green, as task-121:** a dependency-only change with no code, so no new test: the task
+   records under `tooling-delivery` › `red` that it changes no test, no tester invocation and no
+   red commit; the red is `npm audit --omit=dev`'s exit 1 and `npm ls semver` (7.8.5) on the
+   branch before the fix, the green `npm audit --omit=dev` and `npm audit` exit 0 and `npm ls
+   semver` 7.8.6 deduplicated.
+4. **adr-003's review of the moved package:** `npm audit signatures` after `npm ci` (counts
+   recorded); `semver` 7.8.6's licence from the lockfile, its publisher and publication date from
+   the registry, and its changes since 7.8.5 read from its release notes; the build and `npm test`
+   green with no change under `src/` or `tests/`.
+5. **Checks** (dl-039): the branch CI green, "Audit the root lockfile" exit 0, "Audit the whole root
+   tree" with no warning and "Audit every matrix release's lockfile" green, every job's duration
+   recorded (plan-107 ruling C); dl-039's local list on Node.js 22.21.0 from a clean worktree after
+   `npm ci` and `npm run build`: `validate:publication`, the golden tree in publication mode,
+   `workflow list`; the pre-commit hook passes on every commit (dl-061).
+6. **After the merge:** `git merge --no-ff --no-commit`, `npm ci` and `npm run build` in the main
+   checkout (the lockfile moved; the hook needs a fresh build), then `git commit`, `workflow list`,
+   `lint` and `check:composition`; the approver pushes `main`; `main`'s CI green with no audit
+   failure or warning, its run and jobs' durations recorded in bug-019's and this plan's notes.
+
+**bug-019 through its gates** (`memory.yaml`: leaving `triaged`, `planned`, `in-review` and
+`resolved` takes the approver's `approve`; `in-progress → in-review` is a `submit`): `triaged →
+planned` by the approver at this plan's `submit`; `planned → in-progress` by the approver when the
+task starts; `in-progress → in-review` by claude's `submit` when the task goes `in-review`;
+`in-review → resolved` by the approver with the task's approval; `resolved → closed` by the
+approver once `main`'s CI after the merge is green.
+
+**`workflow status` and bug-019** (`engine-practice` rule 9): `tooling-change` is hand-run and binds
+no bug, so the engine lists bug-019 as ungated at its gated states until `closed`, as it did
+bug-018 under plan-103: covered by the register's row on that case ("under a hand-run plan
+(`tooling-change`) until `closed`"), not a new finding; read after each of its moves.
+
+Not in this plan: any other dependency update (`@types/semver`, `@types/node`, `typescript`, the
+WingFoil pin); a change to the CI's audit steps or to rule 3's text.
 
 ## Steps
 
-<!-- The ordered steps, with the role of each and the artifact it produces. -->
+On `main` for the plan and the bug, on the task's branch for the fix. Before every commit,
+`repository-practice` rules 2 and 5 (the hook runs `check:texts`); after every commit under
+`.wingfoil/`, `docs/memory/` or `docs/plans/`, `engine-practice` rule 9's reads. Files staged by
+name.
+
+1. **This plan:** its body committed; its independent review (dl-017), recorded here; the approver
+   rules the outline and moves bug-019 `triaged → planned`; this plan `submit` (`draft → active`).
+2. **The task:** added bound to this plan, its body reviewed, `submit` (`draft → pending`),
+   `backlog` by the approver; started (bug-019 `planned → in-progress`); red, fix, green, adr-003's
+   review; the build's review; the branch CI and dl-039's local list on the frozen tip;
+   `in-review` (bug-019 `→ in-review`); the approver's approval, `in-review → approved`, which may
+   rest on SA-1 (bug-019 `→ resolved`), and the merge OK; merged as outline point 6; `main`'s CI
+   read; the task `done`; bug-019 `→ closed` by the approver.
+3. **Close:** bug-019's and this plan's notes; the register's ungated-bug row read; dl-020 (no
+   tech-spec erratum expected), the approver's ruling recorded; the close review; this plan
+   `active → done`; plan-110 resumes.
 
 ## Handoff
 
-<!-- What needs the approver and what the agent does alone; checkpoints and completion criteria.
-     Every element the plan creates, and the plan itself, gets an independent review before the
-     approver's gate (dl-017), and its record (dl-017 R3): the verdict, the count per severity, the
-     fixing commit, what was applied, or not and why. -->
+- **The approver:** the OK on the outline; bug-019's `planned`, `in-progress`, `resolved` and
+  `closed` gates; the task's `backlog`, approval and merge OK; dl-020's ruling; the pushes of
+  `main`.
+- **claude (facilitator; developer of the task):** this plan's and the task's bodies, the build,
+  checks and notes; bug-019's `submit` to `in-review`; the reviews by an independent reviewer (a
+  subagent with no part in the text). It never runs `memory approve` or `memory reject`: it gives
+  the approver the commands, with `cd`, `--reason` and the full id. No pull request.
+- **Gates:** the outline's OK and bug-019 `planned`.
+- **Done when:** `npm audit --omit=dev` exits 0 in the root, `main`'s CI green with no audit
+  failure or warning and its jobs' durations recorded, bug-019 `closed`, this plan `done`.
 
 ## Execution Notes
 
-<!-- Filled while the plan runs: deviations, blockers, decisions taken, WingFoil friction
-     (also recorded in docs/wingfoil-feedback/). At wave close: per tech-spec, the errata and
-     rulings recorded in the wave, and the element the approver names to fold them back, or the
-     ruling that none is needed (dl-020).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+<!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-16: added (`8148f4a9`); `workflow` and `phase` set by hand to `tooling-change` and
+  `deliver` (F-038, `engine-practice` rule 1).
