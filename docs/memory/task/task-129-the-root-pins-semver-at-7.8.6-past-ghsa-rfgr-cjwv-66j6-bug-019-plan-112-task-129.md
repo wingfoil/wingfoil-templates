@@ -2,7 +2,7 @@
 id: task-129-the-root-pins-semver-at-7.8.6-past-ghsa-rfgr-cjwv-66j6-bug-019-plan-112-task-129
 type: task
 title: "The root pins semver at 7.8.6, past GHSA-rfgr-cjwv-66j6 (bug-019, plan-112 task-129)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-112 task-129
 depends_on: []
@@ -80,6 +80,29 @@ the commands' outputs, recorded by the developer in the Execution Notes.
    every job's duration recorded in bug-019's and plan-112's notes; then the close commit and
    `approved → done`.
 
+## Design
+
+A dependency change with no code (Acceptance's preamble): no test, so no red commit and no tester
+invocation; the red steps are the commands' runs.
+1. **Red:** on `task/task-129-semver-7.8.6`, from `main` at `282c8e02`, in a worktree of its own,
+   after `npm ci` and `npm run build`: `node -v`, `npm -v`, `npm audit --omit=dev` (exit 1, its
+   advisory) and `npm ls semver --all` (criterion 1), recorded.
+2. **Fix:** with `/usr/local/bin` first in `PATH`, `node -v` and `npm -v` recorded; `package.json`
+   edited (one pin); `npm install --ignore-scripts`; the lockfile's moved entries listed against
+   `main`'s, the `peer` and `dev` lines counted, `src/matrix` diffed, `@types/semver`'s latest read
+   (criterion 2). One commit: `package.json` and `package-lock.json`, staged by name.
+3. **The pins named elsewhere:** `.wingfoil/dna.yaml` (one version, `version: 12.5`),
+   `composition.yaml` (one version), adr-003 (the table's row, a dated note in its Execution
+   Notes); `check:composition` and the `git grep` (criterion 3). One commit.
+4. **Green and adr-003:** `npm ci`, `npm audit --omit=dev`, `npm audit`, `npm ls semver --all`,
+   `npm audit signatures`, the licence from the lockfile, `npm view semver@7.8.6` for its publisher
+   and date and its release notes; `npm run build`, `lint`, `check:pins`, `npm test` (criterion 4),
+   recorded with the notes.
+5. **Checks:** the build review (dl-017); on the frozen commit, the branch pushed and its CI read
+   (jobs' durations, the shards' balance, annotations); dl-039's local list from a clean worktree on
+   Node.js 22.21.0 (criterion 5); the privacy check; `in-progress → in-review`, bug-019
+   `in-progress → in-review` by `submit`.
+
 ## Execution Notes
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, or a pack task
@@ -96,3 +119,51 @@ the commands' outputs, recorded by the developer in the Execution Notes.
   records this note. The medium adds a check: re-review of criterion 2 (`engine-practice` rule 6).
 - 2026-12-16: re-review (`engine-practice` rule 6) of `acc8b68a`: approve, no finding; the six
   amendments applied, the rewrap left the frontmatter and the criteria intact.
+- 2026-12-16: started (`6c8da81c`, `backlog → in-progress`) on `task/task-129-semver-7.8.6` from
+  `main` at `282c8e02`, in a worktree of its own; the approver's `backlog` (`0b13fa46`) and bug-019
+  `planned → in-progress` (`282c8e02`) just before, as plan-112 foresees; Design `28f76524`. The WIP
+  limits read: this task the only one `in-progress`, none `in-review`. `red`: this task changes no
+  test (Acceptance's preamble), so no tester invocation and no red commit.
+- 2026-12-16: criterion 1, the red (Node.js v22.21.0, npm 11.6.2, after `npm ci` and `npm run
+  build`): `npm audit --omit=dev` exit 1, "1 moderate severity vulnerability", `semver` 7.0.0 -
+  7.8.5 under GHSA-rfgr-cjwv-66j6; `npm ls semver --all`: `semver@7.8.5` at the root,
+  `@typescript-eslint/typescript-estree`'s copy deduped.
+- 2026-12-16: criterion 2, the fix (`dcbcda75`): `node -v` v22.21.0 and `npm -v` 11.6.2 read first,
+  `/usr/local/bin` first in `PATH`; `package.json`'s `semver` 7.8.6, nothing else;
+  `npm install --ignore-scripts`; `package-lock.json` moves only the root `dependencies` entry's
+  `semver` and `node_modules/semver`'s version, resolved and integrity (5 lines out, 5 in, with
+  `package.json`'s); no `"peer": true` or `"dev": true` line removed or added; `git diff --stat main
+  -- src/matrix` empty; `@types/semver` stays 7.8.0, its latest on the registry. The first commit
+  was refused by the pre-commit hook ("package-lock.json is newer than the build"): rebuilt, then
+  committed.
+- 2026-12-16: criterion 3, the pins (`25376127`): `.wingfoil/dna.yaml`'s and `composition.yaml`'s
+  `semver` 7.8.6, `dna.yaml`'s `version: 12.5`; adr-003's table row 7.8.6 and a dated note in its
+  Execution Notes; `npm run check:composition` exit 0 ("5 packs, the configuration matches"); the
+  `git grep` of `7\.8\.5` in the four paths matches nothing.
+- 2026-12-16: criterion 4, green and adr-003's review (after `npm ci`): `npm audit --omit=dev` and
+  `npm audit` exit 0; `npm ls semver --all`: `semver@7.8.6`, the typescript-estree copy deduped;
+  `npm audit signatures`: 190 packages with verified registry signatures, 44 with verified
+  attestations, as plan-103's; `semver` 7.8.6's licence ISC (the lockfile), published on 2026-11-02
+  by GitHub Actions (npm's trusted publishing, the registry's `_npmUser`); its release notes (the
+  GitHub release v7.8.6 of `npm/node-semver`): one fix, "improve range parsing performance", and one
+  chore, comparator normalization covered by tests; `npm run build`, `npm run lint`, `npm run
+  check:pins` exit 0; `npm test` 2022 tests, 2022 pass, 0 fail; no change under `src/` or `tests/`.
+- 2026-12-16: the build review (dl-017, `be3b1b18`), criteria 1 … 4 re-run against `main`'s
+  lockfile and the branch: approve after amendments; no blocker, major or medium, two minor
+  (criterion 2's `node` and `npm` read recorded in its note; the release notes' source named) and
+  one nit (adr-003's note's last two sentences merged), all applied in the commit that records this
+  note; no re-review, wording only (`engine-practice` rule 6). The branch is frozen at that commit.
+- 2026-12-16: criterion 5, the checks on the frozen commit `ea820a30`: the branch CI, run
+  49794358354, `success`: `validate (22.21.0, 2)` 17 min 35 s, `validate (22.21.0, 1)` 14 min 52
+  s, `validate (22.12.0, 2)` 11 min 34 s, `validate (22.12.0, 1)` 9 min 56 s, each under 22
+  minutes; the shards' step times (less set-up, checkout, Node.js, cache, install, build and post
+  steps) summed over both versions, shard 1 1446 s and shard 2 1714 s, 15.6% of the larger, within
+  plan-107 ruling C's 20%; on both shard-1 jobs "Audit the root lockfile", "Audit the whole root
+  tree, warning only (dl-035)" and "Audit every matrix release's lockfile" `success`, and no
+  annotation on any job. From a clean worktree at `ea820a30` on Node.js v22.21.0 after `npm ci` and
+  `npm run build` (the tree clean after them): `npm run validate:publication` (42 runs, 0 failed,
+  `tolerance applied: none`), the golden tree in publication mode (26 runs, 0 failed) and
+  `workflow list` exit 0. The pre-commit hook passed every commit (one refusal before the fix's
+  commit, recorded above). The privacy check of the branch's diff (`repository-practice` rule 2):
+  no local path, no session or personal text, no secret; the URLs are the npm registry's and the
+  advisory's. This note is a documentation-only commit after the checks: no new run.

@@ -37,7 +37,7 @@ Requirements implemented: F3.1–F3.5, spec-001 §6.3, §7, §17, §18; the `sec
 |---|---|---|
 | `yaml` | 2.9.1 | Parsing with source positions and source text, duplicate-key errors, deterministic output. |
 | `ajv` | 8.20.0 | `Ajv2020`, `strict: true`, `allowUnionTypes: true`, as plan-012 checked the schemas. No `ajv-formats`: no schema uses `format`. |
-| `semver` | 7.8.5 | Version parsing and comparison, and range satisfaction. |
+| `semver` | 7.8.6 | Version parsing and comparison, and range satisfaction. |
 
 **Development dependencies:** `typescript` 6.0.3, `@types/node` 22.20.5, `@types/semver` 7.8.0.
 
@@ -120,4 +120,8 @@ Rules:
 - 2026-10-24, plan-045 (bug-004's review): the review above records `ajv`'s dependencies as MIT;
   `fast-uri`, one of them, is BSD-3-Clause (at 3.1.8 then, at 3.1.9 since task-043), also
   compatible with this repository's MIT. The body stays as approved.
-
+- 2026-12-16: the version table's `semver` row amended by task-129 (plan-112, bug-019): moved to
+  7.8.6 from the version decided on 2026-10-06, past GHSA-rfgr-cjwv-66j6 (ReDoS in range parsing,
+  `>=7.0.0 <7.8.6`, published on 2026-12-15); the approver's ruling under `repository-practice` rule
+  3, the root's exact pin moved. The rules on `semver` (the range subset, no `loose`, no
+  `includePrerelease`) unchanged: no rule changed.
