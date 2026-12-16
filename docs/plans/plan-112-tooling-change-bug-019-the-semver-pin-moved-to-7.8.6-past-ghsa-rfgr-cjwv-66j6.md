@@ -33,7 +33,10 @@ audit signatures` 190 packages verified. 7.8.6 was published on npm on 2026-11-0
 
 **`repository-practice` rule 3** asks a fix within the dependents' ranges when one exists: 7.8.6
 is within `@typescript-eslint/typescript-estree`'s `^7.7.3`; the root's own range is its exact pin
-(adr-002, adr-003), which the fix moves (bug-019 › Expected), not an override.
+(adr-002, adr-003), which the fix moves (bug-019 › Expected), not an override. Rule 3 names a
+lockfile move within the ranges, an exact override, or the approver's ruling: the pin's move
+departs from the lockfile-only precedent, so it rests on the approver's ruling, given by the OK on
+this outline.
 
 **No wave opens here** (dl-020): no tech-spec is built on.
 
@@ -50,7 +53,8 @@ is within `@typescript-eslint/typescript-estree`'s `^7.7.3`; the root's own rang
 2. **The pins named elsewhere,** in the same task, as task-121's: `.wingfoil/dna.yaml`'s and
    `composition.yaml`'s `semver` stack version 7.8.5 → 7.8.6, and `dna.yaml`'s `version` 12.4 →
    12.5 (doc-versioning); adr-003 (`amendable`): its table's `semver` row 7.8.5 → 7.8.6 with a
-   dated note naming the task and the advisory. Data only: no rule, role or Memory type changes,
+   dated note naming the task and the advisory. The history mentions (task-001, plan-017, F-015)
+   stay unchanged. Data only: no rule, role or Memory type changes,
    so a tooling task (adr-003 gives the stack versions to the task that upgrades a dependency).
 3. **Red and green, as task-121:** a dependency-only change with no code, so no new test: the task
    records under `tooling-delivery` › `red` that it changes no test, no tester invocation and no
@@ -58,13 +62,15 @@ is within `@typescript-eslint/typescript-estree`'s `^7.7.3`; the root's own rang
    branch before the fix, the green `npm audit --omit=dev` and `npm audit` exit 0 and `npm ls
    semver` 7.8.6 deduplicated.
 4. **adr-003's review of the moved package:** `npm audit signatures` after `npm ci` (counts
-   recorded); `semver` 7.8.6's licence from the lockfile, its publisher and publication date from
-   the registry, and its changes since 7.8.5 read from its release notes; the build and `npm test`
-   green with no change under `src/` or `tests/`.
+   recorded, signatures and attestations, against plan-103's 190 and 44); `npm run check:pins` exit
+   0 (the pin still exact); `semver` 7.8.6's licence from the lockfile, its publisher and
+   publication date from the registry, and its changes since 7.8.5 read from its release notes; the
+   build and `npm test` green with no change under `src/` or `tests/`.
 5. **Checks** (dl-039): the branch CI green, "Audit the root lockfile" exit 0, "Audit the whole root
    tree" with no warning and "Audit every matrix release's lockfile" green, every job's duration
-   recorded (plan-107 ruling C); dl-039's local list on Node.js 22.21.0 from a clean worktree after
-   `npm ci` and `npm run build`: `validate:publication`, the golden tree in publication mode,
+   recorded (plan-107 ruling C: each job under 22 minutes, the shards within 20%; a job over 25
+   minutes to the approver, dl-039 R3); dl-039's local list on Node.js 22.21.0 from a clean worktree
+   after `npm ci` and `npm run build`: `validate:publication`, the golden tree in publication mode,
    `workflow list`; the pre-commit hook passes on every commit (dl-061).
 6. **After the merge:** `git merge --no-ff --no-commit`, `npm ci` and `npm run build` in the main
    checkout (the lockfile moved; the hook needs a fresh build), then `git commit`, `workflow list`,
@@ -73,10 +79,10 @@ is within `@typescript-eslint/typescript-estree`'s `^7.7.3`; the root's own rang
 
 **bug-019 through its gates** (`memory.yaml`: leaving `triaged`, `planned`, `in-review` and
 `resolved` takes the approver's `approve`; `in-progress → in-review` is a `submit`): `triaged →
-planned` by the approver at this plan's `submit`; `planned → in-progress` by the approver when the
-task starts; `in-progress → in-review` by claude's `submit` when the task goes `in-review`;
-`in-review → resolved` by the approver with the task's approval; `resolved → closed` by the
-approver once `main`'s CI after the merge is green.
+planned` by the approver before this plan's `submit`; `planned → in-progress` by the approver when
+the task starts; `in-progress → in-review` by claude's `submit` when the task goes `in-review`;
+`in-review → resolved` by the approver with the task's approval; `resolved → closed` by the approver
+once `main`'s CI after the merge is green.
 
 **`workflow status` and bug-019** (`engine-practice` rule 9): `tooling-change` is hand-run and binds
 no bug, so the engine lists bug-019 as ungated at its gated states until `closed`, as it did
@@ -95,15 +101,19 @@ name.
 
 1. **This plan:** its body committed; its independent review (dl-017), recorded here; the approver
    rules the outline and moves bug-019 `triaged → planned`; this plan `submit` (`draft → active`).
-2. **The task:** added bound to this plan, its body reviewed, `submit` (`draft → pending`),
-   `backlog` by the approver; started (bug-019 `planned → in-progress`); red, fix, green, adr-003's
-   review; the build's review; the branch CI and dl-039's local list on the frozen tip;
-   `in-review` (bug-019 `→ in-review`); the approver's approval, `in-review → approved`, which may
-   rest on SA-1 (bug-019 `→ resolved`), and the merge OK; merged as outline point 6; `main`'s CI
-   read; the task `done`; bug-019 `→ closed` by the approver.
-3. **Close:** bug-019's and this plan's notes; the register's ungated-bug row read; dl-020 (no
-   tech-spec erratum expected), the approver's ruling recorded; the close review; this plan
-   `active → done`; plan-110 resumes.
+2. **The task:** the WIP limits read (`memory.yaml`: 2 `in-progress`, 2 `in-review`); added bound to
+   this plan, its number recorded here (the one plan-110 names for its pack task), its body
+   reviewed, `submit` (`draft → pending`), `backlog` by the approver; started (bug-019 `planned →
+   in-progress`); red, fix, green, adr-003's review; the build's review; the branch CI and dl-039's
+   local list on the frozen tip; `in-review` (bug-019 `→ in-review`); the approver's approval,
+   `in-review → approved`, which may rest on SA-1 (bug-019 `→ resolved`), and the merge OK; merged
+   as outline point 6; `main`'s CI read; the task `done`; bug-019 `→ closed` by the approver.
+3. **Close:** bug-019's and this plan's notes; the privacy check (`repository-practice` rule 2) of
+   the task's branch diff (the merge's `^1..^2`, the lockfile aside) and of this plan's commits on
+   `main`, lines and messages; the register's ungated-bug row, its Source extended with this plan's
+   Execution Notes (the reads at `planned` … `closed`), kept Open to the next retrospective; dl-020
+   (no tech-spec erratum expected), the approver's ruling recorded; the close review; this plan
+   `active → done`; plan-110 resumes, its pack task's number reread.
 
 ## Handoff
 
@@ -123,3 +133,12 @@ name.
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-16: added (`8148f4a9`); `workflow` and `phase` set by hand to `tooling-change` and
   `deliver` (F-038, `engine-practice` rule 1).
+- 2026-12-16: independent review of the outline (dl-017, `8abdb473`), the probe re-run: approve
+  after amendments; no blocker or major, two medium (rule 3's branch named: the pin's move rests
+  on the approver's ruling, given by the OK on this outline; the close's privacy check of the
+  branch diff, rule 2), four minor (the ungated-bug row's Source extended at the close and kept
+  Open; the jobs' limits stated, ruling C's and dl-039 R3's; `check:pins` among the checks; the
+  attestations counted against plan-103's) and three nits (bug-019's `planned` before this plan's
+  `submit`; the WIP limits read; the history mentions of 7.8.5 unchanged), all applied in the
+  commit that records this note, with plan-110's pack task named by purpose, its number taken by
+  this plan's task. Medium 1 changes the fix's basis: re-review (`engine-practice` rule 6).

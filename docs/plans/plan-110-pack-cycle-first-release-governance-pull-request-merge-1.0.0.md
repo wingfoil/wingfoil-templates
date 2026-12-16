@@ -81,7 +81,7 @@ Each point has a recommendation, or is proposed as written.
    first at format 3, spec-001 unchanged: a change under `src/`, so a `tooling-change` plan and
    its task before this release.
 
-3. **One pack task, task-129** (`kanban-delivery`, `pack: pack-governance-pull-request-merge`):
+3. **One pack task** (`kanban-delivery`, `pack: pack-governance-pull-request-merge`):
    - the live run (point 5) and its record in the task's Execution Notes, the evidence of the
      charter's Live run [E];
    - the fake forge's outputs of `gh pr create` and `gh pr merge --merge` replaced by the live
@@ -105,11 +105,11 @@ Each point has a recommendation, or is proposed as written.
    (`f02c1b16`), reviewed in this plan's step; it closes the third owed row.
 
 5. **The live run** (the charter's Live run [E]; never in CI):
-   - **The sandbox:** a public GitHub repository the approver creates and owns, *recommended*
-     under the `wingfoil` organization (public, the project's own, naming no person), empty, no
-     secret; the approver sets its branch protection as the README's install step 6 says. Its name
-     is recorded in task-129 and prel-013. After the run it is archived by the approver, kept
-     read-only as the live run's evidence; its deletion, if ever, is the approver's.
+   - **The sandbox:** a public GitHub repository the approver creates and owns, *recommended* under
+     the `wingfoil` organization (public, the project's own, naming no person), empty, no secret;
+     the approver sets its branch protection as the README's install step 6 says. Its name is
+     recorded in the pack task and the pack-release. After the run it is archived by the approver,
+     kept read-only as the live run's evidence; its deletion, if ever, is the approver's.
    - **The composition:** the `base-only` example installed by the README's steps 2 … 5 as
      written, WingFoil 0.3.2 pinned: further evidence for the install steps, beside CB-3.
    - **The run:** two tasks through `pull-request-loop`, one rejected and resubmitted on the way:
@@ -131,17 +131,17 @@ Each point has a recommendation, or is proposed as written.
      GitHub stays in the sandbox. *Alternative:* (ii) the approver runs every forge call and every
      push from a script the agent writes, the agent's commits pushed by the approver; with one
      account the pull request's author cannot give step 6's required review, which is then a
-     departure recorded in task-129, and the bypass actor is the approver.
+     departure recorded in the pack task, and the bypass actor is the approver.
 
 6. **The presets' catalog entries** (plan-108 point 3): `pull-request` and `kanban-pull-request`
    in `catalog.yaml`'s `presets`, with `npm run index`. *Recommended:* in one commit right after
    `publish`, before `activate`, `main`'s CI read on it: an entry merged earlier would list, on
    `main`, in `catalog-index.json`, CATALOG.md and Pages, a preset whose pack the catalog does not
-   list yet. The matrix composes both presets already (Reads). *Alternative:* in task-129, with
+   list yet. The matrix composes both presets already (Reads). *Alternative:* in the pack task, with
    that window.
 
-7. **A rehearsal before `prepare`'s `submit`,** after task-129's merge and point 4's commit, in a
-   scratch clone of `main` with a fictional local git identity (no commit or tag in it carries the
+7. **A rehearsal before `prepare`'s `submit`,** after the pack task's merge and point 4's commit, in
+   a scratch clone of `main` with a fictional local git identity (no commit or tag in it carries the
    approver's, plan-090 point 8), nothing pushed, run by claude as `qa`: `publish:pack` for real,
    then `npm test`, `check:schemas`, `check:packs`, `index -- --check`, `validate` and `check:runs`
    on the result, and the tag's annotation read (`git tag -n99`). The first format-3 entry in the
@@ -158,7 +158,7 @@ Each point has a recommendation, or is proposed as written.
      `init` template), its dry run of `publish:pack` in a clone (the tag, the range and the
      digest), and CB-1 by `check:packs`' README rules; CB-3 by the README's "Install and update"
      against `compat.yaml`;
-   - task-129's live run cited as Live run [E];
+   - the pack task's live run cited as Live run [E];
    - `main`'s CI on the submitted head, pushed by the approver after `draft → validating` (step
      6), and the privacy check of the element and of the pack's files.
    An independent review of prel-013 (dl-017), its findings fixed, then `validating → releasing`.
@@ -197,20 +197,20 @@ Each point has a recommendation, or is proposed as written.
     run on WingFoil gets a feedback item of its own.
 
 14. **Nothing else ships.** No release of another pack, no decision-log. The elements this plan
-    adds are named by purpose (`repository-practice` rule 4): the pack task (task-129 today, as
-    `memory add` gives it) and the pack-release (prel-013 today).
+    adds are named by purpose (`repository-practice` rule 4): the pack task (its number as `memory
+    add` gives it; task-129 went to plan-112's tooling task) and the pack-release (prel-013 today).
 
 ## Steps
 
 Before every commit, the privacy check and `check:texts` (`repository-practice` rules 2, 5). After
 every push to `main`, its CI is read (rule 3). Files are staged by name. The release work runs on
-`main`; task-129 on its own branch in a worktree of its own.
+`main`; the pack task on its own branch in a worktree of its own.
 
 1. **This plan** (product-owner): `main`'s CI on `634595ea` read; an independent review (dl-017),
    amended, re-reviewed if a decision changes (`engine-practice` rule 6); the outline ruled by the
    approver; submitted (`draft → active`).
 2. **The sandbox** (the approver, point 5): created and protected; its name given in chat.
-3. **task-129** (point 3) through `kanban-delivery`: added, its body reviewed, the approver's
+3. **The pack task** (point 3) through `kanban-delivery`: added, its body reviewed, the approver's
    `pending → backlog`; Design, red (the tester), the live run and the build, review, dl-039's
    checks, the approver's `in-review → approved` and the merge's OK; merged, `main`'s CI read,
    `done`.
@@ -237,11 +237,11 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   the rehearsal, reviewer's facilitator; it drafts `prepare`'s, `publish`'s and `activate`'s records
   for the tech-lead, a role it does not hold): never `memory approve` or `memory reject`, here or in
   the sandbox; never `publish:pack` for real outside a scratch clone with a fictional identity, a
-  tag, an activation or a push of this repository's `main`; pushes task-129's branch and, under
+  tag, an activation or a push of this repository's `main`; pushes the pack task's branch and, under
   point 5 (i), the sandbox's branches and `main` through its own GitHub identity. The tester and the
   reviewers are separate agents (dl-058).
 - **The approver:** rules points 1 … 14; creates, protects and later archives the sandbox, and
-  under point 5 (i) the agent's machine account and its token; task-129's `pending →
+  under point 5 (i) the agent's machine account and its token; the pack task's `pending →
   backlog` and `in-review → approved`, the merge's OK; the approvals in the sandbox; prel-013's
   `releasing → released`; `publish:pack --report` and the atomic push; the activation's `memory
   submit` and its push; every push of `main`; dl-020 at the close.
@@ -277,3 +277,5 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   7.8.6; the root pins `semver` at 7.8.5 (a runtime dependency, `typescript-eslint` deduped on it).
   Nothing of plan-108 or this plan caused it. Pages 49753511134 `success`. This plan waits: the
   approver rules the bug's route before the re-review.
+- 2026-12-16: the pack task named by purpose throughout (`repository-practice` rule 4): task-129
+  goes to plan-112's tooling task (bug-019's fix), added first (plan-112's review).
