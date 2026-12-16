@@ -279,3 +279,8 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   approver rules the bug's route before the re-review.
 - 2026-12-16: the pack task named by purpose throughout (`repository-practice` rule 4): task-129
   goes to plan-112's tooling task (bug-019's fix), added first (plan-112's review).
+- 2026-12-16: resumed after plan-112 (`6b31722a`, done): bug-019 `closed` (`741a2de9`), the root at
+  `semver` 7.8.6 (merge `ba2ecfc6`), `main`'s CI green on the merge (run 49822825715), `main`
+  pushed by the approver at `6b31722a`. The pack task's number reread: the next free is task-130,
+  still named by purpose here. The outline's reads were made at `634595ea`; the merge changes the
+  root's lockfile and pins only, no file under `packs/`, `presets/`, `catalog.yaml` or `src/`.
