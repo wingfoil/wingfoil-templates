@@ -80,6 +80,29 @@ the commands' outputs, recorded by the developer in the Execution Notes.
    every job's duration recorded in bug-019's and plan-112's notes; then the close commit and
    `approved → done`.
 
+## Design
+
+A dependency change with no code (Acceptance's preamble): no test, so no red commit and no tester
+invocation; the red steps are the commands' runs.
+1. **Red:** on `task/task-129-semver-7.8.6`, from `main` at `282c8e02`, in a worktree of its own,
+   after `npm ci` and `npm run build`: `node -v`, `npm -v`, `npm audit --omit=dev` (exit 1, its
+   advisory) and `npm ls semver --all` (criterion 1), recorded.
+2. **Fix:** with `/usr/local/bin` first in `PATH`, `node -v` and `npm -v` recorded; `package.json`
+   edited (one pin); `npm install --ignore-scripts`; the lockfile's moved entries listed against
+   `main`'s, the `peer` and `dev` lines counted, `src/matrix` diffed, `@types/semver`'s latest read
+   (criterion 2). One commit: `package.json` and `package-lock.json`, staged by name.
+3. **The pins named elsewhere:** `.wingfoil/dna.yaml` (one version, `version: 12.5`),
+   `composition.yaml` (one version), adr-003 (the table's row, a dated note in its Execution
+   Notes); `check:composition` and the `git grep` (criterion 3). One commit.
+4. **Green and adr-003:** `npm ci`, `npm audit --omit=dev`, `npm audit`, `npm ls semver --all`,
+   `npm audit signatures`, the licence from the lockfile, `npm view semver@7.8.6` for its publisher
+   and date and its release notes; `npm run build`, `lint`, `check:pins`, `npm test` (criterion 4),
+   recorded with the notes.
+5. **Checks:** the build review (dl-017); on the frozen commit, the branch pushed and its CI read
+   (jobs' durations, the shards' balance, annotations); dl-039's local list from a clean worktree on
+   Node.js 22.21.0 (criterion 5); the privacy check; `in-progress → in-review`, bug-019
+   `in-progress → in-review` by `submit`.
+
 ## Execution Notes
 
 <!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, or a pack task
