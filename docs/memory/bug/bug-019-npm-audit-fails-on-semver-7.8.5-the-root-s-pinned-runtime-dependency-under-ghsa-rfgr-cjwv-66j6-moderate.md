@@ -14,7 +14,8 @@ tags: ["tooling","ci","dependencies"]
 49753511182: `failure`. Both shard-1 jobs, `validate (22.12.0, 1)` and `validate (22.21.0, 1)`,
 fail at the step running `npm audit --omit=dev` (the audit of the root's runtime dependencies,
 `.github/workflows/ci.yml`), the later steps of those jobs skipped; the shard-2 jobs and Pages
-49753511134 pass. The step's output:
+49753511134 pass; shard 2 runs no audit step (`if: matrix.shard == 1`). The step's output
+(abridged):
 
 ```text
 semver  7.0.0 - 7.8.5
@@ -35,21 +36,27 @@ pin, `"semver": "7.8.5"` in `package.json`.
 
 `semver` 7.8.5 is a runtime dependency of the root, pinned exactly, imported by `src/` to read and
 compare versions and ranges (`src/publish.ts`, `src/requirements.ts`, `src/lines.ts`,
-`src/index-model.ts`, `src/catalog-edit.ts`, `src/pack-rules.ts`, `src/tree-rules.ts`, the
-intake's modules). Its one other dependent in the root lockfile,
+`src/range.ts`, `src/index-model.ts`, `src/catalog-edit.ts`, `src/pack-rules.ts`,
+`src/tree-rules.ts`, `src/intake-detect.ts`, `src/intake-detect-cli.ts`,
+`src/intake-prepare.ts`). Its one other dependent in the root lockfile,
 `@typescript-eslint/typescript-estree` 8.75.0, asks `^7.7.3` and is deduplicated on the root's
-copy. The matrix lockfiles under `src/matrix/wingfoil-*/` hold no `semver`.
+copy. The matrix lockfiles under `src/matrix/wingfoil-*/` hold no `semver`: read locally,
+since the CI skipped the "Audit every matrix release's lockfile" step after the failure.
 
-The severity is `major`, as bug-003's and bug-004's: a red CI on `main`, which blocks every push's
-checks until the fix (`repository-practice` rule 3). The advisory itself is moderate; the ranges
-`src/` parses come from this repository's own files (`compat.yaml`, `catalog.yaml`, the packs'
-manifests) and from WingFoil's npm metadata.
+The severity is `major`: a red CI on `main` and on every branch, shard 1's later steps (the
+matrix audits, the validations, the workflow runs) skipped on every push until the fix; `major`
+as bug-003's and bug-004's (`repository-practice` rule 3's precedent). The advisory itself is
+moderate and in range parsing; the only ranges `src/` parses (`requirements.ts` › `satisfies`)
+are the packs' manifests' `requires`, `conflicts` and `tensions`; WingFoil's npm metadata is read
+as versions only.
 
 ## Expected
 
 `npm audit --omit=dev` exits 0 in the root, with `semver` at a fixed version (7.8.6 or later)
-within every dependent's range (7.8.6 satisfies `^7.7.3`): the root's exact pin moved and the
-lockfile with it, as bug-003's and bug-004's fixes moved the lockfile within the ranges. The
+within every other dependent's range (7.8.6 satisfies `^7.7.3`): the root's exact pin moved and
+the lockfile with it, `check:pins` keeping the pin exact (npm's `audit fix --force` would move the
+pin). This departs from bug-003's and bug-004's fixes, which moved the lockfile within the ranges
+with no change to `package.json`: here the root's own range is the exact pin. The
 whole root tree's audit adds no warning on `semver`; `npm run check:pins` passes, `npm audit
 signatures` verifies, the build and `npm test` pass, and `main`'s CI on the fix's merge is
 `success`. The version and the pins are the fixing task's.
@@ -64,3 +71,5 @@ root exits 1 with the output above; `npm ls semver` lists `semver@7.8.5` at the 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-16: captured under plan-111 (`bug-ingest`), as the approver asked on 2026-12-16, found
+  by plan-110's first step (`main`'s CI on plan-108's close).
