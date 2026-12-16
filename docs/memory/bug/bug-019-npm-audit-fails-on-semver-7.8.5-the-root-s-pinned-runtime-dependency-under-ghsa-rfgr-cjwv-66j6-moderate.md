@@ -3,20 +3,63 @@ id: bug-019-npm-audit-fails-on-semver-7.8.5-the-root-s-pinned-runtime-dependency
 type: bug
 title: "npm audit fails on semver 7.8.5, the root's pinned runtime dependency, under GHSA-rfgr-cjwv-66j6 (moderate)"
 status: draft
-severity: ""        # critical | major | minor
+severity: "major"        # critical | major | minor
 pack: ""            # the pack element id, or empty for tooling
 tags: ["tooling","ci","dependencies"]
 ---
 
 ## Observed
 
-<!-- What happens, with the command and its output. -->
+`main`'s CI on `634595ea` (plan-108's close, pushed by the approver on 2026-12-16), run
+49753511182: `failure`. Both shard-1 jobs, `validate (22.12.0, 1)` and `validate (22.21.0, 1)`,
+fail at the step running `npm audit --omit=dev` (the audit of the root's runtime dependencies,
+`.github/workflows/ci.yml`), the later steps of those jobs skipped; the shard-2 jobs and Pages
+49753511134 pass. The step's output:
+
+```text
+semver  7.0.0 - 7.8.5
+Severity: moderate
+node-semver has Regular Expression Denial of Service (ReDoS) in range parsing - https://github.com/advisories/GHSA-rfgr-cjwv-66j6
+fix available via `npm audit fix --force`
+Will install semver@7.8.6, which is outside the stated dependency range
+node_modules/semver
+
+1 moderate severity vulnerability
+```
+
+The advisory GHSA-rfgr-cjwv-66j6 was published on 2026-12-15 at 21:16 UTC; it marks `semver`
+`<5.7.3`, `>=6.0.0 <6.3.2` and `>=7.0.0 <7.8.6` vulnerable, fixed in 5.7.3, 6.3.2 and 7.8.6.
+The previous run of `main`, 49558428169 on `41bf91d9` (2026-12-15, before the publication),
+passed the same step. "Outside the stated dependency range" is npm's reading of the root's exact
+pin, `"semver": "7.8.5"` in `package.json`.
+
+`semver` 7.8.5 is a runtime dependency of the root, pinned exactly, imported by `src/` to read and
+compare versions and ranges (`src/publish.ts`, `src/requirements.ts`, `src/lines.ts`,
+`src/index-model.ts`, `src/catalog-edit.ts`, `src/pack-rules.ts`, `src/tree-rules.ts`, the
+intake's modules). Its one other dependent in the root lockfile,
+`@typescript-eslint/typescript-estree` 8.75.0, asks `^7.7.3` and is deduplicated on the root's
+copy. The matrix lockfiles under `src/matrix/wingfoil-*/` hold no `semver`.
+
+The severity is `major`, as bug-003's and bug-004's: a red CI on `main`, which blocks every push's
+checks until the fix (`repository-practice` rule 3). The advisory itself is moderate; the ranges
+`src/` parses come from this repository's own files (`compat.yaml`, `catalog.yaml`, the packs'
+manifests) and from WingFoil's npm metadata.
 
 ## Expected
 
+`npm audit --omit=dev` exits 0 in the root, with `semver` at a fixed version (7.8.6 or later)
+within every dependent's range (7.8.6 satisfies `^7.7.3`): the root's exact pin moved and the
+lockfile with it, as bug-003's and bug-004's fixes moved the lockfile within the ranges. The
+whole root tree's audit adds no warning on `semver`; `npm run check:pins` passes, `npm audit
+signatures` verifies, the build and `npm test` pass, and `main`'s CI on the fix's merge is
+`success`. The version and the pins are the fixing task's.
+
 ## Reproduction
 
-<!-- Minimal steps on a clean checkout. -->
+On a clean checkout of `main` at `634595ea` (any commit since the advisory's publication), after
+`npm ci`, with npm 10.9.4 on Node.js 22.21.0 (the CI's npm line): `npm audit --omit=dev` in the
+root exits 1 with the output above; `npm ls semver` lists `semver@7.8.5` at the root and
+`@typescript-eslint/typescript-estree`'s copy deduplicated on it.
 
 ## Execution Notes
 
