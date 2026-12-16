@@ -202,3 +202,8 @@ name.
   task-129's `done` cited; the merge's tree against `ea820a30` stated exactly, in the three files)
   and one nit (the commits' range in the privacy check), all applied in the commit that records this
   note; no re-review, records only (`engine-practice` rule 6).
+- 2026-12-16: the approver's rulings on the close ("Come raccomandi"): dl-020, no tech-spec erratum;
+  ruling C's persisting miss on `main`'s run 49822825715 (39.5%, then 22.3% after the re-run, every
+  job under 22 minutes): an Open row in the register, owner claude, trigger the next
+  `tooling-change` plan, which rebalances the shards (shard 2 the heavier on every run), recorded in
+  the commit that records this note. Step 3 done; this plan `active → done` next; plan-110 resumes.
