@@ -175,3 +175,20 @@ name.
   versions, shard 1 1272 s and shard 2 2101 s, 39.5% of the larger: past plan-107 ruling C's 20%, on
   the same tree whose branch run gave 15.6% (`ea820a30`, the merge changes no file of the branch's
   tree but the approvals' frontmatter); reported to the approver.
+- 2026-12-16: bug-019 `resolved → closed` by the approver (`741a2de9`). Ruling C on `main`'s run
+  49822825715: the first attempt's shards 39.5% apart (shard 1 1272 s, shard 2 2101 s), past the
+  20%; one re-run (attempt 2, `success`): `validate (22.12.0, 2)` 13 min 24 s, `validate (22.21.0,
+  2)` 12 min 45 s, `validate (22.21.0, 1)` 10 min 32 s, `validate (22.12.0, 1)` 9 min 59 s, shard 1
+  1183 s and shard 2 1522 s, 22.3% apart: a persisting miss, every job under 22 minutes, on the tree
+  whose branch run gave 15.6%; to the approver (plan-107 ruling C).
+- 2026-12-16, close (step 3): the privacy check (`repository-practice` rule 2) of the task's branch
+  diff (`ba2ecfc6^1..ba2ecfc6^2`, the lockfile aside) and of this plan's commits on `main`, lines
+  and messages: no local path, no session or transcript mention, no secret; the only identity is the
+  approver's own `Approver:` trailer that WingFoil writes on the approver's commits.
+  `engine-practice` rule 9's reads: bug-019 listed as ungated at `triaged` and `planned` (bug-019 ›
+  Execution Notes), carried by no engine-run workflow under this hand-run plan until `closed`; at
+  `closed` (`741a2de9`) `workflow status` lists it no more, the ungated elements back to the
+  standing dl-007, and the run's frontier lists task-129's `tooling-delivery.plan` entry as every
+  tooling task's since task-077. The register's ungated-bug row: its Source extended with this
+  plan's Execution Notes, kept Open to the next retrospective. dl-020: no tech-spec erratum (no spec
+  names `semver`'s version), the approver's ruling owed.
