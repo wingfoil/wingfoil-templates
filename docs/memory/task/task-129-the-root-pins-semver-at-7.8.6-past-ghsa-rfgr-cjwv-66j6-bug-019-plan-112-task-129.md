@@ -167,3 +167,15 @@ invocation; the red steps are the commands' runs.
   commit, recorded above). The privacy check of the branch's diff (`repository-practice` rule 2):
   no local path, no session or personal text, no secret; the URLs are the npm registry's and the
   advisory's. This note is a documentation-only commit after the checks: no new run.
+- 2026-12-16: criterion 6, delivery: the approver's `in-review → approved` (`fedf9dcc`, SA-1) and
+  bug-019 `in-review → resolved` (`9b1bcaf0`); on the approver's OK, `git merge --no-ff
+  --no-commit`, `npm ci` and `npm run build` in the main checkout, then the merge commit `ba2ecfc6`;
+  `check:texts`, `workflow list`, `lint`, `check:composition` and `npm audit --omit=dev` exit 0; the
+  approver pushed `main`. `main`'s CI on `ba2ecfc6`: run 49822825715, `success`: `validate (22.21.0,
+  2)` 19 min 44 s, `validate (22.12.0, 2)` 16 min 8 s, `validate (22.12.0, 1)` 11 min 54 s,
+  `validate (22.21.0, 1)` 10 min 1 s, each under 22 minutes; on both shard-1 jobs the three audit
+  steps `success`; no annotation on any job. The shards' step times, summed over both versions,
+  shard 1 1272 s and shard 2 2101 s, 39.5% of the larger: past plan-107 ruling C's 20%, on the same
+  tree whose branch run gave 15.6% (`ea820a30`, the merge changes no file of the branch's tree but
+  the approvals' frontmatter); reported to the approver. `approved → done` by the commit after this
+  note's.

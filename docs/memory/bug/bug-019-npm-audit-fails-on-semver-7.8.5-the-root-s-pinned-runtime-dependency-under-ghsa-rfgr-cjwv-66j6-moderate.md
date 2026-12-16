@@ -81,3 +81,13 @@ root exits 1 with the output above; `npm ls semver` lists `semver@7.8.5` at the 
   (`tooling-change`). The approver's ruling under `repository-practice` rule 3, given on
   2026-12-16 with plan-112's outline ("Fatto, procedi"): the fix moves the root's exact `semver`
   pin to 7.8.6, the lockfile with it, past bug-003's and bug-004's lockfile-only precedent.
+- 2026-12-16: fixed by task-129 (plan-112): `in-progress → in-review` by claude's `submit`
+  (`2ec6f4d3`), `in-review → resolved` by the approver (`9b1bcaf0`) with the task's approval; merged
+  at `ba2ecfc6`, pushed by the approver. `main`'s CI on the merge: run 49822825715, `success`:
+  `validate (22.21.0, 2)` 19 min 44 s, `validate (22.12.0, 2)` 16 min 8 s, `validate (22.12.0, 1)`
+  11 min 54 s, `validate (22.21.0, 1)` 10 min 1 s, each under 22 minutes; on both shard-1 jobs the
+  three audit steps `success`; no annotation on any job. The shards' step times, summed over both
+  versions, shard 1 1272 s and shard 2 2101 s, 39.5% of the larger: past plan-107 ruling C's 20%, on
+  the same tree whose branch run gave 15.6% (`ea820a30`, the merge changes no file of the branch's
+  tree but the approvals' frontmatter); reported to the approver. The Expected holds: `npm audit
+  --omit=dev` exit 0 on `main`. `resolved → closed` is the approver's.

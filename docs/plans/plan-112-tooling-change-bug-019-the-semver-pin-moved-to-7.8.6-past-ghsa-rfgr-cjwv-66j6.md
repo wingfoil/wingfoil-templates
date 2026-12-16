@@ -162,3 +162,16 @@ name.
   applied in the commit that records this note; no further re-review, wording only.
 - 2026-12-16: the approver's rulings recorded above; bug-019 `triaged → planned` (`40c1c0df`);
   `draft → active`.
+- 2026-12-16: step 2 done: task-129 added (`bb1e6e6b`), body `923b83a3`, review applied `acc8b68a`,
+  re-review recorded `ea097b00`, `pending` `7cffb19c`; the approver's `backlog` (`0b13fa46`) and
+  bug-019 `in-progress` (`282c8e02`); built on `task/task-129-semver-7.8.6`, the build review
+  applied `ea820a30` (frozen), branch CI run 49794358354 `success` (longest job 17 min 35 s, shards
+  15.6%), dl-039's local checks exit 0; `in-review` `913fee15` with bug-019 `2ec6f4d3`; the
+  approver's `approved` (`fedf9dcc`) and `resolved` (`9b1bcaf0`); merged `ba2ecfc6` on the
+  approver's OK, pushed by the approver; `main`'s CI on the merge: run 49822825715, `success`:
+  `validate (22.21.0, 2)` 19 min 44 s, `validate (22.12.0, 2)` 16 min 8 s, `validate (22.12.0, 1)`
+  11 min 54 s, `validate (22.21.0, 1)` 10 min 1 s, each under 22 minutes; on both shard-1 jobs the
+  three audit steps `success`; no annotation on any job. The shards' step times, summed over both
+  versions, shard 1 1272 s and shard 2 2101 s, 39.5% of the larger: past plan-107 ruling C's 20%, on
+  the same tree whose branch run gave 15.6% (`ea820a30`, the merge changes no file of the branch's
+  tree but the approvals' frontmatter); reported to the approver.
