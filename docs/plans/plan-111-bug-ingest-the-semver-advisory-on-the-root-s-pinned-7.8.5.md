@@ -2,7 +2,7 @@
 id: plan-111-bug-ingest-the-semver-advisory-on-the-root-s-pinned-7.8.5
 type: plan
 title: "bug-ingest: the semver advisory on the root's pinned 7.8.5"
-status: active
+status: done
 workflow: "bug-ingest"
 phase: "capture"
 tags: ["bug","tooling","dependencies"]
