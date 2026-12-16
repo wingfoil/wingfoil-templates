@@ -54,7 +54,8 @@ line):
 2. **The bug:** `major`, as bug-003's and bug-004's (the CI red on `main`, every push blocked until
    the fix), a tooling bug (`pack` empty); Observed, Expected and Reproduction as the inventory;
    Expected: `npm audit --omit=dev` and the whole tree's audit exit 0 with `semver` at a fixed
-   version within every dependent's range, `npm run check:pins`, `npm audit signatures`, the build
+   version within every other
+   dependent's range, `npm run check:pins`, `npm audit signatures`, the build
    and the suite passing, `main`'s CI `success`. The fix is not chosen here.
 3. **The fix:** a `tooling-change` plan of its own after the triage (one run per plan,
    `engine-practice` rule 2), with its tooling task, as bug-018's plan-103 and task-121.
@@ -107,4 +108,8 @@ name.
   locally; the Execution Notes of the bug and of this plan) and two nits (the output marked
   abridged; `audit fix --force` would move the pin), all applied in the commit that records this
   note. Medium 1 changes Expected's framing: re-review (`engine-practice` rule 6).
-
+- 2026-12-16: re-review (`engine-practice` rule 6) of `fe99d523`: approve after amendments; the
+  nine findings applied; no blocker, major or medium, one minor (the skipped steps named as they
+  are: the whole tree's and every matrix release's audits and shard 1's validations, not the
+  workflow runs, which are shard 2's) and one nit ("every other dependent's range" in point 2), both
+  applied in the commit that records this note; no further re-review, wording only.

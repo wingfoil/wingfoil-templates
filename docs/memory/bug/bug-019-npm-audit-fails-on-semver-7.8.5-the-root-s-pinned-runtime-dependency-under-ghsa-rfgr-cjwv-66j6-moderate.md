@@ -1,12 +1,9 @@
 ---
 id: bug-019-npm-audit-fails-on-semver-7.8.5-the-root-s-pinned-runtime-dependency-under-ghsa-rfgr-cjwv-66j6-moderate
-type: bug
-title: "npm audit fails on semver 7.8.5, the root's pinned runtime dependency, under GHSA-rfgr-cjwv-66j6 (moderate)"
-status: draft
-severity: "major"        # critical | major | minor
-pack: ""            # the pack element id, or empty for tooling
-tags: ["tooling","ci","dependencies"]
----
+type: bug title: "npm audit fails on semver 7.8.5, the root's pinned runtime dependency, under
+GHSA-rfgr-cjwv-66j6 (moderate)" status: draft severity: "major"        # critical | major | minor
+pack: ""            # the pack element id, or empty for tooling tags:
+["tooling","ci","dependencies"] ---
 
 ## Observed
 
@@ -43,12 +40,12 @@ compare versions and ranges (`src/publish.ts`, `src/requirements.ts`, `src/lines
 copy. The matrix lockfiles under `src/matrix/wingfoil-*/` hold no `semver`: read locally,
 since the CI skipped the "Audit every matrix release's lockfile" step after the failure.
 
-The severity is `major`: a red CI on `main` and on every branch, shard 1's later steps (the
-matrix audits, the validations, the workflow runs) skipped on every push until the fix; `major`
-as bug-003's and bug-004's (`repository-practice` rule 3's precedent). The advisory itself is
-moderate and in range parsing; the only ranges `src/` parses (`requirements.ts` › `satisfies`)
-are the packs' manifests' `requires`, `conflicts` and `tensions`; WingFoil's npm metadata is read
-as versions only.
+The severity is `major`: a red CI on `main` and on every branch, shard 1's later steps (the whole
+tree's and every matrix release's audits, shard 1's validations) skipped on every push until the
+fix; `major` as bug-003's and bug-004's (`repository-practice` rule 3's precedent). The advisory
+itself is moderate and in range parsing; the only ranges `src/` parses (`requirements.ts` ›
+`satisfies`) are the packs' manifests' `requires`, `conflicts` and `tensions`; WingFoil's npm
+metadata is read as versions only.
 
 ## Expected
 
