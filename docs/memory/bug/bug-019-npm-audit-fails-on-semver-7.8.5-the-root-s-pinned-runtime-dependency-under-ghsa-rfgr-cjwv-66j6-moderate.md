@@ -73,3 +73,7 @@ root exits 1 with the output above; `npm ls semver` lists `semver@7.8.5` at the 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-16: captured under plan-111 (`bug-ingest`), as the approver asked on 2026-12-16, found
   by plan-110's first step (`main`'s CI on plan-108's close).
+- 2026-12-16: triaged by the approver (`315851c6`); its fix to a `tooling-change` plan of its own
+  (plan-111 › close). Once triaged, `workflow status` lists this bug as ungated, its `planned`
+  gate routed to the approver: covered by the register's row on that case until the fix's plan
+  carries it (plan-111 › close).

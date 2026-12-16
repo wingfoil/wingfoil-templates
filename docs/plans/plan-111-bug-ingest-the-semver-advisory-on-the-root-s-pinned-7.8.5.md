@@ -115,7 +115,9 @@ name.
   applied in the commit that records this note; no further re-review, wording only.
 - 2026-12-16: a rewrap of the re-review's amendments joined bug-019's frontmatter lines into the
   body's paragraphs (`315a8189`); restored from `fe99d523`'s frontmatter before the bug's
-  `submit` (`b3c035a8`), the body unchanged.
+  `submit` (`b3c035a8`), the body unchanged. Found after the commit by `check:texts -- --base
+  origin/main` (a joined line of 115 characters); the pre-commit hook passed it, no check before a
+  commit reading an element's frontmatter: a register row, to the next retrospective.
 - 2026-12-16: step 2 done: bug-019 submitted `draft → open` (`956184a5`), completing `capture`.
   Step 3: triaged by the approver (`315851c6`, `open → triaged`), completing `triage`; the run
   listed `complete` until this plan's close. Step 4, close. `workflow status` read against
@@ -127,3 +129,9 @@ name.
   none open. `main`'s CI stays red until the fix's merge; the runs of this plan's pushes are read
   by the fix's plan. Next: bug-019's fix, a `tooling-change` plan of its own with its tooling task
   (outline point 3), the `semver` pin moved to a fixed version; then plan-110 resumes.
+- 2026-12-16: close review (dl-017, `e7730f30`): approve after amendments; no blocker, major or
+  medium, two minor (bug-019's Execution Notes gain the triage and the ungated state, as
+  bug-018's; the rewrap note says how the broken frontmatter was found, with a register row on the
+  hook that passed it) and one nit (the ungated row's new Source in the "element › section"
+  shape), all applied in the commit that records this note; no re-review, wording, citations and
+  one register row (`engine-practice` rule 6).
