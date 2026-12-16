@@ -2,7 +2,7 @@
 id: task-129-the-root-pins-semver-at-7.8.6-past-ghsa-rfgr-cjwv-66j6-bug-019-plan-112-task-129
 type: task
 title: "The root pins semver at 7.8.6, past GHSA-rfgr-cjwv-66j6 (bug-019, plan-112 task-129)"
-status: approved
+status: done
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-112 task-129
 depends_on: []
