@@ -93,6 +93,16 @@ bug-018 under plan-103: covered by the register's row on that case ("under a han
 Not in this plan: any other dependency update (`@types/semver`, `@types/node`, `typescript`, the
 WingFoil pin); a change to the CI's audit steps or to rule 3's text.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-16, in chat: "Fatto, procedi", on the outline as reviewed and
+re-reviewed (`43fcde74`), after moving bug-019 `triaged → planned` (`40c1c0df`). Points 1 … 6
+stand as proposed: one tooling task moves `semver` to 7.8.6, exact, with npm 11.6.2 on Node.js
+22.21.0; the pins named in `dna.yaml` (12.5), `composition.yaml` and adr-003 follow; red and green
+by `npm audit`; adr-003's review; dl-039's checks; the merge as point 6. The pin's move past the
+lockfile-only precedent is the approver's ruling under `repository-practice` rule 3, recorded in
+bug-019's Execution Notes.
+
 ## Steps
 
 On `main` for the plan and the bug, on the task's branch for the fix. Before every commit,
@@ -150,3 +160,5 @@ name.
   (ruling C's balance stated as plan-107 rules it; step 2's reference to plan-110's number
   corrected) and one nit (the ruling on the pin's move recorded in bug-019's Execution Notes), all
   applied in the commit that records this note; no further re-review, wording only.
+- 2026-12-16: the approver's rulings recorded above; bug-019 `triaged → planned` (`40c1c0df`);
+  `draft → active`.

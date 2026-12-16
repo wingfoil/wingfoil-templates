@@ -77,3 +77,7 @@ root exits 1 with the output above; `npm ls semver` lists `semver@7.8.5` at the 
   (plan-111 › close). Once triaged, `workflow status` lists this bug as ungated, its `planned`
   gate routed to the approver: covered by the register's row on that case until the fix's plan
   carries it (plan-111 › close).
+- 2026-12-16: `triaged → planned` by the approver (`40c1c0df`), its fix in plan-112
+  (`tooling-change`). The approver's ruling under `repository-practice` rule 3, given on
+  2026-12-16 with plan-112's outline ("Fatto, procedi"): the fix moves the root's exact `semver`
+  pin to 7.8.6, the lockfile with it, past bug-003's and bug-004's lockfile-only precedent.
