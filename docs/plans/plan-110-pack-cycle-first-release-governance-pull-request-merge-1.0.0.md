@@ -13,7 +13,7 @@ tags: ["packs","governance","forge","W17"]
 The `first-release` phase of `pack-cycle` (v10) for `pack-governance-pull-request-merge`, W17's
 first pack (dl-049 D1, D8), authored on `main` by plan-108 (done on 2026-12-16). This plan
 publishes `governance/pull-request-merge` 1.0.0 through `pack-release-cycle` (v12: `prepare`,
-`validate`, `approve-publication`, `publish`) with its `pack-release`, prel-013, runs the charter's
+`validate`, `approve-publication`, `publish`) with its `pack-release`, runs the charter's
 live run, adds the two presets to `catalog.yaml`, then runs `pack-cycle` › `activate` (`accepted
 → active`) at the first tag (dl-033 O1). The `retrospective` follows `activate`, and its form is
 ruled here (dl-033 O2). plan-087 (`governance/wingfoil-dogfood` 1.0.0) is the model.
@@ -71,15 +71,16 @@ Each point has a recommendation, or is proposed as written.
    lists, and let its intake extend the range.
 
 2. **The catalog's move to format 3** (Reads). spec-001 says, in §5 and §11, that `catalog.yaml`
-   moves to format 3 when it first lists a format-3 version; `publish:pack` refuses a format-3
-   pack while the catalog is at format 2 and does not make the move. *Recommended:* (a)
-   `catalog.yaml`'s `format: 3` in point 4's commit, with the specifications' text it implements:
-   a catalog at format 3 listing no format-3 version until the tag, a departure from §5's and
-   §11's "when it first lists", recorded as an erratum in spec-001's Execution Notes and folded
-   back in the same commit ("at the latest when it first lists such a version"). *Alternative:*
-   (b) `publish:pack` writing `format: 3` in its catalog commit when the version it adds is the
-   first at format 3, spec-001 unchanged: a change under `src/`, so a `tooling-change` plan and
-   its task before this release.
+   moves to format 3 when it first lists a format-3 version; `publish:pack` refuses a format-3 pack
+   while the catalog is at format 2 and does not make the move. *Recommended:* (a) `catalog.yaml`'s
+   `format: 3` in point 4's commit, with the specifications' text it implements: a catalog at format
+   3 listing no format-3 version until the tag, a departure from §5's and §11's "when it first
+   lists", recorded as an erratum of spec-001 §5 and §11 and of spec-004 §3.5, which states the same
+   rule, each in its own Execution Notes, and folded back in the same commit ("at the latest when it
+   first lists such a version"); task-083 moved the catalog to format 2 the same way, before its
+   first format-2 entry (`0e38abce` before `977cc087`). *Alternative:* (b) `publish:pack` writing
+   `format: 3` in its catalog commit when the version it adds is the first at format 3, spec-001
+   unchanged: a change under `src/`, so a `tooling-change` plan and its task before this release.
 
 3. **One pack task** (`kanban-delivery`, `pack: pack-governance-pull-request-merge`):
    - the live run (point 5) and its record in the task's Execution Notes, the evidence of the
@@ -90,9 +91,9 @@ Each point has a recommendation, or is proposed as written.
      first (dl-058);
    - the README's two claims on the push's forge path reworded ("a path the pack's checks cover
      offline, against a fake forge, and that the first release's live run covered once against
-     GitHub"), a third wording beside owed row 58's two, ruled by the approver at the task's review
-     (a support claim, the charter's Support claims [A]); and the `CHANGELOG.md`'s 1.0.0 entry
-     unchanged unless the live run changes the pack;
+     GitHub"), a third wording beside the two of the README's row in `docs/owed-items.md`, ruled by
+     the approver at the task's review (a support claim, the charter's Support claims [A]); and the
+     `CHANGELOG.md`'s 1.0.0 entry unchanged unless the live run changes the pack;
    - a finding of the live run that the pack does not hold (a workflow, the directive, the gate
      script or the CI file) stops the task and goes to the approver (dl-019): a fix under `packs/`
      inside this task, the part of the live run it touches run again on the fixed pack, or a bug.
@@ -100,9 +101,9 @@ Each point has a recommendation, or is proposed as written.
    live run at `validate`, no task: its outputs would then change files after the freeze.
 
 4. **spec-004 §6.4's fold-back** (plan-108's dl-020 ruling), and, if point 2 (a) is ruled, spec-001
-   §5's and §11's erratum with `catalog.yaml`'s `format: 3`: the specifications' text amended in one
-   commit on `main` with their Execution Notes, as plan-107 step 2 folded ruling C's errata
-   (`f02c1b16`), reviewed in this plan's step; it closes the third owed row.
+   §5's and §11's and spec-004 §3.5's erratum with `catalog.yaml`'s `format: 3`: the specifications'
+   text amended in one commit on `main` with their Execution Notes, as plan-107 step 2 folded ruling
+   C's errata (`f02c1b16`), reviewed in this plan's step; it closes the third owed row.
 
 5. **The live run** (the charter's Live run [E]; never in CI):
    - **The sandbox:** a public GitHub repository the approver creates and owns, *recommended* under
@@ -121,24 +122,33 @@ Each point has a recommendation, or is proposed as written.
      are kept, every identity field replaced as plan-108 point 6 rules.
    - **The identities** (`engine-practice` rule 7: the agent never runs a command whose commit
      carries the approver's identity; this machine's `gh` login is the approver's account).
-     *Recommended:* (i) a GitHub identity of the agent's own, a machine account the approver
-     creates and adds to the sandbox, its fine-grained token limited to the sandbox and set up by
-     the approver in the agent's shell, never shown to the agent: it opens and merges the pull
-     requests, pushes the agent's commits (made as `claude`, `dna.yaml` `team.agents`) and is the
-     protection's bypass actor for the records; the approver, a different account, gives the
-     required review step 6 asks on the gate's files and runs each `memory approve` and `memory
-     reject` in the sandbox from the commands the agent hands over, pushing them. Every write on
-     GitHub stays in the sandbox. *Alternative:* (ii) the approver runs every forge call and every
-     push from a script the agent writes, the agent's commits pushed by the approver; with one
-     account the pull request's author cannot give step 6's required review, which is then a
-     departure recorded in the pack task, and the bypass actor is the approver.
+     *Recommended:* (i) a GitHub identity of the agent's own, a machine account the approver creates
+     and adds to the sandbox, its fine-grained token limited to the sandbox and set up by the
+     approver in the agent's shell, never shown to the agent: it opens and merges the pull requests,
+     pushes the agent's commits and is the protection's bypass actor for the records; the approver,
+     a different account, gives the required review step 6 asks on the gate's files. The sandbox's
+     commits carry the example's fictional identities, which its `dna.yaml` names, so no person's
+     name or address is published: the agent's as "Petrel Agent", the approvals as "Petrel Lead"
+     (`lead@petrel-atlas.example`); the approver runs each `memory approve` and `memory reject` in a
+     clone of the approver's own, its local git identity set to "Petrel Lead", from the commands the
+     agent hands over, and pushes them. Before every write on GitHub the agent checks the acting
+     account (`gh api user` gives the machine account's login, the push's credential its token) and
+     stops on any other, since this machine's credentials fall back to the approver's account. When
+     creating the account the approver confirms that a fine-grained token limited to an org-owned
+     repository is available to it (the org's membership and token policy) and that the chosen
+     protection accepts one user as bypass actor (classic branch protection does; a ruleset may
+     not). Every write on GitHub stays in the sandbox. *Alternative:* (ii) the approver runs every
+     forge call and every push from a script the agent writes, the agent's commits pushed by the
+     approver; with one account the pull request's author cannot give step 6's required review,
+     which is then a departure recorded in the pack task, and the bypass actor is the approver.
 
-6. **The presets' catalog entries** (plan-108 point 3): `pull-request` and `kanban-pull-request`
-   in `catalog.yaml`'s `presets`, with `npm run index`. *Recommended:* in one commit right after
+6. **The presets' catalog entries** (plan-108 point 3): `pull-request` and `kanban-pull-request` in
+   `catalog.yaml`'s `presets`, with `npm run index`. *Recommended:* in one commit right after
    `publish`, before `activate`, `main`'s CI read on it: an entry merged earlier would list, on
    `main`, in `catalog-index.json`, CATALOG.md and Pages, a preset whose pack the catalog does not
-   list yet. The matrix composes both presets already (Reads). *Alternative:* in the pack task, with
-   that window.
+   list yet. The matrix composes both presets already (Reads). After its commit's CI,
+   `catalog-index.json` (raw and Pages) is read filtered to the two preset ids, CB-6's read for
+   them. *Alternative:* in the pack task, with that window.
 
 7. **A rehearsal before `prepare`'s `submit`,** after the pack task's merge and point 4's commit, in
    a scratch clone of `main` with a fictional local git identity (no commit or tag in it carries the
@@ -146,10 +156,10 @@ Each point has a recommendation, or is proposed as written.
    then `npm test`, `check:schemas`, `check:packs`, `index -- --check`, `validate` and `check:runs`
    on the result, and the tag's annotation read (`git tag -n99`). The first format-3 entry in the
    catalog, its index at format 3 (plan-106 ruling C) and the first bindings in the index: a failure
-   caused by them becomes a tooling task before prel-013 moves.
+   caused by them becomes a tooling task before the pack-release moves.
 
 8. **The Validation evidence** (`pack-release-cycle` › `validate`, `pack-compatibility`, dl-032
-   E3, dl-054 P1), recorded in prel-013 with commands and exit codes:
+   E3, dl-054 P1), recorded in the pack-release with commands and exit codes:
    - `npm run check:release` from the submitted head on Node.js 22.21.0, then 22.12.0, its report
      written outside the repository and read into the Validation, as prel-012's: its publication
      run (the three examples and the two presets on 0.3.0 and 0.3.2, each composition twice
@@ -161,10 +171,11 @@ Each point has a recommendation, or is proposed as written.
    - the pack task's live run cited as Live run [E];
    - `main`'s CI on the submitted head, pushed by the approver after `draft → validating` (step
      6), and the privacy check of the element and of the pack's files.
-   An independent review of prel-013 (dl-017), its findings fixed, then `validating → releasing`.
+   An independent review of the pack-release (dl-017), its findings fixed, then `validating →
+   releasing`.
 
 9. **The private projects' check.** *Recommended:* none: the pack is optional, no private project
-   composes it. prel-013 says so.
+   composes it. The pack-release says so.
 
 10. **`approve-publication`, `publish` and CB-6's live part,** proposed as written:
     `approve-publication` may rest on SA-2 (`engine-practice` rule 8) when its three conditions
@@ -184,21 +195,23 @@ Each point has a recommendation, or is proposed as written.
     CB-6, the live run); then `accepted → active` by the approver's `memory submit` and its push.
 
 12. **The retrospective** (dl-033 O1, O2), after `activate`. *Recommended:* the pack's own
-    `pack-cycle` retrospective in the plan right after this one, covering plan-104 … this plan
-    (the charter, `design`, the format's two tooling plans, `author` with plan-109, this release),
-    its row added to `docs/owed-items.md` in the commit that records the ruling. *Alternative:* a
+    `pack-cycle` retrospective in the plan right after this one, covering plan-104 … this plan (the
+    charter, `design`, the format's two tooling plans, `author` with plan-109, this release), its
+    row added to `docs/owed-items.md` in the commit that records the ruling. *Alternative:* a
     retrospective shared with W17's second pack (the conversation pack, dl-049 D8) at its
     activation, this pack's phase open across that whole cycle (dl-033 O2), or held by the next
-    periodic retrospective (O2's last sentence); that pack's cycle has not started, so "cycles
-    that ran together" does not hold yet, a departure that needs an Execution Note on dl-033.
+    periodic retrospective (O2's last sentence). The shared one is a departure: the conversation
+    pack's cycle has not started, so "cycles that ran together" does not hold yet, and it needs an
+    Execution Note on dl-033.
 
 13. **No notice and no feedback note.** No project has adopted the pack, and this repository does
     not (dl-049 D10). No note to WingFoil for the publication (dl-021 R1); a finding of the live
     run on WingFoil gets a feedback item of its own.
 
-14. **Nothing else ships.** No release of another pack, no decision-log. The elements this plan
-    adds are named by purpose (`repository-practice` rule 4): the pack task (its number as `memory
-    add` gives it; task-129 went to plan-112's tooling task) and the pack-release (prel-013 today).
+14. **Nothing else ships.** No release of another pack, no decision-log. The elements this plan adds
+    are named by purpose (`repository-practice` rule 4): the pack task (its number as `memory add`
+    gives it; task-129 went to plan-112's tooling task) and the pack-release, its number as `memory
+    add` gives it.
 
 ## Steps
 
@@ -206,25 +219,27 @@ Before every commit, the privacy check and `check:texts` (`repository-practice` 
 every push to `main`, its CI is read (rule 3). Files are staged by name. The release work runs on
 `main`; the pack task on its own branch in a worktree of its own.
 
-1. **This plan** (product-owner): `main`'s CI on `634595ea` read; an independent review (dl-017),
-   amended, re-reviewed if a decision changes (`engine-practice` rule 6); the outline ruled by the
-   approver; submitted (`draft → active`).
-2. **The sandbox** (the approver, point 5): created and protected; its name given in chat.
+1. **This plan** (product-owner): `main`'s CI on `634595ea` and on `6b31722a` (plan-112's close)
+   read; an independent review (dl-017), amended, re-reviewed if a decision changes
+   (`engine-practice` rule 6); the outline ruled by the approver; submitted (`draft → active`).
+2. **The sandbox** (the approver, point 5): created and protected, and, under point 5 (i), the
+   agent's machine account added and its token set up; its name given in chat.
 3. **The pack task** (point 3) through `kanban-delivery`: added, its body reviewed, the approver's
    `pending → backlog`; Design, red (the tester), the live run and the build, review, dl-039's
    checks, the approver's `in-review → approved` and the merge's OK; merged, `main`'s CI read,
    `done`.
 4. **The fold-back** (point 4), its commit on `main`, reviewed independently.
-5. **The rehearsal** (qa, point 7), recorded here. A failure: a tooling task first, before prel-013.
-6. **`prepare`** (tech-lead, claude drafting): prel-013 added, its fields and Changes written;
-   CB-3's check; an independent review; `draft → validating`; `main` pushed by the approver at the
-   submitted head and its CI read (SA-2's frozen commit).
-7. **`validate`** (reviewer): point 8 on the submitted head, recorded in prel-013, reviewed
+5. **The rehearsal** (qa, point 7), recorded here. A failure: a tooling task first, before the
+   pack-release.
+6. **`prepare`** (tech-lead, claude drafting): the pack-release added, its fields and Changes
+   written; CB-3's check; an independent review; `draft → validating`; `main` pushed by the approver
+   at the submitted head and its CI read (SA-2's frozen commit).
+7. **`validate`** (reviewer): point 8 on the submitted head, recorded in the pack-release, reviewed
    independently, `validating → releasing`; `main` pushed by the approver and its CI read.
 8. **`approve-publication`** (the approver, point 10), then **`publish`** (point 10); point 6's
    commit if it comes after.
 9. **`activate`** (point 11).
-10. **Close:** dl-020 per tech-spec; the owed rows closed or added; the reserved numbers released;
+10. **Close:** dl-020 per tech-spec; the owed rows closed or added;
     the retrospective's plan named (point 12); `active → done`; the close's CI left to the next
     plan.
 
@@ -240,16 +255,16 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   tag, an activation or a push of this repository's `main`; pushes the pack task's branch and, under
   point 5 (i), the sandbox's branches and `main` through its own GitHub identity. The tester and the
   reviewers are separate agents (dl-058).
-- **The approver:** rules points 1 … 14; creates, protects and later archives the sandbox, and
-  under point 5 (i) the agent's machine account and its token; the pack task's `pending →
-  backlog` and `in-review → approved`, the merge's OK; the approvals in the sandbox; prel-013's
+- **The approver:** rules points 1 … 14; creates, protects and later archives the sandbox, and under
+  point 5 (i) the agent's machine account and its token; the pack task's `pending → backlog` and
+  `in-review → approved`, the merge's OK; the approvals in the sandbox; the pack-release's
   `releasing → released`; `publish:pack --report` and the atomic push; the activation's `memory
   submit` and its push; every push of `main`; dl-020 at the close.
-- **Done when** `governance/pull-request-merge@1.0.0` is tagged and pushed, `catalog.yaml` on
-  `main` lists it and the two presets with the CI `success` on the tag, on `main` and on Pages,
-  CB-6's live check and the live run are recorded, prel-013 is `released` with its Validation and
-  Publication, the three owed rows are closed, the charter is `active`, and the retrospective's
-  plan is named.
+- **Done when** `governance/pull-request-merge@1.0.0` is tagged and pushed, `catalog.yaml` on `main`
+  lists it and the two presets with the CI `success` on the tag, on `main` and on Pages, CB-6's live
+  check and the live run are recorded, the pack-release is `released` with its Validation and
+  Publication, the three owed rows are closed, the charter is `active`, and the retrospective's plan
+  is named.
 
 ## Execution Notes
 
@@ -280,7 +295,19 @@ repository's adoption of the pack, which dl-049 D10 rules out.
 - 2026-12-16: the pack task named by purpose throughout (`repository-practice` rule 4): task-129
   goes to plan-112's tooling task (bug-019's fix), added first (plan-112's review).
 - 2026-12-16: resumed after plan-112 (`6b31722a`, done): bug-019 `closed` (`741a2de9`), the root at
-  `semver` 7.8.6 (merge `ba2ecfc6`), `main`'s CI green on the merge (run 49822825715), `main`
-  pushed by the approver at `6b31722a`. The pack task's number reread: the next free is task-130,
-  still named by purpose here. The outline's reads were made at `634595ea`; the merge changes the
-  root's lockfile and pins only, no file under `packs/`, `presets/`, `catalog.yaml` or `src/`.
+  `semver` 7.8.6 (merge `ba2ecfc6`), `main`'s CI green on the merge (run 49822825715), `main` pushed
+  by the approver at `6b31722a`. The next free task number reread; the pack task still named by
+  purpose here. The outline's reads were made at `634595ea`; the merge changes the root's lockfile
+  and pins only, no file under `packs/`, `presets/`, `catalog.yaml` or `src/`.
+- 2026-12-16: re-review of the amended outline (`engine-practice` rule 6, `7a2d4ca5`): approve after
+  amendments; every finding of the first review applied, two incompletely; no blocker or major;
+  three medium (the pack-release named by purpose throughout, rule 4; point 2 (a)'s erratum
+  covering spec-004 §3.5 too; point 5 (i)'s sandbox identities: the example's fictional "Petrel
+  Agent" and "Petrel Lead", the approvals run in the approver's own clone under the latter, the
+  acting account checked before every write), seven minor (the stale "reserved numbers" in step 10;
+  the README's owed row named, not by a line number; step 2 with the machine account and token;
+  `main`'s CI on `6b31722a` read in step 1; the presets' live read after point 6's commit; point
+  12's departure tied to the shared retrospective only; what the approver confirms when creating the
+  account) and two nits (task-083's precedent cited in point 2; the next task number not named),
+  all applied in the commit that records this note. The third medium changes point 5's
+  recommendation: re-review of point 5 (rule 6).
