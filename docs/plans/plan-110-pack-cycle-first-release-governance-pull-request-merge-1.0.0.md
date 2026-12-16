@@ -226,6 +226,21 @@ Each point has a recommendation, or is proposed as written.
     gives it; task-129 went to plan-112's tooling task) and the pack-release, its number as `memory
     add` gives it.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-16, in chat: "Come raccomandi", on the outline as reviewed and
+re-reviewed (`526f58a4`, `main`'s CI read at `81714eec`). Points 1 … 14 stand with their
+recommendations: 1.0.0 `major` on the range `compat.yaml` gives, a newer WingFoil before `publish`
+to the approver; (a) `catalog.yaml`'s `format: 3` in point 4's commit with spec-001 §5's and §11's
+and spec-004 §3.5's erratum; one pack task (`kanban-delivery`) for the live run, the fake forge's
+outputs and the README's wording; spec-004 §6.4's fold-back; the live run in a public sandbox under
+the `wingfoil` organization through (i), the agent's machine account and the example's fictional
+commit identities; the presets' catalog entries in a commit right after `publish`; the rehearsal as
+`qa`; the Validation from `check:release`; no private project's check; `approve-publication` on
+SA-2 when it holds; `activate` after the push; the pack's own `pack-cycle` retrospective in the
+plan right after this one, its row added to `docs/owed-items.md` in the commit that records this
+ruling; no notice; nothing else ships.
+
 ## Steps
 
 Before every commit, the privacy check and `check:texts` (`repository-practice` rules 2, 5). After
@@ -337,3 +352,6 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   `success`: `validate (22.21.0, 2)` 13 min 17 s, `validate (22.12.0, 2)` 13 min 11 s, `validate
   (22.12.0, 1)` 12 min 23 s, `validate (22.21.0, 1)` 9 min 23 s; Pages 49838965328 `success`.
   Step 1's CI reads done; the outline goes to the approver's ruling.
+- 2026-12-16: the approver's rulings recorded ("Come raccomandi", The approver's rulings); point
+  12's row added to `docs/owed-items.md`; `draft → active` by the commit after this note's. Next:
+  step 2, the approver's sandbox, machine account and token.
