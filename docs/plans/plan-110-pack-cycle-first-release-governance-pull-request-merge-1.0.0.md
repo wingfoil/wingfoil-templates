@@ -121,26 +121,39 @@ Each point has a recommendation, or is proposed as written.
      request is tried once. The outputs of `gh pr create`, `gh pr merge --merge` and the API call
      are kept, every identity field replaced as plan-108 point 6 rules.
    - **The identities** (`engine-practice` rule 7: the agent never runs a command whose commit
-     carries the approver's identity; this machine's `gh` login is the approver's account).
-     *Recommended:* (i) a GitHub identity of the agent's own, a machine account the approver creates
-     and adds to the sandbox, its fine-grained token limited to the sandbox and set up by the
-     approver in the agent's shell, never shown to the agent: it opens and merges the pull requests,
-     pushes the agent's commits and is the protection's bypass actor for the records; the approver,
-     a different account, gives the required review step 6 asks on the gate's files. The sandbox's
-     commits carry the example's fictional identities, which its `dna.yaml` names, so no person's
-     name or address is published: the agent's as "Petrel Agent", the approvals as "Petrel Lead"
-     (`lead@petrel-atlas.example`); the approver runs each `memory approve` and `memory reject` in a
-     clone of the approver's own, its local git identity set to "Petrel Lead", from the commands the
-     agent hands over, and pushes them. Before every write on GitHub the agent checks the acting
-     account (`gh api user` gives the machine account's login, the push's credential its token) and
-     stops on any other, since this machine's credentials fall back to the approver's account. When
-     creating the account the approver confirms that a fine-grained token limited to an org-owned
-     repository is available to it (the org's membership and token policy) and that the chosen
-     protection accepts one user as bypass actor (classic branch protection does; a ruleset may
-     not). Every write on GitHub stays in the sandbox. *Alternative:* (ii) the approver runs every
-     forge call and every push from a script the agent writes, the agent's commits pushed by the
-     approver; with one account the pull request's author cannot give step 6's required review,
-     which is then a departure recorded in the pack task, and the bypass actor is the approver.
+     carries the approver's identity; this machine's `gh` login and global git identity are the
+     approver's; WingFoil 0.3.2 recognises the approver by the author's email against `dna.yaml`'s
+     `team.members`, for `memory approve`, `memory reject` and the finalize of a phase with an
+     approval). Under either option the sandbox's commits carry the example's fictional identities,
+     so no commit carries a person's name or address (the approver's account appears only as the
+     reviewer and the approvals' pusher, the kept outputs replaced as plan-108 point 6 rules): the
+     agent's commits in its sandbox clone under a local `user.name` "Petrel Agent" and `user.email`
+     `agent@petrel-atlas.example`, checked before every push with `git log --format='%an <%ae> / %cn
+     <%ce>' origin/<branch>..`, stopping on any other identity; the approvals under a local
+     `user.name` "Petrel Lead" and `user.email` `lead@petrel-atlas.example`, which the sandbox's
+     `dna.yaml` names as the approver, with no `GIT_AUTHOR_*` or `GIT_COMMITTER_*` set in either
+     shell (they outrank the local configuration). `wingfoil memory audit` there would list those
+     reserved-domain addresses as unattributed: expected, not a finding of the run (the gate does
+     not run it). *Recommended:* (i) a GitHub identity of the agent's own, a machine account the
+     approver creates and adds to the sandbox, its fine-grained token limited to the sandbox and set
+     up by the approver in the agent's shell, never shown to the agent: it opens and merges the pull
+     requests, pushes the agent's commits and is the protection's bypass actor for the records; the
+     approver, a different account, gives the required review step 6 asks on the gate's files, and
+     runs each `memory approve`, `memory reject` and approval-phase finalize in a clone of the
+     approver's own, from the commands the agent hands over, and pushes them. Before every write on
+     GitHub the agent checks the acting account: the sandbox clone's remote is HTTPS (`git remote
+     -v`), its credential helper `gh auth git-credential`, `gh auth status` shows the machine
+     account active through the token's environment variable, and `gh api user --jq .login` gives
+     that login; on any other it stops, since this machine's credentials fall back to the approver's
+     account. When creating the account the approver confirms that a fine-grained token limited to
+     an org-owned repository is available to it (the org's membership and token policy) and that the
+     protection lets the machine account's direct push of the records through both the pull-request
+     requirement and the gate's required check (for example: classic protection, the account a
+     repository admin, admins not enforced), proven by the first records push. Every write on GitHub
+     stays in the sandbox. *Alternative:* (ii) the approver runs every forge call and every push
+     from a script the agent writes, the agent's commits pushed by the approver; with one account
+     the pull request's author cannot give step 6's required review, which is then a departure
+     recorded in the pack task, and the bypass actor is the approver.
 
 6. **The presets' catalog entries** (plan-108 point 3): `pull-request` and `kanban-pull-request` in
    `catalog.yaml`'s `presets`, with `npm run index`. *Recommended:* in one commit right after
@@ -311,3 +324,12 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   account) and two nits (task-083's precedent cited in point 2; the next task number not named),
   all applied in the commit that records this note. The third medium changes point 5's
   recommendation: re-review of point 5 (rule 6).
+- 2026-12-16: re-review of point 5 (`engine-practice` rule 6, `1f3a6469`): approve after amendments;
+  the rest of the diff applies the listed findings with no other decision changed; one medium (the
+  agent's sandbox commit identity made concrete: a local "Petrel Agent"
+  `agent@petrel-atlas.example`, checked with `git log` before every push), four minor (the
+  approvals' local identity by email too, WingFoil matching the email, no `GIT_AUTHOR_*` or
+  `GIT_COMMITTER_*`; the acting account's check made runnable; the fictional identities under both
+  options; the bypass's confirmation stated as what the protection must let through) and two nits
+  (the claim limited to commits; `memory audit`'s expected listing), all applied in the commit that
+  records this note; they make (i) concrete and change no decision: no further re-review.
