@@ -153,3 +153,17 @@ invocation; the red steps are the commands' runs.
   (criterion 2's `node` and `npm` read recorded in its note; the release notes' source named) and
   one nit (adr-003's note's last two sentences merged), all applied in the commit that records this
   note; no re-review, wording only (`engine-practice` rule 6). The branch is frozen at that commit.
+- 2026-12-16: criterion 5, the checks on the frozen commit `ea820a30`: the branch CI, run
+  49794358354, `success`: `validate (22.21.0, 2)` 17 min 35 s, `validate (22.21.0, 1)` 14 min 52
+  s, `validate (22.12.0, 2)` 11 min 34 s, `validate (22.12.0, 1)` 9 min 56 s, each under 22
+  minutes; the shards' step times (less set-up, checkout, Node.js, cache, install, build and post
+  steps) summed over both versions, shard 1 1446 s and shard 2 1714 s, 15.6% of the larger, within
+  plan-107 ruling C's 20%; on both shard-1 jobs "Audit the root lockfile", "Audit the whole root
+  tree, warning only (dl-035)" and "Audit every matrix release's lockfile" `success`, and no
+  annotation on any job. From a clean worktree at `ea820a30` on Node.js v22.21.0 after `npm ci` and
+  `npm run build` (the tree clean after them): `npm run validate:publication` (42 runs, 0 failed,
+  `tolerance applied: none`), the golden tree in publication mode (26 runs, 0 failed) and
+  `workflow list` exit 0. The pre-commit hook passed every commit (one refusal before the fix's
+  commit, recorded above). The privacy check of the branch's diff (`repository-practice` rule 2):
+  no local path, no session or personal text, no secret; the URLs are the npm registry's and the
+  advisory's. This note is a documentation-only commit after the checks: no new run.
