@@ -430,3 +430,8 @@ close.
   branches `task/task-125-pull-request-merge`, `task/task-127-fake-forge` and
   `task/task-128-evidence` are kept on origin, their worktrees and local branches removed. The runs
   of the close's push are left to the next plan (dl-038 C3).
+- 2026-12-16: dl-020: the approver ruled in chat ("Fold-back al first-release, come raccomandi")
+  that no erratum or ruling of spec-001 and spec-002 needs folding back, and that task-125's four
+  readings tightening spec-004 §6.4 are folded back into §6.4 by `governance/pull-request-merge`'s
+  `first-release`, a row of `docs/owed-items.md` in the commit that records this note (dl-036 R2).
+  `active → done`.
