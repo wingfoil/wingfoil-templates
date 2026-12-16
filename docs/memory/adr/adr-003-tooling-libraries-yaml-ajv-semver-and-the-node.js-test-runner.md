@@ -124,4 +124,4 @@ Rules:
   7.8.6 from the version decided on 2026-10-06, past GHSA-rfgr-cjwv-66j6 (ReDoS in range parsing,
   `>=7.0.0 <7.8.6`, published on 2026-12-15); the approver's ruling under `repository-practice` rule
   3, the root's exact pin moved. The rules on `semver` (the range subset, no `loose`, no
-  `includePrerelease`) unchanged. No rule changed.
+  `includePrerelease`) unchanged: no rule changed.

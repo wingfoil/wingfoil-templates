@@ -128,7 +128,8 @@ invocation; the red steps are the commands' runs.
   build`): `npm audit --omit=dev` exit 1, "1 moderate severity vulnerability", `semver` 7.0.0 -
   7.8.5 under GHSA-rfgr-cjwv-66j6; `npm ls semver --all`: `semver@7.8.5` at the root,
   `@typescript-eslint/typescript-estree`'s copy deduped.
-- 2026-12-16: criterion 2, the fix (`dcbcda75`): `package.json`'s `semver` 7.8.6, nothing else;
+- 2026-12-16: criterion 2, the fix (`dcbcda75`): `node -v` v22.21.0 and `npm -v` 11.6.2 read first,
+  `/usr/local/bin` first in `PATH`; `package.json`'s `semver` 7.8.6, nothing else;
   `npm install --ignore-scripts`; `package-lock.json` moves only the root `dependencies` entry's
   `semver` and `node_modules/semver`'s version, resolved and integrity (5 lines out, 5 in, with
   `package.json`'s); no `"peer": true` or `"dev": true` line removed or added; `git diff --stat main
@@ -142,8 +143,13 @@ invocation; the red steps are the commands' runs.
 - 2026-12-16: criterion 4, green and adr-003's review (after `npm ci`): `npm audit --omit=dev` and
   `npm audit` exit 0; `npm ls semver --all`: `semver@7.8.6`, the typescript-estree copy deduped;
   `npm audit signatures`: 190 packages with verified registry signatures, 44 with verified
-  attestations, as plan-103's; `semver` 7.8.6's licence ISC (the lockfile), published on
-  2026-11-02 by GitHub Actions (npm's trusted publishing, the registry's `_npmUser`); its release
-  notes: one fix, "improve range parsing performance", and one chore, comparator normalization
-  covered by tests; `npm run build`, `npm run lint`, `npm run check:pins` exit 0; `npm test` 2022
-  tests, 2022 pass, 0 fail; no change under `src/` or `tests/`.
+  attestations, as plan-103's; `semver` 7.8.6's licence ISC (the lockfile), published on 2026-11-02
+  by GitHub Actions (npm's trusted publishing, the registry's `_npmUser`); its release notes (the
+  GitHub release v7.8.6 of `npm/node-semver`): one fix, "improve range parsing performance", and one
+  chore, comparator normalization covered by tests; `npm run build`, `npm run lint`, `npm run
+  check:pins` exit 0; `npm test` 2022 tests, 2022 pass, 0 fail; no change under `src/` or `tests/`.
+- 2026-12-16: the build review (dl-017, `be3b1b18`), criteria 1 … 4 re-run against `main`'s
+  lockfile and the branch: approve after amendments; no blocker, major or medium, two minor
+  (criterion 2's `node` and `npm` read recorded in its note; the release notes' source named) and
+  one nit (adr-003's note's last two sentences merged), all applied in the commit that records this
+  note; no re-review, wording only (`engine-practice` rule 6). The branch is frozen at that commit.
