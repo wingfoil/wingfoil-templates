@@ -94,3 +94,5 @@ the commands' outputs, recorded by the developer in the Execution Notes.
   and `npm` versions recorded) and three nits (`tooling-delivery v7`; a `"dev"` or `"peer"` line
   neither removed nor added; adr-003's note in its Execution Notes), all applied in the commit that
   records this note. The medium adds a check: re-review of criterion 2 (`engine-practice` rule 6).
+- 2026-12-16: re-review (`engine-practice` rule 6) of `acc8b68a`: approve, no finding; the six
+  amendments applied, the rewrap left the frontmatter and the criteria intact.
