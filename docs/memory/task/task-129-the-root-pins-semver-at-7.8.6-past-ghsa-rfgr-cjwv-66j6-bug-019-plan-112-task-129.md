@@ -119,3 +119,31 @@ invocation; the red steps are the commands' runs.
   records this note. The medium adds a check: re-review of criterion 2 (`engine-practice` rule 6).
 - 2026-12-16: re-review (`engine-practice` rule 6) of `acc8b68a`: approve, no finding; the six
   amendments applied, the rewrap left the frontmatter and the criteria intact.
+- 2026-12-16: started (`6c8da81c`, `backlog → in-progress`) on `task/task-129-semver-7.8.6` from
+  `main` at `282c8e02`, in a worktree of its own; the approver's `backlog` (`0b13fa46`) and bug-019
+  `planned → in-progress` (`282c8e02`) just before, as plan-112 foresees; Design `28f76524`. The WIP
+  limits read: this task the only one `in-progress`, none `in-review`. `red`: this task changes no
+  test (Acceptance's preamble), so no tester invocation and no red commit.
+- 2026-12-16: criterion 1, the red (Node.js v22.21.0, npm 11.6.2, after `npm ci` and `npm run
+  build`): `npm audit --omit=dev` exit 1, "1 moderate severity vulnerability", `semver` 7.0.0 -
+  7.8.5 under GHSA-rfgr-cjwv-66j6; `npm ls semver --all`: `semver@7.8.5` at the root,
+  `@typescript-eslint/typescript-estree`'s copy deduped.
+- 2026-12-16: criterion 2, the fix (`dcbcda75`): `package.json`'s `semver` 7.8.6, nothing else;
+  `npm install --ignore-scripts`; `package-lock.json` moves only the root `dependencies` entry's
+  `semver` and `node_modules/semver`'s version, resolved and integrity (5 lines out, 5 in, with
+  `package.json`'s); no `"peer": true` or `"dev": true` line removed or added; `git diff --stat main
+  -- src/matrix` empty; `@types/semver` stays 7.8.0, its latest on the registry. The first commit
+  was refused by the pre-commit hook ("package-lock.json is newer than the build"): rebuilt, then
+  committed.
+- 2026-12-16: criterion 3, the pins (`25376127`): `.wingfoil/dna.yaml`'s and `composition.yaml`'s
+  `semver` 7.8.6, `dna.yaml`'s `version: 12.5`; adr-003's table row 7.8.6 and a dated note in its
+  Execution Notes; `npm run check:composition` exit 0 ("5 packs, the configuration matches"); the
+  `git grep` of `7\.8\.5` in the four paths matches nothing.
+- 2026-12-16: criterion 4, green and adr-003's review (after `npm ci`): `npm audit --omit=dev` and
+  `npm audit` exit 0; `npm ls semver --all`: `semver@7.8.6`, the typescript-estree copy deduped;
+  `npm audit signatures`: 190 packages with verified registry signatures, 44 with verified
+  attestations, as plan-103's; `semver` 7.8.6's licence ISC (the lockfile), published on
+  2026-11-02 by GitHub Actions (npm's trusted publishing, the registry's `_npmUser`); its release
+  notes: one fix, "improve range parsing performance", and one chore, comparator normalization
+  covered by tests; `npm run build`, `npm run lint`, `npm run check:pins` exit 0; `npm test` 2022
+  tests, 2022 pass, 0 fail; no change under `src/` or `tests/`.
