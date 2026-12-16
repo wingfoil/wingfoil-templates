@@ -2,7 +2,7 @@
 id: plan-112-tooling-change-bug-019-the-semver-pin-moved-to-7.8.6-past-ghsa-rfgr-cjwv-66j6
 type: plan
 title: "tooling-change: bug-019, the semver pin moved to 7.8.6 past GHSA-rfgr-cjwv-66j6"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci","dependencies"]
