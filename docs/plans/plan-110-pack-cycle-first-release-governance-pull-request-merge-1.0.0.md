@@ -11,7 +11,7 @@ tags: ["packs","governance","forge","W17"]
 ## Context
 
 The `first-release` phase of `pack-cycle` (v10) for `pack-governance-pull-request-merge`, W17's
-first pack (dl-049 D1, D7), authored on `main` by plan-108 (done on 2026-12-16). This plan
+first pack (dl-049 D1, D8), authored on `main` by plan-108 (done on 2026-12-16). This plan
 publishes `governance/pull-request-merge` 1.0.0 through `pack-release-cycle` (v12: `prepare`,
 `validate`, `approve-publication`, `publish`) with its `pack-release`, prel-013, runs the charter's
 live run, adds the two presets to `catalog.yaml`, then runs `pack-cycle` › `activate` (`accepted
@@ -24,10 +24,11 @@ ruled here (dl-033 O2). plan-087 (`governance/wingfoil-dogfood` 1.0.0) is the mo
   sentence (`check:packs`, task-107). It requires `base@^2` (2.1.0 published) and
   `requires_capabilities: [workflow-engine]`; `conflicts` is empty.
 - The exit criterion is met but for what this phase owes (plan-108's close, the charter's note of
-  2026-12-15): Composition, Runs, the rules the engine does not hold, Offline end-to-end, Fake
-  forge (provisional for its outputs written by hand), Examples, Catalog and Support claims;
-  `check:runs` 112 runs with `pull-request-merge.yaml` and `adoption-pull-request-merge.yaml`
-  prepared. Live run [E] and CB-1 … CB-3 and CB-6 are this phase's.
+  2026-12-15): Composition, Runs, the rules the engine does not hold, Offline end-to-end, Fake forge
+  (provisional for its outputs written by hand), Examples, Catalog and Support claims; `check:runs`
+  112 runs with `pull-request-merge.yaml` and `adoption-pull-request-merge.yaml` prepared. Live run
+  [E], the adoption run's citation (Adoption run [V], "run at `first-release`") and CB-1 … CB-3 and
+  CB-6 are this phase's.
 - `compat.yaml` lists 0.2.2 … 0.3.2; the pack's matrix selects 0.3.0 and 0.3.2.
 - **The tech-specs this phase builds on** (dl-020 R3): spec-001, spec-002 and spec-004, on
   `main`. One fold-back waits: task-125's four readings that tighten spec-004 §6.4, owed at this
@@ -51,12 +52,13 @@ remote removed, Node.js 22.21.0 after `npm ci` and the build, nothing pushed):
   files), `check:packs` (119 files, 0 problems) and `index -- --check` (10 files) exit 0; the dry
   run exits 0: the publication matrix 42 runs, 0 failed, `tolerance applied: none`; the range
   `>=0.3.0 <=0.3.2`; the digest
-  `sha256:7ad3e34dc16fc8cb2db7006e53bae15bea7a27a9a456b9d0f7f2d61f0d165276`, superseded by the
-  commits of points 3 and 4: the rehearsal's and the Validation's dry runs are the comparison base
+  `sha256:7ad3e34dc16fc8cb2db7006e53bae15bea7a27a9a456b9d0f7f2d61f0d165276`, superseded by
+  point 3's commit: the rehearsal's and the Validation's dry runs are the comparison base
   (dl-044 P1).
 - **The presets** `pull-request` and `kanban-pull-request` are on `main` under `presets/`, not in
-  `catalog.yaml`'s `presets` (plan-108 point 3: their entries at `first-release`); the publication
-  matrix composes the catalog's presets, so it does not compose them yet.
+  `catalog.yaml`'s `presets` (plan-108 point 3: their entries at `first-release`). The matrix
+  composes every file under `presets/` (`src/publish.ts`, `src/validate.ts`), so the 42 runs above
+  already hold both; the lint checks only a catalog entry's id and file.
 - **WingFoil's newest release** is 0.3.2 (npm `latest`).
 
 ## Proposed outline (ruled by the approver before `submit`)
@@ -68,13 +70,16 @@ Each point has a recommendation, or is proposed as written.
    before `publish` goes to the approver. *Recommended then:* publish on the releases `compat.yaml`
    lists, and let its intake extend the range.
 
-2. **The catalog's move to format 3** (Reads). *Recommended:* (a) `catalog.yaml`'s `format: 3` in
-   its own change before `prepare`, in point 3's task, a catalog at format 3 listing no format-3
-   version for the commits between it and the tag: a departure from spec-001 §11's "when it first
-   lists such a version", recorded as an erratum in spec-001's Execution Notes and folded back at
-   point 4 ("at the latest when it first lists"). *Alternative:* (b) a tooling task first,
-   `publish:pack` writing `format: 3` in its catalog commit when the version it adds is the first
-   at format 3, spec-001 unchanged; one more task before the release.
+2. **The catalog's move to format 3** (Reads). spec-001 says, in §5 and §11, that `catalog.yaml`
+   moves to format 3 when it first lists a format-3 version; `publish:pack` refuses a format-3
+   pack while the catalog is at format 2 and does not make the move. *Recommended:* (a)
+   `catalog.yaml`'s `format: 3` in point 4's commit, with the specifications' text it implements:
+   a catalog at format 3 listing no format-3 version until the tag, a departure from §5's and
+   §11's "when it first lists", recorded as an erratum in spec-001's Execution Notes and folded
+   back in the same commit ("at the latest when it first lists such a version"). *Alternative:*
+   (b) `publish:pack` writing `format: 3` in its catalog commit when the version it adds is the
+   first at format 3, spec-001 unchanged: a change under `src/`, so a `tooling-change` plan and
+   its task before this release.
 
 3. **One pack task, task-129** (`kanban-delivery`, `pack: pack-governance-pull-request-merge`):
    - the live run (point 5) and its record in the task's Execution Notes, the evidence of the
@@ -84,71 +89,78 @@ Each point has a recommendation, or is proposed as written.
      README, the fake and its contract test changed where the live outputs differ, the tester
      first (dl-058);
    - the README's two claims on the push's forge path reworded ("a path the pack's checks cover
-     offline, against a fake forge, and that the first release's live run covered against
-     GitHub"), and the `CHANGELOG.md`'s 1.0.0 entry unchanged unless the live run changes the
-     pack;
-   - point 2 (a)'s line, if ruled;
+     offline, against a fake forge, and that the first release's live run covered once against
+     GitHub"), a third wording beside owed row 58's two, ruled by the approver at the task's review
+     (a support claim, the charter's Support claims [A]); and the `CHANGELOG.md`'s 1.0.0 entry
+     unchanged unless the live run changes the pack;
    - a finding of the live run that the pack does not hold (a workflow, the directive, the gate
      script or the CI file) stops the task and goes to the approver (dl-019): a fix under `packs/`
-     inside this task, or a bug.
+     inside this task, the part of the live run it touches run again on the fixed pack, or a bug.
    It closes two owed rows (the fake forge against GitHub, the README's claims). *Alternative:* the
    live run at `validate`, no task: its outputs would then change files after the freeze.
 
-4. **spec-004 §6.4's fold-back** (plan-108's dl-020 ruling), and point 2 (a)'s erratum of spec-001
-   §11 if ruled: the specifications' text amended in one commit on `main` with their Execution
-   Notes, as plan-107 step 2 folded ruling C's errata (`f02c1b16`), reviewed in this plan's step;
-   it closes the third owed row.
+4. **spec-004 §6.4's fold-back** (plan-108's dl-020 ruling), and, if point 2 (a) is ruled, spec-001
+   §5's and §11's erratum with `catalog.yaml`'s `format: 3`: the specifications' text amended in one
+   commit on `main` with their Execution Notes, as plan-107 step 2 folded ruling C's errata
+   (`f02c1b16`), reviewed in this plan's step; it closes the third owed row.
 
 5. **The live run** (the charter's Live run [E]; never in CI):
    - **The sandbox:** a public GitHub repository the approver creates and owns, *recommended*
-     under the `wingfoil` organization, empty, no secret; the approver sets its branch protection
-     as the README's install step 6 says (merge commits only, the gate's check required, the
-     records' direct push allowed to the recording role) and grants the agent's runs nothing
-     beyond it. Its name is recorded in task-129 and prel-013, as the project's own sandbox; the
-     approver may rule it named nowhere, as plan-108 point 6's recorded repository.
+     under the `wingfoil` organization (public, the project's own, naming no person), empty, no
+     secret; the approver sets its branch protection as the README's install step 6 says. Its name
+     is recorded in task-129 and prel-013. After the run it is archived by the approver, kept
+     read-only as the live run's evidence; its deletion, if ever, is the approver's.
    - **The composition:** the `base-only` example installed by the README's steps 2 … 5 as
-     written, WingFoil 0.3.2 pinned: the run is also the install steps' check (CB-3).
+     written, WingFoil 0.3.2 pinned: further evidence for the install steps, beside CB-3.
    - **The run:** two tasks through `pull-request-loop`, one rejected and resubmitted on the way:
      `open` creates each pull request through the bindings; the gate fails before the approve and
      the finalize and passes after them; a squash is refused by the protection; `merge` makes a
-     merge commit; the push of `main` after it passes the push check through the forge's API; the
-     records' direct push passes; `merge` of an already merged pull request is tried once. The
-     outputs of `gh pr create`, `gh pr merge --merge` and the API call are kept, every identity
-     field replaced as plan-108 point 6 rules.
-   - **Who runs what:** the agent runs every step but the approvals, its commits under its own
-     identity (`claude`, `dna.yaml` `team.agents`), its forge calls through the `gh` login of this
-     machine, on the sandbox only (an outward action this ruling authorizes, the sandbox the only
-     repository written); the approver runs each `memory approve` and `memory reject` in the
-     sandbox from the commands the agent hands over (`engine-practice` rule 7). *Alternative:* the
-     approver runs the whole run from a script the agent writes.
+     merge commit, whose push to the sandbox's `main` runs the push check through the forge's API;
+     the records' direct push after it passes the same check; `merge` of an already merged pull
+     request is tried once. The outputs of `gh pr create`, `gh pr merge --merge` and the API call
+     are kept, every identity field replaced as plan-108 point 6 rules.
+   - **The identities** (`engine-practice` rule 7: the agent never runs a command whose commit
+     carries the approver's identity; this machine's `gh` login is the approver's account).
+     *Recommended:* (i) a GitHub identity of the agent's own, a machine account the approver
+     creates and adds to the sandbox, its fine-grained token limited to the sandbox and set up by
+     the approver in the agent's shell, never shown to the agent: it opens and merges the pull
+     requests, pushes the agent's commits (made as `claude`, `dna.yaml` `team.agents`) and is the
+     protection's bypass actor for the records; the approver, a different account, gives the
+     required review step 6 asks on the gate's files and runs each `memory approve` and `memory
+     reject` in the sandbox from the commands the agent hands over, pushing them. Every write on
+     GitHub stays in the sandbox. *Alternative:* (ii) the approver runs every forge call and every
+     push from a script the agent writes, the agent's commits pushed by the approver; with one
+     account the pull request's author cannot give step 6's required review, which is then a
+     departure recorded in task-129, and the bypass actor is the approver.
 
 6. **The presets' catalog entries** (plan-108 point 3): `pull-request` and `kanban-pull-request`
-   in `catalog.yaml`'s `presets`, with `npm run index`. *Recommended:* in task-129 if `check:packs`,
-   `index -- --check` and the matrix accept a preset whose pack the catalog does not list yet,
-   the rehearsal reading it; else in one commit right after `publish`, before `activate`, the
-   matrix run on `main` after it. The Validation composes them either way: point 8.
+   in `catalog.yaml`'s `presets`, with `npm run index`. *Recommended:* in one commit right after
+   `publish`, before `activate`, `main`'s CI read on it: an entry merged earlier would list, on
+   `main`, in `catalog-index.json`, CATALOG.md and Pages, a preset whose pack the catalog does not
+   list yet. The matrix composes both presets already (Reads). *Alternative:* in task-129, with
+   that window.
 
 7. **A rehearsal before `prepare`'s `submit`,** after task-129's merge and point 4's commit, in a
-   scratch clone of `main`, nothing pushed: `publish:pack` for real, then `npm test`,
-   `check:schemas`, `check:packs`, `index -- --check`, `validate` and `check:runs` on the result,
-   and the tag's annotation read (`git tag -n99`). The first format-3 entry in the catalog, its
-   index at format 3 (plan-106 ruling C) and the first bindings in the index: a failure caused by
-   them becomes a tooling task before prel-013 moves.
+   scratch clone of `main` with a fictional local git identity (no commit or tag in it carries the
+   approver's, plan-090 point 8), nothing pushed, run by claude as `qa`: `publish:pack` for real,
+   then `npm test`, `check:schemas`, `check:packs`, `index -- --check`, `validate` and `check:runs`
+   on the result, and the tag's annotation read (`git tag -n99`). The first format-3 entry in the
+   catalog, its index at format 3 (plan-106 ruling C) and the first bindings in the index: a failure
+   caused by them becomes a tooling task before prel-013 moves.
 
 8. **The Validation evidence** (`pack-release-cycle` › `validate`, `pack-compatibility`, dl-032
    E3, dl-054 P1), recorded in prel-013 with commands and exit codes:
-   - `npm run validate:publication -- --evidence`: the three examples and the two presets on 0.3.0
-     and 0.3.2, each composition twice byte-identical (CB-2), no warning;
-   - `npm run check:runs` on the same releases, naming the runs of `pull-request-merge.yaml` and
-     `adoption-pull-request-merge.yaml` (the adoption run, once per `init` template);
-   - task-129's live run cited as Live run [E];
-   - `npm run publish:pack -- --pack governance/pull-request-merge --dry-run` in a temporary clone
-     of the submitted head: the tag, the range and the digest;
    - `npm run check:release` from the submitted head on Node.js 22.21.0, then 22.12.0, its report
-     written outside the repository and read into the Validation (CB-1 by `check:packs`' README
-     rules, CB-3 by the README's "Install and update" against `compat.yaml`);
-   - `main`'s CI on the submitted head, and the privacy check of the element and of the pack's
-     files.
+     written outside the repository and read into the Validation, as prel-012's: its publication
+     run (the three examples and the two presets on 0.3.0 and 0.3.2, each composition twice
+     byte-identical, CB-2, no warning), its `check:runs` (naming the runs of
+     `pull-request-merge.yaml` and `adoption-pull-request-merge.yaml`, the adoption run once per
+     `init` template), its dry run of `publish:pack` in a clone (the tag, the range and the
+     digest), and CB-1 by `check:packs`' README rules; CB-3 by the README's "Install and update"
+     against `compat.yaml`;
+   - task-129's live run cited as Live run [E];
+   - `main`'s CI on the submitted head, pushed by the approver after `draft → validating` (step
+     6), and the privacy check of the element and of the pack's files.
    An independent review of prel-013 (dl-017), its findings fixed, then `validating → releasing`.
 
 9. **The private projects' check.** *Recommended:* none: the pack is optional, no private project
@@ -156,15 +168,16 @@ Each point has a recommendation, or is proposed as written.
 
 10. **`approve-publication`, `publish` and CB-6's live part,** proposed as written:
     `approve-publication` may rest on SA-2 (`engine-practice` rule 8) when its three conditions
-    hold, the packet citing it; the approver pushes the approval commit, the agent reads `main`'s
-    CI on it and then hands over, on Node.js 22.21.0, a clean tree, HEAD the approval's commit:
-    `npm ci`, `npm run build`, `npm run publish:pack -- --pack governance/pull-request-merge
-    --report <path>` and `git push --atomic origin governance/pull-request-merge@1.0.0 main`, both
-    the approver's. The agent reads the report into the Publication against the Validation's dry
-    run (a difference stops the record), the CI on the tag, on `main` and Pages, and CB-6's live
-    check as prel-008's: `llms.txt` 200; `catalog-index.json` (raw and Pages) filtered to the pack:
-    `status: active`, `latest: 1.0.0`, the range, and the version's `readme_url` and `manifest_url`
-    at the tag 200. A failure there is a bug fixed forward: a published tag never moves.
+    hold, the packet citing it; the approver pushes the approval commit, the agent reads `main`'s CI
+    on it and then hands over, on Node.js 22.21.0, a clean tree, HEAD the approval's commit: `npm
+    ci`, `npm run build`, `npm run publish:pack -- --pack governance/pull-request-merge --report
+    <path>` and `git push --atomic origin governance/pull-request-merge@1.0.0 main`, both the
+    approver's. The agent checks the tag on origin with `git ls-remote`, reads the report into the
+    Publication against the Validation's dry run (a difference stops the record), the CI on the tag,
+    on `main` and Pages, and CB-6's live check as prel-008's: `llms.txt` 200; `catalog-index.json`
+    (raw and Pages) filtered to the pack: `status: active`, `latest: 1.0.0`, the range, and the
+    version's `readme_url` and `manifest_url` at the tag 200. A failure there is a bug fixed
+    forward: a published tag never moves.
 
 11. **`activate`** after the push (and point 6's commit if it comes after `publish`): the charter's
     Execution Note committed first (the version, the tag, the catalog commit, CB-1, CB-2, CB-3,
@@ -175,15 +188,17 @@ Each point has a recommendation, or is proposed as written.
     (the charter, `design`, the format's two tooling plans, `author` with plan-109, this release),
     its row added to `docs/owed-items.md` in the commit that records the ruling. *Alternative:* a
     retrospective shared with W17's second pack (the conversation pack, dl-049 D8) at its
-    activation, this pack's phase open across that whole cycle (dl-033 O2).
+    activation, this pack's phase open across that whole cycle (dl-033 O2), or held by the next
+    periodic retrospective (O2's last sentence); that pack's cycle has not started, so "cycles
+    that ran together" does not hold yet, a departure that needs an Execution Note on dl-033.
 
 13. **No notice and no feedback note.** No project has adopted the pack, and this repository does
     not (dl-049 D10). No note to WingFoil for the publication (dl-021 R1); a finding of the live
-    run on WingFoil gets F-059.
+    run on WingFoil gets a feedback item of its own.
 
-14. **Nothing else ships.** No release of another pack, no decision-log. Reserved for this plan:
-    prel-013, task-129; for a finding only: bug-019, F-059. Unused numbers are released at the
-    close.
+14. **Nothing else ships.** No release of another pack, no decision-log. The elements this plan
+    adds are named by purpose (`repository-practice` rule 4): the pack task (task-129 today, as
+    `memory add` gives it) and the pack-release (prel-013 today).
 
 ## Steps
 
@@ -200,9 +215,10 @@ every push to `main`, its CI is read (rule 3). Files are staged by name. The rel
    checks, the approver's `in-review → approved` and the merge's OK; merged, `main`'s CI read,
    `done`.
 4. **The fold-back** (point 4), its commit on `main`, reviewed independently.
-5. **The rehearsal** (point 7), recorded here. A failure: a tooling task first, before prel-013.
-6. **`prepare`** (tech-lead): prel-013 added, its fields and Changes written; CB-3's check; an
-   independent review; `draft → validating`.
+5. **The rehearsal** (qa, point 7), recorded here. A failure: a tooling task first, before prel-013.
+6. **`prepare`** (tech-lead, claude drafting): prel-013 added, its fields and Changes written;
+   CB-3's check; an independent review; `draft → validating`; `main` pushed by the approver at the
+   submitted head and its CI read (SA-2's frozen commit).
 7. **`validate`** (reviewer): point 8 on the submitted head, recorded in prel-013, reviewed
    independently, `validating → releasing`; `main` pushed by the approver and its CI read.
 8. **`approve-publication`** (the approver, point 10), then **`publish`** (point 10); point 6's
@@ -217,12 +233,15 @@ repository's adoption of the pack, which dl-049 D10 rules out.
 
 ## Handoff
 
-- **claude** (product owner of this draft, pack author, developer, tech-lead of `prepare`, the
-  rehearsal and `publish`'s records, reviewer's facilitator): never `memory approve` or `memory
-  reject`, here or in the sandbox; never `publish:pack` for real outside a scratch clone, a tag,
-  an activation or a push of `main`; pushes task-129's branch and, if point 5 is ruled as
-  recommended, the sandbox's branches. The tester and the reviewers are separate agents (dl-058).
-- **The approver:** rules points 1 … 14; creates and protects the sandbox; task-129's `pending →
+- **claude** (`dna.yaml` `team.agents`: product owner of this draft, pack author, developer, qa of
+  the rehearsal, reviewer's facilitator; it drafts `prepare`'s, `publish`'s and `activate`'s records
+  for the tech-lead, a role it does not hold): never `memory approve` or `memory reject`, here or in
+  the sandbox; never `publish:pack` for real outside a scratch clone with a fictional identity, a
+  tag, an activation or a push of this repository's `main`; pushes task-129's branch and, under
+  point 5 (i), the sandbox's branches and `main` through its own GitHub identity. The tester and the
+  reviewers are separate agents (dl-058).
+- **The approver:** rules points 1 … 14; creates, protects and later archives the sandbox, and
+  under point 5 (i) the agent's machine account and its token; task-129's `pending →
   backlog` and `in-review → approved`, the merge's OK; the approvals in the sandbox; prel-013's
   `releasing → released`; `publish:pack --report` and the atomic push; the activation's `memory
   submit` and its push; every push of `main`; dl-020 at the close.
@@ -237,3 +256,24 @@ repository's adoption of the pack, which dl-049 D10 rules out.
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-16: added (`2285850b`); `workflow` and `phase` set by hand to `pack-cycle` and
   `first-release` (F-038, `engine-practice` rule 1).
+- 2026-12-16: independent review of the outline (dl-017, `ce3c7919`): approve after amendments; no
+  blocker, three major (the live run's GitHub identity against `engine-practice` rule 7 and install
+  step 6's required review, now point 5's identities, (i) or (ii); the rehearsal's fictional git
+  identity, as plan-090 point 8's; the matrix already composing every file under `presets/`, which
+  moves point 6's recommendation to a commit after `publish`), six medium (claude holds no
+  `tech-lead` role, the rehearsal now `qa`'s and the tech-lead's records drafted by claude; point
+  2's departure in spec-001 §5 too, its line in point 4's commit, its alternative a
+  `tooling-change` plan; no number reserved in prose, rule 4; `main` pushed at the submitted head
+  for SA-2's frozen commit; this repository's `main` named apart from the sandbox's; the sandbox
+  archived after the run), seven minor (the live run beside CB-3; the README's third wording ruled
+  at the task's review; Adoption run [V] among this phase's; the digest superseded by point 3's
+  commit only; the tag read with `git ls-remote`; the live run run again after a fix; the periodic
+  retrospective among point 12's alternatives) and three nits (dl-049 D8; the Validation read from
+  `check:release`'s report; the two pushes told apart), all applied in the commit that records
+  this note. The amendments change points 2, 5, 6 and 12: re-review (`engine-practice` rule 6).
+- 2026-12-16: `main`'s CI on `634595ea` (plan-108's close), pushed by the approver: run 49753511182
+  `failure`: shard 1 on both Node.js versions fails at `npm audit --omit=dev`, a new moderate
+  advisory on `semver` 7.0.0 … 7.8.5 (GHSA-rfgr-cjwv-66j6, ReDoS in range parsing), fixed in
+  7.8.6; the root pins `semver` at 7.8.5 (a runtime dependency, `typescript-eslint` deduped on it).
+  Nothing of plan-108 or this plan caused it. Pages 49753511134 `success`. This plan waits: the
+  approver rules the bug's route before the re-review.
