@@ -113,3 +113,17 @@ name.
   are: the whole tree's and every matrix release's audits and shard 1's validations, not the
   workflow runs, which are shard 2's) and one nit ("every other dependent's range" in point 2), both
   applied in the commit that records this note; no further re-review, wording only.
+- 2026-12-16: a rewrap of the re-review's amendments joined bug-019's frontmatter lines into the
+  body's paragraphs (`315a8189`); restored from `fe99d523`'s frontmatter before the bug's
+  `submit` (`b3c035a8`), the body unchanged.
+- 2026-12-16: step 2 done: bug-019 submitted `draft → open` (`956184a5`), completing `capture`.
+  Step 3: triaged by the approver (`315851c6`, `open → triaged`), completing `triage`; the run
+  listed `complete` until this plan's close. Step 4, close. `workflow status` read against
+  `engine-practice` rule 9: plan-010's run and dl-007, its standing entries; this plan's run,
+  transient, gone at `done`; bug-019 listed as ungated at `triaged`, its `planned` gate routed to
+  the approver, as outline point 1 foresaw: covered by the register's row on that case, its Source
+  extended with bug-019 in the commit that records this note, not a new finding. Stage-close log:
+  gates done, the triage (`315851c6`); waiting, bug-019's `planned` gate, owned by the fix's plan;
+  none open. `main`'s CI stays red until the fix's merge; the runs of this plan's pushes are read
+  by the fix's plan. Next: bug-019's fix, a `tooling-change` plan of its own with its tooling task
+  (outline point 3), the `semver` pin moved to a fixed version; then plan-110 resumes.
