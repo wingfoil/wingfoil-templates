@@ -176,6 +176,6 @@ invocation; the red steps are the commands' runs.
   `validate (22.21.0, 1)` 10 min 1 s, each under 22 minutes; on both shard-1 jobs the three audit
   steps `success`; no annotation on any job. The shards' step times, summed over both versions,
   shard 1 1272 s and shard 2 2101 s, 39.5% of the larger: past plan-107 ruling C's 20%, on the same
-  tree whose branch run gave 15.6% (`ea820a30`, the merge changes no file of the branch's tree but
-  the approvals' frontmatter); reported to the approver. `approved → done` by the commit after this
-  note's.
+  tree whose branch run gave 15.6% (`ea820a30`, the merge's tree differs from `ea820a30` only by
+  task-129's checks note (`5a70c63a`) and the submit and approvals' frontmatter); reported to the
+  approver. `approved → done` by the commit after this note's.

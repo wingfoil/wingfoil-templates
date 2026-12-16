@@ -88,6 +88,13 @@ root exits 1 with the output above; `npm ls semver` lists `semver@7.8.5` at the 
   11 min 54 s, `validate (22.21.0, 1)` 10 min 1 s, each under 22 minutes; on both shard-1 jobs the
   three audit steps `success`; no annotation on any job. The shards' step times, summed over both
   versions, shard 1 1272 s and shard 2 2101 s, 39.5% of the larger: past plan-107 ruling C's 20%, on
-  the same tree whose branch run gave 15.6% (`ea820a30`, the merge changes no file of the branch's
-  tree but the approvals' frontmatter); reported to the approver. The Expected holds: `npm audit
-  --omit=dev` exit 0 on `main`. `resolved → closed` is the approver's.
+  the same tree whose branch run gave 15.6% (`ea820a30`, the merge's tree differs from `ea820a30`
+  only by task-129's checks note (`5a70c63a`) and the submit and approvals' frontmatter); reported
+  to the approver. The Expected holds: `npm audit --omit=dev` exit 0 on `main`. `resolved → closed`
+  is the approver's.
+- 2026-12-16: `resolved → closed` by the approver (`741a2de9`). Ruling C on `main`'s run
+  49822825715: the shards 39.5% apart on attempt 1; one re-run, attempt 2 `success`, every job under
+  22 minutes, shard 1 1183 s and shard 2 1522 s, 22.3% apart: a persisting miss, owed to the
+  approver (plan-112 › Execution Notes). `engine-practice` rule 9's read at `closed`: `workflow
+  status` lists bug-019 no more, the ungated elements back to the standing dl-007. The reads at
+  `planned`, `in-progress`, `in-review` and `resolved` were not recorded.
