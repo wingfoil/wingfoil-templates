@@ -68,7 +68,8 @@ this outline.
    build and `npm test` green with no change under `src/` or `tests/`.
 5. **Checks** (dl-039): the branch CI green, "Audit the root lockfile" exit 0, "Audit the whole root
    tree" with no warning and "Audit every matrix release's lockfile" green, every job's duration
-   recorded (plan-107 ruling C: each job under 22 minutes, the shards within 20%; a job over 25
+   recorded (plan-107 ruling C: each job under 22 minutes, the shards' step times, summed over both
+   Node.js versions, within 20%, one re-run, a persisting miss to the approver; a job over 25
    minutes to the approver, dl-039 R3); dl-039's local list on Node.js 22.21.0 from a clean worktree
    after `npm ci` and `npm run build`: `validate:publication`, the golden tree in publication mode,
    `workflow list`; the pre-commit hook passes on every commit (dl-061).
@@ -100,14 +101,16 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
 name.
 
 1. **This plan:** its body committed; its independent review (dl-017), recorded here; the approver
-   rules the outline and moves bug-019 `triaged → planned`; this plan `submit` (`draft → active`).
+   rules the outline, the ruling on the pin's move recorded in bug-019's Execution Notes (rule 3),
+   and moves bug-019 `triaged → planned`; this plan `submit` (`draft → active`).
 2. **The task:** the WIP limits read (`memory.yaml`: 2 `in-progress`, 2 `in-review`); added bound to
-   this plan, its number recorded here (the one plan-110 names for its pack task), its body
-   reviewed, `submit` (`draft → pending`), `backlog` by the approver; started (bug-019 `planned →
-   in-progress`); red, fix, green, adr-003's review; the build's review; the branch CI and dl-039's
-   local list on the frozen tip; `in-review` (bug-019 `→ in-review`); the approver's approval,
-   `in-review → approved`, which may rest on SA-1 (bug-019 `→ resolved`), and the merge OK; merged
-   as outline point 6; `main`'s CI read; the task `done`; bug-019 `→ closed` by the approver.
+   this plan, its number recorded here (task-129 expected, the number plan-110 now leaves to this
+   task), its body reviewed, `submit` (`draft → pending`), `backlog` by the approver; started
+   (bug-019 `planned → in-progress`); red, fix, green, adr-003's review; the build's review; the
+   branch CI and dl-039's local list on the frozen tip; `in-review` (bug-019 `→ in-review`); the
+   approver's approval, `in-review → approved`, which may rest on SA-1 (bug-019 `→ resolved`), and
+   the merge OK; merged as outline point 6; `main`'s CI read; the task `done`; bug-019 `→ closed` by
+   the approver.
 3. **Close:** bug-019's and this plan's notes; the privacy check (`repository-practice` rule 2) of
    the task's branch diff (the merge's `^1..^2`, the lockfile aside) and of this plan's commits on
    `main`, lines and messages; the register's ungated-bug row, its Source extended with this plan's
@@ -142,3 +145,8 @@ name.
   `submit`; the WIP limits read; the history mentions of 7.8.5 unchanged), all applied in the
   commit that records this note, with plan-110's pack task named by purpose, its number taken by
   this plan's task. Medium 1 changes the fix's basis: re-review (`engine-practice` rule 6).
+- 2026-12-16: re-review (`engine-practice` rule 6) of `2a47d21c`: approve after amendments; the nine
+  findings applied, the rewrap and plan-110's renames read; no blocker, major or medium, two minor
+  (ruling C's balance stated as plan-107 rules it; step 2's reference to plan-110's number
+  corrected) and one nit (the ruling on the pin's move recorded in bug-019's Execution Notes), all
+  applied in the commit that records this note; no further re-review, wording only.
