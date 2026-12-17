@@ -1,4 +1,4 @@
-# The fake forge's recorded and written outputs
+# The fake forge's recorded outputs
 
 The contract test `tests/fake-forge.test.ts` checks the fake forge (`tests/support/fake-forge/`)
 against these files (task-127, plan-108 ruling 6, option (c); task-130, the first release's live
@@ -34,8 +34,9 @@ them, every other value kept.
 ## Recorded at the live run
 
 Recorded with `gh` 2.45.0 on 2026-12-17 at `governance/pull-request-merge`'s first release
-(task-130, plan-110), against a public sandbox repository of the project's own, the commands run as the
-pack's bindings and its gate's script run them, outside a terminal, each output and exit code kept:
+(task-130, plan-110), against a public sandbox repository of the project's own, the commands run
+as the pack's bindings and its gate's script run them, outside a terminal, each output and exit
+code kept:
 
 | File | Command |
 |---|---|
@@ -45,5 +46,7 @@ pack's bindings and its gate's script run them, outside a terminal, each output 
 
 Every identity was replaced as in the section above: the sandbox's owner and name
 (`example-owner`, `example-repo`), logins, ids, node ids, URLs (on `.example`), SHAs, dates,
-titles, bodies, branch names and counts; the pull request's number is 7 throughout. The JSON files
-are re-indented, two spaces, their keys in GitHub's order. The sandbox is named in no file.
+titles, bodies, branch names and counts, and, as in the earlier recording, the repository's
+`language` and `pull_request_creation_policy`; the pull request's number is 7 throughout. The
+JSON files are re-indented, two spaces, their keys in GitHub's order. The sandbox is named in no
+file.
