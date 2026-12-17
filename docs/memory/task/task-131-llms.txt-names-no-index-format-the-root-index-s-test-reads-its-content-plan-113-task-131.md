@@ -4,18 +4,86 @@ type: task
 title: "llms.txt names no index format, the root index's test reads its content (plan-113 task-131)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery v7), plan-113 task-131
 depends_on: []
 tags: ["tooling","tests","index"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-113's only task (outline points 1 … 7, the approver's ruling of 2026-12-17, "Come raccomandi"),
+before plan-110's pack-release of `governance/pull-request-merge` 1.0.0 moves. plan-110's rehearsal
+(its Execution Notes of 2026-12-17) ran `publish:pack` in a scratch clone of `main` at `8873e3ad`:
+the catalog commit writes `catalog-index.json` at `"format": 3` (plan-106 ruling C, `indexFormat` in
+`src/index-model.ts`: 3 once a version's `pack_format` is at least 3), and `npm test` failed one
+test of 2028, `tests/index.test.ts`'s "reads the root index at format 2, through the frozen v2
+(task-088 Acc. 2, task-122 5)", which pins the committed root index at format 2 and its v2 schema.
+plan-113's review found the second defect of the same cause: `llms.txt`'s index line says "every
+published pack, preset and transition (format 2)", written by `renderLlms()` (`src/index-render.ts`)
+with no input and pinned by `tests/index-render.test.ts`'s "names the index's format 2 on its index
+line, its one change (task-088 Acc. 5)", by the index fixture's
+`tests/fixtures/index/expected/llms.txt` and by the golden tree's
+`tests/fixtures/compose/tree/llms.txt`. `publish:pack`'s catalog commit carries only `CATALOG.md`
+and `catalog-index.json` (`INDEX_FILES`, `src/publish.ts`), so the line is made to name no format,
+and `llms.txt` stays independent of the catalog's content. task-088 Acceptance 5 (the index line's
+"format 2") is superseded by the approver's ruling on plan-113's outline, recorded in task-088's
+notes at plan-113's close.
+
+What exists (`main` at plan-113's `submit`, `a17a80d2`): the root `catalog-index.json` at format 2
+(no published version at `pack_format` 3 yet); `catalog.yaml` at format 3 (plan-110 step 4,
+`891fc9fe`); the root `llms.txt` and the two fixtures' with "(format 2)". spec-002 §3.4 names no
+format for `llms.txt`'s index line: no erratum.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+1. **Red, the tester's** (dl-058 T3, T4; dl-018), one commit, its subject `test(index): … red
+   (task-131)` with a "Role: tester" trailer, touching only `tests/` and this task's file:
+   - `tests/index-render.test.ts`'s format-2 case asserts instead that `renderLlms()`'s index line
+     (the one linking `catalog-index.json`) names no format (no `format` word), and reads "every
+     published pack, preset and transition; search is a local filter over it"; its title cites
+     plan-113 and no longer task-088 Acc. 5;
+   - `tests/fixtures/index/expected/llms.txt`, the expected output `tests/index.test.ts` compares
+     against, changed to that line (a test input);
+   - both red against today's `src/`: `npm run build` then `node --test
+     dist/tests/index-render.test.js dist/tests/index.test.js`, the failing count recorded
+     (expected 2, the cases named);
+   - in the same commit, green in it, `tests/index.test.ts`'s root-index case reads the expected
+     format from the root `catalog-index.json`'s versions, computed in the test (3 when a version's
+     `pack_format` is at least 3, otherwise 2), not through `indexFormat`, and asserts
+     `indexSchemaFile` gives `index/catalog-index.schema.json` for 3 and the frozen
+     `index/catalog-index.v2.schema.json` for 2, with no schema error; its title says it reads the
+     root index by its content: a characterization test (the `testing` directive; task-051's
+     precedent), named as such in the Design.
+2. **The characterization's checks, claude's as `qa`** (plan-113 point 6), never committed, each
+   command and failing count recorded here: in a throwaway worktree, the root index's `format` set
+   to 3 with no version at `pack_format` 3 fails the case, and a version's `pack_format` set to 3
+   with the index at format 2 fails it; on a scratch clone where `publish:pack` has published
+   `governance/pull-request-merge` 1.0.0 (no remote, the fictional identity of plan-110's
+   rehearsal, nothing pushed), the unchanged test fails (the reproduction) and the tester's passes.
+3. **Green, the developer's:** `renderLlms()`'s index line as criterion 1 says, its doc comment
+   unchanged in meaning; the root `llms.txt` by `npm run index` and the golden tree's by `npm run
+   index -- --tree tests/fixtures/compose/tree`; `npm run index -- --check` and the golden tree's
+   check exit 0. No other file under `src/` or `tests/fixtures/`, none under `schema/`, `index/`,
+   `packs/`, `.wingfoil/` or `.github/`, nor `package.json` or `package-lock.json`; a red test
+   changes only by a finding recorded here.
+4. **Checks before review:** on Node.js 22.21.0, `npm test` (every test passing, the count stated),
+   `npm run lint`, `npm run check:schemas`, `npm run check:packs`, `npm run check:pins` and `npm run
+   check:texts -- --base origin/main` exit 0.
+5. **Checks** (`tooling-delivery` › `review`, dl-039): the build review and its amendments, a
+   re-review when a fix changes behaviour or a test; then, once, on the frozen commit, the branch
+   CI `success`, its run id and every job's duration recorded, measured against plan-107 ruling C
+   (each job under 22 minutes, the shards' step times within 20%, one re-run, a persisting miss to
+   the approver; over 25 minutes to the approver, dl-039 R3); dl-039's local list on Node.js
+   22.21.0 from a clean worktree after `npm ci` and `npm run build`: `npm run validate:publication`,
+   the golden tree in publication mode (`npm run validate:publication -- --tree
+   tests/fixtures/compose/tree --param project_name=Golden`) and `npm run -s wingfoil -- workflow
+   list`, each exit 0. No clean clone (`src/matrix.ts` unchanged).
+6. **Delivery:** the branch `task/task-131-llms-format` from `main`, in a worktree of its own; the
+   pre-commit hook passing on every commit (dl-061), never bypassed; the privacy check of the diff
+   recorded (`repository-practice` rule 2); merged into `main` with `--no-ff` on the approver's OK,
+   `npm run build` in the main checkout before the merge commit (the hook runs the built
+   `check:texts`); `main` pushed by the approver, its CI read in plan-113's notes; then `approved →
+   done`.
 
 ## Design
 
