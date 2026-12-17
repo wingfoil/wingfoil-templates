@@ -24,9 +24,9 @@ forge's program in its project map, and the CI file and its script read GitHub's
 project that merges by squash or rebase does not use it either: the pack never offers them, and on a
 push the gate asks the forge whether a commit that is not a merge was created from a pull request.
 The pack's checks cover that question offline, against a fake forge; at the first release, a live
-run against GitHub had the gate ask it on every direct push, and GitHub answered no pull request,
-and the same call, run by hand on a commit a pull request had brought, returned that pull
-request's number. A project with no forge, merging locally, does not need it.
+run against GitHub had the gate ask it on every direct push, and GitHub answered no pull request;
+the same call, run by hand on a commit a pull request had brought, returned that pull request's
+number. A project with no forge, merging locally, does not need it.
 
 ## Install and update
 

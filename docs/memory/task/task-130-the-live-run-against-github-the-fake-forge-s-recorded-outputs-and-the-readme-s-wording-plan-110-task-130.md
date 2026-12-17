@@ -436,9 +436,10 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   pull request on every direct push; the number came from the same call run by hand), the
   fixtures' README's title, a rewrap and the two non-identity fields named (`051d6b42`, the commit
   before this note's); and the notes below. The wording changes a support claim: re-review.
-- 2026-12-17: two readings of criterion 1, put to the approver at `in-review → approved` (dl-019),
-  the ruling recorded then: (a) the one push whose `git log` identity check was skipped (the
-  commit `11e6b2b`, the agent's, under "Petrel Agent", as the review read from the sandbox) taken
+- 2026-12-17: two readings of criterion 1 and one of criterion 11, put to the approver at
+  `in-review → approved` (dl-019), the ruling recorded then: (a) the one push whose `git log`
+  identity check was skipped (the commit `11e6b2b`, the agent's, under "Petrel Agent", as the
+  review read from the sandbox) taken
   as met by the commit's identity; (b) `wingfoil memory audit`, absent from WingFoil 0.3.2, replaced
   by the sandbox's authors read with `git log` (plan-110 point 5 named it; its note on `main`
   after the merge). (c) Criterion 11's addresses: besides `.example` and `.invalid`, the notes
@@ -454,3 +455,7 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   account's numeric id: no hit in a kept file; the sandbox, `wingfoil-dev` and `wf-devs` named only
   in this task's notes (criterion 4). The order of the build: the recorded files were in the
   working tree, uncommitted, at the tester's run of 35 of 36, and committed after `c1c710c7`.
+- 2026-12-17: re-review of `76e65860..400b5930`: approve; no blocker, major or minor, two nits
+  applied in the commit that records this note (a semicolon in "When to use it"; the readings'
+  count). The tests 36 of 36. No decision changed: no further re-review. The build frozen at this
+  note's commit.
