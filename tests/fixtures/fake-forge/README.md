@@ -1,7 +1,8 @@
-# The fake forge's recorded and written outputs
+# The fake forge's recorded outputs
 
 The contract test `tests/fake-forge.test.ts` checks the fake forge (`tests/support/fake-forge/`)
-against these files (task-127, plan-108 ruling 6, option (c)).
+against these files (task-127, plan-108 ruling 6, option (c); task-130, the first release's live
+run).
 
 ## Recorded
 
@@ -30,9 +31,22 @@ URI templates of `commit-pulls.json` (`{/other_user}`, `{/collaborator}`, `{/num
 their `{/`; they were restored afterwards to GitHub's templates, as its REST documentation gives
 them, every other value kept.
 
-## Written by hand
+## Recorded at the live run
 
-`written/outputs.json` holds the standard output of `gh pr create` (the pull request's URL on one
-line) and of `gh pr merge --merge` (nothing), outside a terminal, written by hand from `gh`'s
-documentation. They are replaced by outputs recorded at `first-release`'s live run, against a
-public sandbox repository.
+Recorded with `gh` 2.45.0 on 2026-12-17 at `governance/pull-request-merge`'s first release
+(task-130, plan-110), against a public sandbox repository of the project's own, the commands run
+as the pack's bindings and its gate's script run them, outside a terminal, each output and exit
+code kept:
+
+| File | Command |
+|---|---|
+| `recorded/live-outputs.json` | the standard output, standard error and exit code of `gh pr create --base <b> --head <h> --title <t> --body-file <f>`, `gh pr merge <n> --merge`, the same on a merged pull request, `gh pr merge <n> --squash` on a repository that disallows squash merges, and `gh api repos/<owner>/<repo>/commits/<sha>/pulls --jq '.[].number'` on a commit a pull request brought and on a commit pushed directly |
+| `recorded/live-commit-pulls.json` | `gh api repos/<owner>/<repo>/commits/<sha>/pulls` of a commit a merged pull request brought |
+| `recorded/live-commit-pulls-direct.json` | the same call on a commit pushed directly, no pull request holding it |
+
+Every identity was replaced as in the section above: the sandbox's owner and name
+(`example-owner`, `example-repo`), logins, ids, node ids, URLs (on `.example`), SHAs, dates,
+titles, bodies, branch names and counts, and, as in the earlier recording, the repository's
+`language` and `pull_request_creation_policy`; the pull request's number is 7 throughout. The
+JSON files are re-indented, two spaces, their keys in GitHub's order. The sandbox is named in no
+file.
