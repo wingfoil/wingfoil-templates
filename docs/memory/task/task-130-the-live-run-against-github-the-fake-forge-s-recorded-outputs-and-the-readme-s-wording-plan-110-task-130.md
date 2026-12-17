@@ -158,7 +158,71 @@ What exists (`main` at `065d7246`):
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-130-live-run` from `main` at `c76a8ca9`, in a worktree of its own; the live run in a
+clone of the sandbox outside the repository, WingFoil 0.3.2 and `gh` 2.45.0 on this machine.
+
+**The starting tree** (criterion 2, probed offline on 2026-12-17 in a scratch repository, nothing
+pushed): `wingfoil init --template Kanban` on 0.3.2 in an empty clone (its own commit, "chore
+(wingfoil): initialize .wingfoil/ with the Kanban template"); then the README's steps as written:
+- step 2: `npm run compose -- --tree . --out <dir> --param project_name="Petrel Atlas" --param
+  approver_name="Petrel Lead" --param approver_email=lead@petrel-atlas.example --param
+  agent_name="Petrel Agent" base@^2 governance/pull-request-merge@^1`, from this branch's tree,
+  `integration_branch` at its default `main`;
+- step 3: the composed `.wingfoil/` copied over `init`'s, the scaffolded workflows and directives
+  `init` wrote and the composition does not hold removed (the adoption run's list:
+  `decision-log-ingest`, `sw-life-cycle`, `adr-ingest`, `bug-ingest`, `kanban-delivery`;
+  `traceability`, `doc-versioning`, `security-secrets`, `determinism`), no own entry to re-add;
+  `AGENTS.md` written from the generated region;
+- step 4: the three extras copied whole to their targets; step 5: nothing to set (`main` and
+  0.3.2 are the CI file's values).
+The probe: `workflow list --format json` with no diagnostic, its workflows `decision-log-ingest`,
+`governance-evolution`, `pull-request-loop` and `retrospective-periodic`; `workflow next` "no open
+workflows"; `dna.yaml`'s members the approver `lead@petrel-atlas.example`. Kanban rather than
+Scrum: the template is replaced but for `.wingfoil/agents/`, and the adoption run passes on both.
+The two commits pushed by the machine account to the empty sandbox create `main`; the gate's push
+check runs on them (`GATE_BEFORE` zero, `origin/main` fetched by the checkout).
+
+**The order of the run** (criteria 2 and 3):
+1. The install push; its gate run read (`gh run list`, `gh run view --log-failed` on a failure).
+2. The approver sets step 6's protection (classic: a pull request required, the gate's check
+   required, merge commits only, a code owner's review on `scripts/pull-request-gate.mjs` and
+   `.github/workflows/` through a `CODEOWNERS` of the approver's; admins not enforced) and confirms
+   the merge settings; the agent reads back what the token allows (`gh api
+   repos/<sandbox>/branches/main/protection`, a 403 recorded as such). The tasks' pull requests
+   touch neither path; a review the protection still asks of them is the approver's on the forge,
+   a signal only (the directive).
+3. `pull-request-loop` started on `main` and pushed directly by the machine account: the first
+   records push after the protection, the bypass's proof.
+4. Task A and task B, each on a branch `task/<short>` forked from `main` after step 3: the agent's
+   `memory add`, body and `submit` to `pending` on the branch, pushed; the approver's `pending →
+   backlog` in the approver's clone on that branch, pushed; the agent's `submit` to `in-progress`,
+   a one-file change (`notes/<short>.md`), `submit` to `in-review`, pushed. `open`: `gh pr create`
+   as the bindings give it (`--base main --head task/<short> --title "<id>: <title>" --body-file
+   .github/pull_request_template.md`), then `workflow finalize` of `open` on the branch, pushed; the
+   check fails (no approve). Task A: the approver's `in-review → approved`, pushed; the check fails
+   (no finalize of `gate`); the agent checks the approve and finalizes `gate`, pushed; the check
+   passes. Task B: the approver's `memory reject` to `in-progress`, pushed; the check fails; the
+   agent resubmits to `in-review`, pushed; then as task A.
+5. On task A's pull request, its check passing: the squash, `gh pr merge <n> --squash`, once.
+   Optionally, while task B's check fails and after the protection is read back: `gh pr merge <n>
+   --merge` without `--admin`, expected refused.
+6. `merge` of each: `gh pr merge <n> --merge`; `git fetch`; the push run on `main` read; on
+   `main`, `workflow finalize` of `merge` and the task's `submit` to `done`, pushed directly; that
+   push's run read. Then `gh pr merge <n> --merge` once more on task A's pull request.
+7. The read-only API calls (`gh api repos/<sandbox>/commits/<sha>/pulls`, with and without the
+   gate's `--jq`): on task A's `notes/` commit (the pull request's number) and on its `done` record
+   (`[]`).
+8. `pull-request-loop`'s instance ended as the README's step 8 leaves it (no `end` unless the
+   directive asks it); `memory audit` run once, its `.example` listing expected.
+
+**The recorded files** (criterion 5, dl-058 Q5), under `tests/fixtures/fake-forge/recorded/`:
+- `live-outputs.json`: one key per command, as `written/outputs.json`'s, each `{ "stdout",
+  "stderr", "exit" }`: `pr create`, `pr merge --merge`, `pr merge --merge (merged)`, `pr merge
+  --squash`, and `api pulls --jq` on the two commits of step 7;
+- `live-commit-pulls.json` (step 7, task A's commit) and `live-commit-pulls-direct.json` (`[]`).
+`written/outputs.json` is removed; `tests/fake-forge.test.ts` reads `live-outputs.json` in its
+place, and the tester adds the cases the new keys allow (the already merged warning and the
+squash's refusal against the fake's). The earlier `recorded/` files stay.
 
 ## Execution Notes
 
@@ -188,3 +252,6 @@ What exists (`main` at `065d7246`):
   that goes through while the check fails stops the run. A fourth minor, the archive's reading
   shown with no ruling, goes to the approver with `pending → backlog`. No decision changed: no
   further re-review.
+- 2026-12-17: the departure from plan-110 step 2, the approver's (plan-110's note of 2026-12-17):
+  the sandbox's protection and CODEOWNERS set after the install push's gate run (the Design's
+  order, step 2); the bypass proven by the loop's start (step 3).
