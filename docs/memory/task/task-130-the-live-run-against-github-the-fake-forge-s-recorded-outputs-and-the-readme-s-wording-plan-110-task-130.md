@@ -331,3 +331,10 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   permission (GitHub's message would name it): the token's Contents permission or the
   organization's pending approval of the token. An environment fact, to the approver; the two
   install commits wait in the agent's clone.
+- 2026-12-17: the token, the approver's: the organization had not approved it (the first 403); once
+  approved, the push was refused for the CI file ("refusing to allow a Personal Access Token to
+  create or update workflow `.github/workflows/pull-request-gate.yml` without `workflow` scope");
+  Workflows added, the change pending the organization's approval again (a second 403); approved
+  again. Step 1: the install push (`37e7191`, `init`'s, and `805a9e40`, the adoption, both "Petrel
+  Agent") created the sandbox's `main`; its run 50045497434 (`push`, job `gate`) `success`, 14 s,
+  the gate's line "push: 2 first-parent commits checked", as the Design expects.
