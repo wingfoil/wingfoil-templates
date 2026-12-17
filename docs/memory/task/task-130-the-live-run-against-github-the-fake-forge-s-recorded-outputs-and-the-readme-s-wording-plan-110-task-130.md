@@ -188,8 +188,8 @@ fact for the approver, not a finding of the pack):
 - the token's permissions on the sandbox: Contents, Pull requests and Workflows read and write,
   Actions and Metadata read (a push of `.github/workflows/` needs Workflows; the failing runs' logs
   need Actions);
-- the machine account's commit email private (its `noreply` address), since GitHub authors the
-  forge's merge commits as that account;
+- the machine account's commit email private (its `noreply` address) and its profile name naming
+  no person (or empty), since GitHub authors the forge's merge commits as that account;
 - the protection to set at step 2, classic on `main`: a pull request required with 0 required
   approvals and a code owner's review (it bites only on the owned paths); the status check `gate`
   required, branches not required up to date; merge commits only (squash and rebase off); admins
@@ -211,8 +211,9 @@ which shows as the actor of their Actions runs (plan-110 point 5: "the approvals
 ids do not collide (as `tests/pull-request-merge-e2e.test.ts` takes its items):
 1. The clone of the empty sandbox, `git symbolic-ref HEAD refs/heads/main`, the starting tree
    above; the install push (two commits) creates `main`; its gate run read.
-2. The `CODEOWNERS` commit, made by the agent from the handle the approver gave (or in the
-   approver's clone under "Petrel Lead"), pushed directly before the protection, its run read as
+2. The `.github/CODEOWNERS` commit, the third direct push before the protection, made by the
+   agent from the handle the approver gave (or in the approver's clone under "Petrel Lead"),
+   pushed directly before the protection, its run read as
    the install's. Then the approver sets the protection as confirmed; the agent reads what the
    token allows: `gh api repos/<sandbox>/branches/main` (`protected`, its required checks) and
    `.../branches/main/protection` (a 403 recorded as such).
@@ -232,9 +233,10 @@ ids do not collide (as `tests/pull-request-merge-e2e.test.ts` takes its items):
    --squash` once: the refusal's stderr recorded.
 6. Task A's `merge`: `mergeStateStatus` read again, `gh pr merge <n> --merge`; `git fetch`; the
    push run on `main` read; the merge commit's `%an <%ae> / %cn <%ce>` recorded, anything but the
-   machine account's `noreply` address and GitHub's committer stopping the run; on `main`, `workflow
-   finalize` of `merge` and the task's `submit` to `done`, pushed directly, that push's run read.
-   Then `gh pr merge <n> --merge` once more on that pull request (already merged).
+   machine account's `noreply` address and GitHub's committer stopping the run (a check after the
+   fact, which cannot undo the merge: the prevention is the approver's confirmation); on `main`,
+   `workflow finalize` of `merge` and the task's `submit` to `done`, pushed directly, that push's
+   run read. Then `gh pr merge <n> --merge` once more on that pull request (already merged).
 7. Task B forked from `origin/main` at A's records: as step 4 up to `open`'s failing check; the
    approver's `memory reject` to `in-progress`, pushed: the check fails; the agent's `submit` to
    `in-review`, pushed; then the approve, `gate` and the passing check as task A's; its `merge` as
@@ -244,9 +246,9 @@ ids do not collide (as `tests/pull-request-merge-e2e.test.ts` takes its items):
    (`[]`). `memory audit` run once: the `.example` addresses, the machine account's `noreply`
    address and GitHub's committer listed as unattributed, expected. The loop's instance left open,
    as the README's step 8 says.
-The optional merge while a check fails (criterion 3) is not run: the token cannot read the
-protection back, and with admins not enforced the machine account could merge a failing pull
-request irreversibly; gh's own refusal would show its check of `mergeStateStatus`, not GitHub's.
+The optional merge while a check fails (criterion 3) is not run: with admins not enforced the
+machine account could merge a failing pull request irreversibly; gh's own refusal would show its
+check of `mergeStateStatus`, not GitHub's.
 
 **The recorded files** (criteria 4 and 5, dl-058 Q5), each command run with its standard output
 and error redirected to files (no terminal) and its exit code kept, under
@@ -307,3 +309,8 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   `remote:` lines; the approver's pushes attributed; the removal's paths; `HEAD` on `main` before
   `init`; the checks around every write restated; the branch read beside the protection. They
   change the Design's order and rules: re-review.
+- 2026-12-17: re-review of `1f3d53f1`: approve; no blocker or major, 1 minor and 3 nits, applied
+  in the commit that records this note: the approver's confirmation extended to the machine
+  account's profile name, the merge commit's check stated as after the fact; the dropped option's
+  reason on the token cut; `.github/CODEOWNERS` named, the third direct push. No decision changed:
+  no further re-review.
