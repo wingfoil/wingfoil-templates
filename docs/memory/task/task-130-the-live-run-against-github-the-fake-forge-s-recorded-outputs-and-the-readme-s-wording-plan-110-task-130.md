@@ -473,3 +473,8 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`) 26
   runs, 0 failed; `npm run -s wingfoil -- workflow list` exit 0. The pre-commit hook passed every
   commit (its refusals for lines over 100 characters fixed before each commit, never bypassed).
+- 2026-12-17: the approver's `in-review → approved` (`310d82e4`), with the rulings asked: readings
+  (a), (b) and (c) accepted as proposed (dl-019); the README's wording of "When to use it" and
+  install step 6 ruled as built (the charter's Support claims [A], criterion 6); the shards'
+  persisting miss left to `docs/owed-items.md`'s Open rebalance row. Next: the merge into `main`
+  with `--no-ff` on the approver's OK.
