@@ -94,7 +94,35 @@ format for `llms.txt`'s index line: no erratum.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Red steps** (dl-018), the tester's, one commit (Acceptance 1):
+1. `tests/index-render.test.ts`, the case "names the index's format 2 on its index line, its one
+   change (task-088 Acc. 5)" replaced by one asserting that the line linking `catalog-index.json`
+   reads "every published pack, preset and transition; search is a local filter over it" and holds
+   no `format`, its title citing plan-113. Red: today's `renderLlms()` writes "(format 2)".
+2. `tests/fixtures/index/expected/llms.txt`, line 15, to that line. Red: "matches the committed
+   expected outputs, byte for byte" (`tests/index.test.ts`) compares the fixture catalog's
+   rendered `llms.txt` against it.
+3. **The characterization test**, green in the same commit, named as such (the `testing`
+   directive, task-051's precedent): `tests/index.test.ts`'s "reads the root index at format 2,
+   through the frozen v2 (task-088 Acc. 2, task-122 5)" replaced by a case that computes, from the
+   root `catalog-index.json`'s `packs[].versions[].pack_format`, the expected format (3 when one is
+   at least 3, otherwise 2) without calling `indexFormat`, asserts the index's `format` equals it,
+   asserts `indexSchemaFile` gives `index/catalog-index.schema.json` for 3 and
+   `index/catalog-index.v2.schema.json` for 2, and `indexSchemaErrors` is empty; its title says it
+   reads the root index by its content and cites plan-113.
+
+Expected red run: `npm run build` then `node --test dist/tests/index-render.test.js
+dist/tests/index.test.js`, 2 failing (steps 1 and 2), the characterization case passing.
+
+**The checks, claude's as `qa`** (Acceptance 2), after the red commit: two mutations of the root
+`catalog-index.json` in a throwaway worktree of the red commit; the reproduction and the new case
+on a scratch clone of the red commit where `publish:pack` has run, with the fictional identity
+"Petrel Release" `release@petrel-atlas.example` and no remote.
+
+**Green** (Acceptance 3), the developer's: in `src/index-render.ts`, `renderLlms()`'s index line
+loses "(format 2)"; its doc comment ("it does not depend on the catalog's content") stays. Then
+`npm run index` and `npm run index -- --tree tests/fixtures/compose/tree` regenerate the root's
+and the golden tree's `llms.txt`. No interface changes, so no stub before red.
 
 ## Execution Notes
 
