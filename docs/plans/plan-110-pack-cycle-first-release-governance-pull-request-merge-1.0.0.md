@@ -367,3 +367,15 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   the first records push after the protection (point 5). **A reading of point 5** ("after the run
   it is archived"): the sandbox is archived after `publish`, so that a part of the run can be run
   again after a fix. The pack task added as task-130 (`065d7246`), its body at `ef1caa32`.
+- 2026-12-17: step 3, task-130: the live run against the sandbox, the fake forge's recorded
+  outputs and the README's wording, approved by the approver (`310d82e4`) with the rulings asked
+  (task-130 › Execution Notes); merged into `main` with `--no-ff` (`0b646a8d`), pushed by the
+  approver. `main`'s CI on `0b646a8d`: run 50096827203 `success`: `validate (22.21.0, 2)` 16 min
+  12 s, `validate (22.12.0, 2)` 15 min 31 s, `validate (22.21.0, 1)` 11 min 0 s, `validate
+  (22.12.0, 1)` 9 min 43 s, each under 22 minutes; the shards' step times 1206 s and 1866 s, 35.4%
+  apart, the miss `docs/owed-items.md`'s Open rebalance row already holds; Pages 50096825775
+  `success`. **Point 5's `memory audit`**: WingFoil 0.3.2 has no such command; the sandbox's
+  authors were read with `git log` instead, task-130's reading (b), accepted by the approver at its
+  approval. The two rows of `docs/owed-items.md` task-130 settles (the fake forge checked against
+  GitHub, the README's claims on the push's forge path) moved to Closed by this note's commit.
+  Next: task-130's `approved → done`, then step 4.
