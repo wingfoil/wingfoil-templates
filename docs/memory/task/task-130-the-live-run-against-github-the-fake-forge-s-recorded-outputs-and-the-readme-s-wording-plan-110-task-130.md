@@ -360,3 +360,34 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
 - 2026-12-17: step 4, task A: `task-001-a-note-on-the-coastline-layer` on `task/coastline-note`
   from `origin/main` at `1675f00b`: added, its body, `submit` to `pending` (`4ef736d`), pushed
   (three commits, "Petrel Agent"); the approver's `pending → backlog` next.
+- 2026-12-17: step 4, task A: the approver's `pending → backlog` (`fb0c522`, "Petrel Lead"), after
+  a first push refused for want of HTTPS credentials in the approver's clone (fixed with a local
+  `gh auth git-credential` helper; the commit was kept); the agent's `submit` to `in-progress`,
+  `notes/coastline.md`, `submit` to `in-review` (`0056e3c`), pushed. `gh pr create --base main
+  --head task/coastline-note --title "<id>: <title>" --body-file .github/pull_request_template.md`
+  outside a terminal: stdout the pull request's URL on one line, stderr empty, exit 0 (`gh`
+  2.45.0); its `pull_request` run 50051095485 `failure`, the gate's lines "the last state change
+  is submit in-progress → in-review at 0056e3c, not the approve to approved", "at in-review, not
+  at approved", "no commit records pull-request-integration.gate completed for task:…". `open`
+  finalized (`4f14508`), pushed: run 50051234150 `failure`, the same three lines. The approver's
+  `in-review → approved` (`1472c77`, "Petrel Lead"), pushed: run 50051803516 `failure`, only "no
+  commit records pull-request-integration.gate completed …". The approve checked (`memory
+  history`), `gate` finalized (`bbfc620`), pushed: run 50051929430 `success`.
+- 2026-12-17: step 5: the merge settings read (squash and rebase off); `mergeStateStatus` `CLEAN`;
+  `gh pr merge 1 --squash`: stdout empty, stderr "GraphQL: Squash merges are not allowed on this
+  repository. (mergePullRequest)", exit 1; the pull request still `OPEN`. The method is the cause.
+- 2026-12-17: step 6, task A's `merge`: `mergeStateStatus` `CLEAN`; `gh pr merge 1 --merge`:
+  stdout and stderr empty, exit 0. The merge commit `1c5f1e7`, parents the old `main`
+  (`1675f00`) and the branch's head (`bbfc620`), authored "WingFoil Agent" with the machine
+  account's `noreply` address, committed by "GitHub <noreply@github.com>", its message "Merge pull
+  request #1 from …" and the pull request's title; its `push` run 50052087347 `success`, "push: 1
+  first-parent commits checked". On `main`: `merge` finalized and the task's `submit` to `done`,
+  pushed directly ("Bypassed rule violations"): run 50052194647 `success`, "push: 2 first-parent
+  commits checked". `gh pr merge 1 --merge` again: stdout empty, stderr "! Pull request #1 was
+  already merged", exit 0, nothing written (`main` unchanged), as read statically from `gh` 2.45.
+- 2026-12-17: step 8's API calls for task A, read only: `commits/<notes commit>/pulls` one pull
+  request, number 1, `closed`; with `--jq '.[].number'` stdout "1", exit 0; on the `done` record,
+  `[]`, and with `--jq` stdout empty, exit 0.
+- 2026-12-17: step 7, task B: `task-002-a-note-on-the-rivers-layer` on `task/rivers-note` from
+  `origin/main` at `03f230b` (A's records): added, its body, `submit` to `pending` (`8eb84a9`),
+  pushed; the approver's `pending → backlog` next.
