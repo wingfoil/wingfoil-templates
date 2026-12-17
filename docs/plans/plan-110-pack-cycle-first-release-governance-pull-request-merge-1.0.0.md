@@ -400,3 +400,23 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   2028 of 2028 on Node.js 22.21.0; `lint`, `check:packs`, `check:schemas`, `check:pins` and `index
   -- --check` exit 0. `docs/owed-items.md`'s §6.4 row moved to Closed by this note's commit. Next:
   step 5, the rehearsal.
+- 2026-12-17: `main`'s CI on `8873e3ad` (step 4), pushed by the approver: run 50169155513
+  `success`: `validate (22.12.0, 2)` 12 min 48 s, `validate (22.21.0, 2)` 12 min 19 s, `validate
+  (22.21.0, 1)` 11 min 44 s, `validate (22.12.0, 1)` 9 min 43 s; the shards 14.9% apart, within
+  ruling C's 20%; Pages 50169155615 `success`. The approver accepted step 4's two commits.
+- 2026-12-17: step 5, the rehearsal (point 7), claude as `qa`, in a scratch clone of `main` at
+  `8873e3ad` with no remote, Node.js v22.21.0, the fictional local identity "Petrel Release"
+  `release@petrel-atlas.example` (the catalog commit and the tag carry it), nothing pushed. `npm
+  ci` and `npm run build` exit 0; `npm run publish:pack -- --pack governance/pull-request-merge
+  --report <path>` exit 0: the publication matrix 42 runs, 0 failed, `tolerance applied: none`;
+  the annotated tag `governance/pull-request-merge@1.0.0` at `8873e3ad`, `git tag -n99` reading its
+  annotation's whole first line; the catalog commit (`catalog.yaml` +22 lines, `catalog-index.json`
+  +74, `CATALOG.md` +1), `catalog.yaml` at `format: 3` and `catalog-index.json` at `"format": 3`;
+  the digest `sha256:c3a4efdf94e6478ee7ba6631c674acb336d06c94b2c3054a8489a8d4af0ba356`, the range
+  `>=0.3.0 <=0.3.2`. On the result: `check:schemas` 13 files, `check:packs` 119 files, 0 problems,
+  `index -- --check` 10 files up to date, `validate` 42 runs, 0 failed, `check:runs` 112 runs, 0
+  failed; **`npm test` 2027 of 2028**: "reads the root index at format 2, through the frozen v2
+  (task-088 Acc. 2, task-122 5)" (`tests/index.test.ts`) pins the root `catalog-index.json` at
+  format 2 and its v2 schema, expected 2, actual 3. A failure caused by the index at format 3
+  (point 7): `publish`'s catalog commit would fail `main`'s CI. To the approver: a tooling task
+  first, before the pack-release moves (step 5). The clone kept until the rehearsal is run again.
