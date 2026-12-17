@@ -379,3 +379,24 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   approval. The two rows of `docs/owed-items.md` task-130 settles (the fake forge checked against
   GitHub, the README's claims on the push's forge path) moved to Closed by this note's commit.
   Next: task-130's `approved → done`, then step 4.
+- 2026-12-17: `main`'s CI on `c04d60db` (task-130's `done`), pushed by the approver: run
+  50101084991 `success`: `validate (22.12.0, 2)` 19 min 36 s, `validate (22.21.0, 2)` 13 min 4 s,
+  `validate (22.12.0, 1)` 12 min 21 s, `validate (22.21.0, 1)` 9 min 35 s; the shards 33.5% apart,
+  the Open rebalance row's; Pages 50101084841 `success`. Step 3 done.
+- 2026-12-17: step 4, the fold-back (point 4), `891fc9fe` on `main`: task-125's four readings
+  folded back into spec-004 §6.4 (plan-108's dl-020 ruling); the erratum of spec-001 §5 and §11 and
+  of spec-004 §3.5 ("at the latest when it first lists a format-3 version", point 2 (a)), with
+  `catalog.yaml` and its fixture `tests/fixtures/catalog/catalog.yaml` at `format: 3`; each spec's
+  Execution Notes. **A departure from point 4's one commit:** `tests/catalog.test.ts` pins the root
+  catalog's format, so the tester's red commit `fcf8ad0b` ("Role: tester", dl-058) comes first, as
+  task-083's `4d0c8fcf` did at format 2: `node --test dist/tests/catalog.test.js` 7 tests, 6 pass,
+  1 fail against the committed catalog, 7 of 7 against the change. The independent review
+  (dl-017): approve after amendments; one blocker (the fixture catalog left at format 2, which the
+  catalog test compares byte for byte), one minor (a line over 100 characters), five nits (the
+  item's id "else from" the `Implements:` line; "brings"; a reflow; the missing ref's failure cited
+  to `d9d41f7c`; plan-106 ruling B cited), all applied before the commit; one nit left: F-058's
+  note, sent upstream, says this repository's catalog stays at format 2 until its first format-3
+  pack, now no longer so, for the next inbox sync. No decision changed: no re-review. `npm test`
+  2028 of 2028 on Node.js 22.21.0; `lint`, `check:packs`, `check:schemas`, `check:pins` and `index
+  -- --check` exit 0. `docs/owed-items.md`'s §6.4 row moved to Closed by this note's commit. Next:
+  step 5, the rehearsal.
