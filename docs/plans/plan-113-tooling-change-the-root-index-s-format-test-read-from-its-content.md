@@ -2,7 +2,7 @@
 id: plan-113-tooling-change-the-root-index-s-format-test-read-from-its-content
 type: plan
 title: "tooling-change: the root index's format test read from its content"
-status: draft
+status: active
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","tests"]
