@@ -338,3 +338,9 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   again. Step 1: the install push (`37e7191`, `init`'s, and `805a9e40`, the adoption, both "Petrel
   Agent") created the sandbox's `main`; its run 50045497434 (`push`, job `gate`) `success`, 14 s,
   the gate's line "push: 2 first-parent commits checked", as the Design expects.
+- 2026-12-17: step 2's first part: the approver's handle the organization's team `wf-devs`;
+  `.github/CODEOWNERS` (the gate's script and `.github/workflows/`, `@wingfoil/wf-devs`) committed
+  by "Petrel Agent" (`6ee0a529`), pushed directly before the protection; its run 50046325114
+  (`push`) `success`, "push: 1 first-parent commits checked". GitHub's `codeowners/errors` reports
+  both lines "Unknown owner": the team needs write access to the sandbox and to be visible; to the
+  approver with the protection.
