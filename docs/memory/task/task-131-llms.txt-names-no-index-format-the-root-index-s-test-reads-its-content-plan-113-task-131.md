@@ -139,3 +139,9 @@ and the golden tree's `llms.txt`. No interface changes, so no stub before red.
   title citing plan-113; the golden tree's check spelled out; `npm test` expected 2028), all
   applied in the commit that records this note. No decision changed: no re-review. The red count
   of 2 and the four pins of "(format 2)" confirmed by the reviewer, no other.
+- 2026-12-18: red run, the tester's (dl-058 T3), red commit `9f508b97`: on Node.js 22.21.0, `npm
+  run build` then `node --test dist/tests/index-render.test.js dist/tests/index.test.js`: 39 tests,
+  37 pass, 2 fail, as expected: "names no index format on its index line (plan-113)"
+  (`renderLlms (§3.4)`) and "matches the committed expected outputs, byte for byte" (`the fixture
+  catalog with tagged versions (acceptance 12, 13)`). The characterization case "reads the root
+  index by its content, through its format's schema (plan-113)" passes. `npm run lint` exit 0.
