@@ -159,3 +159,7 @@ name.
   and the golden tree's, the developer's), one minor (the mutations' owner: claude as `qa`, never
   committed) and two nits (the red commit's red named; task-088 Acceptance 5 superseded), all
   applied in the commit that records this note. Wording only: no further re-review.
+- 2026-12-17: the outline ruled ("Come raccomandi", The approver's rulings, `8634d388`); `draft →
+  active` (`a17a80d2`). WIP read: 0 `in-progress`, 0 `in-review`. The task added as task-131
+  (`7e1c0697`), its body at `1baf8748`, its review applied at `f45e1445` (task-131 › Execution
+  Notes), `draft → pending` (`29134302`).
