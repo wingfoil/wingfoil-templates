@@ -355,3 +355,15 @@ repository's adoption of the pack, which dl-049 D10 rules out.
 - 2026-12-16: the approver's rulings recorded ("Come raccomandi", The approver's rulings); point
   12's row added to `docs/owed-items.md`; `draft → active` by the commit after this note's. Next:
   step 2, the approver's sandbox, machine account and token.
+- 2026-12-17: step 2, the approver's: the sandbox `wingfoil/pull-request-merge-sandbox` (public,
+  empty, merge commits only), the agent's machine account `wingfoil-dev` (a member of the
+  `wingfoil` organization, admin of the sandbox) and its fine-grained token limited to the sandbox,
+  kept by the approver in a file of mode 600 the agent reads into `GH_TOKEN` and never prints.
+  Read only by claude: `gh api user --jq .login` with the token gives `wingfoil-dev`; the
+  repository reports `admin` and `push` true, size 0; the token reads neither the merge settings nor
+  the secrets. **A departure from step 2** ("created and protected"), the approver's: the branch
+  protection and CODEOWNERS are set after the first gate run, since the gate's check can be made
+  required only once it has run, and that run needs the install push; the bypass is then proven by
+  the first records push after the protection (point 5). **A reading of point 5** ("after the run
+  it is archived"): the sandbox is archived after `publish`, so that a part of the run can be run
+  again after a fix. The pack task added as task-130 (`065d7246`), its body at `ef1caa32`.
