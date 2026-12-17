@@ -23,8 +23,10 @@ A project on another forge does not use it as shipped: it binds the two forge to
 forge's program in its project map, and the CI file and its script read GitHub's events and API. A
 project that merges by squash or rebase does not use it either: the pack never offers them, and on a
 push the gate asks the forge whether a commit that is not a merge was created from a pull request,
-a path the pack's checks do not yet cover. A project with no forge, merging locally, does not need
-it.
+a path the pack's checks cover offline, against a fake forge, and that the first release's live
+run covered once against GitHub, which answered no pull request for a commit pushed directly and
+the pull request's number for a commit one brought. A project with no forge, merging locally,
+does not need it.
 
 ## Install and update
 
@@ -65,7 +67,8 @@ pack's range (see its catalog entry):
    that no pull request created, which the protection allows to the roles that record them (for
    example as a bypass actor): a pull request of their own fails the gate, its item no longer at its
    approved state. On such a push the gate asks the forge whether each commit came from a pull
-   request, a path the pack's checks do not yet cover. Since a pull request runs its own copy of
+   request, a path the pack's checks cover offline, against a fake forge, and that the first
+   release's live run covered once against GitHub. Since a pull request runs its own copy of
    the gate, require a code owner's review (CODEOWNERS) or a required review on
    `scripts/pull-request-gate.mjs` and `.github/workflows/`.
 7. The forge's bindings bind `forge.open_pr` and `forge.merge_pr` to GitHub's CLI. A project on
