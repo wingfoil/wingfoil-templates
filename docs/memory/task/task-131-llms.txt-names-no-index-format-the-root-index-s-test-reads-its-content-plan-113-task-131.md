@@ -164,3 +164,11 @@ and the golden tree's `llms.txt`. No interface changes, so no stub before red.
   red test changed. Checks before review (Acceptance 4), Node.js v22.21.0: `npm test` 2028 tests,
   2028 pass, 0 fail; `lint`, `check:schemas`, `check:packs`, `check:pins` and `check:texts --
   --base origin/main` exit 0.
+- 2026-12-18: the build review (dl-017, `tooling-delivery` › `review`) of `main..b91dff32`: approve;
+  no blocker, major or minor; red re-run by the reviewer in a detached worktree of `9f508b97` (39
+  tests, 2 failing, the two recorded cases), `npm test` on the head 2028 of 2028, both index checks
+  0 not up to date, no other "(format 2)" in code, tests or fixtures. Two nits, not applied: the
+  characterization case's `pack_format: number` read as optional for older versions (`undefined >=
+  3` is false, so the behaviour holds; a change to a red test only by a finding, dl-058 T3, and
+  this one is a type, not a defect); task-088's note owed at plan-113's close (its Context). No
+  change: no re-review. The build frozen at this note's commit.
