@@ -1,0 +1,32 @@
+{
+  "pr create": {
+    "stdout": "https://github.example/example-owner/example-repo/pull/7\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "pr merge --merge": {
+    "stdout": "",
+    "stderr": "",
+    "exit": 0
+  },
+  "pr merge --merge (merged)": {
+    "stdout": "",
+    "stderr": "! Pull request #7 was already merged\n",
+    "exit": 0
+  },
+  "pr merge --squash": {
+    "stdout": "",
+    "stderr": "GraphQL: Squash merges are not allowed on this repository. (mergePullRequest)\n",
+    "exit": 1
+  },
+  "api pulls --jq (pull request)": {
+    "stdout": "7\n",
+    "stderr": "",
+    "exit": 0
+  },
+  "api pulls --jq (direct)": {
+    "stdout": "",
+    "stderr": "",
+    "exit": 0
+  }
+}
