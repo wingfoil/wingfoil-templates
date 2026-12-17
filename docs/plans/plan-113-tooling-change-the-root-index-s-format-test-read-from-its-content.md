@@ -57,18 +57,24 @@ index's format 3, and §3.4 names no format for `llms.txt`'s index line.
    *Alternative:* `renderLlms` given the index's format, and `llms.txt` added to `publish:pack`'s
    `INDEX_FILES`: a change to the publication's commit, larger, for a fact the index states.
 3. **Red, the tester's** (dl-058, dl-018): `tests/index-render.test.ts`'s format-2 case becomes one
-   asserting the index line names no format: red against today's `renderLlms()` (a true failing
-   run, its command and count recorded), committed `test(index): … red (task-<n>)` with "Role:
-   tester". In the same commit, `tests/index.test.ts`'s root-index case reads the expected format
-   from the root index's versions (`pack_format` at least 3: 3 and `catalog-index.schema.json`;
-   otherwise 2 and the frozen `catalog-index.v2.schema.json`), computed in the test, not through
-   `indexFormat`, with no schema error, its title saying it reads the root index by its content: a
-   characterization test (the `testing` directive; task-051's precedent), green on `main`, named as
-   such in the Design and checked by mutation (an index at format 3 with no version at
-   `pack_format` 3, and one at format 2 with such a version, each failing it), its run against the
-   unchanged test on the published tree recorded as the defect's reproduction.
-4. **Green, the developer's:** `renderLlms()`'s line and the root `llms.txt` (`npm run index`); no
-   other file under `src/`, and none under `schema/`, `index/`, `packs/` or `tests/fixtures/`.
+   asserting the index line names no format: red against today's `renderLlms()` (a true failing run,
+   its command and count recorded), with the index fixture's expected output
+   `tests/fixtures/index/expected/llms.txt` (a test input, dl-058 T4; a second failing test),
+   committed `test(index): … red (task-<n>)` with "Role: tester", the commit's red being these two.
+   In the same commit, green in it, `tests/index.test.ts`'s root-index case reads the expected
+   format from the root index's versions (`pack_format` at least 3: 3 and
+   `catalog-index.schema.json`; otherwise 2 and the frozen `catalog-index.v2.schema.json`), computed
+   in the test, not through `indexFormat`, with no schema error, its title saying it reads the root
+   index by its content: a characterization test (the `testing` directive; task-051's precedent),
+   green on `main`, named as such in the Design and checked by mutation (an index at format 3 with
+   no version at `pack_format` 3, and one at format 2 with such a version, each failing it), its run
+   against the unchanged test on the published tree recorded as the defect's reproduction.
+4. **Green, the developer's:** `renderLlms()`'s line, the root `llms.txt` (`npm run index`) and the
+   golden tree's (`npm run index -- --tree tests/fixtures/compose/tree`), a delivered output; no
+   other file under `src/` or `tests/fixtures/`, and none under `schema/`, `index/` or `packs/`.
+   task-088 Acceptance 5 ("format 2" on the index line) superseded by the approver's ruling on
+   this outline, named in the task's Context and recorded in task-088's notes at this plan's
+   close.
 5. **Checks** (dl-039): the build review; then, on the frozen commit, the branch CI `success`, every
    job's duration recorded (plan-107 ruling C: each job under 22 minutes, the shards within 20%, one
    re-run, a persisting miss to the approver; over 25 minutes to the approver, dl-039 R3); dl-039's
@@ -78,7 +84,9 @@ index's format 3, and §3.4 names no format for `llms.txt`'s index line.
 6. **The published tree** (for the reproduction and for plan-110's re-run): a scratch clone with
    no remote, the fictional local identity of plan-110's rehearsal, nothing pushed, `publish:pack`
    run by claude as `qa`; the tester's runs on it are made by claude on the tester's committed test
-   file, the tester writing only `tests/` and the task's file (dl-058 T3, T4).
+   file, the tester writing only `tests/` and the task's file (dl-058 T3, T4); point 3's mutations
+   made by claude as `qa` in that clone or a throwaway worktree, never committed, each run's
+   command and failing count in the task's notes.
 7. **After the merge:** `main`'s CI read; the task `done`; plan-110's rehearsal run again (its
    point 7) on the new `main`, with point 7's list and the steps of `.github/workflows/ci.yml`
    (`check:pins`, `check:texts`, the audits, `site`, the overlays' `validate`,
@@ -116,7 +124,8 @@ name.
   the approver the commands, with `cd`, `--reason` and the full id. No pull request.
 - **Gates:** the outline's OK.
 - **Done when:** `npm test` passes on `main` and on a tree where `publish:pack` has published
-  `governance/pull-request-merge` 1.0.0, `llms.txt` names no format, `main`'s CI green, the task
+  `governance/pull-request-merge` 1.0.0, `llms.txt` (the root's and the golden tree's) names no
+  format, `main`'s CI green, the task
   `done`, this plan `done`.
 
 ## Execution Notes
@@ -134,3 +143,9 @@ name.
   named, claude as `qa`) and three nits (the WIP limits' source; a Gates line; `>= 3`), all applied
   in the commit that records this note. Major 1 changes the scope (a file under `src/`): re-review
   (`engine-practice` rule 6).
+- 2026-12-17: re-review (`engine-practice` rule 6) of `031d4380`: approve after amendments; the
+  nine findings resolved, the `INDEX_FILES` reasoning confirmed; one major (point 4 forbade the two
+  fixtures the change touches: the index fixture's expected `llms.txt`, now the tester's in red,
+  and the golden tree's, the developer's), one minor (the mutations' owner: claude as `qa`, never
+  committed) and two nits (the red commit's red named; task-088 Acceptance 5 superseded), all
+  applied in the commit that records this note. Wording only: no further re-review.
