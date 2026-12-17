@@ -44,29 +44,35 @@ format for `llms.txt`'s index line: no erratum.
      plan-113 and no longer task-088 Acc. 5;
    - `tests/fixtures/index/expected/llms.txt`, the expected output `tests/index.test.ts` compares
      against, changed to that line (a test input);
-   - both red against today's `src/`: `npm run build` then `node --test
+   - both red against today's `src/`, on Node.js 22.21.0: `npm run build` then `node --test
      dist/tests/index-render.test.js dist/tests/index.test.js`, the failing count recorded
-     (expected 2, the cases named);
-   - in the same commit, green in it, `tests/index.test.ts`'s root-index case reads the expected
+     (expected 2, the cases named); the tester runs as a separate agent invocation, given this task
+     and its Design (`tooling-delivery` › `red`, dl-058 T3);
+   - - in the same commit, green in it, `tests/index.test.ts`'s root-index case reads the expected
      format from the root `catalog-index.json`'s versions, computed in the test (3 when a version's
-     `pack_format` is at least 3, otherwise 2), not through `indexFormat`, and asserts
-     `indexSchemaFile` gives `index/catalog-index.schema.json` for 3 and the frozen
-     `index/catalog-index.v2.schema.json` for 2, with no schema error; its title says it reads the
-     root index by its content: a characterization test (the `testing` directive; task-051's
-     precedent), named as such in the Design.
+     `pack_format` is at least 3, otherwise 2), not through `indexFormat`, asserts the root index's
+     `format` equals it, then that `indexSchemaFile` gives `index/catalog-index.schema.json` for 3
+     and the frozen `index/catalog-index.v2.schema.json` for 2, with no schema error; its title says
+     it reads the root index by its content and cites plan-113, no longer task-088 Acc. 2 or
+     task-122 5: a characterization test (the `testing` directive; task-051's precedent), named as
+     such in the Design.
 2. **The characterization's checks, claude's as `qa`** (plan-113 point 6), never committed, each
-   command and failing count recorded here: in a throwaway worktree, the root index's `format` set
-   to 3 with no version at `pack_format` 3 fails the case, and a version's `pack_format` set to 3
-   with the index at format 2 fails it; on a scratch clone where `publish:pack` has published
+   command and failing count recorded here, each run `npm run build && node --test
+   --test-name-pattern "<the root-index case's title>" dist/tests/index.test.js`: in a throwaway
+   worktree of the red commit, the root index's `format` set to 3 with no version at `pack_format`
+   3 (expected 1 failing), then a version's `pack_format` set to 3 with the index at format 2
+   (expected 1 failing); on a scratch clone where `publish:pack` has published
    `governance/pull-request-merge` 1.0.0 (no remote, the fictional identity of plan-110's
-   rehearsal, nothing pushed), the unchanged test fails (the reproduction) and the tester's passes.
+   rehearsal, nothing pushed), the unchanged case (its old title as the pattern) fails (expected 1,
+   the reproduction), and the root-index case of the red commit's `tests/index.test.ts`, checked
+   out onto that clone, passes (expected 0 failing).
 3. **Green, the developer's:** `renderLlms()`'s index line as criterion 1 says, its doc comment
    unchanged in meaning; the root `llms.txt` by `npm run index` and the golden tree's by `npm run
-   index -- --tree tests/fixtures/compose/tree`; `npm run index -- --check` and the golden tree's
-   check exit 0. No other file under `src/` or `tests/fixtures/`, none under `schema/`, `index/`,
-   `packs/`, `.wingfoil/` or `.github/`, nor `package.json` or `package-lock.json`; a red test
-   changes only by a finding recorded here.
-4. **Checks before review:** on Node.js 22.21.0, `npm test` (every test passing, the count stated),
+   index -- --tree tests/fixtures/compose/tree`; `npm run index -- --check` and `npm run index --
+   --tree tests/fixtures/compose/tree --check` exit 0. No other file under `src/` or
+   `tests/fixtures/`, none under `schema/`, `index/`, `packs/`, `.wingfoil/` or `.github/`, nor
+   `package.json` or `package-lock.json`; a red test changes only by a finding recorded here.
+4. **Checks before review:** on Node.js 22.21.0, `npm test` (every test passing, expected 2028),
    `npm run lint`, `npm run check:schemas`, `npm run check:packs`, `npm run check:pins` and `npm run
    check:texts -- --base origin/main` exit 0.
 5. **Checks** (`tooling-delivery` › `review`, dl-039): the build review and its amendments, a
@@ -82,8 +88,9 @@ format for `llms.txt`'s index line: no erratum.
    pre-commit hook passing on every commit (dl-061), never bypassed; the privacy check of the diff
    recorded (`repository-practice` rule 2); merged into `main` with `--no-ff` on the approver's OK,
    `npm run build` in the main checkout before the merge commit (the hook runs the built
-   `check:texts`); `main` pushed by the approver, its CI read in plan-113's notes; then `approved →
-   done`.
+   `check:texts`), then `npm run -s wingfoil -- workflow list`, `npm run lint` and `npm run
+   check:composition` exit 0; `main` pushed by the approver, its CI read in plan-113's notes; then
+   the close commit and `approved → done`.
 
 ## Design
 
@@ -97,3 +104,10 @@ format for `llms.txt`'s index line: no erratum.
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-17: independent review of the body (dl-017, `1baf8748`): approve after amendments; no
+  blocker or major, three minor (the root-index case asserting the index's `format`; criterion 2's
+  commands and expected counts named; the after-merge checks and the close commit, as task-129's)
+  and four nits (the red run's Node.js version and the tester's separate invocation; the case's
+  title citing plan-113; the golden tree's check spelled out; `npm test` expected 2028), all
+  applied in the commit that records this note. No decision changed: no re-review. The red count
+  of 2 and the four pins of "(format 2)" confirmed by the reviewer, no other.
