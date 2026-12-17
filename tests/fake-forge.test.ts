@@ -1,5 +1,5 @@
 // task-127 (plan-108, criterion 3): the fake forge's contract test. The recordings of `gh` and the
-// hand-written outputs (tests/fixtures/fake-forge/) are checked first; then the fake's outputs are
+// live run's outputs (tests/fixtures/fake-forge/, task-130) are checked first; then the fake's are
 // compared with them by shape, and its behaviour is driven on fixture repositories built here: a
 // bare origin, the repository the fake acts on, and a clone the commands run in.
 import { strict as assert } from 'node:assert';
@@ -19,10 +19,17 @@ import { FIXTURES } from './support/paths';
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type JsonObject = { [key: string]: Json };
 
-interface Outputs {
-  'pr create': { stdout: string };
-  'pr merge --merge': { stdout: string };
+/** One command's recorded output (`recorded/live-outputs.json`). */
+interface Output {
+  stdout: string;
+  stderr: string;
+  exit: number;
 }
+
+/** The live run's commands, the keys of `recorded/live-outputs.json`. */
+const LIVE_KEYS = ['pr create', 'pr merge --merge', 'pr merge --merge (merged)',
+  'pr merge --squash', 'api pulls --jq (pull request)', 'api pulls --jq (direct)'] as const;
+type Outputs = Record<(typeof LIVE_KEYS)[number], Output>;
 
 interface Run {
   status: number | null;
@@ -55,7 +62,14 @@ const OPEN = asObject(readJson('recorded/pr-view-open.json'), 'pr-view-open.json
 const PULLS = readJson('recorded/commit-pulls.json');
 /** The pulls recording's elements, the shapes the fake's are compared with. */
 const PULL_ELEMENTS: Json[] = Array.isArray(PULLS) ? PULLS : [];
-const OUTPUTS = readJson('written/outputs.json') as unknown as Outputs;
+
+/**
+ * The live run's outputs, read when a test asks for them: until the run records them, only the
+ * tests that use them fail.
+ */
+function liveOutputs(): Outputs {
+  return readJson('recorded/live-outputs.json') as unknown as Outputs;
+}
 
 function kind(value: Json): string {
   if (value === null) return 'null';
@@ -128,10 +142,22 @@ function assertViewShape(output: JsonObject, fields: string[]): void {
   }
 }
 
-/** The URL's names and number aside. */
-function anonymous(text: string): string {
-  return text.replace(/https:\/\/([^/\s]+)\/[^/\s]+\/[^/\s]+\/pull\/\d+/g,
-    'https://$1/<owner>/<repo>/pull/<n>');
+/** A pull request's URL, whatever its host, names and number. */
+function urlForm(text: string): string {
+  return text.replace(/https:\/\/[^/\s]+\/[^/\s]+\/[^/\s]+\/pull\/\d+/g, '<url>/pull/<n>');
+}
+
+/** Every number replaced: a pull request's number in a warning, the numbers of a lookup. */
+function numbersAside(text: string): string {
+  return text.replace(/\d+/g, '<n>');
+}
+
+/**
+ * GitHub's message in a refusal's stderr: from `GraphQL:` to its line's end, trimmed; what `gh`
+ * prints around it (a prefix, the lines before or after) is not compared.
+ */
+function graphqlMessage(stderr: string): string | undefined {
+  return /GraphQL:[^\n]*/.exec(stderr)?.[0].trim();
 }
 
 /** A bare origin the fake acts on, a clone the commands run in, and the fake forge. */
@@ -287,11 +313,48 @@ describe('the fake forge: the recordings', () => {
     }
   });
 
-  it('the hand-written outputs: create\'s URL line, merge\'s nothing', () => {
-    assert.match(OUTPUTS['pr create'].stdout.replace(/\n$/, ''), URL_FORM);
-    assert.ok(OUTPUTS['pr create'].stdout.endsWith('\n'));
-    assert.equal(OUTPUTS['pr merge --merge'].stdout, '');
+  it('the live outputs: the six commands, each its stdout, stderr and exit code', () => {
+    const outputs = asObject(readJson('recorded/live-outputs.json'), 'live-outputs.json');
+    assert.deepEqual(Object.keys(outputs).sort(), [...LIVE_KEYS].sort());
+    for (const key of LIVE_KEYS) {
+      const output = asObject(outputs[key], key);
+      assert.deepEqual(Object.keys(output).sort(), ['exit', 'stderr', 'stdout'], key);
+      assert.equal(typeof output['stdout'], 'string', `${key}: stdout`);
+      assert.equal(typeof output['stderr'], 'string', `${key}: stderr`);
+      assert.ok(Number.isInteger(output['exit']), `${key}: exit not an integer`);
+    }
   });
+
+  it('the live outputs: create\'s URL line, merge\'s nothing', () => {
+    const outputs = liveOutputs();
+    assert.match(outputs['pr create'].stdout.replace(/\n$/, ''), URL_FORM);
+    assert.ok(outputs['pr create'].stdout.endsWith('\n'));
+    assert.equal(outputs['pr create'].exit, 0);
+    assert.equal(outputs['pr merge --merge'].stdout, '');
+    assert.equal(outputs['pr merge --merge'].exit, 0);
+  });
+
+  it('the live lookups: numbers one per line for a pull request\'s commit, none for a direct',
+    () => {
+      const outputs = liveOutputs();
+      assert.match(outputs['api pulls --jq (pull request)'].stdout, /^(\d+\n)+$/);
+      assert.equal(outputs['api pulls --jq (pull request)'].exit, 0);
+      assert.equal(outputs['api pulls --jq (direct)'].stdout, '');
+      assert.equal(outputs['api pulls --jq (direct)'].exit, 0);
+    });
+
+  it('the live pulls recordings: a pull request\'s commit by the shape rule, a direct one []',
+    () => {
+      const pulls = readJson('recorded/live-commit-pulls.json');
+      assert.ok(Array.isArray(pulls) && pulls.length > 0, 'live-commit-pulls.json: an empty array');
+      for (const element of pulls) {
+        assert.equal(typeof asObject(element, 'live-commit-pulls.json\'s element')['number'],
+          'number');
+      }
+      assert.deepEqual(pulls.flatMap((element, index) =>
+        shapeErrors(element, PULL_ELEMENTS, `[${index}]`, false)), []);
+      assert.deepEqual(readJson('recorded/live-commit-pulls-direct.json'), []);
+    });
 
   it('the shape rule accepts each recording and refuses a changed one', () => {
     assertViewShape(MERGED, FIELDS);
@@ -338,14 +401,15 @@ describe('the fake forge: its outputs\' shape', () => {
     }
   }));
 
-  it('pr create\'s and pr merge\'s stdout match the hand-written outputs', () => withWorld(
+  it('pr create\'s and pr merge\'s stdout match the live outputs', () => withWorld(
     (world) => {
+      const outputs = liveOutputs();
       world.branch('feature/one', 'one.txt', 'one\n');
       const stdout = world.ok('pr', 'create', '--base', 'main', '--head', 'feature/one', '--title',
         'A change', '--body-file', TEMPLATE);
-      assert.equal(anonymous(stdout), anonymous(OUTPUTS['pr create'].stdout));
+      assert.equal(urlForm(stdout), urlForm(outputs['pr create'].stdout));
       assert.equal(stdout, `${world.forge.readPull(1).url}\n`);
-      assert.equal(world.ok('pr', 'merge', '1', '--merge'), OUTPUTS['pr merge --merge'].stdout);
+      assert.equal(world.ok('pr', 'merge', '1', '--merge'), outputs['pr merge --merge'].stdout);
     }));
 
   it('commits/<sha>/pulls: each element has the recorded element\'s keys and shapes',
@@ -363,6 +427,46 @@ describe('the fake forge: its outputs\' shape', () => {
           shapeErrors(element, PULL_ELEMENTS, `[${index}]`, false)), []);
       }
     }));
+});
+
+describe('the fake forge: against the live run\'s outputs', () => {
+  it('merge of a merged pull request: the recorded exit code and warning', () => withWorld(
+    (world) => {
+      const recorded = liveOutputs()['pr merge --merge (merged)'];
+      world.branch('feature/one', 'one.txt', 'one\n');
+      world.create('feature/one');
+      world.ok('pr', 'merge', '1', '--merge');
+      const result = world.gh('pr', 'merge', '1', '--merge');
+      assert.equal(result.status, recorded.exit, `exit: ${result.stderr}`);
+      assert.equal(result.stdout, recorded.stdout);
+      assert.equal(numbersAside(result.stderr), numbersAside(recorded.stderr));
+    }));
+
+  it('merge --squash refused with the recorded GitHub message, a non-zero exit', () => withWorld(
+    (world) => {
+      const recorded = liveOutputs()['pr merge --squash'];
+      assert.notEqual(recorded.exit, 0, 'the recorded squash exited 0');
+      const message = graphqlMessage(recorded.stderr);
+      assert.ok(message !== undefined,
+        `no GraphQL message in the recorded stderr ${JSON.stringify(recorded.stderr)}`);
+      world.branch('feature/one', 'one.txt', 'one\n');
+      world.create('feature/one');
+      const result = world.gh('pr', 'merge', '1', '--squash');
+      assert.notEqual(result.status, 0, 'the fake\'s squash exited 0');
+      assert.equal(graphqlMessage(result.stderr), message);
+      assert.equal(result.stdout, recorded.stdout);
+    }));
+
+  it('commits/<sha>/pulls --jq: the recorded lookups\' form', () => withWorld((world) => {
+    const outputs = liveOutputs();
+    const base = world.tip('main');
+    const brought = world.branch('feature/one', 'one.txt', 'one\n');
+    world.create('feature/one');
+    world.ok('pr', 'merge', '1', '--merge');
+    assert.equal(numbersAside(world.lookup(brought)),
+      numbersAside(outputs['api pulls --jq (pull request)'].stdout));
+    assert.equal(world.lookup(base), outputs['api pulls --jq (direct)'].stdout);
+  }));
 });
 
 describe('the fake forge: its behaviour', () => {
