@@ -151,8 +151,8 @@ This is how a project adapts a pack to its forge (§6.6) or binds a token no pac
   computed range from 0.3.0 (spec-001 §12).
 - **`catalog.yaml` format 3**: each version's `pack_format` may be 3, and a version's `formats` may
   name the kind `bindings`. A format-2 reader would refuse the whole file on either (`pack_format`
-  is an enum and the `formats` keys are closed), so the catalog moves to format 3 when it first
-  lists a format-3 version; `schema/catalog.v2.schema.json` frozen.
+  is an enum and the `formats` keys are closed), so the catalog moves to format 3 at the latest when
+  it first lists a format-3 version; `schema/catalog.v2.schema.json` frozen.
 
 ## 4. The files a project adds
 
@@ -250,9 +250,14 @@ value of WingFoil's token family (S4-O1). No parameter names the program, since 
 The CI file runs on every pull request into the integration branch and on every push to it.
 
 - **Checkout:** the pull request's head commit with its full history, not the forge's merge ref.
-- **The item:** its id from the pull request's title or the template's `Implements:` line; its type
-  from the id's prefix (`task-…`, `bug-…`). A pull request naming no item fails, the message naming
-  the missing id.
+- **The item:** its id from the pull request's title, else from the template's `Implements:` line;
+  both are read, the title first; its type from the id's prefix (`task-…`, `bug-…`). A pull
+  request naming no item fails, the message naming the missing id; one whose title and
+  `Implements:` line name different items fails.
+- **The commits a pull request brings:** `HEAD --not refs/remotes/origin/<GATE_BRANCH>`, the
+  integration branch's ref the checkout fetches (`GATE_BRANCH` in the CI file's `env:`); with
+  `GATE_BRANCH` set and that ref missing, the check fails naming the ref; the head's whole history
+  only when `GATE_BRANCH` is unset. A pull request bringing the gate finalizes of two items fails.
 - **The approve:** `wingfoil memory history <id> --format json` at the head: the last entry that
   changes the item's state **must** be the `approve` to the type's approved state (`approved` for a
   task, `resolved` for a bug), and the item **must** be at that state, which is in the main's
@@ -263,11 +268,15 @@ The CI file runs on every pull request into the integration branch and on every 
   `WingFoil-Element: <type>:<id>`. `memory history` does not list a finalize, an empty commit
   touching no element file (plan-105 step 2; the approver's ruling, option (a)).
 - **The merge method:** on a push to the integration branch, each first-parent commit the push adds
-  is either a merge commit whose second parent passes the checks above, or a commit with no parent
-  outside the integration branch that the forge did not create from a pull request (the forge's
-  API); a squash or a rebase of a pull request fails visibly. The README's branch protection allows
-  only merge commits for pull requests, and says how the records after `merge` (its finalize, the
-  item's `done` or `closed`) reach the branch.
+  is either a merge commit of two parents whose second parent passes the checks above, or a commit
+  with no parent outside the integration branch that the forge did not create from a pull request
+  (the forge's API). The merge commit's item is the one the `WingFoil-Element` trailer of the gate's
+  finalize names among the commits the pull request brings (`<first parent>..<second parent>`),
+  cross-checked with the title in the merge commit's message when one is there: no finalize, or a
+  title naming another item, fails. A merge commit of more than two parents fails, and a squash or
+  a rebase of a pull request fails visibly. The README's branch protection allows only merge
+  commits for pull requests, and says how the records after `merge` (its finalize, the item's
+  `done` or `closed`) reach the branch.
 - The script calls only the pinned WingFoil CLI, `git` and, for the merge method, the forge's CLI;
   it exits non-zero with a message naming what is missing.
 
@@ -489,3 +498,16 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   the bullet on the index; §3.5 stays as written, since it lists the files of the contract with
   WingFoil, in `schema/`, and the index lies outside it (spec-002 §3.3). The approver's ruling at
   plan-106's close (dl-020).
+- 2026-12-17, plan-110 (step 4): task-125's four readings that tighten §6.4 (the approver's dl-019
+  rulings of 2026-12-12 and 2026-12-14) folded back into §6.4, as the approver ruled at plan-108's
+  close (dl-020): the item's id read from the title first, the title and the `Implements:` line both
+  read, two different items failing; the commits a pull request brings read as `HEAD --not
+  refs/remotes/origin/<GATE_BRANCH>`, the whole history only with `GATE_BRANCH` unset; a pull
+  request bringing two items' gate finalizes, and a merge commit of more than two parents, failing;
+  the push check's item from the gate finalize's `WingFoil-Element` trailer, cross-checked with the
+  merge message's title. The missing ref's failure is the gate script's, as task-125's review fixes
+  built it (`d9d41f7c`). In the same commit, an erratum of §3.5 (plan-110 point 2 (a), the
+  approver's ruling of 2026-12-16): the catalog moves to format 3 "at the latest" when it first
+  lists a format-3 version, with spec-001 §5 and §11, and `catalog.yaml` and its fixture
+  `tests/fixtures/catalog/catalog.yaml` at `format: 3`. §8.1 quotes the amendment to spec-001 as it
+  was made, unchanged. The rest of the body stays as approved.

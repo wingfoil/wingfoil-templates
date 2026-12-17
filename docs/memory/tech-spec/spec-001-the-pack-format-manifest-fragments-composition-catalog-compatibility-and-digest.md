@@ -166,10 +166,10 @@ This specification applies it twice.
      format 2.
    - **Format 3** (spec-004): `pack.yaml` gains the `bindings` fragment kind (§7.9),
      `contents.extras` (§6.1, §6.4) and a parameter's `match` (§8.1); `catalog.yaml` moves to
-     format 3 when it first lists a format-3 version, its `pack_format` allowing 3 and a version's
-     `formats` the kind `bindings` (§11); `compat.yaml` moves to format 2, its `kinds` gaining
-     `bindings` (§12). A pack moves to format 3 only when it ships the fragment, an extra or a
-     parameter's `match`, a major release for a published pack (`pack-semver`); formats 1 and 2
+     format 3 at the latest when it first lists a format-3 version, its `pack_format` allowing 3 and
+     a version's `formats` the kind `bindings` (§11); `compat.yaml` moves to format 2, its `kinds`
+     gaining `bindings` (§12). A pack moves to format 3 only when it ships the fragment, an extra or
+     a parameter's `match`, a major release for a published pack (`pack-semver`); formats 1 and 2
      stay valid and readable.
    - The frozen schemas are `schema/pack.v1.schema.json`, `schema/pack.v2.schema.json`,
      `schema/catalog.v1.schema.json`, `schema/catalog.v2.schema.json` and
@@ -995,8 +995,9 @@ presets:
 ```
 
 From `pack.yaml` format 3 (§5), `catalog.yaml` is format 3: a version's `pack_format` may be 3
-and its `formats` may name `bindings`. The catalog moves to format 3 when it first lists such a
-version.
+and its `formats` may name `bindings`. The catalog moves to format 3 at the latest when it first
+lists such a version: before that version's tag, as it moved to format 2 before its first format-2
+entry (task-083).
 
 - **`foundation`** names the foundation packs in composition order: `[base, software]` (dl-022).
   `base` is in every composition; `software` only where a pack of the composition requires it
@@ -1691,3 +1692,12 @@ check the rest, and the composer refuses what they reject.
   named here before they exist. §2's `fragment` row gains the bindings, beyond spec-004 §8.1, as the
   `mcp` fold-back amended it. This specification carries no version line, so git versions it
   (`doc-versioning`).
+- 2026-12-17, plan-110 (step 4): an erratum of §5 and §11 (plan-110 point 2 (a), the approver's
+  ruling of 2026-12-16), folded back in the same commit: the catalog moves to format 3 "at the
+  latest" when it first lists a format-3 version, carrying out plan-106 ruling B (the bump by hand
+  in the first format-3 pack's release), since `publish:pack` refuses a format-3 pack while the
+  catalog is at format 2 and does not make the move; `catalog.yaml` and its fixture
+  `tests/fixtures/catalog/catalog.yaml` at `format: 3` in this commit, before
+  `governance/pull-request-merge` 1.0.0, the first format-3 version, as task-083 moved it to format
+  2 (`0e38abce` before `977cc087`). spec-004 §3.5, which states the same rule, amended in the same
+  commit. The rest of the body stays as approved.
