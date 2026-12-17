@@ -81,9 +81,6 @@ What exists (`main` at `065d7246`):
    - `open` creates its pull request through the bindings' `forge.open_pr` command;
    - the gate's check fails before the approver's `in-review → approved` and before the gate's
      finalize, and passes after both;
-   - a squash (`gh pr merge --squash`) is refused by the sandbox: tried once, after the approver
-     has confirmed the merge settings (squash and rebase off), on a pull request whose check
-     passes, before its `merge`, its stderr recorded showing the method as the cause;
    - `merge` makes a merge commit through `forge.merge_pr`'s command; the push of that merge commit
      to `main` runs the push check through the forge's API and passes;
    - the records after the merge (`merge`'s finalize, the task's `done`), pushed directly to `main`
@@ -91,18 +88,23 @@ What exists (`main` at `065d7246`):
      accepted by it (the bypass; a refusal goes to the approver);
    - on the rejected task, the check fails after the reject and passes once it is approved again
      and its gate recorded.
-   The gate's own call (`gh api repos/{owner}/{repo}/commits/<sha>/pulls --jq '.[].number'`) is run
-   once read only, outside CI, on a commit a merged pull request brought, giving that pull
-   request's number. `gh pr merge --merge` of an already merged pull request is run once;
-   optionally, once the approver has read the protection back, `gh pr merge --merge` while the
-   required check fails, expected refused. Each step's command, exit code, the check's run id and
-   conclusion, the commit it ran on and, for each failing check, the gate's stderr lines are
+   Once, on one task's pull request, a squash (`gh pr merge --squash`) is refused by the sandbox:
+   tried after the approver has confirmed the merge settings (squash and rebase off), the pull
+   request's check passing, before its `merge`, its stderr recorded showing the method as the
+   cause. The gate's own call (`gh api repos/{owner}/{repo}/commits/<sha>/pulls --jq
+   '.[].number'`) is run once read only, outside CI, on a commit a merged pull request brought,
+   giving that pull request's number. `gh pr merge --merge` of an already merged pull request is
+   run once; optionally, once the approver has read the protection back, `gh pr merge --merge`
+   while the required check fails, expected refused (a merge that goes through stops the run and
+   goes to the approver). Each step's command, exit code, the check's run id and conclusion, the
+   commit it ran on and, for each failing check, the gate's stderr lines are
    recorded in the Execution Notes.
 4. **The recorded outputs** (plan-108 point 6): the standard output and exit code of `gh pr
    create`, `gh pr merge --merge`, the same on an already merged pull request (and its standard
-   error), and the gate's API call's JSON in both cases (a directly pushed record, `[]`; a commit a
-   pull request brought), kept outside a terminal as the bindings and the gate's script run them,
-   with the `gh` version; every identity field replaced as the fixtures' README describes (logins,
+   error), `gh api repos/{owner}/{repo}/commits/<sha>/pulls` without `--jq`, run read only by the
+   agent on a directly pushed record (`[]`) and on a commit a pull request brought, and criterion
+   3's `--jq` output, kept outside a terminal as the bindings and the gate's script run them, with
+   the `gh` version; every identity field replaced as the fixtures' README describes (logins,
    names, ids, URLs on `.example`, SHAs, dates, titles, bodies, counts). The sandbox is the
    project's own and may be named in the Execution Notes; the kept files name it nowhere, as the
    earlier recordings name their repository nowhere.
@@ -118,7 +120,8 @@ What exists (`main` at `065d7246`):
 6. **The README's wording** (the charter's Support claims [A]): "When to use it" and install step 6
    reworded on the push's forge path as plan-110 point 3 proposes ("a path the pack's checks cover
    offline, against a fake forge, and that the first release's live run covered once against
-   GitHub"), or as the live run's result asks, stating what GitHub answered on the push path (no
+   GitHub"), or as the live run's result asks, either wording stating what GitHub answered on the
+   push path (no
    pull request for a direct push, the number for a commit a pull request brought) and no more, the
    reviewer checking it against criterion 3's record; the wording ruled by the approver at this
    task's `in-review → approved`. `CHANGELOG.md`'s 1.0.0 entry unchanged, unless the run changes
@@ -165,3 +168,23 @@ What exists (`main` at `065d7246`):
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-17: body review of `ef1caa32` by an independent subagent (dl-017): approve with
+  amendments; no blocker, 3 major, 8 minor, 5 nit, all applied in `78525a48`. The majors: the
+  sandbox's starting tree fixed by the Design (criterion 2); the squash tried only once the approver
+  has confirmed the merge settings, on a pull request whose check passes, before its `merge`; the
+  README's wording bound to what GitHub answered, with the gate's call run read only on a commit a
+  pull request brought. The minors and nits: the gate's stderr lines recorded; the bypass proven by
+  the first records push after the protection; where records and approvals are pushed; no
+  `GIT_AUTHOR_*` or `GIT_COMMITTER_*` in either shell; dl-058 Q5's order; the branch's file list
+  with criterion 7's fix; the archive's timing (a reading of plan-110 point 5, its note of
+  2026-12-17 at `82ef0c45`); the departure from plan-110 step 2 recorded there; the parenthesis on
+  a merge commit dropped; "none in `base-only`'s workflows"; the gate's script beside the
+  bindings; the Live run quote cut marked; `memory audit`'s expected listing. They change the
+  squash's, the bypass's and the wording's rules: re-review (`engine-practice` rule 6).
+- 2026-12-17: re-review of `78525a48` and `82ef0c45`: approve with amendments; no blocker or
+  major, 3 minor and 1 nit, all applied in the commit that records this note: the squash moved out
+  of the per-task list ("Once, on one task's pull request"); criterion 4's API output kept without
+  `--jq`, run read only by the agent in both cases; criterion 6's bound on either wording; a merge
+  that goes through while the check fails stops the run. A fourth minor, the archive's reading
+  shown with no ruling, goes to the approver with `pending → backlog`. No decision changed: no
+  further re-review.
