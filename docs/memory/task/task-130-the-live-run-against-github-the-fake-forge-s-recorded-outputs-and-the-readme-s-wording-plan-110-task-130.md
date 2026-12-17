@@ -344,3 +344,19 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   (`push`) `success`, "push: 1 first-parent commits checked". GitHub's `codeowners/errors` reports
   both lines "Unknown owner": the team needs write access to the sandbox and to be visible; to the
   approver with the protection.
+- 2026-12-17: step 2's second part: the approver gave `wf-devs` write access (`codeowners/errors`
+  then 0) and set the protection; the first save in the web form did not take (`branches/main`
+  `protected: false`, read with the token and anonymously; the approver's `GET .../protection` 404
+  "Branch not protected"); then set by the approver with `gh api -X PUT
+  .../branches/main/protection` (the `gate` check required, not strict; admins not enforced; a pull
+  request required, 0 approvals, a code owner's review). Read back with the token: `protected:
+  true`, the check `gate` (app 15368), `enforcement_level: non_admins`; merge commits only (squash
+  and rebase off). The full protection (`.../protection`) is 403 to the token, as expected.
+- 2026-12-17: step 3: `workflow next` "no open workflows"; `workflow start pull-request-loop`
+  (`1675f00b`, "Petrel Agent"), pushed directly by `wingfoil-dev`: GitHub's `remote:` lines
+  "Bypassed rule violations for refs/heads/main: Changes must be made through a pull request.
+  Required status check "gate" is expected.", the bypass's proof; its run 50048677498 (`push`)
+  `success`, "push: 2 first-parent commits checked".
+- 2026-12-17: step 4, task A: `task-001-a-note-on-the-coastline-layer` on `task/coastline-note`
+  from `origin/main` at `1675f00b`: added, its body, `submit` to `pending` (`4ef736d`), pushed
+  (three commits, "Petrel Agent"); the approver's `pending → backlog` next.
