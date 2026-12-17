@@ -459,3 +459,17 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   applied in the commit that records this note (a semicolon in "When to use it"; the readings'
   count). The tests 36 of 36. No decision changed: no further re-review. The build frozen at this
   note's commit.
+- 2026-12-17: the checks on the frozen commit `ae2b898f` (criterion 10). The branch CI, run
+  50062720883, `success`: attempt 1 `validate (22.12.0, 2)` 12 min 50 s, `validate (22.21.0, 2)` 17
+  min 29 s, `validate (22.21.0, 1)` 9 min 24 s, `validate (22.12.0, 1)` 11 min 35 s; each job under
+  22 minutes; the shards' step times summed over both versions, shard 1 1223 s and shard 2 1783 s,
+  31.4% of the larger, past plan-107 ruling C's 20%. One re-run (attempt 2, `success`): 12 min 5 s,
+  17 min 6 s, 13 min 0 s, 9 min 49 s; shard 1 1280 s, shard 2 1770 s, 27.7%: a persisting miss, to
+  the approver at `in-review → approved`; the rebalance is already `docs/owed-items.md`'s Open row
+  (trigger the next `tooling-change` plan), and this task changes no shard's content but the
+  contract test's six cases. dl-039's local list on Node.js v22.21.0 from the clean worktree after
+  `npm ci` and `npm run build` (clean after them): `npm run validate:publication` 42 runs, 0
+  failed, `tolerance applied: none`; the golden tree in publication mode (`npm run
+  validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`) 26
+  runs, 0 failed; `npm run -s wingfoil -- workflow list` exit 0. The pre-commit hook passed every
+  commit (its refusals for lines over 100 characters fixed before each commit, never bypassed).
