@@ -217,7 +217,7 @@ export function renderLlms(): string {
     '## Index',
     '',
     `- [catalog-index.json](${rawMain('catalog-index.json')}): every published pack, preset and `
-      + 'transition (format 2); search is a local filter over it',
+      + 'transition; search is a local filter over it',
     `- [CATALOG.md](${rawMain('CATALOG.md')}): the same index for people`,
     '',
     '## Specifications',
