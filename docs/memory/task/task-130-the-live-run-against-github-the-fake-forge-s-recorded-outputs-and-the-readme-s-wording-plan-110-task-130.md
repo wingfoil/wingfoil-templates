@@ -427,3 +427,30 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
 - 2026-12-17: the checks (criterion 8), Node.js 22.21.0: `npm test` 2028 tests, 2028 pass (2022
   before: +6, the contract test's new cases); `npm run lint`, `check:packs`, `check:texts -- --base
   origin/main` and `check:pins` exit 0.
+- 2026-12-17: build review of `76e65860` by an independent subagent (dl-017): approve with
+  amendments; no blocker, 1 major, 7 minor, 3 nit. It verified the sandbox anonymously (34 commits:
+  "Petrel Agent" 27, "Petrel Lead" 5, "WingFoil Agent" 2; a direct record's `pulls` `[]`) and that
+  no recorded SHA is in the sandbox or this repository. Applied: the tester's `8c891e5d` (the
+  squash's exit compared exactly; `pr create`'s and `pr merge --merge`'s stderr and exit against
+  the recorded ones; 36 of 36); the README's wording to what the run showed (in CI the gate got no
+  pull request on every direct push; the number came from the same call run by hand), the
+  fixtures' README's title, a rewrap and the two non-identity fields named (`051d6b42`, the commit
+  before this note's); and the notes below. The wording changes a support claim: re-review.
+- 2026-12-17: two readings of criterion 1, put to the approver at `in-review → approved` (dl-019),
+  the ruling recorded then: (a) the one push whose `git log` identity check was skipped (the
+  commit `11e6b2b`, the agent's, under "Petrel Agent", as the review read from the sandbox) taken
+  as met by the commit's identity; (b) `wingfoil memory audit`, absent from WingFoil 0.3.2, replaced
+  by the sandbox's authors read with `git log` (plan-110 point 5 named it; its note on `main`
+  after the merge). (c) Criterion 11's addresses: besides `.example` and `.invalid`, the notes
+  name GitHub's own committer `noreply@github.com` and the machine account's `noreply` address,
+  service addresses, no person's, recorded as such.
+- 2026-12-17: the merge settings (criterion 3), read by the agent with the token before the squash:
+  `gh api repos/<sandbox> --jq` gave `allow_squash_merge` and `allow_rebase_merge` false,
+  `allow_merge_commit` true (the token, once its permissions were widened, reads them; the
+  Context's "reads neither the merge settings" held on the first read), as the approver confirmed.
+- 2026-12-17: the privacy check (criterion 11) of the branch's diff and of the kept outputs: `git
+  grep` over `tests` and `packs` and over the diff's added lines for the sandbox's and the machine
+  account's names, the team, the approver's login and address, local paths and the machine
+  account's numeric id: no hit in a kept file; the sandbox, `wingfoil-dev` and `wf-devs` named only
+  in this task's notes (criterion 4). The order of the build: the recorded files were in the
+  working tree, uncommitted, at the tester's run of 35 of 36, and committed after `c1c710c7`.
