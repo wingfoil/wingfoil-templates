@@ -391,3 +391,39 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
 - 2026-12-17: step 7, task B: `task-002-a-note-on-the-rivers-layer` on `task/rivers-note` from
   `origin/main` at `03f230b` (A's records): added, its body, `submit` to `pending` (`8eb84a9`),
   pushed; the approver's `pending → backlog` next.
+- 2026-12-17: step 7, task B: the approver's `pending → backlog` (`550330f`); `submit` to
+  `in-progress`, `notes/rivers.md`, `submit` to `in-review` (`29722e3`), pushed; `gh pr create`
+  (pull request 2), exit 0; its run 50052720889 `failure` with A's three lines; `open` finalized,
+  pushed: run 50052837379 `failure`, the same. Before that push the account was checked and the
+  `git log` identity check was skipped (one commit, the agent's own, made under "Petrel Agent" in
+  its clone): a lapse of criterion 1, the check run on every later push. The approver's `memory
+  reject` to `in-progress` (`e83c3fe`): run 50053557901 `failure`, "the last state change is reject
+  in-review → in-progress at e83c3fe, not the approve to approved", "at in-progress, not at
+  approved", and the `gate` line. The note completed as the reject asked, `submit` to `in-review`
+  (`f91f627`): run 50053698749 `failure`, A's three lines. The approver's approve (`d831b31`): run
+  50053919369 `failure`, only the `gate` line; `gate` finalized (`ff25d44`): run 50054047872
+  `success`; `mergeStateStatus` `CLEAN`; `gh pr merge 2 --merge`, exit 0: merge commit `47c763d`,
+  parents `03f230b` and `ff25d44`, "WingFoil Agent" `noreply` / GitHub; its `push` run 50054178466
+  `success`; `merge` finalized and `done` pushed directly (bypassed): run 50054280507 `success`,
+  "push: 2 first-parent commits checked". `workflow next`: the main complete, its plan `active`,
+  left open (README step 8).
+- 2026-12-17: step 8's `memory audit`: WingFoil 0.3.2 has no such command ("unknown command
+  'audit'"); plan-110 point 5 named it. The sandbox's authors read with `git log` instead: "Petrel
+  Agent" 27 commits, "Petrel Lead" 5, "WingFoil Agent" (the machine account's `noreply`) 2, no
+  other.
+- 2026-12-17: the build. The recorded outputs scrubbed outside the repository into
+  `recorded/live-outputs.json`, `live-commit-pulls.json` and `live-commit-pulls-direct.json`
+  (`ef7c5366`): every identity replaced as the fixtures' README says, the pull request's number 7,
+  `default_branch` kept, the sandbox named in no file; `written/outputs.json` removed; the README's
+  "Written by hand" replaced by "Recorded at the live run". The tester's red against them: 35 of
+  36, one failure from live evidence (the repository's `description`, `homepage` and `license`
+  null on the sandbox, non-null in the earlier recording): the tester's `c1c710c7` makes the shape
+  rule's reference both recordings, nullable fields accepted; 36 of 36. No change to the fake: its
+  squash message, its already merged warning, its create line and its lookups match the live
+  outputs. The README's two sentences reworded (`61b2bb12`), the wording proposed to the approver
+  at `in-review → approved`: "When to use it" names what GitHub answered (no pull request for a
+  commit pushed directly, the pull request's number for a commit one brought); install step 6 says
+  the path was covered once against GitHub.
+- 2026-12-17: the checks (criterion 8), Node.js 22.21.0: `npm test` 2028 tests, 2028 pass (2022
+  before: +6, the contract test's new cases); `npm run lint`, `check:packs`, `check:texts -- --base
+  origin/main` and `check:pins` exit 0.
