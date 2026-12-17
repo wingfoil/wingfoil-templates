@@ -13,53 +13,77 @@ tags: ["tooling","tests"]
 plan-110 (`pack-cycle` › `first-release` of `governance/pull-request-merge` 1.0.0, `active`), step
 5: the rehearsal of 2026-12-17 (plan-110 › Execution Notes) ran `publish:pack` for real in a
 scratch clone of `main` at `8873e3ad`. Its catalog commit writes `catalog-index.json` at `"format":
-3`, as plan-106 ruling C asks once a version's `pack_format` is 3 (`src/index-model.ts`, the
-index's format), and every check passed but one test: `tests/index.test.ts`, "reads the root index
-at format 2, through the frozen v2 (task-088 Acc. 2, task-122 5)", asserts the committed root
-index's `format` is 2 and its schema file `index/catalog-index.v2.schema.json`; on the published
-tree, expected 2, actual 3 (`npm test` 2027 of 2028). `publish`'s catalog commit would so fail
-`main`'s CI. plan-110 point 7: "a failure caused by them becomes a tooling task before the
-pack-release moves"; the approver ruled on 2026-12-17, in chat ("Sì, come raccomandi"), for a
-`tooling-change` plan with one task, plan-110 resuming at `prepare` after it. `workflow start`
-leaves `workflow` and `phase` empty (F-038), so this plan was added with `memory add` and those
-fields set by hand (`engine-practice` rule 1), as plan-112's.
+3`, as plan-106 ruling C asks once a version's `pack_format` is at least 3 (`src/index-model.ts`,
+`indexFormat`, `>= 3`), and every check of plan-110 point 7 passed but one test:
+`tests/index.test.ts`, "reads the root index at format 2, through the frozen v2 (task-088 Acc. 2,
+task-122 5)", asserts the committed root index's `format` is 2 and its schema file
+`index/catalog-index.v2.schema.json`; on the published tree, expected 2, actual 3 (`npm test` 2027
+of 2028). `publish`'s catalog commit would so fail `main`'s CI. plan-110 point 7: "a failure caused
+by them becomes a tooling task before the pack-release moves"; the approver ruled on 2026-12-17, in
+chat ("Sì, come raccomandi"), for a `tooling-change` plan with one task, plan-110 resuming at the
+rehearsal's re-run (its step 5), then `prepare`. `workflow start` leaves `workflow` and `phase`
+empty (F-038), so this plan was added with `memory add` and those fields set by hand
+(`engine-practice` rule 1), as plan-112's.
 
-The test pins a state of the repository, not a rule: the same file's "accepts the committed index
-of this repository" and the schema tests (`indexSchemaFile` by format, v1, v2 and the current
-schema) already hold for both formats; `src/` is right as task-122 built it.
+**Two defects, one cause** (the index's move to format 3, task-122):
+- the test above pins a state of the repository, not a rule: the same file's "accepts the committed
+  index of this repository" and the schema tests (`indexSchemaFile` by format) already hold for
+  both formats;
+- `llms.txt`, the agents' entry point (spec-002 §3.4), says of `catalog-index.json` "every
+  published pack, preset and transition (format 2)": `renderLlms()` (`src/index-render.ts`) writes
+  it with no input, "it does not depend on the catalog's content", and `tests/index-render.test.ts`
+  ("names the index's format 2 on its index line, its one change (task-088 Acc. 5)") pins it. After
+  the publication it would state format 2 beside an index at format 3, and no test would fail (the
+  rehearsal did not catch it; the plan's review did). `publish:pack`'s catalog commit carries only
+  `CATALOG.md` and `catalog-index.json` (`src/publish.ts`, `INDEX_FILES`), so an `llms.txt` that
+  named the index's format would leave `index -- --check` failing after every format change.
 
 **`main`'s CI before this plan** (dl-038 C3): run 50169155513 on `8873e3ad` `success`; the
 commits since (plan-110's rehearsal note `35c6eebb` and this plan's) unpushed, read after the
 approver's push.
 
 **No wave opens here** (dl-020): no tech-spec is built on; spec-002 §3.3 already states the
-index's format 3.
+index's format 3, and §3.4 names no format for `llms.txt`'s index line.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
 1. **One tooling task** (`tooling-delivery`, `pack: ""`, named by purpose, `repository-practice`
    rule 4), on its own `task/<id>-<slug>` branch from `main` in a worktree of its own, merged
    `--no-ff` on the approver's OK.
-2. **The change, the tester's** (dl-058): that test reads the root index's expected format from its
-   content, as `src/index-model.ts` writes it (3 when a version's `pack_format` is 3, else 2), and
-   asserts the schema file of that format (`catalog-index.schema.json` or the frozen
-   `catalog-index.v2.schema.json`) with no schema error; its title says it reads the root index by
-   its content. The test computes the expected format from the versions itself, not through the
-   function under test. No other test, no file under `src/`, `schema/`, `index/` or `packs/`, no
-   fixture.
-3. **Red and green** (dl-018): a test-only change, so its red is shown against the published tree:
-   the tester runs the changed test on `main`'s tree (green, format 2) and on a tree where
-   `publish:pack` has run, as the rehearsal's (green, format 3), and the unchanged test on that tree
-   (red, 1 failing); the commit carries the marker `test(index): … red (task-<n>)` and "Role:
-   tester", the dl-018 R2 exception recorded (no failing run on the branch itself).
-4. **Checks** (dl-039): the build review; then, on the frozen commit, the branch CI `success`, every
+2. **`llms.txt` names no format** (*recommended*): `renderLlms()`'s index line drops "(format 2)"
+   ("every published pack, preset and transition; search is a local filter over it"), so the file
+   stays independent of the catalog's content and `publish:pack` unchanged; the agent reads the
+   format from `catalog-index.json` itself. The root `llms.txt` regenerated by `npm run index`.
+   *Alternative:* `renderLlms` given the index's format, and `llms.txt` added to `publish:pack`'s
+   `INDEX_FILES`: a change to the publication's commit, larger, for a fact the index states.
+3. **Red, the tester's** (dl-058, dl-018): `tests/index-render.test.ts`'s format-2 case becomes one
+   asserting the index line names no format: red against today's `renderLlms()` (a true failing
+   run, its command and count recorded), committed `test(index): … red (task-<n>)` with "Role:
+   tester". In the same commit, `tests/index.test.ts`'s root-index case reads the expected format
+   from the root index's versions (`pack_format` at least 3: 3 and `catalog-index.schema.json`;
+   otherwise 2 and the frozen `catalog-index.v2.schema.json`), computed in the test, not through
+   `indexFormat`, with no schema error, its title saying it reads the root index by its content: a
+   characterization test (the `testing` directive; task-051's precedent), green on `main`, named as
+   such in the Design and checked by mutation (an index at format 3 with no version at
+   `pack_format` 3, and one at format 2 with such a version, each failing it), its run against the
+   unchanged test on the published tree recorded as the defect's reproduction.
+4. **Green, the developer's:** `renderLlms()`'s line and the root `llms.txt` (`npm run index`); no
+   other file under `src/`, and none under `schema/`, `index/`, `packs/` or `tests/fixtures/`.
+5. **Checks** (dl-039): the build review; then, on the frozen commit, the branch CI `success`, every
    job's duration recorded (plan-107 ruling C: each job under 22 minutes, the shards within 20%, one
    re-run, a persisting miss to the approver; over 25 minutes to the approver, dl-039 R3); dl-039's
    local list on Node.js 22.21.0 from a clean worktree after `npm ci` and `npm run build`
    (`validate:publication`, the golden tree in publication mode, `workflow list`); `npm test`,
    `lint`, `check:texts -- --base origin/main` exit 0; the pre-commit hook on every commit (dl-061).
-5. **After the merge:** `main`'s CI read; the task `done`; plan-110's rehearsal run again (point 7)
-   on the new `main`, `npm test` expected 2028 of 2028 on the published tree, recorded in plan-110.
+6. **The published tree** (for the reproduction and for plan-110's re-run): a scratch clone with
+   no remote, the fictional local identity of plan-110's rehearsal, nothing pushed, `publish:pack`
+   run by claude as `qa`; the tester's runs on it are made by claude on the tester's committed test
+   file, the tester writing only `tests/` and the task's file (dl-058 T3, T4).
+7. **After the merge:** `main`'s CI read; the task `done`; plan-110's rehearsal run again (its
+   point 7) on the new `main`, with point 7's list and the steps of `.github/workflows/ci.yml`
+   (`check:pins`, `check:texts`, the audits, `site`, the overlays' `validate`,
+   `validate:publication`) on the published tree, `npm test` expected to pass in full, recorded in
+   plan-110.
 
 Not in this plan: any other change to the index, the catalog or `publish:pack`.
 
@@ -71,12 +95,13 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 name.
 
 1. **This plan:** its body committed; its independent review (dl-017), recorded here; the approver
-   rules the outline; this plan `submit` (`draft → active`).
-2. **The task:** the WIP limits read (2 `in-progress`, 2 `in-review`); added bound to this plan,
-   its number recorded here, its body reviewed, `submit` (`draft → pending`), `backlog` by the
-   approver; Design and start; the tester's commit; the build review; the branch CI and dl-039's
-   local list on the frozen tip; `in-review`; the approver's `in-review → approved` and the merge
-   OK; merged; `main`'s CI read; the task `done`.
+   rules the outline, recorded under "The approver's rulings"; this plan `submit` (`draft →
+   active`).
+2. **The task:** the WIP limits read (`memory.yaml`: 2 `in-progress`, 2 `in-review`); added bound
+   to this plan, its number recorded here, its body reviewed, `submit` (`draft → pending`),
+   `backlog` by the approver; Design and start; red (the tester); green; the build review; the
+   branch CI and dl-039's local list on the frozen tip; `in-review`; the approver's `in-review →
+   approved` and the merge OK; merged; `main`'s CI read; the task `done`.
 3. **Close:** the privacy check (`repository-practice` rule 2) of the task's diff and of this
    plan's commits; dl-020 (no tech-spec erratum expected), the approver's ruling recorded; the
    close review; this plan `active → done`; plan-110 resumes at the rehearsal's re-run.
@@ -86,14 +111,26 @@ name.
 - **The approver:** the OK on the outline; the task's `backlog`, approval and merge OK; dl-020's
   ruling; the pushes of `main`.
 - **claude (facilitator; developer of the task):** this plan's and the task's bodies, the Design,
-  the checks and notes; the tester and the reviewers are separate agents (dl-058, dl-017). It never
-  runs `memory approve` or `memory reject`: it gives the approver the commands, with `cd`,
-  `--reason` and the full id. No pull request.
+  the build, the checks and notes, the published tree as `qa`; the tester and the reviewers are
+  separate agents (dl-058, dl-017). It never runs `memory approve` or `memory reject`: it gives
+  the approver the commands, with `cd`, `--reason` and the full id. No pull request.
+- **Gates:** the outline's OK.
 - **Done when:** `npm test` passes on `main` and on a tree where `publish:pack` has published
-  `governance/pull-request-merge` 1.0.0, `main`'s CI green, the task `done`, this plan `done`.
+  `governance/pull-request-merge` 1.0.0, `llms.txt` names no format, `main`'s CI green, the task
+  `done`, this plan `done`.
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-17: added (`a2a44784`); `workflow` and `phase` set by hand to `tooling-change` and
-  `deliver` (F-038, `engine-practice` rule 1).
+  `deliver` (F-038, `engine-practice` rule 1). The approver's ruling for this plan, in chat on
+  2026-12-17, "Sì, come raccomandi", on plan-110's rehearsal note (`35c6eebb`): a `tooling-change`
+  plan with one task before the pack-release moves; the body at `dc1d816c`.
+- 2026-12-17: independent review of the outline (dl-017, `dc1d816c`): approve after amendments; no
+  blocker, two major (`llms.txt`'s index line stating "format 2", which no test or rehearsal
+  catches, brought into scope; the red framed as a dl-018 R2 exception, now a true red on
+  `renderLlms` and the root-index case a characterization test checked by mutation), four minor
+  ("every check of point 7"; the resume point; the approver's ruling recorded; the published tree
+  named, claude as `qa`) and three nits (the WIP limits' source; a Gates line; `>= 3`), all applied
+  in the commit that records this note. Major 1 changes the scope (a file under `src/`): re-review
+  (`engine-practice` rule 6).
