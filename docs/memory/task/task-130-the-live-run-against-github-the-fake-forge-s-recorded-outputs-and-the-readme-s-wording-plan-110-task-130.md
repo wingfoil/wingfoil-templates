@@ -314,3 +314,20 @@ against a sandbox of the project's own, named in no file). The earlier `recorded
   account's profile name, the merge commit's check stated as after the fact; the dropped option's
   reason on the token cut; `.github/CODEOWNERS` named, the third direct push. No decision changed:
   no further re-review.
+- 2026-12-17: the approver's confirmations of the Design's "Before the run", in chat ("Confermo
+  tutto"): the token's permissions, the machine account's `noreply` email and impersonal name, the
+  protection to set at step 2; the `CODEOWNERS` handle not yet given (needed at step 2).
+- 2026-12-17: red (dl-018), the tester's commit `07400172` "test(fake-forge): the live run's
+  recorded outputs red (task-130)", "Role: tester", only `tests/fake-forge.test.ts`: `npm run build
+  && node --test --test-reporter=spec dist/tests/fake-forge.test.js`: 36 tests, 8 fail, 28 pass;
+  the 8 fail on the missing `recorded/live-outputs.json` (7) and `recorded/live-commit-pulls.json`
+  (1), read lazily inside the tests. The recorded files' forms the tests fix: `pr create` one URL
+  line; `pr merge --merge` stdout empty, exit 0; the already merged warning equal to the fake's
+  once digits are normalised; the squash's `GraphQL: …` message equal to the fake's; the `--jq`
+  lookups one number per line, and empty for a direct record.
+- 2026-12-17: step 1, the install push, refused by GitHub before any write: "Permission to
+  <sandbox> denied to wingfoil-dev", HTTP 403, with `gh api user --jq .login` giving
+  `wingfoil-dev`, the remote HTTPS and both commits by "Petrel Agent". Not the Workflows
+  permission (GitHub's message would name it): the token's Contents permission or the
+  organization's pending approval of the token. An environment fact, to the approver; the two
+  install commits wait in the agent's clone.
