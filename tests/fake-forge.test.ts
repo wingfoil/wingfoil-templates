@@ -61,7 +61,14 @@ const MERGED = asObject(readJson('recorded/pr-view-merged.json'), 'pr-view-merge
 const OPEN = asObject(readJson('recorded/pr-view-open.json'), 'pr-view-open.json');
 const PULLS = readJson('recorded/commit-pulls.json');
 /** The pulls recording's elements, the shapes the fake's are compared with. */
-const PULL_ELEMENTS: Json[] = Array.isArray(PULLS) ? PULLS : [];
+const LIVE_PULLS = readJson('recorded/live-commit-pulls.json');
+/**
+ * The two pulls recordings' elements together, the shapes the fake's are compared with: a field
+ * one recording holds as null and the other not (the live run's repository `description`,
+ * `homepage`, `license`) accepts both.
+ */
+const PULL_ELEMENTS: Json[] = [PULLS, LIVE_PULLS]
+  .flatMap((recording) => Array.isArray(recording) ? recording : []);
 
 /**
  * The live run's outputs, read when a test asks for them: until the run records them, only the
@@ -345,7 +352,7 @@ describe('the fake forge: the recordings', () => {
 
   it('the live pulls recordings: a pull request\'s commit by the shape rule, a direct one []',
     () => {
-      const pulls = readJson('recorded/live-commit-pulls.json');
+      const pulls = LIVE_PULLS;
       assert.ok(Array.isArray(pulls) && pulls.length > 0, 'live-commit-pulls.json: an empty array');
       for (const element of pulls) {
         assert.equal(typeof asObject(element, 'live-commit-pulls.json\'s element')['number'],
@@ -359,8 +366,11 @@ describe('the fake forge: the recordings', () => {
   it('the shape rule accepts each recording and refuses a changed one', () => {
     assertViewShape(MERGED, FIELDS);
     assertViewShape(OPEN, FIELDS);
-    assert.deepEqual(PULL_ELEMENTS.flatMap((element) =>
-      shapeErrors(element, PULL_ELEMENTS, '[0]', false)), []);
+    for (const recording of [PULLS, LIVE_PULLS]) {
+      assert.ok(Array.isArray(recording));
+      assert.deepEqual(recording.flatMap((element, index) =>
+        shapeErrors(element, PULL_ELEMENTS, `[${index}]`, false)), []);
+    }
     assert.throws(() => assertViewShape({ ...OPEN, number: '7' }, FIELDS));
     assert.throws(() => assertViewShape({ ...OPEN, isDraft: null }, FIELDS));
     assert.throws(() => assertViewShape({ ...OPEN, mergeCommit: { oid: 7 } }, FIELDS));
@@ -373,6 +383,16 @@ describe('the fake forge: the recordings', () => {
     assert.notDeepEqual(shapeErrors({ ...element, labels: [{}] }, PULL_ELEMENTS, '[0]', false),
       []);
     assert.deepEqual(shapeErrors({ ...element, extra: 1 }, PULL_ELEMENTS, '[0]', false), []);
+    // A field the two recordings hold once as null, once as a string: either accepted, another
+    // type refused.
+    const base = asObject(element['base'], 'the element\'s base');
+    const repo = asObject(base['repo'], 'the base\'s repo');
+    const withDescription = (description: Json): Json =>
+      ({ ...element, base: { ...base, repo: { ...repo, description } } });
+    for (const description of [null, 'A description']) {
+      assert.deepEqual(shapeErrors(withDescription(description), PULL_ELEMENTS, '[0]', false), []);
+    }
+    assert.notDeepEqual(shapeErrors(withDescription(7), PULL_ELEMENTS, '[0]', false), []);
   });
 });
 
