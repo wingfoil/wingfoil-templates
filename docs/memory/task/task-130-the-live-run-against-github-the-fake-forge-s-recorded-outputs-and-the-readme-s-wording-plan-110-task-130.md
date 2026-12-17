@@ -14,7 +14,7 @@ tags: ["packs","governance","forge"]
 plan-110 (`pack-cycle › first-release` of `pack-governance-pull-request-merge`), point 3 and its
 ruling of 2026-12-16: the pack task of the first release, before the fold-back (point 4), the
 rehearsal and `prepare`. It holds the charter's Live run [E] ("a manual run against a public
-sandbox GitHub repository, recorded at the first release, never in CI") and closes two rows of
+sandbox GitHub repository, recorded at the first release … never in CI") and closes two rows of
 `docs/owed-items.md`: the fake forge checked against GitHub, and the README's claims on the push's
 forge path.
 
@@ -42,62 +42,87 @@ What exists (`main` at `065d7246`):
   repository reports `admin` and `push` true, its size 0; the token reads neither the merge
   settings nor the secrets (no Administration permission). The branch protection and CODEOWNERS
   (README step 6) are set by the approver after the first gate run, which needs the install push:
-  a departure from plan-110 step 2 ("created and protected"), recorded in this task's and the
-  plan's Execution Notes.
+  a departure from plan-110 step 2 ("created and protected"), recorded in plan-110's Execution
+  Notes of 2026-12-17 and, at the Design, in this task's.
 
 ## Acceptance
 
 1. **The identities** (plan-110 point 5 (i), `engine-practice` rule 7). The agent works in a clone
    of the sandbox of its own, its remote HTTPS, its credential helper `gh auth git-credential`, its
-   local `user.name` "Petrel Agent" and `user.email` `agent@petrel-atlas.example`, no `GIT_AUTHOR_*`
-   or `GIT_COMMITTER_*` set. Before every write on GitHub: `git remote -v`, `gh auth status` and
-   `gh api user --jq .login` give the machine account through the token; before every push, `git
-   log --format='%an <%ae> / %cn <%ce>' origin/<branch>..` shows only the agent's fictional
-   identity (or, for a merge commit `gh pr merge` made, GitHub's committer). Any other account or
+   local `user.name` "Petrel Agent" and `user.email` `agent@petrel-atlas.example`. Before every
+   write on GitHub: `git remote -v`, `gh auth status` and `gh api user --jq .login` give the
+   machine account through the token; before every push, `git log --format='%an <%ae> / %cn
+   <%ce>' origin/<branch>..` shows only the agent's fictional identity. Any other account or
    identity stops the run. Every write on GitHub stays in the sandbox. The approver runs each
-   `memory approve`, `memory reject` and approval-phase finalize in a clone of the approver's own,
-   under the local identity "Petrel Lead" `lead@petrel-atlas.example`, from the commands the agent
-   hands over, and pushes them.
+   `memory approve`, `memory reject` and any approval-phase finalize (none in `base-only`'s
+   workflows) in a clone of the approver's own, under the local identity "Petrel Lead"
+   `lead@petrel-atlas.example`, from the commands the agent hands over, and pushes them. No
+   `GIT_AUTHOR_*` or `GIT_COMMITTER_*` is set in either shell (they outrank the local
+   configuration). `wingfoil memory audit` in the sandbox lists those reserved-domain addresses as
+   unattributed: expected, not a finding of the run.
 2. **The install** (plan-110 point 5): the `base-only` example
    (`tests/fixtures/examples/pull-request-merge/base-only/`) installed in the sandbox by the
    README's steps 2 … 5 as written, on WingFoil 0.3.2 (the CI file's `WINGFOIL_VERSION`), its
    `dna.yaml` naming "Petrel Lead" as the approver; pushed directly to the sandbox's `main` before
-   any protection. The gate's result on that push is recorded; a failure of the gate on the
-   install's own commits is a finding on the install steps and goes to the approver (dl-019).
-   Then the approver sets step 6's protection and CODEOWNERS, the gate's check required; the
-   agent reads it back where the token allows and records what it could not read.
+   any protection. The sandbox being empty and step 3 assuming a WingFoil project, the Design fixes
+   the starting tree (*recommended:* `wingfoil init` on 0.3.2 with a template and the removal list
+   `tests/fixtures/runs/adoption-pull-request-merge.yaml` uses, then steps 2 … 5); the choice and
+   its commands are recorded as evidence of step 3. The gate's result on the install push is
+   recorded (expected: each install commit asked of the forge, none from a pull request, the check
+   passing); a failure of the gate on the install's own commits is a finding on the install steps
+   and goes to the approver (dl-019), a run that does not start an environment fact for the
+   approver. Then the approver sets step 6's protection and CODEOWNERS, the gate's check required;
+   the agent reads it back where the token allows and records what it could not read.
 3. **The run** (the charter's Live run [E]): two tasks through `pull-request-loop`, started once on
-   `main`, one of them rejected from `in-review` and resubmitted on the way. For each task: `open`
-   creates its pull request through the bindings' `forge.open_pr` command; the gate's check fails
-   before the approver's `in-review → approved` and before the gate's finalize, and passes after
-   both; a squash (`gh pr merge --squash`) is refused by the sandbox; `merge` makes a merge commit
-   through `forge.merge_pr`'s command; the push of that merge commit to `main` runs the push check
-   through the forge's API and passes; the records after the merge (`merge`'s finalize, the task's
-   `done`) pushed directly to `main` by the machine account pass the same check; on the rejected
-   task, the check fails after the reject and passes once it is approved again and its gate
-   recorded. `gh pr merge --merge` of an already merged pull request is run once. Each step's
-   command, exit code, the check's run id and conclusion, and the commit it ran on are recorded in
-   the Execution Notes.
+   `main`, one of them rejected from `in-review` and resubmitted on the way. The Design fixes where
+   each item record and approval is committed and pushed, as task-128's did: the item's records on
+   its branch until the merge, the approver pushing only item branches, any approver push to the
+   protected `main` one the protection allows. For each task:
+   - `open` creates its pull request through the bindings' `forge.open_pr` command;
+   - the gate's check fails before the approver's `in-review → approved` and before the gate's
+     finalize, and passes after both;
+   - a squash (`gh pr merge --squash`) is refused by the sandbox: tried once, after the approver
+     has confirmed the merge settings (squash and rebase off), on a pull request whose check
+     passes, before its `merge`, its stderr recorded showing the method as the cause;
+   - `merge` makes a merge commit through `forge.merge_pr`'s command; the push of that merge commit
+     to `main` runs the push check through the forge's API and passes;
+   - the records after the merge (`merge`'s finalize, the task's `done`), pushed directly to `main`
+     by the machine account, pass the same check; the first such push after the protection is
+     accepted by it (the bypass; a refusal goes to the approver);
+   - on the rejected task, the check fails after the reject and passes once it is approved again
+     and its gate recorded.
+   The gate's own call (`gh api repos/{owner}/{repo}/commits/<sha>/pulls --jq '.[].number'`) is run
+   once read only, outside CI, on a commit a merged pull request brought, giving that pull
+   request's number. `gh pr merge --merge` of an already merged pull request is run once;
+   optionally, once the approver has read the protection back, `gh pr merge --merge` while the
+   required check fails, expected refused. Each step's command, exit code, the check's run id and
+   conclusion, the commit it ran on and, for each failing check, the gate's stderr lines are
+   recorded in the Execution Notes.
 4. **The recorded outputs** (plan-108 point 6): the standard output and exit code of `gh pr
    create`, `gh pr merge --merge`, the same on an already merged pull request (and its standard
-   error), and the API call's JSON, kept outside a terminal as the bindings run them, with the
-   `gh` version; every identity field replaced as the fixtures' README describes (logins, names,
-   ids, URLs on `.example`, SHAs, dates, titles, bodies, counts). The sandbox is the project's own
-   and may be named in the Execution Notes; the kept files name it nowhere, as the earlier
-   recordings name their repository nowhere.
+   error), and the gate's API call's JSON in both cases (a directly pushed record, `[]`; a commit a
+   pull request brought), kept outside a terminal as the bindings and the gate's script run them,
+   with the `gh` version; every identity field replaced as the fixtures' README describes (logins,
+   names, ids, URLs on `.example`, SHAs, dates, titles, bodies, counts). The sandbox is the
+   project's own and may be named in the Execution Notes; the kept files name it nowhere, as the
+   earlier recordings name their repository nowhere.
 5. **The fake forge against them:** `written/outputs.json` replaced by the recorded outputs under
    `tests/fixtures/fake-forge/recorded/`, the fixtures' README's "Written by hand" section removed
    and its "Recorded" table extended with the date and the source (the live run); the contract test
    reads the recorded files. Where a recorded output differs from what the fake prints (the URL
    line, a merge's output, the already merged case), the fake changes to match it. Who writes what
-   (dl-058): the tester changes `tests/fake-forge.test.ts` and any other test, committed red where
-   it can be; the developer the fixtures, their README and the fake; a case that passes on its
-   first run is recorded as such with its command and count (dl-018).
+   (dl-058): the recorded files' names fixed in the Design before the tester's red commit (dl-058
+   Q5); the tester changes `tests/fake-forge.test.ts` and any other test, committed red where it
+   can be; the developer the fixtures, their README and the fake; a case that passes on its first
+   run is recorded as such with its command and count (dl-018).
 6. **The README's wording** (the charter's Support claims [A]): "When to use it" and install step 6
    reworded on the push's forge path as plan-110 point 3 proposes ("a path the pack's checks cover
    offline, against a fake forge, and that the first release's live run covered once against
-   GitHub"), or as the live run's result asks; the wording ruled by the approver at this task's
-   `in-review → approved`. `CHANGELOG.md`'s 1.0.0 entry unchanged, unless the run changes the pack.
+   GitHub"), or as the live run's result asks, stating what GitHub answered on the push path (no
+   pull request for a direct push, the number for a commit a pull request brought) and no more, the
+   reviewer checking it against criterion 3's record; the wording ruled by the approver at this
+   task's `in-review → approved`. `CHANGELOG.md`'s 1.0.0 entry unchanged, unless the run changes
+   the pack.
 7. **A finding the pack does not hold** (a workflow, the directive, the gate's script, the CI file
    or the README's install steps) stops the task and goes to the approver when found (dl-019): a fix
    under `packs/` inside this task, the part of the run it touches run again on the fixed pack, or a
@@ -109,8 +134,8 @@ What exists (`main` at `065d7246`):
 9. **What does not change:** no file under `src/`, `.wingfoil/`, `schema/`, `.github/` or
    `presets/`, nor `package.json`, `package-lock.json` or `catalog.yaml`; under `packs/`, only the
    README's two sentences, unless criterion 7's ruling adds a fix. On the branch, files under
-   `tests/`, the pack's README and this task's file only; plan-110's notes and the two
-   `docs/owed-items.md` rows closed on `main` after the merge.
+   `tests/`, the pack's README, any pack file criterion 7's ruling adds, and this task's file only;
+   plan-110's notes and the two `docs/owed-items.md` rows closed on `main` after the merge.
 10. **Checks** (`kanban-delivery` › `review`, dl-039): the build review and its amendments, the
     reviewer reading the README's support claims against the live run's record; then, once, on the
     frozen commit, the branch CI `success`, its run id and every job's duration recorded, measured
@@ -125,7 +150,8 @@ What exists (`main` at `065d7246`):
     recorded (`repository-practice` rule 2), only `.example` and `.invalid` addresses; merged into
     `main` with `--no-ff` on the approver's OK; `main` pushed by the approver, its CI read in
     plan-110's notes; then `approved → done`. The sandbox is archived by the approver after
-    plan-110's `publish`, not by this task.
+    plan-110's `publish`, not by this task, so a part of the run can be run again after a fix (a
+    reading of plan-110 point 5's "after the run", recorded in the plan's notes).
 
 ## Design
 
