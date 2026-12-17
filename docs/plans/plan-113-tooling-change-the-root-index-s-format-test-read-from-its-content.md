@@ -95,6 +95,16 @@ index's format 3, and §3.4 names no format for `llms.txt`'s index line.
 
 Not in this plan: any other change to the index, the catalog or `publish:pack`.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-17, in chat: "Come raccomandi", on the outline as reviewed and
+re-reviewed (`d215362c`). Points 1 … 7 stand as recommended: one tooling task; `llms.txt`'s index
+line names no format, `publish:pack` unchanged; the tester's red on `renderLlms` and the index
+fixture's expected `llms.txt`, the root-index case a characterization test checked by mutation;
+the developer's green, the golden tree's `llms.txt` regenerated, task-088 Acceptance 5 superseded;
+dl-039's checks; the published tree made by claude as `qa`; plan-110's rehearsal run again after
+the merge.
+
 ## Steps
 
 On `main` for the plan, on the task's branch for the change. Before every commit,
