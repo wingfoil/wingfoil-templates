@@ -2,7 +2,7 @@
 id: task-130-the-live-run-against-github-the-fake-forge-s-recorded-outputs-and-the-readme-s-wording-plan-110-task-130
 type: task
 title: "The live run against GitHub, the fake forge's recorded outputs and the README's wording (plan-110 task-130)"
-status: in-progress
+status: in-review
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-merge"
 depends_on: []
