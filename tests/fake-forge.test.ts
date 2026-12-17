@@ -425,11 +425,16 @@ describe('the fake forge: its outputs\' shape', () => {
     (world) => {
       const outputs = liveOutputs();
       world.branch('feature/one', 'one.txt', 'one\n');
-      const stdout = world.ok('pr', 'create', '--base', 'main', '--head', 'feature/one', '--title',
-        'A change', '--body-file', TEMPLATE);
-      assert.equal(urlForm(stdout), urlForm(outputs['pr create'].stdout));
-      assert.equal(stdout, `${world.forge.readPull(1).url}\n`);
-      assert.equal(world.ok('pr', 'merge', '1', '--merge'), outputs['pr merge --merge'].stdout);
+      const create = world.gh('pr', 'create', '--base', 'main', '--head', 'feature/one',
+        '--title', 'A change', '--body-file', TEMPLATE);
+      assert.equal(create.status, outputs['pr create'].exit, `create: ${create.stderr}`);
+      assert.equal(urlForm(create.stdout), urlForm(outputs['pr create'].stdout));
+      assert.equal(create.stdout, `${world.forge.readPull(1).url}\n`);
+      assert.equal(create.stderr, outputs['pr create'].stderr);
+      const merge = world.gh('pr', 'merge', '1', '--merge');
+      assert.equal(merge.status, outputs['pr merge --merge'].exit, `merge: ${merge.stderr}`);
+      assert.equal(merge.stdout, outputs['pr merge --merge'].stdout);
+      assert.equal(merge.stderr, outputs['pr merge --merge'].stderr);
     }));
 
   it('commits/<sha>/pulls: each element has the recorded element\'s keys and shapes',
@@ -472,7 +477,7 @@ describe('the fake forge: against the live run\'s outputs', () => {
       world.branch('feature/one', 'one.txt', 'one\n');
       world.create('feature/one');
       const result = world.gh('pr', 'merge', '1', '--squash');
-      assert.notEqual(result.status, 0, 'the fake\'s squash exited 0');
+      assert.equal(result.status, recorded.exit, 'the fake\'s squash exit code');
       assert.equal(graphqlMessage(result.stderr), message);
       assert.equal(result.stdout, recorded.stdout);
     }));
