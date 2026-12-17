@@ -145,3 +145,22 @@ and the golden tree's `llms.txt`. No interface changes, so no stub before red.
   (`renderLlms (§3.4)`) and "matches the committed expected outputs, byte for byte" (`the fixture
   catalog with tagged versions (acceptance 12, 13)`). The characterization case "reads the root
   index by its content, through its format's schema (plan-113)" passes. `npm run lint` exit 0.
+- 2026-12-18: the characterization's checks (Acceptance 2), claude as `qa`, never committed, on
+  Node.js v22.21.0, each `node --test --test-name-pattern '<the case's title, anchored>'
+  dist/tests/index.test.js` after `npm run build`. In a throwaway worktree of `9f508b97` (`npm
+  ci`): the case alone, 1 pass; the root index's `format` set to 3 with no version at `pack_format`
+  3, 1 failing; a version's `pack_format` set to 3 with the index at format 2, 1 failing. On a
+  scratch clone of `9f508b97` with no remote and the fictional identity "Petrel Release"
+  `release@petrel-atlas.example`, `npm run publish:pack -- --pack governance/pull-request-merge
+  --report <path>` exit 0 (catalog commit `8eca6cac`, the index at `"format": 3`, the digest as
+  plan-110's rehearsal): the red commit's case, 1 pass; `tests/index.test.ts` of `9f508b97^` checked
+  out and built, the unchanged case "reads the root index at format 2, …", 1 failing (the
+  reproduction). A first pass used the titles unescaped as the pattern, a regular expression whose
+  parentheses matched nothing, and counted no case: discarded, run again anchored as above.
+- 2026-12-18: green (Acceptance 3), `3ee32948`: `renderLlms()`'s index line without "(format 2)",
+  its doc comment unchanged; `npm run index` and `npm run index -- --tree
+  tests/fixtures/compose/tree` regenerated the root's and the golden tree's `llms.txt`, nothing
+  else; `npm run index -- --check` 10 files and the golden tree's 11 files, 0 not up to date. No
+  red test changed. Checks before review (Acceptance 4), Node.js v22.21.0: `npm test` 2028 tests,
+  2028 pass, 0 fail; `lint`, `check:schemas`, `check:packs`, `check:pins` and `check:texts --
+  --base origin/main` exit 0.
