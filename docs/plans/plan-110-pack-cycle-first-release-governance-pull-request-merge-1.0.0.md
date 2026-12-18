@@ -427,19 +427,25 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   `validate (22.21.0, 1)` 11 min 49 s, `validate (22.12.0, 1)` 10 min 17 s; the shards 16.5% apart,
   within ruling C's 20%; Pages 50263171497 `success`.
 - 2026-12-18: step 5, the rehearsal run again (point 7, plan-113 point 7), claude as `qa`, in a new
-  scratch clone of `main` at `e0a33783` with no remote, Node.js v22.21.0, the fictional local
-  identity "Petrel Release" `release@petrel-atlas.example`, nothing pushed. `npm ci` and `npm run
-  build` exit 0; `publish:pack` as before exit 0: the annotated tag at `e0a33783`, its annotation
-  read with `git tag -n99`; the catalog commit `8edfe7ad` (`catalog.yaml` +22 lines,
-  `catalog-index.json` +74, `CATALOG.md` +1), both at format 3; the same digest
+  scratch clone of `main` at `e0a33783` with no remote, Node.js v22.21.0 (CI's 22.12.0 leg left to
+  `main`'s CI on the catalog commit), the fictional local identity "Petrel Release"
+  `release@petrel-atlas.example`, nothing pushed. `npm ci` and `npm run build` exit 0;
+  `publish:pack` as before exit 0: the annotated tag at `e0a33783`, its annotation read with `git
+  tag -n99`; the catalog commit `8edfe7ad` (`catalog.yaml` +22 lines, `catalog-index.json` +74,
+  `CATALOG.md` +1), both at format 3; the same digest
   `sha256:c3a4efdf94e6478ee7ba6631c674acb336d06c94b2c3054a8489a8d4af0ba356` and range `>=0.3.0
   <=0.3.2`; `llms.txt` unchanged by it, its index line naming no format. On the result, each exit 0:
   **`npm test` 2028 of 2028**; `lint`; `check:texts -- --range HEAD~1..HEAD` (the catalog commit);
   `check:pins`; `check:schemas` 13 files; `check:packs` 119 files, 0 problems; `index -- --check` 10
   files up to date; `site -- --out <dir>` 5 files; `npm audit --omit=dev`, `npm audit` and each
   matrix release's `npm audit`, 0 vulnerabilities; `validate` 42 runs, the golden tree 26 runs
-  (`tolerance applied: 0.2.2`), the overlays `software-exit` 50, `scrum-exit` 50, `kanban-exit` 50,
-  `feedback-exit` 58 and `bindings-exit` 44 runs, 0 failed; `check:runs` 112 runs, 0 failed;
-  `validate:publication` 42 runs, 0 failed, `tolerance applied: none`. The clone clean after them.
-  Step 5 done: no failure caused by the format-3 entry, its index or the first bindings; step 6,
-  `prepare`, next.
+  (`tolerance applied: 0.2.2`, expected: the golden tree lists 0.2.2, tolerated in self-tests by
+  dl-009), the overlays `software-exit` 50, `scrum-exit` 50, `kanban-exit` 50, `feedback-exit` 58
+  and `bindings-exit` 44 runs, 0 failed; `check:runs` 112 runs, 0 failed; `validate:publication` 42
+  runs, 0 failed, `tolerance applied: none`. The clone clean after them. Step 5 done: no failure
+  caused by the format-3 entry, its index or the first bindings; step 6, `prepare`, next.
+- 2026-12-18: the review of the rehearsal's notes (dl-017, `48c1c9cd`): approve; no blocker, major
+  or minor; every figure matched against the run's output, the coverage of point 7 and of `ci.yml`'s
+  steps confirmed. Three nits: the golden tree's tolerance explained and the 22.12.0 leg named,
+  applied in the commit that records this note; `catalog-index.json`'s +74 (the `--stat` figure, +73
+  −1 by line) left as in the 2026-12-17 note. No re-review, records only (`engine-practice` rule 6).
