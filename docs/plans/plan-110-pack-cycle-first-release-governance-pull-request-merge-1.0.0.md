@@ -503,3 +503,51 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   not SA-2; the approval commit's Pages run 50333402635; the retrospective's owed row cited in the
   charter), all applied in the commit that records this note. Every figure matched against prel-013,
   the catalog and origin; records only: no re-review (`engine-practice` rule 6).
+- 2026-12-18: step 9, `activate` (point 11): the charter's note committed first (`98d9cfb1`), then
+  `pack-governance-pull-request-merge` `accepted → active` (`cbff4f2e`), the `memory submit` and its
+  push run by the approver; the tag read again on origin and `catalog.yaml` on `origin/main` read
+  listing 1.0.0. `main`'s CI on `cbff4f2e`: run 50403333075 `success`: `validate (22.12.0,
+  2)` 15 min 38 s, `(22.21.0, 2)` 11 min 42 s, `(22.21.0, 1)` 11 min 28 s, `(22.12.0, 1)` 8 min 41
+  s, each under 22 minutes; the shards' step times 1173 s and 1605 s, 26.9% apart, past plan-107
+  ruling C's 20%, the miss the Open shards row already holds; Pages 50403333196 `success`.
+- Step 10, the close:
+  - **The account per tech-spec (dl-020):** spec-001 (§5, §11) and spec-004 (§3.5, §6.4) amended at
+    step 4 (`891fc9fe`): task-125's four readings folded back into §6.4, owed at this phase by
+    plan-108's dl-020 ruling, and the catalog's format-3 erratum (point 2 (a)), each with its
+    Execution Note, in the same commit; spec-002 neither amended nor given an erratum (plan-113
+    recorded none). Nothing left to fold back. *Recommended:* no further erratum; the approver's
+    ruling recorded before `active → done`.
+  - **The owed rows:** the three due at this phase closed (the fake forge checked against GitHub and
+    the README's claims at step 3, spec-004 §6.4's fold-back at step 4); this pack's own
+    retrospective stays Open until its plan runs; the shards' row (reopened at step 7) and the
+    agents' permissions row stay Open on their own triggers; one row added: the sandbox's archiving,
+    the approver's. F-058's note to WingFoil, which says this repository's catalog stays at format 2
+    until its first format-3 pack is published, corrected in the note itself in the commit that
+    records this close (step 4's review's nit; as task-117 answered F-018 in its note), no row
+    needed.
+  - **The sandbox** `wingfoil/pull-request-merge-sandbox`: not archived yet (read with the machine
+    account: `archived: false`); its archiving after `publish` is the approver's (step 2's reading
+    of point 5), handed over with this close, its row in `docs/owed-items.md`.
+  - **Numbers:** task-130 and prel-013 used; none reserved.
+  - **Privacy:** every commit of this plan checked before it was made (no local or scratch path, no
+    private repository or project, no intermediary session); the reports' and scratch clones' paths
+    written as placeholders (`<path>`, `<dir>`, `<path outside the repository>`); the sandbox named
+    as point 5 asks, the repository the fake forge's first recordings came from named nowhere.
+  - **The retrospective** (point 12): `governance/pull-request-merge`'s own `pack-cycle`
+    retrospective, covering plan-104 … plan-110, in the plan right after this one, not held as the
+    periodic one. Until it runs, `pack-cycle` › `retrospective` is open for
+    `pack-governance-pull-request-merge`.
+  - **No notice** and no note to WingFoil for the publication (point 13).
+  - Done: `governance/pull-request-merge@1.0.0` tagged and pushed, listed in `catalog.yaml` on
+    `main` with the presets `pull-request` and `kanban-pull-request`, the CI `success` on the tag,
+    on `main` and on Pages, CB-6's live check and the live run recorded, prel-013 `released` with
+    its Validation and Publication, the three owed rows closed, the charter `active`, and the
+    retrospective's plan named. `active → done` by the commit after this note's.
+  - The close's CI left to the next plan (step 10).
+- 2026-12-18: independent review of the close (dl-017): approve after amendments; no blocker or
+  major; two medium (F-058's correction made in the note itself, the inbox sync only pulling
+  WingFoil's answers, so no row; the sandbox's archiving given its row), three minor (the Open rows
+  sorted by Source, the shards' row moved; the approver's dl-020 ruling and `active → done` named;
+  the privacy bullet's placeholders) and one nit (step 9's reads), all applied in the commit that
+  records this note. No finding changes a decision or a rule: no re-review (`engine-practice` rule
+  6).
