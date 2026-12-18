@@ -449,3 +449,27 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   steps confirmed. Three nits: the golden tree's tolerance explained and the 22.12.0 leg named,
   applied in the commit that records this note; `catalog-index.json`'s +74 (the `--stat` figure, +73
   −1 by line) left as in the 2026-12-17 note. No re-review, records only (`engine-practice` rule 6).
+- 2026-12-18: `main`'s CI on `fae93595` (step 5's notes), pushed by the approver: run 50289428366
+  `success`: `validate (22.12.0, 1)` 9 min 46 s, `(22.12.0, 2)` 20 min 16 s, `(22.21.0, 1)` 10 min
+  57 s, `(22.21.0, 2)` 12 min 31 s, each under 22 minutes; Pages 50289428397 `success`. The shards'
+  step times 1210 s and 1928 s, 37.2% apart, past ruling C's 20%: `(22.12.0, 2)` alone slow, each of
+  its steps about 1.6 times the same step on `(22.21.0, 2)` (shard 2's tests 636 s against 389 s,
+  `check:runs` 351 s against 216 s), read then as a slow runner.
+- 2026-12-18: step 6, `prepare`: prel-013 added (`36c7c009`), its fields and Changes written
+  (`888b587a`), CB-3 checked, its independent review applied (`6b1b8674`, prel-013 › Execution
+  Notes); `draft → validating` (`e7734470`), the submitted head (SA-2's frozen commit), pushed by
+  the approver. `main`'s CI on it: run 50300981117 `success`, each job under 22 minutes (the longest
+  `(22.12.0, 2)` 19 min 56 s); Pages 50300981111 `success`.
+- 2026-12-18: step 7, `validate`: point 8 on `e7734470`, recorded in prel-013's Validation
+  (`6bf894a3`), its independent review applied in the commit that records this note: `check:release`
+  on Node.js 22.21.0 and 22.12.0, `check:release: pass`; the publication run with the three examples
+  and the two presets on 0.3.0 and 0.3.2, CB-2; `check:runs` 112 runs, the pack's 10 and its 4
+  adoption runs; the dry run's range `>=0.3.0 <=0.3.2` and digest as the rehearsals'; CB-1, CB-3 and
+  the live run cited.
+- 2026-12-18: to the approver, plan-107 ruling C's miss on two runs in a row, the register's shards
+  row closed at plan-113: run 50289428366 37.2% (1210 s, 1928 s) and run 50300981117 44.2% (1247 s,
+  2236 s). On the second, both shard-2 jobs heavier on either Node.js version: shard 2's tests 573 s
+  and 625 s against shard 1's 297 s and 363 s, its `check:runs` 306 s and 346 s; shard 2 the
+  heavier, as plan-112 found. Recommended: the row reopened (Open, owner claude, trigger the next
+  `tooling-change` plan, which rebalances the shards), recorded in the commit that records the
+  ruling; the release not held, every job `success` and under 22 minutes.
