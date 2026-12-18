@@ -329,7 +329,53 @@ Also, at `validate` (plan-110 point 8, Steps 7):
 
 ## Publication
 
-<!-- The tag (<catalog pack id>@<version>, dl-004), the commit, the catalog.yaml digest. -->
+- Date: 2026-12-18. Line: current. Run by the approver (plan-110 point 10), from the commands claude
+  handed over; claude read the report and the results.
+- Approval: `releasing → released` by the approver (`df314ab4`), on SA-2 (`engine-practice` rule 8):
+  `check:release` passing on the frozen commit `e7734470`, the `validate` review approving with its
+  amendments applied, `main`'s CI green on `e7734470` (run 50300981117). `main`'s CI on the
+  approval's commit, run 50333402724: `success`; Pages, run 50333402635, `success`.
+- Tag: `governance/pull-request-merge@1.0.0` (annotated, object `66ecb2d8`), at
+  `df314ab478c1c465a4bc8a6091de3cc2f12c34b3` (the approval's commit). Annotation: the tag's name,
+  then the CHANGELOG entry's first line `- 1.0.0: first version: each item reaches its integration
+  branch through a gated pull request.`
+- Catalog commit: `2e43ab3e30e9cb47cee8516dd77bad589ed1c91b` (the new
+  `governance/pull-request-merge` entry in `catalog.yaml` +22 lines, `catalog-index.json` +74,
+  `CATALOG.md` +1), by `npm run publish:pack -- --pack governance/pull-request-merge --report <path
+  outside the repository>` (Node.js 22.21.0, after `npm ci` and `npm run build`, on a clean tree at
+  `df314ab4`). `catalog.yaml` and `catalog-index.json` at format 3; the entry reads the tag,
+  `status: active`, `pack_format: 3`, `requires_capabilities: [workflow-engine]`.
+- The report (dl-044 P1), read by claude before the push: the publication matrix 42 runs, 0 failed,
+  tolerance none; 21 compositions, each composed twice, byte-identical; the tag, the catalog commit,
+  the digest and the range below, checked against the Validation's dry run: no difference in the
+  digest or the range (the catalog commit a new one, as every dry run's).
+- Digest: `sha256:c3a4efdf94e6478ee7ba6631c674acb336d06c94b2c3054a8489a8d4af0ba356` (as the dry run
+  and the two rehearsals).
+- WingFoil range: `>=0.3.0 <=0.3.2`.
+- Pushed together: `git push --atomic origin governance/pull-request-merge@1.0.0 main` (`main` at
+  `2e43ab3e`); `git ls-remote` on origin: the tag `66ecb2d8`, peeled to `df314ab4`, `main` at
+  `2e43ab3e`.
+- CI on the tag, run 50347816463 (publication mode, the step "Validate for publication" `success` on
+  the `(…, 1)` jobs): `success`, longest job 10 min 36 s. CI on `main` at `2e43ab3e`, run
+  50347816466: `success`, longest job 17 min 32 s, the step "Texts, the lines and messages this push
+  adds to main" `success` on the `(…, 1)` jobs. Pages, run 50347816353: `success`.
+- CB-6, live (spec-002 §6), anonymous, following `llms.txt`'s steps:
+  - `https://wingfoil.github.io/wingfoil-templates/llms.txt`: 200; the raw `llms.txt` at `main`:
+    200;
+  - `https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/catalog-index.json`: 200, at
+    `"format": 3`; filtered locally to `id: governance/pull-request-merge`, `status: active`,
+    `latest: 1.0.0`, versions `1.0.0`, its `wingfoil` `>=0.3.0 <=0.3.2`, `pack_format: 3`;
+  - the version's `readme_url` ([README.md at the tag][tag-readme]): 200, the title `# Pull request
+    merge`;
+  - the version's `manifest_url` ([pack.yaml at the tag][tag-manifest]): 200, `format: 3`, `version:
+    1.0.0`;
+  - `https://wingfoil.github.io/wingfoil-templates/catalog-index.json`: 200, at format 3, `status:
+    active`, `latest: 1.0.0`, the same range and URLs.
+- No notice at this tag and no note to WingFoil (plan-110 point 13). The presets' entries follow in
+  their own commit (plan-110 point 6).
+
+[tag-readme]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@1.0.0/packs/governance/pull-request-merge/README.md
+[tag-manifest]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@1.0.0/packs/governance/pull-request-merge/pack.yaml
 
 ## Execution Notes
 
