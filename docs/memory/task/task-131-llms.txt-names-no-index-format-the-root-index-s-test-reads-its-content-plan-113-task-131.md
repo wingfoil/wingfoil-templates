@@ -172,3 +172,15 @@ and the golden tree's `llms.txt`. No interface changes, so no stub before red.
   3` is false, so the behaviour holds; a change to a red test only by a finding, dl-058 T3, and
   this one is a type, not a defect); task-088's note owed at plan-113's close (its Context). No
   change: no re-review. The build frozen at this note's commit.
+- 2026-12-18: the checks on the frozen commit `d7d10bdf` (Acceptance 5, dl-039). The branch CI,
+  run 50186842026 (`push`), `success`: `validate (22.21.0, 1)` 13 min 36 s, `validate (22.12.0, 1)`
+  11 min 48 s, `validate (22.12.0, 2)` 12 min 45 s, `validate (22.21.0, 2)` 15 min 41 s, each under
+  22 minutes; the shards' step times, summed over both versions, 1487 s and 1668 s, 10.9% apart,
+  within plan-107 ruling C's 20%. dl-039's local list on Node.js v22.21.0 from the clean worktree
+  after `npm ci` and `npm run build` (clean after them): `npm run validate:publication` 42 runs, 0
+  failed, `tolerance applied: none`; the golden tree in publication mode (`npm run
+  validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`) 26
+  runs, 0 failed; `npm run -s wingfoil -- workflow list` exit 0. The pre-commit hook passed every
+  commit, never bypassed. The privacy check of `main..d7d10bdf` (`repository-practice` rule 2): no
+  local path, session mention or address outside `.example`; the only long lines are the three
+  `llms.txt` index lines.
