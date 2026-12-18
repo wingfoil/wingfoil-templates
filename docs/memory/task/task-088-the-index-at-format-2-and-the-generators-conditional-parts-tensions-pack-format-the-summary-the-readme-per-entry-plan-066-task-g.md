@@ -287,4 +287,4 @@ files regenerated. No new dependency.
   raccomandi", 2026-12-17): `llms.txt`'s index line names no format, since `publish:pack` does not
   regenerate it and the index's format now follows its versions' `pack_format` (plan-106 ruling C);
   the line changed by task-131 (merged at `304c27b2`), its test asserting no format on that line.
-  The other Acceptance items stand.
+  The other Acceptance items stand; Acceptance 8's references to Acceptance 5 read with this change.
