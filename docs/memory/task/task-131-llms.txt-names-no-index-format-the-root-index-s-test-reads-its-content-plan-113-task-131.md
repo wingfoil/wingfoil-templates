@@ -2,7 +2,7 @@
 id: task-131-llms.txt-names-no-index-format-the-root-index-s-test-reads-its-content-plan-113-task-131
 type: task
 title: "llms.txt names no index format, the root index's test reads its content (plan-113 task-131)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-113 task-131
 depends_on: []
@@ -94,7 +94,35 @@ format for `llms.txt`'s index line: no erratum.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Red steps** (dl-018), the tester's, one commit (Acceptance 1):
+1. `tests/index-render.test.ts`, the case "names the index's format 2 on its index line, its one
+   change (task-088 Acc. 5)" replaced by one asserting that the line linking `catalog-index.json`
+   reads "every published pack, preset and transition; search is a local filter over it" and holds
+   no `format`, its title citing plan-113. Red: today's `renderLlms()` writes "(format 2)".
+2. `tests/fixtures/index/expected/llms.txt`, line 15, to that line. Red: "matches the committed
+   expected outputs, byte for byte" (`tests/index.test.ts`) compares the fixture catalog's
+   rendered `llms.txt` against it.
+3. **The characterization test**, green in the same commit, named as such (the `testing`
+   directive, task-051's precedent): `tests/index.test.ts`'s "reads the root index at format 2,
+   through the frozen v2 (task-088 Acc. 2, task-122 5)" replaced by a case that computes, from the
+   root `catalog-index.json`'s `packs[].versions[].pack_format`, the expected format (3 when one is
+   at least 3, otherwise 2) without calling `indexFormat`, asserts the index's `format` equals it,
+   asserts `indexSchemaFile` gives `index/catalog-index.schema.json` for 3 and
+   `index/catalog-index.v2.schema.json` for 2, and `indexSchemaErrors` is empty; its title says it
+   reads the root index by its content and cites plan-113.
+
+Expected red run: `npm run build` then `node --test dist/tests/index-render.test.js
+dist/tests/index.test.js`, 2 failing (steps 1 and 2), the characterization case passing.
+
+**The checks, claude's as `qa`** (Acceptance 2), after the red commit: two mutations of the root
+`catalog-index.json` in a throwaway worktree of the red commit; the reproduction and the new case
+on a scratch clone of the red commit where `publish:pack` has run, with the fictional identity
+"Petrel Release" `release@petrel-atlas.example` and no remote.
+
+**Green** (Acceptance 3), the developer's: in `src/index-render.ts`, `renderLlms()`'s index line
+loses "(format 2)"; its doc comment ("it does not depend on the catalog's content") stays. Then
+`npm run index` and `npm run index -- --tree tests/fixtures/compose/tree` regenerate the root's
+and the golden tree's `llms.txt`. No interface changes, so no stub before red.
 
 ## Execution Notes
 
@@ -111,3 +139,48 @@ format for `llms.txt`'s index line: no erratum.
   title citing plan-113; the golden tree's check spelled out; `npm test` expected 2028), all
   applied in the commit that records this note. No decision changed: no re-review. The red count
   of 2 and the four pins of "(format 2)" confirmed by the reviewer, no other.
+- 2026-12-18: red run, the tester's (dl-058 T3), red commit `9f508b97`: on Node.js 22.21.0, `npm
+  run build` then `node --test dist/tests/index-render.test.js dist/tests/index.test.js`: 39 tests,
+  37 pass, 2 fail, as expected: "names no index format on its index line (plan-113)"
+  (`renderLlms (§3.4)`) and "matches the committed expected outputs, byte for byte" (`the fixture
+  catalog with tagged versions (acceptance 12, 13)`). The characterization case "reads the root
+  index by its content, through its format's schema (plan-113)" passes. `npm run lint` exit 0.
+- 2026-12-18: the characterization's checks (Acceptance 2), claude as `qa`, never committed, on
+  Node.js v22.21.0, each `node --test --test-name-pattern '<the case's title, anchored>'
+  dist/tests/index.test.js` after `npm run build`. In a throwaway worktree of `9f508b97` (`npm
+  ci`): the case alone, 1 pass; the root index's `format` set to 3 with no version at `pack_format`
+  3, 1 failing; a version's `pack_format` set to 3 with the index at format 2, 1 failing. On a
+  scratch clone of `9f508b97` with no remote and the fictional identity "Petrel Release"
+  `release@petrel-atlas.example`, `npm run publish:pack -- --pack governance/pull-request-merge
+  --report <path>` exit 0 (catalog commit `8eca6cac`, the index at `"format": 3`, the digest as
+  plan-110's rehearsal): the red commit's case, 1 pass; `tests/index.test.ts` of `9f508b97^` checked
+  out and built, the unchanged case "reads the root index at format 2, …", 1 failing (the
+  reproduction). A first pass used the titles unescaped as the pattern, a regular expression whose
+  parentheses matched nothing, and counted no case: discarded, run again anchored as above.
+- 2026-12-18: green (Acceptance 3), `3ee32948`: `renderLlms()`'s index line without "(format 2)",
+  its doc comment unchanged; `npm run index` and `npm run index -- --tree
+  tests/fixtures/compose/tree` regenerated the root's and the golden tree's `llms.txt`, nothing
+  else; `npm run index -- --check` 10 files and the golden tree's 11 files, 0 not up to date. No
+  red test changed. Checks before review (Acceptance 4), Node.js v22.21.0: `npm test` 2028 tests,
+  2028 pass, 0 fail; `lint`, `check:schemas`, `check:packs`, `check:pins` and `check:texts --
+  --base origin/main` exit 0.
+- 2026-12-18: the build review (dl-017, `tooling-delivery` › `review`) of `main..b91dff32`: approve;
+  no blocker, major or minor; red re-run by the reviewer in a detached worktree of `9f508b97` (39
+  tests, 2 failing, the two recorded cases), `npm test` on the head 2028 of 2028, both index checks
+  0 not up to date, no other "(format 2)" in code, tests or fixtures. Two nits, not applied: the
+  characterization case's `pack_format: number` read as optional for older versions (`undefined >=
+  3` is false, so the behaviour holds; a change to a red test only by a finding, dl-058 T3, and
+  this one is a type, not a defect); task-088's note owed at plan-113's close (its Context). No
+  change: no re-review. The build frozen at this note's commit.
+- 2026-12-18: the checks on the frozen commit `d7d10bdf` (Acceptance 5, dl-039). The branch CI,
+  run 50186842026 (`push`), `success`: `validate (22.21.0, 1)` 13 min 36 s, `validate (22.12.0, 1)`
+  11 min 48 s, `validate (22.12.0, 2)` 12 min 45 s, `validate (22.21.0, 2)` 15 min 41 s, each under
+  22 minutes; the shards' step times, summed over both versions, 1487 s and 1668 s, 10.9% apart,
+  within plan-107 ruling C's 20%. dl-039's local list on Node.js v22.21.0 from the clean worktree
+  after `npm ci` and `npm run build` (clean after them): `npm run validate:publication` 42 runs, 0
+  failed, `tolerance applied: none`; the golden tree in publication mode (`npm run
+  validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`) 26
+  runs, 0 failed; `npm run -s wingfoil -- workflow list` exit 0. The pre-commit hook passed every
+  commit, never bypassed. The privacy check of `main..d7d10bdf` (`repository-practice` rule 2): no
+  local path, session mention or address outside `.example`; the only long lines are the three
+  `llms.txt` index lines.

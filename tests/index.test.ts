@@ -199,10 +199,17 @@ describe('the index\'s schemas by format (task-082 Acceptance 4, 5, 6)', () => {
   type Index = { packs: { versions: Record<string, unknown>[] }[] };
   const format2 = (): Index => JSON.parse(readFileSync(FORMAT_2, 'utf8')) as Index;
 
-  it('reads the root index at format 2, through the frozen v2 (task-088 Acc. 2, task-122 5)', () => {
-    const data = JSON.parse(readFileSync(join(REPO_ROOT, 'catalog-index.json'), 'utf8')) as object;
-    assert.equal((data as { format: unknown }).format, 2);
-    assert.equal(indexSchemaFile(data), 'index/catalog-index.v2.schema.json');
+  // A characterization test (the `testing` directive, task-051's precedent): the root index's
+  // format follows its own versions, read here without `indexFormat`.
+  it('reads the root index by its content, through its format\'s schema (plan-113)', () => {
+    const data = JSON.parse(readFileSync(join(REPO_ROOT, 'catalog-index.json'), 'utf8')) as {
+      format: unknown; packs: { versions: { pack_format: number }[] }[];
+    };
+    const expected = data.packs.some((pack) =>
+      pack.versions.some((version) => version.pack_format >= 3)) ? 3 : 2;
+    assert.equal(data.format, expected);
+    assert.equal(indexSchemaFile(data), expected === 3 ? 'index/catalog-index.schema.json'
+      : 'index/catalog-index.v2.schema.json');
     assert.deepEqual(indexSchemaErrors(data), []);
   });
 

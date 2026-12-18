@@ -141,10 +141,11 @@ describe('renderLlms (§3.4)', () => {
       + '<catalog pack id>/README.md'));
   });
 
-  it('names the index\'s format 2 on its index line, its one change (task-088 Acc. 5)', () => {
+  it('names no index format on its index line (plan-113)', () => {
     const line = renderLlms().split('\n').find((entry) => entry.includes('catalog-index.json)'));
-    assert.ok(line?.includes('every published pack, preset and transition (format 2); search is '
-      + 'a local filter over it'), line);
+    assert.ok(line?.includes('every published pack, preset and transition; search is a local '
+      + 'filter over it'), line);
+    assert.doesNotMatch(line ?? '', /format/);
   });
 });
 
