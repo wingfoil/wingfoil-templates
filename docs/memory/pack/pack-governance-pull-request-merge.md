@@ -304,3 +304,21 @@ spec-001):
     (`tests/fixtures/runs/adoption-pull-request-merge.yaml`, Scrum and Kanban on `with-kanban`) for
     `first-release` to cite; Support claims [A] read at task-125's and task-128's reviews and
     `approve`. CB-1 … CB-3 and CB-6 are the first tag's; Live run [E] is `first-release`'s.
+- 2026-12-18, plan-110 (`first-release`, `activate`): `governance/pull-request-merge` 1.0.0
+  published (prel-013): the tag `governance/pull-request-merge@1.0.0` at `df314ab4`, the catalog
+  commit `2e43ab3e`, the range `>=0.3.0 <=0.3.2`, the digest
+  `sha256:c3a4efdf94e6478ee7ba6631c674acb336d06c94b2c3054a8489a8d4af0ba356`. `activate`'s two
+  checks hold: the tag is on origin, and `catalog.yaml` on `origin/main` lists 1.0.0. At the first
+  tag: CB-1 (`check:packs`, the README rules and the CHANGELOG check, 119 files, 0 problems), CB-2
+  (the three README examples and the two presets composed twice, byte-identical, and run on 0.3.0
+  and 0.3.2, 10 runs, each `pass`, no warning) and CB-3 (the README's "Install and update" against
+  `compat.yaml`, the temporary mark kept) on prel-013's validated commit `e7734470`, the tag's CI in
+  publication mode `success`; CB-6's live check passed for the pack (prel-013 › Publication) and,
+  after the presets' commit `ee69082f`, for `pull-request` and `kanban-pull-request` (plan-110 ›
+  Execution Notes). Live run [E]: task-130's, in the sandbox `wingfoil/pull-request-merge-sandbox`
+  on 2026-12-17, two tasks merged with a merge commit, approved by the approver at `310d82e4`; the
+  adoption run of dl-032 E3 cited: `adoption-pull-request-merge.yaml`, 4 runs, each `pass`, with
+  the pack's scenario `pull-request-merge.yaml`, 10 runs (prel-013 › Validation). Catalog [V]:
+  `classic-scrum` and `classic-kanban` unchanged, the pack optional. `accepted → active`, the
+  `memory submit` and its push run by the approver (plan-110 point 11). The retrospective is this
+  pack's own `pack-cycle` one, in the plan right after plan-110 (plan-110 point 12; its owed row).

@@ -478,3 +478,28 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   rebalances the shards, added in the commit that records this note; the release not held. prel-013
   `validating → releasing` (`36aa7a95`), pushed by the approver; step 8, `approve-publication`,
   next.
+- 2026-12-18: step 8, `approve-publication` and `publish` (point 10): prel-013 `releasing →
+  released` by the approver (`df314ab4`), on SA-2, `main`'s CI on it run 50333402724 and Pages
+  50333402635 `success`; then the approver's `publish:pack` (the catalog commit `2e43ab3e`) and `git
+  push --atomic origin governance/pull-request-merge@1.0.0 main`. The tag on origin (`66ecb2d8`,
+  peeled to `df314ab4`), the report matching the Validation's dry run in the digest and the range,
+  the CI on the tag (run 50347816463), on `main` (run 50347816466) and Pages (run 50347816353)
+  `success`, and CB-6's live check, recorded in prel-013 › Publication (`57b59cbe`).
+- 2026-12-18: point 6, the presets' catalog entries: `pull-request` and `kanban-pull-request` in
+  `catalog.yaml`'s `presets`, with `npm run index` (`ee69082f`); `npm test` 2028 of 2028,
+  `index -- --check`, `check:schemas`, `check:packs`, `lint` and `check:texts` exit 0. Pushed by the
+  approver.
+  `main`'s CI on `ee69082f`: run 50394183221 `success`: `validate (22.12.0, 2)` 20 min 3 s,
+  `(22.21.0, 1)` 14 min 38 s, `(22.21.0, 2)` 12 min 43 s, `(22.12.0, 1)` 12 min 36 s, each under 22
+  minutes; the shards' step times 1592 s and 1924 s, 17.3% apart, within plan-107 ruling C's 20%;
+  Pages 50394183150 `success`. CB-6's read for the presets, anonymous: `catalog-index.json` raw at
+  `main` and on Pages, 200, at format 3, filtered to the two ids: `pull-request` with `base@^2` and
+  `governance/pull-request-merge@^1`, `kanban-pull-request` with `software@^1`,
+  `methodology/kanban@^1` and `governance/pull-request-merge@^1`; each preset's `url` 200. Step 9,
+  `activate`, next.
+- 2026-12-18: the review of step 8's and point 6's notes and of the charter's `activate` note
+  (dl-017): approve after amendments; no blocker, major or medium; one minor (the shards' 17.3% read
+  against plan-107 ruling C's 20%) and three nits (the approval's commit placed after the approval,
+  not SA-2; the approval commit's Pages run 50333402635; the retrospective's owed row cited in the
+  charter), all applied in the commit that records this note. Every figure matched against prel-013,
+  the catalog and origin; records only: no re-review (`engine-practice` rule 6).
