@@ -55,6 +55,8 @@ None published yet.
 | --- | --- | --- | --- |
 | `classic-kanban` | Classic Kanban | Solo developer | `software@^1`, `methodology/kanban@^1` |
 | `classic-scrum` | Classic Scrum | Team developer | `software@^1`, `methodology/scrum@^1` |
+| `kanban-pull-request` | Kanban with pull requests | Team developer | `software@^1`, `methodology/kanban@^1`, `governance/pull-request-merge@^1` |
+| `pull-request` | Pull requests | Code reviewer | `base@^2`, `governance/pull-request-merge@^1` |
 
 ## Transitions
 
@@ -64,8 +66,9 @@ None yet.
 
 | Profile | Packs |
 | --- | --- |
+| Code reviewer | `base`, `governance/pull-request-merge` |
 | Solo developer | `methodology/kanban`, `software` |
-| Team developer | `methodology/scrum`, `software` |
+| Team developer | `governance/pull-request-merge`, `methodology/kanban`, `methodology/scrum`, `software` |
 
 ## For agents
 

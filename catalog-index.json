@@ -172,7 +172,9 @@
         }
       ],
       "excerpt": "Every project governed by WingFoil, software or not, starts from `base`: it holds the decision-log, task and plan types, the workflows that capture a decision, run a retrospective and change the project's own governance, the generic directives and the DNA every project shares (one approver, one agent without approval authority). Other packs only add to it or tighten it. It serves every adoption profile (solo developer, code reviewer, team developer, tech lead, non-technical manager,…",
-      "profiles": []
+      "profiles": [
+        "Code reviewer"
+      ]
     },
     {
       "id": "governance/feedback",
@@ -348,7 +350,10 @@
         }
       ],
       "excerpt": "A WingFoil project hosted on GitHub that brings each item to its integration branch through a pull request composes `governance/pull-request-merge` with `base`: each task (and, with `software`, each bug) gets its pull request once it is in review, the pull request is checked against the approver's approval and the gate's record by a CI file the project adds, and it is merged with a merge commit, so that the history WingFoil reads after the merge is the one a local merge with no fast-forward…",
-      "profiles": []
+      "profiles": [
+        "Code reviewer",
+        "Team developer"
+      ]
     },
     {
       "id": "governance/wingfoil-dogfood",
@@ -504,7 +509,8 @@
       ],
       "excerpt": "A software project governed by WingFoil that flows its work without timeboxes composes `methodology/kanban` with `base` and `software`: it fills the life cycle's `delivery` with a continuous flow of work items, each pulled from the backlog to done within explicit WIP limits, and carried by releases the Product Owner decides, each release ending with a retrospective. It holds the workflows `delivery`, `release-flow` and `work-item` and the `kanban` and `definition-of-workflow` directives, adds…",
       "profiles": [
-        "Solo developer"
+        "Solo developer",
+        "Team developer"
       ]
     },
     {
@@ -768,6 +774,29 @@
         "methodology/scrum@^1"
       ],
       "url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/presets/classic-scrum.yaml"
+    },
+    {
+      "id": "kanban-pull-request",
+      "title": "Kanban with pull requests",
+      "description": "Kanban on the software layer, each task and bug merged through a pull request.",
+      "profile": "Team developer",
+      "packs": [
+        "software@^1",
+        "methodology/kanban@^1",
+        "governance/pull-request-merge@^1"
+      ],
+      "url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/presets/kanban-pull-request.yaml"
+    },
+    {
+      "id": "pull-request",
+      "title": "Pull requests",
+      "description": "Each task merged through a pull request into the integration branch; no methodology.",
+      "profile": "Code reviewer",
+      "packs": [
+        "base@^2",
+        "governance/pull-request-merge@^1"
+      ],
+      "url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/presets/pull-request.yaml"
     }
   ],
   "transitions": []

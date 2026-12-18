@@ -263,3 +263,5 @@ transitions: []
 presets:
   - { id: classic-kanban, path: presets/classic-kanban.yaml }
   - { id: classic-scrum, path: presets/classic-scrum.yaml }
+  - { id: kanban-pull-request, path: presets/kanban-pull-request.yaml }
+  - { id: pull-request, path: presets/pull-request.yaml }
