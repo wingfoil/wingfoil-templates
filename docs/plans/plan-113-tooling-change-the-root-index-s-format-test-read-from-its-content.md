@@ -201,3 +201,8 @@ name.
   nits (the Co-Authored-By trailers in the privacy check; task-088 Acceptance 8's references to
   Acceptance 5; the push of `main` owed), all applied in the commit that records this note; no
   re-review, records only (`engine-practice` rule 6).
+- 2026-12-18: the approver's rulings on the close ("Come raccomandi"): dl-020, no tech-spec erratum;
+  the register's shards row closed on the three runs within plan-107 ruling C, moved to Closed in
+  the commit that records this note. Step 3 done; this plan `active → done` next, then the
+  approver's push of `main` and its CI read in plan-110; plan-110 resumes at the rehearsal's re-run
+  (its point 7).
