@@ -2,7 +2,7 @@
 id: prel-013-governance-pull-request-merge-1.0.0
 type: pack-release
 title: "governance/pull-request-merge 1.0.0"           # "<axis>/<name> <version>"
-status: releasing
+status: released
 pack: "pack-governance-pull-request-merge"            # the pack element id (pack-<axis>-<name>)
 version: "1.0.0"         # the semver being published
 bump: "major"            # major | minor | patch (pack-semver directive)
