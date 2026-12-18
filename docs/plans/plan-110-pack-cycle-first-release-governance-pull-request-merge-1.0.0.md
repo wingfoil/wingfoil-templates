@@ -473,3 +473,8 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   heavier, as plan-112 found. Recommended: the row reopened (Open, owner claude, trigger the next
   `tooling-change` plan, which rebalances the shards), recorded in the commit that records the
   ruling; the release not held, every job `success` and under 22 minutes.
+- 2026-12-18: the approver's ruling on the shards' miss ("procedi come raccomandi"): the register's
+  shards row reopened as a new Open row, owner claude, trigger the next `tooling-change` plan, which
+  rebalances the shards, added in the commit that records this note; the release not held. prel-013
+  `validating → releasing` (`36aa7a95`), pushed by the approver; step 8, `approve-publication`,
+  next.
