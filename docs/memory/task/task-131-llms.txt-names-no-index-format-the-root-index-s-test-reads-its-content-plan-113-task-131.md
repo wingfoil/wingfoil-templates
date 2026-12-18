@@ -2,7 +2,7 @@
 id: task-131-llms.txt-names-no-index-format-the-root-index-s-test-reads-its-content-plan-113-task-131
 type: task
 title: "llms.txt names no index format, the root index's test reads its content (plan-113 task-131)"
-status: approved
+status: done
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-113 task-131
 depends_on: []
