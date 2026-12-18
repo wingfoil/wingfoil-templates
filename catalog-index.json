@@ -1,5 +1,5 @@
 {
-  "format": 2,
+  "format": 3,
   "repository": "wingfoil/wingfoil-templates",
   "install": [],
   "packs": [
@@ -276,6 +276,78 @@
         }
       ],
       "excerpt": "A project governed by WingFoil, software or not, that wants feedback to become input for its own evolution composes `governance/feedback` with `base`: each item is captured with its source and context, triaged by the approver, and routed into the governance the project already has (a decision-log, a task, a change of the governance, a note to an upstream), then closed once the routed element is named. It holds the `feedback` Memory type, the workflows `feedback-ingest`, `feedback-review` and…",
+      "profiles": []
+    },
+    {
+      "id": "governance/pull-request-merge",
+      "catalog": "official",
+      "status": "active",
+      "axis": "governance",
+      "slot": null,
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "tag": "governance/pull-request-merge@1.0.0",
+          "wingfoil": ">=0.3.0 <=0.3.2",
+          "formats": {
+            "bindings": 1,
+            "directive": 1,
+            "roles": 1,
+            "workflow": 1
+          },
+          "requires_capabilities": [
+            "workflow-engine"
+          ],
+          "requires": [
+            "base@^2"
+          ],
+          "conflicts": [],
+          "conditional": [
+            {
+              "with": "software@^1"
+            }
+          ],
+          "pack_format": 3,
+          "readme_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@1.0.0/packs/governance/pull-request-merge/README.md",
+          "manifest_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@1.0.0/packs/governance/pull-request-merge/pack.yaml"
+        }
+      ],
+      "title": "Pull request merge",
+      "description": "Each item of a WingFoil project on GitHub reaches its integration branch through a pull request: opened once the item is in review, checked against the approver's approval and the gate's record, and merged with a merge commit, so that the history after the merge is the one a local merge with no fast-forward would leave.",
+      "workflows": [
+        "pull-request-integration",
+        "pull-request-loop"
+      ],
+      "conditional_workflows": [
+        "pull-request-bug-integration",
+        "pull-request-bug-loop"
+      ],
+      "memory_types": [],
+      "directives": [
+        "pull-request-merge"
+      ],
+      "conditional_directives": [],
+      "conditional_parts": [
+        {
+          "with": "software@^1",
+          "workflows": [
+            "pull-request-bug-integration",
+            "pull-request-bug-loop"
+          ],
+          "directives": []
+        }
+      ],
+      "tensions": [],
+      "parameters": [
+        {
+          "name": "integration_branch",
+          "type": "string",
+          "default": "main",
+          "description": "The branch an item's pull request is merged into"
+        }
+      ],
+      "excerpt": "A WingFoil project hosted on GitHub that brings each item to its integration branch through a pull request composes `governance/pull-request-merge` with `base`: each task (and, with `software`, each bug) gets its pull request once it is in review, the pull request is checked against the approver's approval and the gate's record by a CI file the project adds, and it is merged with a merge commit, so that the history WingFoil reads after the merge is the one a local merge with no fast-forward…",
       "profiles": []
     },
     {

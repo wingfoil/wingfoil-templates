@@ -237,6 +237,28 @@ packs:
         conflicts: []
         wingfoil: ">=0.3.0 <=0.3.2"
         pack_format: 2
+  - id: governance/pull-request-merge
+    path: packs/governance/pull-request-merge
+    catalog: official
+    status: active
+    versions:
+      - version: 1.0.0
+        commit: df314ab478c1c465a4bc8a6091de3cc2f12c34b3
+        digest: sha256:c3a4efdf94e6478ee7ba6631c674acb336d06c94b2c3054a8489a8d4af0ba356
+        formats:
+          roles: 1
+          workflow: 1
+          directive: 1
+          bindings: 1
+        requires_capabilities:
+          - workflow-engine
+        requires:
+          - base@^2
+        conflicts: []
+        wingfoil: ">=0.3.0 <=0.3.2"
+        conditional:
+          - with: software@^1
+        pack_format: 3
 transitions: []
 presets:
   - { id: classic-kanban, path: presets/classic-kanban.yaml }
