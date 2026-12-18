@@ -163,3 +163,17 @@ name.
   active` (`a17a80d2`). WIP read: 0 `in-progress`, 0 `in-review`. The task added as task-131
   (`7e1c0697`), its body at `1baf8748`, its review applied at `f45e1445` (task-131 › Execution
   Notes), `draft → pending` (`29134302`).
+- 2026-12-17: `main`'s CI on `443f7201` (the task at `backlog`), run 50178342625, `success`: jobs 11
+  min 40 s to 15 min 27 s, each under 22 minutes; the shards' step times 1547 s and 1595 s, 3.0%
+  apart; Pages run 50178342502 `success`.
+- 2026-12-18: task-131 built on `task/task-131-llms-format` (task-131 › Execution Notes),
+  `in-review` (`00ed1e85`); the approver's `in-review → approved` (`65b8396e`) and the merge OK, in
+  chat, "Approvato". Merged into `main` with `--no-ff` (`304c27b2`) after `npm run build` in the
+  main checkout; then `workflow list`, `lint`, `check:composition` and `check:texts -- --base
+  origin/main` exit 0, `npm test` 2028 tests, 2028 pass, 0 fail (Node.js v22.21.0). `main` pushed by
+  the approver; its CI on `304c27b2`, run 50254799628 (`push`), `success`: `validate (22.21.0, 1)` 9
+  min 37 s, `validate (22.12.0, 1)` 11 min 33 s, `validate (22.12.0, 2)` 12 min 42 s, `validate
+  (22.21.0, 2)` 12 min 35 s, each under 22 minutes; the shards' step times 1237 s and 1479 s, 16.4%
+  apart, within plan-107 ruling C's 20%; Pages run 50254799589 `success`. Next: the task `done`,
+  then this plan's close (task-088's note, dl-020, the close review) and plan-110's rehearsal run
+  again.

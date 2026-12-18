@@ -184,3 +184,6 @@ and the golden tree's `llms.txt`. No interface changes, so no stub before red.
   commit, never bypassed. The privacy check of `main..d7d10bdf` (`repository-practice` rule 2): no
   local path, session mention or address outside `.example`; the only long lines are the three
   `llms.txt` index lines.
+- 2026-12-18: approved (`65b8396e`); merged into `main` with `--no-ff` (`304c27b2`), the checks of
+  Acceptance 6 exit 0 and `npm test` 2028 of 2028 on the merge; `main` pushed by the approver, its
+  CI run 50254799628 `success` (plan-113 › Execution Notes). The close commit; `approved → done`.
