@@ -283,3 +283,8 @@ files regenerated. No new dependency.
   runs, 0 failed), `workflow list`, `directives list --format json` (`warnings []`), `npm run
   lint`, each exit 0. Privacy check of the branch's diff: no local or scratch path, no private
   project named.
+- 2026-12-18: Acceptance 5 superseded by the approver's ruling on plan-113's outline ("Come
+  raccomandi", 2026-12-17): `llms.txt`'s index line names no format, since `publish:pack` does not
+  regenerate it and the index's format now follows its versions' `pack_format` (plan-106 ruling C);
+  the line changed by task-131 (merged at `304c27b2`), its test asserting no format on that line.
+  The other Acceptance items stand.

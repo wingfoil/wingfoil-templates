@@ -177,3 +177,16 @@ name.
   apart, within plan-107 ruling C's 20%; Pages run 50254799589 `success`. Next: the task `done`,
   then this plan's close (task-088's note, dl-020, the close review) and plan-110's rehearsal run
   again.
+- 2026-12-18: step 3, the close. task-088's note that its Acceptance 5 is superseded, recorded in
+  task-088 › Execution Notes in the commit that records this note. The privacy check
+  (`repository-practice` rule 2) of this plan's commits and the task's (`a2a44784^..` this note's
+  commit, 25 commits before it, first parent and merged branch, lines and messages): no local path,
+  no session or transcript mention, no secret; the only identities are the approver's own
+  `Approver:` trailers that WingFoil writes and the rehearsal's fictional "Petrel Release" at
+  `.example`. dl-020: no tech-spec erratum (spec-002 §3.4 describes `llms.txt`'s sections and names
+  no format on its index line; spec-001 §11's index format unchanged by this plan). The register's
+  shards row (plan-112's close): its trigger, the next `tooling-change` plan, met by this one, which
+  rebalanced nothing (point 7, not in scope); the four runs since, all within plan-107 ruling C:
+  `main` 3.0% (run 50178342625), the branch 10.9% (run 50186842026), `main` 16.4% (run 50254799628),
+  every job under 22 minutes. Owed before `active → done`: dl-020's ruling; the approver's ruling on
+  the shards row (closed on these runs, or kept Open to the next `tooling-change` plan).
