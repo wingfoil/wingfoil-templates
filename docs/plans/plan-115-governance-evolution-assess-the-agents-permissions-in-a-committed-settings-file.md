@@ -2,7 +2,7 @@
 id: plan-115-governance-evolution-assess-the-agents-permissions-in-a-committed-settings-file
 type: plan
 title: "governance-evolution assess: the agents' permissions in a committed settings file"
-status: draft
+status: active
 workflow: "governance-evolution"
 phase: "assess"
 tags: ["governance","permissions","security"]
