@@ -276,9 +276,8 @@ The points below are **proposed**; they become rulings when the approver approve
   token is bound by one owner, not "merged like `roles.yaml`". For the conversation pack's cycle
   (F4.13): the format is done and checked (dl-062 K1), so its `design` starts from spec-004; a
   probe of WingFoil's behaviour before the design (K6), a fake forge with its contract test and one
-  live run in a sandbox (K2), and the publication rehearsal in a scratch clone before `prepare`
-  (K3) are kept; a ruling is read against the spec clauses it touches (N1), a test asserts a rule,
-  not the repository's state, and a rule's every reader is found in its task (N2); the outlines'
-  first reviews and the live run's Design carry most of the review findings (N3). Open point 3
-  (the governance-check verb) still waits on WingFoil's dl-222; open point 4's requests are F-058
-  items 1 and 2 and F-057.
+  live run in a sandbox (K2), the publication rehearsal in a scratch clone before `prepare` (K3),
+  `check:release` on two Node.js versions with one digest at every reading (K4), and red first
+  with mutations in the build reviews (K5) are kept; a test asserts a rule, not the repository's
+  state, and a rule's every reader is found in its task (N2); the outlines' first reviews and the
+  live run's Design carry most of the review findings (N3).

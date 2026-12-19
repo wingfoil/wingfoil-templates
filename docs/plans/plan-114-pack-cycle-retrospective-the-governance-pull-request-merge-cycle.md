@@ -335,10 +335,26 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   - **Privacy:** every commit of this plan checked before it was made (no local or scratch path, no
     private repository or project, no intermediary session); F-059's reproduction written with
     WingFoil alone; the sandbox named as plan-110 point 5 allows.
-  - **Next plans:** C1's `governance-evolution` (the agents' permissions), then C2's (a push of
-    `main` confirmed by `git ls-remote`); the shards' `tooling-change` on its row's trigger; then
-    W17's second pack, `governance/pull-request-conversation` (dl-049 D8).
+  - **Next plans,** *recommended*, their place against W17's second pack the approver's to rule
+    when the next plan opens (P2 ruled only C1 before C2): C1's `governance-evolution` (the agents'
+    permissions), then C2's (a push of `main` confirmed by `git ls-remote`); the shards'
+    `tooling-change` on its row's trigger; then `governance/pull-request-conversation` (dl-049
+    D8). If C1 and C2 run before F4.13, the sequencer's Notes record that they open no wave, as
+    1.11 did for dl-059 C1 and C2.
   - Done: the inventory and dl-062 on `main`, dl-062 `ready`, its Debts applied, the notes of
     point 7 recorded, the rows of this pack's retrospective and of the sandbox in Closed (the
     Handoff's "Done when"). `active → done` by the commit after this note's; the close's CI left to
     the next plan.
+- 2026-12-19: `main`'s CI on `535a42bf` (dl-062's approval), pushed by the approver: run
+  50505867886 `success`, `validate (22.21.0, 2)` 18 min 27 s, `(22.12.0, 2)` 15 min 36 s,
+  `(22.12.0, 1)` 9 min 44 s, `(22.21.0, 1)` 8 min 58 s, each under 22 minutes; the shards' step
+  times 1091 s and 2005 s, 45.6% apart, past plan-107 ruling C's 20%, the miss the Open shards row
+  holds; Pages 50505867881 `success`.
+- 2026-12-19: independent review of the close (dl-017, `fdd97e0b`): approve after amendments; no
+  blocker or major; two medium (dl-062 D4's branches only put to the approver: their removal waits
+  for the approver's OK before `active → done`, recorded then; the note on dl-049 applying D5
+  exactly, K4 and K5 added, N1 and the charter's Open points dropped), three minor (the permissions
+  row sorted by its new first id, dl-062; `main`'s CI on `535a42bf` recorded above; the next plans'
+  order marked as recommended, their place against F4.13 the approver's) and one nit (dl-062's own
+  review note), all applied in the commit that records this note. No finding changes a decision or
+  a rule: no re-review (`engine-practice` rule 6).
