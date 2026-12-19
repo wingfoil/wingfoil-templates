@@ -254,3 +254,28 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   the shards' step times 1337 s and 2098 s, 36.3% apart, past plan-107 ruling C's 20%, the miss
   the Open shards row already holds; Pages 50473996319 `success`. The outline goes to the
   approver's ruling.
+- 2026-12-19: the outline ruled by the approver (`e0767642`); `draft → active` by the approver's
+  `submit` (`6382e882`), the push read on origin with `git ls-remote`. `workflow status` read
+  against `engine-practice` rule 9: plan-010 and dl-007 only, both on its table; plan-114 not
+  listed, no transient entry. `main`'s CI on `6382e882`: run 50491611984 `success`, `validate
+  (22.21.0, 2)` 16 min 29 s, `(22.12.0, 2)` 15 min 42 s, `(22.21.0, 1)` 15 min 27 s, `(22.12.0, 1)`
+  9 min 46 s, each under 22 minutes; the shards' step times 1470 s and 1891 s, 22.3% apart, past
+  plan-107 ruling C's 20%, the miss the Open shards row holds; Pages 50491611990 `success`.
+- 2026-12-19: `explore`: two read-only strands, (a) plan-104 … plan-107, task-122 … task-124,
+  spec-004, F-057, F-058, dl-049; (b) plan-108 … plan-110, plan-113, task-125 … task-131,
+  prel-013; the measures, the register and WingFoil 0.3.2's `memory --help` read by claude; the
+  inventory (rule 10's path, dated 2026-12-19) committed alone (`be945616`).
+- 2026-12-19: independent review of the inventory (dl-017, every citation checked against its
+  source, `be945616`): approve after amendments; no blocker or major; four medium (F-058's
+  correction made in the note, nothing owed to the inbox sync; the weekend's waits, task-126's
+  `pending` gate and task-125's `backlog`; strand (b)'s review counts exact or "not counted";
+  GOV-3's merge with GOV-2, against point 5, dropped), ten minor (the charter's `submit`
+  `e1e9303f`; the measures' counts with the work outside the cycle; one transient entry, not two;
+  the stale Handoff lines of plan-108 and plan-109; Open point 4 as F-058 items 1, 2 and F-057;
+  the `--exclude` bug found while fixing a review's minor; task-124's two shard readings, 12 of 21;
+  the charter drifts row named by its item; the charter's body left stale at `author`; the
+  `pre-merge-commit` hook row "not touched"; dl-052 cited for the pushes) and four nits (the
+  built-in `retrospective` v1; plan-109's and plan-113's dl-020 rulings; the commits of other
+  repositories named; "organization", WF-4's wording, the legend's numbering), all applied in the
+  commit that records this note. No recommendation of the outline changes: no re-review
+  (`engine-practice` rule 6).

@@ -1,10 +1,10 @@
 # Friction inventory — pack-governance-pull-request-merge, 2026-12-19
 
-Phase `explore` of `pack-cycle` › `retrospective` (`base`'s `retrospective` v1), under plan-114. It
-covers the cycle of `governance/pull-request-merge` alone (plan-114 point 1): `charter` (plan-104),
-`design` (plan-105, spec-004), the format's two tooling plans (plan-106, plan-107), `author`
-(plan-108, with plan-109), `first-release` and `activate` (plan-110, with plan-113, prel-013). It
-is not the periodic retrospective (dl-036 R1).
+Phase `explore` of `pack-cycle` › `retrospective` (WingFoil's built-in `retrospective` v1, included
+by `pack-cycle` v10), under plan-114. It covers the cycle of `governance/pull-request-merge` alone
+(plan-114 point 1): `charter` (plan-104), `design` (plan-105, spec-004), the format's two tooling
+plans (plan-106, plan-107), `author` (plan-108, with plan-109), `first-release` and `activate`
+(plan-110, with plan-113, prel-013). It is not the periodic retrospective (dl-036 R1).
 
 - **Period:** 2026-12-10 (plan-103's close, `b352f495`) → 2026-12-19 (plan-110 `done`,
   `4c949d65`); 401 commits.
@@ -14,9 +14,8 @@ is not the periodic retrospective (dl-036 R1).
   plan-107, the errata of plan-110 step 4); prel-013; the charter
   `pack-governance-pull-request-merge` (body, Open points, Execution Notes); dl-049; F-057, F-058,
   and F-056 which W-22 shares; W-17, W-22; `docs/owed-items.md` at both ends of the period; the
-  sequencer; the git log; the public CI
-  runs of `main` and of the task branches recorded in the plans' notes; the measures (§1); WingFoil
-  0.3.2's `memory --help` for the `WF` candidates (§7).
+  sequencer; the git log; the public CI runs of `main` and of the task branches recorded in the
+  plans' notes; the measures (§1); WingFoil 0.3.2's `memory --help` for the `WF` candidates (§7).
 - **Cited, not mined:** plan-111 and plan-112 (bug-019, the `semver` advisory), which held plan-110
   for about seven hours on 2026-12-16 (`9e689b39` … `7a2d4ca5`); the inventory of 2026-12-09 where a
   point repeats one of its own.
@@ -26,10 +25,11 @@ is not the periodic retrospective (dl-036 R1).
 - **Legend:** `+` went well · `−` friction · `?` not confirmed in the sources · `WF` WingFoil-side
   (§7) · `GOV` candidate change of this repository's governance (§8) · `DEBT` an owed item (§9) ·
   *(unrecorded)* observed during the work and written in no element: kept only if the approver
-  confirms it at `additional-points` (plan-114 point 3).
+  confirms it at `additional-points` (plan-114 point 3). Candidate numbers (`WF-n`, `GOV-n`) are
+  this inventory's.
 
-Each point cites its source as element id and section, a commit, or a CI run id. Times are commit
-times (UTC+1).
+Each point cites its source as element id and section, a commit, or a CI run id; a commit of
+another repository is named with it. Times are commit times (UTC+1).
 
 ## 1. The measures
 
@@ -50,13 +50,17 @@ maximum); selected rows.
 | task | in-review (gate) | 10 | 1.4 | 7.4 | 11.4 |
 | tech-spec | pending (gate) | 1 | 0.1 | 0.1 | 0.1 |
 
-- `+` Kanban's SLE: 10 tasks done in the period, all within 10 days (100%).
-- `+` The charter from `proposed` to `active` in about 8.3 days (`00c32c8c` 12-10 16:19 →
+The counts include the work outside the cycle: the 10 plans include plan-111 and plan-112, the 10
+tasks task-129 (bug-019's fix); the `bug` rows are bug-019's; cited, not mined.
+
+- `+` Kanban's SLE: 10 tasks done in the period, all within 10 days (100%), the cycle's own 9
+  among them.
+- `+` The charter from `proposed` to `active` in about 8.3 days (`e1e9303f` 12-10 15:54 →
   `cbff4f2e` 12-18 23:38), through `design`, two tooling plans, `author` and `first-release`.
-- `−` The long gate waits fall over the weekend of 2026-12-12 … 12-14 (task-126's and task-125's
-  gates, `git log` 12-14 09:47 … 11:28) or overnight (task-127's approval 11.4 h, task-131's 7.4 h);
-  every other gate waited minutes to about two hours (§6.2).
-- The plans' `bug` rows are bug-019's (plan-111, plan-112), cited, not mined.
+- `−` The longest waits fall over the weekend of 2026-12-12 … 12-14: task-126's `pending` gate
+  (46.1 h, `0ccac653` 12-12 10:50 → `0aaddb1f` 12-14 08:54); task-125 waited 47.3 h in `backlog`,
+  a pull, not a gate (`fbd964f0` 12-12 10:29 → `1b81a9e3` 12-14 09:47). Overnight: task-127's
+  approval 11.4 h, task-131's 7.4 h; every other gate waited minutes to about two hours (§6.2).
 
 ## 2. `charter` (plan-104)
 
@@ -70,21 +74,23 @@ maximum); selected rows.
 - `−` The outline needed three review rounds: four major at the first (one, point 3 (a) letting the
   matrix accept a warning `pack-compatibility` refuses), one more at the re-review (plan-104 ›
   Execution Notes 2026-12-10).
-- `WF` (W-17) Two transient entries in `engine-practice` (1.3.1, 1.3.2), the `proposed` charter
-  listed as ungated (plan-104 › steps 4 and 5).
+- `WF` (W-17) One transient entry in `engine-practice`, added (1.3.1) and removed (1.3.2), the
+  `proposed` charter listed as ungated (plan-104 › steps 4 and 5).
 - `DEBT` Finding (iv) widened the ungated-bug row to a task or a bug a governance pack's main
   carries (`00c32c8c`; §9).
 - `−` The charter's Open points still read "For the `design` phase … an amendment of spec-001";
   only its Execution Note of 2026-12-10 says spec-004 answers points 1 … 5 (the charter › Open
-  points, Execution Notes). `DEBT` (§9).
+  points, Execution Notes); its body left stale on purpose at `author` ("format 2, the old tokens,
+  'its preset'", as plan-086 did) (plan-108 › Execution Notes 2026-12-15, the close's review).
+  `DEBT` (§9).
 
 ## 3. `design` (plan-105, spec-004, F-057)
 
 - `+` Step 2's probe found, before spec-004 was written, that `memory history --format json` shows
   no `workflow finalize` (an empty commit carrying trailers): the gate contract reads the approve
   from `memory history`, the finalize from `git log`'s trailers (plan-105 › step 2 and the ruling).
-- `+` plan-104's untracked draft reused for the probes, the results equal on 0.3.0 (`cc31d7a8`) and
-  0.3.2 (`6de2e13c`) (plan-105 › Preconditions, step 2).
+- `+` plan-104's untracked draft reused for the probes, the results equal on 0.3.0 (WingFoil's
+  `cc31d7a8`) and 0.3.2 (WingFoil's `6de2e13c`) (plan-105 › Preconditions, step 2).
 - `−` The outline's first review found six major, changing points 1, 2, 3, 6 and 7, three review
   rounds; spec-004's review three major and eight medium, with three decisions beyond the outline
   back to the approver (`compat.yaml` at format 2, `catalog.yaml` at format 3, `--body-file`)
@@ -95,9 +101,9 @@ maximum); selected rows.
 - `−` A departure at the fold-back: spec-004 §8.1 asked spec-001's "version bumped", spec-001 has
   no version line (plan-105 › step 7).
 - `−` F-057's opening line fixed to the inbox's format in a later commit (`2572f859`).
-- `−` plan-105's, plan-106's and plan-107's Handoff "Gates" still read every gate "open" at `done`;
-  only plan-104's close review fixed its own (plan-105, plan-106, plan-107 › Handoff; plan-104 ›
-  Execution Notes, the close's review). `GOV` (§8, GOV-5).
+- `−` plan-105 … plan-107's Handoff "Gates" still read every gate "open" at `done`, plan-108's
+  and plan-109's "the outline (open)"; only plan-104's close review fixed its own (plan-105 …
+  plan-109 › Handoff; plan-104 › Execution Notes, the close's review). `GOV` (§8, GOV-5).
 - `WF` (F-057) A sub's step stays finalizable after its item leaves the `where` (finding (iii),
   W-22's Note too).
 - `WF` (not covered) 0.3.2 neither requires an `args` pattern for each `run` placeholder nor applies
@@ -133,8 +139,8 @@ maximum); selected rows.
 - `−` `feedback:note`'s listing counts only tracked files: the schema files staged first; F-058's
   generated line wrapped by hand for the hook (task-122 › build).
 - `−` F-058, sent upstream, said the catalog "stays at format 2": stale at `891fc9fe`, corrected in
-  the note on 2026-12-18 (`d0d7104e`), owed to the next inbox sync (plan-110 › Execution Notes
-  2026-12-18).
+  the note itself on 2026-12-18 (`d0d7104e`), nothing owed: the inbox sync only pulls WingFoil's
+  answers (plan-110 › Execution Notes 2026-12-18, the close's review, medium 1).
 
 ## 5. `author`, `first-release` and `activate` (plan-108 … plan-110, plan-113)
 
@@ -147,9 +153,9 @@ maximum); selected rows.
   `e3b9a7b5`; task-127 `6484821e`, `3bec746a`, `322bbac4`; task-128 `ac5a56b7`); the build reviews'
   mutations caught 14 of 20 then 6 of 7 (task-125), 5 of 5 (task-126), 28 of 31 (task-127) (each
   task › Execution Notes).
-- `+` A mutation's finding exposed a real bug in the gate's script, `--exclude=refs/remotes/...`
-  excluding nothing so that a new branch's range read empty, fixed in `d9d41f7c` (task-125 ›
-  Execution Notes 2026-12-14).
+- `+` A real bug in the gate's script, `--exclude=refs/remotes/...` excluding nothing so that a
+  new branch's range read empty, found while fixing the build review's minor on `origin/HEAD` and
+  covered by the tester's finding 4, fixed in `d9d41f7c` (task-125 › Execution Notes 2026-12-14).
 - `−` task-128 claims no red for the end-to-end script, the code under test already merged (its
   criterion 4); its 284 s weigh on a shard (task-128 › Execution Notes 2026-12-15).
 - `−` task-125's body changed one of plan-108's rulings (the presets' profiles "Code reviewer" and
@@ -170,7 +176,7 @@ maximum); selected rows.
   first gate run; the archive's timing read as after `publish` (plan-110 › Execution Notes
   2026-12-17; task-130).
 - `−` The sandbox's setup took several fixes, none WingFoil's: the token approved by the
-  organisation twice (two 403s, the second after the `workflow` scope), the protection redone with
+  organization twice (two 403s, the second after the `workflow` scope), the protection redone with
   `gh api -X PUT` after the web form did not save, the CODEOWNERS team given write access, the
   approver's clone without HTTPS credentials (task-130 › Execution Notes 2026-12-17).
 - `+` The live run passed at its first try against GitHub, after two review rounds on its Design
@@ -181,7 +187,8 @@ maximum); selected rows.
 - `+` The two owed rows task-127 and task-128 left (the fake forge checked against GitHub, the
   README's claims on the push's forge path) settled by task-130 and ruled at `310d82e4`, closed in
   `0aefd1d5` (plan-110 › Execution Notes 2026-12-17).
-- `−` One push skipped the `git log` identity check (`11e6b2b`, the agent's own), recorded as a
+- `−` One push skipped the `git log` identity check (the sandbox's `11e6b2b`, the agent's
+  own), recorded as a
   lapse of criterion 1 and ruled met as reading (a) (task-130 › Execution Notes 2026-12-17, step 7).
 - `−` Point 5 named `wingfoil memory audit`, which 0.3.2 does not have ("unknown command 'audit'");
   the authors read with `git log`, reading (b), accepted by the approver (task-130 and plan-110 ›
@@ -215,7 +222,7 @@ maximum); selected rows.
   Execution Notes 2026-12-18).
 - `WF` The charter's Open point 3 (the move to WingFoil's governance-check verb, dl-049 D5) is
   answered by no WingFoil release; dl-049 Q4 (b) cites WingFoil's own dl-222 for it (§7, WF-4).
-  Open point 4's requests are F-058's items 1 and 2.
+  Open point 4's requests are F-058's items 1 and 2 and F-057's finding (iii).
 - `−` The sequencer's W17 row still reads "not started" after F4.12's publication (`docs/01_vision/
   07_sequencer.md`, the waves' table). `DEBT` (§9).
 
@@ -228,7 +235,7 @@ As counted by the two strands from the elements' Execution Notes:
 | Strand | Reviews | Blocker | Major | Medium | Re-reviews |
 |---|---|---|---|---|---|
 | (a) plan-104 … plan-107, spec-004, task-122 … task-124 | 30 | 0 | 25 | 58 | 13 |
-| (b) plan-108 … plan-110, plan-113, task-125 … task-131, prel-013 | about 41 | 3 | about 33 | — | each time a decision changed |
+| (b) plan-108 … plan-110, plan-113, task-125 … task-131, prel-013 | not counted | 3 | 33 | not counted | not counted |
 
 - By element, strand (a) (major / medium): plan-104 7 / 13, plan-105 9 / 19, plan-106 2 / 7,
   task-122 2 / 5, task-123 2 / 6, plan-107 2 / 6, task-124 1 / 2.
@@ -253,14 +260,16 @@ task-126's `backlog` (about 46 h, 12-12 → 12-14), task-127's approval (11.4 h)
 
 ### 6.3 dl-020's rulings
 
-Each plan's dl-020 ruling was a chat reply recorded in a docs commit ("Confermo, niente",
-"Il piano shard", "Fold-back al first-release", "Confermo", "Come raccomandi": `4744ceac`,
-`ad2b9daa`, `36f6243e`, `4280e869`, `32c3431c`, `a246f8e2`); no WingFoil verb records it.
-*(unrecorded)* At plan-110's close the ruling was asked as a command, which does not exist.
+plan-104 … plan-108's and plan-110's dl-020 rulings were chat replies recorded in a docs commit
+("Confermo, niente", "Il piano shard", "Fold-back al first-release", "Confermo", "Come raccomandi":
+`4744ceac`, `ad2b9daa`, `36f6243e`, `4280e869`, `32c3431c`, `a246f8e2`); plan-109's and plan-113's
+rulings too ("Confermo", "Come raccomandi"); no WingFoil verb records them. *(unrecorded)* At
+plan-110's close the ruling was asked as a command, which does not exist.
 
 ### 6.4 The pushes of `main`
 
-Since plan-087 every push of `main` is the approver's; each is read with `git ls-remote` before its
+Since plan-087 every push of `main` is the approver's (dl-052; `engine-practice` rule 7); each is
+read with `git ls-remote` before its
 CI. *(unrecorded)* Two pushes the approver reported made had not reached origin, found by `git
 ls-remote` (at plan-110 step 7 and at its `done`); the approver pushed again. This clone's
 reflog of `origin/main` is consistent with it (`d0d7104e`, committed 12-18 23:58, on origin at
@@ -278,14 +287,15 @@ reflog of `origin/main` is consistent with it (`d0d7104e`, committed 12-18 23:58
 
 ### 6.6 The shards (plan-107 ruling C: each job under 22 minutes, shards within 20%)
 
-Runs read in the period, in order: 17.9% (49283729401), 12.8% (49385074893), 6.7% and 18.7%
-(49519241376, 49522724114), 12.7% (49551638292), 31.4% and 27.7% (50062720883, task-130's branch),
-35.4% (50096827203), 33.5% (50101084991), 14.9% (50169155513), 3.0% (50178342625), 10.9%
-(50186842026), 16.4% (50254799628), 16.5% (50263171526), 37.2% (50289428366), 44.2%
-(50300981117), 17.3% (50394183221), 26.9% (50403333075), 36.3% (50473996279).
+Runs read in the period, in order: task-124's 28% at its first attempt and 19.5% summed over the
+re-run (task-124 › Execution Notes 2026-12-11); then 17.9% (49283729401), 12.8% (49385074893), 6.7%
+and 18.7% (49519241376, 49522724114), 12.7% (49551638292), 31.4% and 27.7% (50062720883, task-130's
+branch), 35.4% (50096827203), 33.5% (50101084991), 14.9% (50169155513), 3.0% (50178342625), 10.9%
+(50186842026), 16.4% (50254799628), 16.5% (50263171526), 37.2% (50289428366), 44.2% (50300981117),
+17.3% (50394183221), 26.9% (50403333075), 36.3% (50473996279).
 
 - `+` Every job under 22 minutes; the longest 20 min 19 s, 20 min 16 s, 20 min 3 s.
-- `−` Eleven of nineteen readings within 20%; shard 2 the heavier on the four misses of `main`
+- `−` Twelve of twenty-one readings within 20%; shard 2 the heavier on the four misses of `main`
   since 12-18 (37.2%, 44.2%, 26.9%, 36.3%); the 37.2% run first read as one slow runner. `DEBT`
   (§9).
 
@@ -302,8 +312,8 @@ holds their removal. `DEBT` (§9).
 | WF-1 | 0.3.2 neither requires an `args` pattern per `run` placeholder nor applies the patterns it compiles (plan-105 › Context, step 2) | no: F-056 … F-058 and the W- entries do not hold it | a note, reproduced on 0.3.2 alone at `capture` (plan-114 point 6), next free `F-` |
 | WF-2 | `memory history` omits the `workflow finalize` commits (plan-105 › step 2) | no | none: a finalize is the run's commit, not the element's; spec-004 reads `git log`'s trailers, which works; observed |
 | WF-3 | `memory audit` and `memory show` absent (task-130, task-128) | — | none: not WingFoil's; the verbs are `memory history` and `memory search` (`memory --help`); plan-110 point 5 and task-128's body named verbs that do not exist (observed, §8) |
-| WF-4 | The governance-check verb (the charter's Open point 3, dl-049 D5) | WingFoil's own dl-222, planned upstream (dl-049 Q4 (b)) | none |
-| WF-5 | The `forge.*` token family, the deduction on a forge's merge commit (the charter's Open point 4) | F-058 items 1 … 4 | none; F-058's correction goes with the next inbox sync (§4) |
+| WF-4 | The governance-check verb (the charter's Open point 3, dl-049 D5) | WingFoil's dl-222 (dl-049 Q4 (b)) | none |
+| WF-5 | The `forge.*` token family, the deduction on a forge's merge commit (the charter's Open point 4) | F-058 items 1, 2; F-057 | none; F-058's correction made in the note itself (§4) |
 
 Seen again, already noted: `workflow` and `phase` filled by hand (F-038) in plan-108 … plan-110,
 plan-113, plan-114; prel-013's fields filled by editing the draft (W-02); the ungated `proposed`
@@ -318,7 +328,7 @@ this one (plan-114 point 5); none ruled or applied here.
 |---|---|---|---|
 | GOV-1 | The agents' permissions in a committed `.claude/settings.json` | its Open row (§9), the approver's request of 2026-12-18 | keep: the first `governance-evolution` after this retrospective, as the row's trigger says |
 | GOV-2 | A push of `main` confirmed by `git ls-remote` in the approver's packet: the packet asks for it, claude reads it before the CI (`engine-practice` rule 4 or `repository-practice` rule 3) | §6.4 *(unrecorded)* | keep if the approver confirms §6.4; one decision-log |
-| GOV-3 | Scripted edits in `repository-practice`: a file read before it is written, a dry run of a reflow, the frontmatter left to the CLI | §6.5, the frontmatter row (§9) | the approver's choice: with GOV-2 in one decision-log, or the existing frontmatter row extended and left to the periodic retrospective |
+| GOV-3 | Scripted edits in `repository-practice`: a file read before it is written, a dry run of a reflow, the frontmatter left to the CLI | §6.5, the frontmatter row (§9) | the approver's choice: its own decision-log (point 5), or the existing frontmatter row extended and left to the periodic retrospective |
 | GOV-4 | A verb named in an outline checked against WingFoil's `--help` before it is ruled | §5.2 (`memory audit`), §6.1 (`memory show`) | observed, not proposed: two cases, both caught by review or at the step |
 | GOV-5 | A plan's Handoff "Gates" brought to its state at the close | §3 | observed: the close's review checks it; no rule |
 | GOV-6 | A test that pins the repository's state rather than a rule, and a rule's every reader (`llms.txt`) found in one task | §4, plan-113 | observed: a lesson for the conversation pack (plan-114 point 7) |
@@ -337,7 +347,7 @@ line for each row this cycle touched, with its proposal; every other row "not to
 | The ungated-bug row (extended by plan-104, finding (iv)) | keep, trigger the next periodic retrospective | dl-031 R1, dl-036 R1; plan-114 point 4 |
 | `check:runs`' full scrum and kanban scenarios (narrowed by plan-109) | keep | trigger "the next tooling task on `runs.ts` after plan-109" not met |
 | The agents' permissions in a committed settings file | keep, its Source reworded "asked by the approver on 2026-12-18" (`repository-practice` rules 1, 2, 4) | GOV-1; added at `b25889c2` |
-| The charter text drifts (G7) | extended with `governance/pull-request-merge`'s Open points, which still read "an amendment of spec-001" though spec-004 answers points 1 … 5 | §2 |
+| The charter text drifts of `governance/feedback`, `governance/wingfoil-dogfood`, `software` and `methodology/kanban` | extended with `governance/pull-request-merge`'s: its Open points, which still read "an amendment of spec-001" though spec-004 answers points 1 … 5, and its body left stale at `author` (format 2, the old tokens, "its preset") | §2 |
 | *(new)* The sequencer's W17 state | none if amended at plan-114's close (W17 done in part: F4.12 published, the conversation pack ahead), as plan-098's 1.11; a row only if the approver defers it | §5.3 |
 | *(new)* `task/task-130-live-run` and `task/task-131-llms-format` removed from origin | none if removed at plan-114's close with the approver's OK; else a row, owner claude | §6.7 |
 | *(new)* GOV-7, if kept as a row | add: owner claude, trigger the next `tooling-change` plan | §8 |
@@ -350,7 +360,8 @@ Closed in the period, for the record: the `design` phase (`0806c069`); spec-004 
 §6.4's fold-back (`8873e3ad`).
 
 The other open rows, not touched, kept: among them the rows whose trigger is "the next
-retrospective" (the frontmatter broken by an edit, plan-111), left to the periodic one (dl-036 R1).
+retrospective" (the frontmatter broken by an edit, plan-111; the `pre-merge-commit` hook, "or the
+next change of `.githooks/`"), left to the periodic one (dl-036 R1).
 
 ## 10. What went well, in short
 
@@ -363,16 +374,18 @@ retrospective" (the frontmatter broken by an edit, plan-111), left to the period
   written, reviewed and submitted in 13 minutes (§5.2).
 - `check:release` on two Node.js versions; the digest and the range equal at every reading; the
   first `approve-publication` on SA-2; CB-6 at its first read (§5.2).
-- Red first in every task, mutations in the build reviews, one real bug found by them (§5.1).
-- Kanban's SLE 100%; the charter to `active` in about 8.3 days (§1).
+- Red first in every task, mutations in the build reviews; one real bug found while fixing a
+  review's finding (§5.1).
+- Kanban's SLE 100%, the cycle's 9 tasks among the 10; the charter to `active` in about 8.3 days
+  (§1).
 
 ## For the approver (`additional-points`)
 
 - **The *(unrecorded)* candidates:** the two pushes not on origin (§6.4), the scripted edits that
   truncated a file and the long lines after scripted reflows (§6.5), the dl-020 ruling asked as a
   command (§6.3): confirmed or dropped.
-- **GOV-1 … GOV-7** (§8): which are kept, in which order their plans run; GOV-3 with GOV-2 or as
-  the frontmatter row's extension; GOV-7 as a row or observed.
+- **GOV-1 … GOV-7** (§8): which are kept, in which order their plans run; GOV-3 as its own
+  decision-log or as the frontmatter row's extension; GOV-7 as a row or observed.
 - **WF-1** (§7): a note, reproduced at `capture`; the others none.
 - **The register** (§9): the sequencer's W17 state amended at the close; the two task branches
   removed at the close.
