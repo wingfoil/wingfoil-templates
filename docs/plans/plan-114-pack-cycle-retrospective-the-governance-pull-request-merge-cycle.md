@@ -358,3 +358,9 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   order marked as recommended, their place against F4.13 the approver's) and one nit (dl-062's own
   review note), all applied in the commit that records this note. No finding changes a decision or
   a rule: no re-review (`engine-practice` rule 6).
+- 2026-12-19: the approver's ruling on the close ("Come raccomandi"): dl-020, no tech-spec erratum,
+  none amended by this plan; dl-062 D4's two task branches removed from origin with the approver's
+  OK (`git push origin --delete task/task-130-live-run task/task-131-llms-format`; `git ls-remote
+  origin 'refs/heads/task/*'` empty after it). The next plans' order stays a recommendation (the
+  close). Step 6 done but `active → done`, by the commit after this note's; the close's CI left to
+  the next plan.
