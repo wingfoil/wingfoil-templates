@@ -390,3 +390,18 @@ next change of `.githooks/`"), left to the periodic one (dl-036 R1).
 - **The register** (§9): the sequencer's W17 state amended at the close; the two task branches
   removed at the close.
 - Any point the approver adds.
+
+Given by the approver on 2026-12-19, at the checkpoint, in chat: "Come raccomandi":
+
+- **P1 — The *(unrecorded)* candidates confirmed**: the two pushes of `main` not on origin, found by
+  `git ls-remote` (§6.4); the scripted edits that truncated a file and the lines over 100
+  characters after scripted reflows (§6.5); the dl-020 ruling asked as a command (§6.3). plan-114
+  is their source.
+- **P2 — GOV-1 and GOV-2 kept**, each a decision-log under `governance-evolution` with its own
+  plan, in that order. **GOV-3** as the frontmatter row's extension, left to the periodic
+  retrospective; **GOV-7** as a row, owner claude, trigger the next `tooling-change` plan;
+  **GOV-4 … GOV-6** observed.
+- **P3 — WF-1 only**, a note reproduced on 0.3.2 alone at `capture`; no other note (§7).
+- **P4 — At plan-114's close**, the sequencer's W17 state amended, and `task/task-130-live-run`
+  and `task/task-131-llms-format` removed from origin (§9).
+- No point added.
