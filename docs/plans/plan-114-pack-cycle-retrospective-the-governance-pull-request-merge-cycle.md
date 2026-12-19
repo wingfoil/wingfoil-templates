@@ -154,6 +154,16 @@ Each point has a recommendation.
    tech-spec, no change under `src/` or `packs/`; under `.wingfoil/` only rule 9's transient entries
    (`engine-practice`, each addition and removal a patch bump, rule 9).
 
+## The approver's rulings
+
+Given by the approver on 2026-12-19, in chat: "Come raccomandi", on the outline as reviewed and
+re-reviewed (`9f34afc8`, `main`'s CI read at `4c949d65`). Points 1 … 8 stand with their
+recommendations: the cycle read as plan-104 … plan-110 with plan-113, plan-111 and plan-112 cited,
+not mined; the candidates of point 3 as the inventory's start, the *(unrecorded)* ones kept only if
+the approver confirms them at `additional-points`; the register's table of point 4, the ungated-bug
+row proposed keep and the sequencer's W17 state amended at the close; each kept `GOV` point a plan
+of its own; the work on `main`, under `.wingfoil/` only rule 9's transient entries.
+
 ## Steps
 
 Before every commit, the privacy check and `check:texts` (`repository-practice` rules 2 and 5);
