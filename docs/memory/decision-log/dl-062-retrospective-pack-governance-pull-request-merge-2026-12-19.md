@@ -2,7 +2,7 @@
 id: dl-062-retrospective-pack-governance-pull-request-merge-2026-12-19
 type: decision-log
 title: "Retrospective pack-governance-pull-request-merge 2026-12-19"
-status: in-discussion
+status: ready
 tags: ["process","retrospective","governance","forge"]
 ---
 
