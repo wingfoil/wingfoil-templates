@@ -2,7 +2,7 @@
 id: plan-114-pack-cycle-retrospective-the-governance-pull-request-merge-cycle
 type: plan
 title: "pack-cycle retrospective: the governance/pull-request-merge cycle"
-status: active
+status: done
 workflow: "pack-cycle"
 phase: "retrospective"
 tags: ["process","retrospective","feedback","governance","forge","W17"]
