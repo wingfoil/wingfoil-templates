@@ -77,14 +77,16 @@ Each change of governance takes effect only when its own decision-log is approve
 
 ### Debts
 
-- **D1 —** The register's table of §9 is approved as a backlog: the rows the cycle touched with
-  their proposals; the rows of this pack's retrospective and of the sandbox move to Closed at
-  plan-114's close; the open rows not touched kept with their owners and triggers, those whose
-  trigger is "the next retrospective" left to the periodic one (dl-036 R1).
+- **D1 —** The register's table of §9 (33 open rows at `4c949d65`) is approved as a backlog: the
+  seven rows the cycle touched with their proposals; the rows of this pack's retrospective and of
+  the sandbox move to Closed at plan-114's close; the 26 open rows not touched kept with their
+  owners and triggers, those whose trigger is "the next retrospective" left to the periodic one
+  (dl-036 R1).
 - **D2 —** Rows changed at plan-114's close:
   - the CI's shards (reopened at plan-110): its text extended with the misses on `cbff4f2e`
     (26.9%), `4c949d65` (36.3%) and `6382e882` (22.3%), and closed only on every run of `main`
-    since the change, not a chosen few (§5.2, §6.6);
+    since the change, not a chosen three (§5.2, §6.6; `6382e882`'s run in plan-114 › Execution
+    Notes 2026-12-19);
   - the charter text drifts: extended with `governance/pull-request-merge`'s Open points (still
     "an amendment of spec-001", answered by spec-004) and its body left stale at `author` (format
     2, the old tokens, "its preset") (§2);

@@ -279,3 +279,20 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   repositories named; "organization", WF-4's wording, the legend's numbering), all applied in the
   commit that records this note. No recommendation of the outline changes: no re-review
   (`engine-practice` rule 6).
+- 2026-12-19: `additional-points`: the approver's "Come raccomandi" on P1 … P4, added to the
+  inventory (`5483392f`); no point added.
+- 2026-12-19: `capture`: dl-062 added (`9ff3d43d`, the printed id checked; dl-062 free on every
+  branch and worktree), its body with F-059 and W-23 (`a27381ed`). WF-1 reproduced on WingFoil
+  0.3.2 alone in a scratch project (`init --template Kanban`, the note's workflow and bindings
+  committed): `workflow list` exit 0 with no diagnostic, `workflow next` printing the vector with
+  the value its pattern refuses; F-059 written from it, its ledger row and W-23 added
+  (`wingfoil-cli` rule 3).
+- 2026-12-19: independent review of dl-062, F-059 and W-23 (dl-017, `a27381ed`, the reproduction
+  rerun): approve after amendments; no blocker or major; one medium (W-23's workaround: the lint
+  refuses a placeholder with no pattern and a pattern naming no placeholder, in a pack's fragment
+  and the composed project map; no check applies a pattern to a filled value), four minor (F-059's
+  files committed, Case 2 in the same run; F-059 naming W-23; `6382e882`'s run cited to this
+  plan's notes; this note of `capture`) and three nits (F-059's gap half and "an engine that runs
+  bindings"; W-23 in the known behaviours' history; D1's counts and "a chosen three"), all applied
+  in the commit that records this note. No decision changes: no re-review (`engine-practice` rule
+  6).
