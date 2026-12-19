@@ -366,3 +366,25 @@ The points below are **proposed**; they become rulings when the approver approve
   commit that records this note; no ruling changed, so no re-review (`engine-practice` rule 6).
   Two options the review raised, left to the approver at `approve`: the file denies spelled
   `/.claude/**` and `/.mcp.json` (from the project's root), and `index` moved to ask.
+- 2026-12-19: R8, the approver's commit `8d019a12` (`.claude/settings.json`, `.mcp.json`), pushed
+  and read with `git ls-remote`; the local settings written by the approver. The readings at the
+  agent's first start with them:
+  - **the files:** both byte for byte equal to the JSON blocks above, and key by key (allow 73,
+    ask 19, deny 58; `enabledMcpjsonServers` and `mcpServers.wingfoil` as written); only these
+    two tracked under `.claude/` and at the root; `.claude/settings.local.json` ignored by
+    `.gitignore` line 5, its only key `env`, no `permissions`;
+  - **the `wingfoil` server:** connected, its four Resources listed (`dna`, `workflows`, the
+    active instance's next step, `status`);
+  - **bare `node` and `gh`:** both run bare; `gh` 2.45.0 from the system's folder; `node`
+    v22.23.5, not R4's 22.21.0: the agent's shell loads the user's shell profile, whose `fnm env`
+    puts fnm's default version (v22.23.5) before the local `PATH`. A failure of R4's check, sent
+    to the approver with a fix of the machine's profile, outside this repository;
+  - **the extra allow rules:** `check:pins`, `check:composition`, `validate:publication`,
+    `measures`, `digest`, `node dist/tests/*` and `npx --no-install eslint` ran; whether one
+    asked, and whether `intake:apply` (an inert run: no argument, its usage, exit 2) asked, is
+    read by the approver, who sees the prompts;
+  - **the deny rules, on inert targets:** `workflow adopt plan-999-does-not-exist --apply` in the
+    CLI's four forms, `git add .claude/probe-does-not-exist` and `git push --dry-run origin main`
+    each refused by the rules before running;
+  - **the file denies** (`Edit`, `Write` on `.claude/**` and `.mcp.json`): tried by the approver
+    from the root and from a subfolder, not by the agent.

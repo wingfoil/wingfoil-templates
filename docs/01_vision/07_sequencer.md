@@ -1,6 +1,6 @@
 # Sequencer — WingFoil-Templates
 
-**Version:** 1.12
+**Version:** 1.13
 **Date:** 2026-12-19
 **Status:** Approved
 **Traces to:** [06_features.md](06_features.md), [05_journeys.md](05_journeys.md), [04_personas.md](04_personas.md)
@@ -40,7 +40,7 @@ review and is not sequenced.
 
 ## State of the waves
 
-On 2026-12-19 (amendment 1.12). M0, M1 and M2 are reached; M3 is open.
+On 2026-12-19 (amendment 1.13). M0, M1 and M2 are reached; M3 is open.
 
 | Wave | State | Closed by |
 |---|---|---|
@@ -156,6 +156,12 @@ Ordered between M3 and M4; its id comes after M4's by number, as W14 is ordered 
   before W11 (the approver, 2026-12-03, moving them out of W10's order), after the
   `governance-evolution` plans of dl-059 C1 and C2 (the approver, 2026-12-09, dl-059 E2); they are
   authored here, not adopted (dl-049 D10).
+- **Between W17's two pack cycles,** after `governance/pull-request-merge`'s retrospective
+  (plan-114, dl-062) and before `governance/pull-request-conversation`'s cycle, run the
+  `governance-evolution` plans of dl-062 C1 (the agents' permissions: plan-115, dl-063,
+  `repository-practice` 1.8) and C2 (a push of `main` confirmed by `git ls-remote`). They open no
+  wave: the register's trigger "between two waves" read as between two pack cycles, as the
+  approver ruled with plan-115's outline (2026-12-19).
 
 ## Open questions for the sequencer review
 
@@ -213,3 +219,6 @@ dl-059 E2); the state of the waves.
 
 Amendment 1.12 (2026-12-19, plan-114): W17 in progress, F4.12 done (`governance/pull-request-merge`
 1.0.0, plan-110; its retrospective, plan-114, dl-062 D4); the state of the waves.
+
+Amendment 1.13 (2026-12-19, plan-115): the `governance-evolution` plans of dl-062 C1 and C2 run
+between W17's two pack cycles, opening no wave (dl-063 R8); the state of the waves.
