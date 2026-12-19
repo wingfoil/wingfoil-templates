@@ -322,3 +322,13 @@ spec-001):
   `classic-scrum` and `classic-kanban` unchanged, the pack optional. `accepted → active`, the
   `memory submit` and its push run by the approver (plan-110 point 11). The retrospective is this
   pack's own `pack-cycle` one, in the plan right after plan-110 (plan-110 point 12; its owed row).
+- 2026-12-19, plan-114: `retrospective` completed: this pack's own, covering plan-104 … plan-110
+  with plan-113, ruled by dl-062 (approved 2026-12-19) on the inventory of 2026-12-19
+  (`docs/retrospectives/2026-12-19-pack-governance-pull-request-merge-friction-inventory.md`);
+  two changes of governance, each to its own `governance-evolution` plan (dl-062 C1, the agents'
+  permissions; C2, a push of `main` confirmed by `git ls-remote`); one feedback note, F-059 (a
+  `run` binding's `args` patterns neither required per placeholder nor applied), with W-23; the
+  drift of this charter's Open points (still "an amendment of spec-001", answered by spec-004)
+  and of its body left stale at `author` added to the charter drifts row (dl-062 D2), amended in
+  place by this pack's next cycle. The rows of this pack's retrospective and of the sandbox moved
+  to Closed. `pack-cycle` › `retrospective` is complete for this pack.

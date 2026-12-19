@@ -270,3 +270,15 @@ The points below are **proposed**; they become rulings when the approver approve
   closes W10 without it (the sequencer 1.10); the charter plans follow W10's close, before W11, as
   the note says, and take their numbers after the retrospective's plan; the order in the two notes
   of 2026-12-03 changed.
+- 2026-12-19, plan-114 (dl-062 D5): the first of D8's two packs, `governance/pull-request-merge`,
+  ran its whole `pack-cycle` (plan-104 … plan-110, plan-113) and its retrospective (dl-062). A
+  departure from Q3 (a), recorded until now only in plan-105 (point 2's ruling) and spec-004: a
+  token is bound by one owner, not "merged like `roles.yaml`". For the conversation pack's cycle
+  (F4.13): the format is done and checked (dl-062 K1), so its `design` starts from spec-004; a
+  probe of WingFoil's behaviour before the design (K6), a fake forge with its contract test and one
+  live run in a sandbox (K2), and the publication rehearsal in a scratch clone before `prepare`
+  (K3) are kept; a ruling is read against the spec clauses it touches (N1), a test asserts a rule,
+  not the repository's state, and a rule's every reader is found in its task (N2); the outlines'
+  first reviews and the live run's Design carry most of the review findings (N3). Open point 3
+  (the governance-check verb) still waits on WingFoil's dl-222; open point 4's requests are F-058
+  items 1 and 2 and F-057.

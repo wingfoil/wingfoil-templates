@@ -132,3 +132,9 @@ Each change of governance takes effect only when its own decision-log is approve
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-19: written under plan-114 (`capture`), from the inventory and the approver's points
   P1 … P4.
+- 2026-12-19: approved by the approver (`535a42bf`). Debts applied at plan-114's close: D1 and D2
+  in `docs/owed-items.md` (the retrospective's and the sandbox's rows to Closed; the shards, the
+  charter drifts, the frontmatter and the permissions rows changed); D3's row added; D4, the
+  sequencer 1.12 (W17 in progress, F4.12 done), the two task branches' removal from origin put to
+  the approver; D5's notes on the charter and on dl-049. C1 and C2 wait for their own plans: C1
+  on the permissions row, C2 on a row of its own added at the close.

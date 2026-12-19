@@ -1,7 +1,7 @@
 # Sequencer — WingFoil-Templates
 
-**Version:** 1.11
-**Date:** 2026-12-09
+**Version:** 1.12
+**Date:** 2026-12-19
 **Status:** Approved
 **Traces to:** [06_features.md](06_features.md), [05_journeys.md](05_journeys.md), [04_personas.md](04_personas.md)
 
@@ -40,7 +40,7 @@ review and is not sequenced.
 
 ## State of the waves
 
-On 2026-12-09 (amendment 1.11). M0, M1 and M2 are reached; M3 is open.
+On 2026-12-19 (amendment 1.12). M0, M1 and M2 are reached; M3 is open.
 
 | Wave | State | Closed by |
 |---|---|---|
@@ -50,7 +50,8 @@ On 2026-12-09 (amendment 1.11). M0, M1 and M2 are reached; M3 is open.
 | W8 | done | plan-046, closing plan-041 … plan-047 |
 | W9 | done | plan-052: `base` 2.0.1, `software` 1.0.0, `methodology/scrum` 1.0.0 (prel-003 … prel-005) |
 | W10 | done | plan-098 (dl-059), the periodic retrospective: `methodology/kanban` 1.0.0 (plan-058, prel-006); the presets `classic-scrum` and `classic-kanban` (plan-070); `governance/feedback` 1.0.0 (plan-077, prel-007) and `governance/wingfoil-dogfood` 1.0.0 (plan-087, prel-008), their charters `active`; the pack release round, `base` 2.1.0 and `software`, `methodology/scrum`, `methodology/kanban` 1.1.0 (plan-090, prel-009 … prel-012); the WingFoil pin raised to 0.3.2 and the first inbox sync (plan-091); this repository's adoption of its packs (dl-055 … dl-057, plan-094) and the `tester` role (dl-058, plan-095): all done. Within the adoption: dl-049's `pack-ingest` run done (plan-096); the runner's adoption suspended (plan-097, F-056), out of W10; the periodic retrospective done (plan-098, dl-059) |
-| W11 … W13, W15 … W17 | not started | — |
+| W17 | in progress | F4.12 done: `governance/pull-request-merge` 1.0.0 published (plan-110, prel-013), its charter `active`, its presets `pull-request` and `kanban-pull-request` in the catalog, its own retrospective done (plan-114, dl-062); F4.13 `governance/pull-request-conversation` not started |
+| W11 … W13, W15, W16 | not started | — |
 
 Two releases fall outside a wave's close: `base` 1.0.0 within W8 (plan-044, prel-001) and `base`
 2.0.0 between W8 and W9 (plan-049, prel-002).
@@ -209,3 +210,6 @@ the periodic retrospective closing W10 next (the approver, 2026-12-08); the stat
 Amendment 1.11 (2026-12-09, plan-098): W10 closed by the periodic retrospective (dl-059); W17 after
 the `governance-evolution` plans of dl-059 C1 and C2, still before W11 (the approver, 2026-12-09,
 dl-059 E2); the state of the waves.
+
+Amendment 1.12 (2026-12-19, plan-114): W17 in progress, F4.12 done (`governance/pull-request-merge`
+1.0.0, plan-110; its retrospective, plan-114, dl-062 D4); the state of the waves.

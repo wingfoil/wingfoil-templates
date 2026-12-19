@@ -301,3 +301,44 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   `in-discussion`, no open run carrying it (W-17): added as a transient entry, `engine-practice`
   1.3.4 → 1.3.5 (rule 9, dl-060 R3, R4), in the commit that records this note; removed at its
   approval, as plan-104 and plan-105 did.
+- 2026-12-19: dl-062 `in-discussion → ready` by the approver (`535a42bf`), `main` pushed by the
+  approver and read on origin with `git ls-remote`. `workflow status` read: dl-062 no longer listed;
+  its transient entry removed in the commit that records this note, `engine-practice` 1.3.5 → 1.3.6
+  (rule 9).
+- Step 6, the close:
+  - **Stage-close log** (`engine-practice` rule 3): phase `retrospective` of `pack-cycle` (v10,
+    WingFoil's built-in `retrospective` v1, hand-run, W-17); its `produces`: the inventory
+    `docs/retrospectives/2026-12-19-pack-governance-pull-request-merge-friction-inventory.md`
+    (`be945616`, amended `aa5099af`, the approver's points `5483392f`) and dl-062 `ready`
+    (`535a42bf`); F-059 with W-23 (`a27381ed`, amended `a4b833c5`). Gates done: the outline
+    (2026-12-19), `submit` (`6382e882`), `additional-points` (2026-12-19), dl-062's approval
+    (`535a42bf`). Open: dl-020's ruling, `active → done`, the push of `main`.
+  - **dl-020:** no tech-spec amended by this plan; *recommended:* no erratum, the approver's
+    ruling recorded before `active → done`.
+  - **The notes of point 7 (dl-062 D5):** on the charter, `retrospective` complete; on dl-049, Q3
+    (a)'s departure and what the first pack taught the conversation pack. None on dl-033.
+  - **The register (dl-062 D1 … D3):** this pack's retrospective and the sandbox moved to Closed;
+    the shards row extended (the misses on `cbff4f2e`, `4c949d65`, `6382e882`; closed only on every
+    run since the change); the charter drifts row extended with this pack's Open points and body;
+    the frontmatter row extended with the scripted edits and the long lines (GOV-3); the
+    permissions row's Source "asked by the approver on 2026-12-18; dl-062 C1"; one row added, code
+    lines over 100 characters (GOV-7), owner claude, trigger the next `tooling-change` plan. C1
+    and C2 owe their own `governance-evolution` plans: C1 carried by the permissions row; one row
+    added for C2 (a push of `main` confirmed by `git ls-remote`), owner claude, trigger C1's plan's
+    close (`repository-practice` rule 4).
+  - **The sequencer (dl-062 D4):** 1.11 → 1.12, W17 in progress, F4.12 done, its own row in the
+    state of the waves; the amendment's line added.
+  - **The two task branches (dl-062 D4):** `task/task-130-live-run` and `task/task-131-llms-format`,
+    both merged into `main` (`git merge-base --is-ancestor`), their removal from origin put to the
+    approver with this close; claude removes them on the approver's OK.
+  - **Numbers:** dl-062, F-059 and W-23 used; none reserved.
+  - **Privacy:** every commit of this plan checked before it was made (no local or scratch path, no
+    private repository or project, no intermediary session); F-059's reproduction written with
+    WingFoil alone; the sandbox named as plan-110 point 5 allows.
+  - **Next plans:** C1's `governance-evolution` (the agents' permissions), then C2's (a push of
+    `main` confirmed by `git ls-remote`); the shards' `tooling-change` on its row's trigger; then
+    W17's second pack, `governance/pull-request-conversation` (dl-049 D8).
+  - Done: the inventory and dl-062 on `main`, dl-062 `ready`, its Debts applied, the notes of
+    point 7 recorded, the rows of this pack's retrospective and of the sandbox in Closed (the
+    Handoff's "Done when"). `active → done` by the commit after this note's; the close's CI left to
+    the next plan.
