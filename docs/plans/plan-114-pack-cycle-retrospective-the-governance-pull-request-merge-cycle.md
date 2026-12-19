@@ -20,65 +20,67 @@ and after a pack-deprecation, and neither has come since plan-098 (dl-059). This
 register's row "`governance/pull-request-merge`'s own `pack-cycle` retrospective" (plan-110 point
 12; dl-033 O1, O2).
 
-The cycle: plan-104 `charter` (dl-049 D1, D8), plan-105 `design` (spec-004), plan-106 and
-plan-107 `tooling-change` (spec-004's checks; the CI's shards, the bindings overlay, ruling C's
-errata), plan-108 `author` (task-125, task-127, task-128) with plan-109 (`reject` in `check:runs`,
-task-126), plan-110 `first-release` and `activate` (task-130's live run, prel-013), and plan-113
+The cycle: plan-104 `charter` (dl-049 D1, D8), plan-105 `design` (spec-004), plan-106 and plan-107
+`tooling-change` (spec-004's checks; the CI's shards, the bindings overlay, ruling C's errata),
+plan-108 `author` (task-125, task-127, task-128) with plan-109 (`reject` in `check:runs`, task-126),
+plan-110 `first-release` and `activate` (task-130's live run, prel-013), and plan-113
 (`tooling-change`, task-131), opened by plan-110's rehearsal; 2026-12-10 … 2026-12-19. It is W17's
-first pack (dl-049), the first pack at `pack.yaml` format 3 and with a bindings fragment, the
-first catalog and index at format 3, the first pack with a live run against a forge (the sandbox
+first pack (dl-049), the first pack at `pack.yaml` format 3 and with a bindings fragment, the first
+catalog and index at format 3, the first pack with a live run against a forge (the sandbox
 `wingfoil/pull-request-merge-sandbox`, a machine account), the first with a fake forge and its
 contract test, and the first `approve-publication` on SA-2 (`engine-practice` rule 8).
 
 **The workflow** is WingFoil's built-in `retrospective` v1 (`explore`, `additional-points`,
-`capture`, `approve`), included by `pack-cycle` v10, hand-run with rule 3's mapping (`pack-cycle`
-is not on the engine, W-17). A change of governance is a point, ruled by its own
-`governance-evolution` run in a plan of its own (rules 1, 2); a defect of WingFoil itself is a
-feedback note (`wingfoil-cli` rule 3), not a decision. The friction inventory follows rule 10:
+`capture`, `approve`), included by `pack-cycle` v10, hand-run with rule 3's mapping (`pack-cycle` is
+not on the engine, W-17). A change of governance is a point, ruled by its own `governance-evolution`
+run in a plan of its own (rules 1, 2); a defect of WingFoil itself is a feedback note
+(`wingfoil-cli` rule 3), not a decision. The friction inventory follows rule 10:
 `docs/retrospectives/<YYYY-MM-DD>-pack-governance-pull-request-merge-friction-inventory.md`.
 
 **The models** are plan-088 (`governance/wingfoil-dogfood`'s own retrospective, the inventory of
 2026-11-25, dl-052) and plan-098 (the first retrospective after the adoption, the inventory of
-2026-12-09, dl-059), with dl-036 R1's rule for a pack's own retrospective: it proposes keep,
-assign or drop only for the register's rows its cycle touched, and lists the others as "not
-touched", which keeps them.
+2026-12-09, dl-059), with dl-036 R1's rule for a pack's own retrospective: it proposes keep, assign
+or drop only for the register's rows its cycle touched, and lists the others as "not touched", which
+keeps them.
 
 **Preconditions, met.**
-- `governance/pull-request-merge` 1.0.0 published (prel-013 `released`; the tag at `df314ab4`,
-  the catalog commit `2e43ab3e`; the presets' commit `ee69082f`), the charter `active`
-  (`cbff4f2e`); the sandbox archived by the approver (read with the machine account: `archived:
-  true`).
-- plan-104 … plan-110 and plan-113 `done`, their tasks (task-125 … task-128, task-130, task-131),
+- `governance/pull-request-merge` 1.0.0 published (prel-013 `released`; the tag at `df314ab4`, the
+  catalog commit `2e43ab3e`; the presets' commit `ee69082f`), the charter `active` (`cbff4f2e`); the
+  sandbox archived by the approver (read with the machine account: `archived: true`).
+- plan-104 … plan-110 and plan-113 `done`, their tasks (task-122 … task-128, task-130, task-131),
   spec-004 and prel-013 closed as their plans record.
 - `main` at this plan's `memory add`, over `4c949d65` (plan-110's `done`), whose CI is recorded in
   the Execution Notes before `submit` (`repository-practice` rule 3).
 
-**Numbers** (`repository-practice` rule 4): a future element is named by its purpose, its number
-the one `memory add` gives.
+**Numbers** (`repository-practice` rule 4): a future element is named by its purpose, its number the
+one `memory add` gives.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
 Each point has a recommendation.
 
 1. **Scope, period and names.** *Recommended:* the scope `pack-governance-pull-request-merge`; the
-   inventory named as rule 10 says, dated the day it is committed; the decision-log
-   "Retrospective pack-governance-pull-request-merge <YYYY-MM-DD>", tagged `retrospective`. The
-   period is the commits `b352f495..4c949d65` (plan-103's close to plan-110's `done`, 2026-12-10
-   … 2026-12-19).
+   inventory named as rule 10 says, dated the day it is committed; the decision-log "Retrospective
+   pack-governance-pull-request-merge <YYYY-MM-DD>", tagged `retrospective`. The period is the
+   commits `b352f495..4c949d65` (plan-103's close to plan-110's `done`, 2026-12-10 … 2026-12-19).
+   The cycle read as plan-104 … plan-110 with plan-113 (opened by plan-110 step 5), without plan-111
+   and plan-112 (point 2): the approver rules this reading.
 
 2. **The sources.** *Recommended:*
-   - **mined:** plan-104 … plan-110 and plan-113, with their outlines, rulings, Execution Notes
-     and closes; task-125 … task-128, task-130 and task-131 with their reviews; spec-004 and the
-     errata of spec-001 folded back (plan-106, plan-110 step 4); prel-013; the charter with its
-     Execution Notes and Open points; dl-049 (D1 … D10) and its notes;
-   - the register's rows added, changed or closed in the period, and the notes F-056 … F-058 and
-     the known behaviours they cite (W-17, W-22);
-   - the git log and the public CI runs of the period, and `npm run measures -- --since b352f495
-     --until 4c949d65` (`engine-practice` rule 9; dl-060 R1 asks it of the periodic one, read
-     here for the cycle's gates);
+   - **mined:** plan-104 … plan-110 and plan-113, with their outlines, rulings, Execution Notes and
+     closes; task-122 … task-128, task-130 and task-131 with their reviews; spec-004 and its
+     fold-backs: spec-001 amended from it (plan-105 step 7), ruling C's errata in spec-004 and
+     spec-002 (plan-106, folded back at plan-107 step 2), the errata of spec-001 and spec-004
+     (plan-110 step 4); prel-013; the charter with its Execution Notes and Open points; dl-049 (D1 …
+     D10) and its notes;
+   - the register's rows added, changed or closed in the period, the notes F-057 and F-058, written
+     in the cycle, F-056 which W-22 shares, and the known behaviours they cite (W-17, W-22);
+   - the git log and the public CI runs of the period, and `npm run -s measures -- --since b352f495
+     --until 4c949d65` (`engine-practice` rule 9; dl-060 R1 asks it of the periodic one, read here
+     for the cycle's gates);
    - **cited, not mined:** plan-111 and plan-112 (bug-019, the `semver` advisory), which held
-     plan-110 for a day and are no part of the cycle; plan-098's inventory where a point repeats
-     one of its own.
+     plan-110 for about seven hours on 2026-12-16 (`9e689b39` … `7a2d4ca5`) and are no part of the
+     cycle; plan-098's inventory where a point repeats one of its own.
 
    *Alternative:* plan-111 and plan-112 mined too.
 
@@ -87,51 +89,54 @@ Each point has a recommendation.
    went wrong (dl-006 R5). A candidate marked *(unrecorded)* was observed during the work and is
    written in no element: `explore` keeps it only if the approver confirms it at
    `additional-points`, citing this plan as its source:
-   - went well (`+`): the format's design and checks before `author` (spec-004, plan-106,
-     plan-107), so that the first format-3 pack met no format gap at `author`; the fake forge and
-     its contract test, then the live run against GitHub in the sandbox through a machine account
-     with fictional commit identities, which replaced the outputs written by hand and settled two
-     owed rows (task-127, task-130); the rehearsal in a scratch clone caught the root index's
-     format-2 test before `publish`'s catalog commit could fail `main` (plan-110 step 5,
-     plan-113); `check:release` on two Node.js versions as the Validation's evidence; the first
+   - went well (`+`): the format's design and checks before `author` (spec-004, plan-106, plan-107),
+     so that the first format-3 pack met no format gap at `author`; the fake forge and its contract
+     test, then the live run against GitHub in the sandbox through a machine account with fictional
+     commit identities, which replaced the outputs written by hand and settled the two owed rows
+     task-127 and task-128 left (task-130); the rehearsal in a scratch clone caught the root index's
+     format-2 test before `publish`'s catalog commit could fail `main` (plan-110 step 5, plan-113);
+     `check:release` on two Node.js versions as the Validation's evidence; the first
      `approve-publication` on SA-2; the digest and the range equal across the two rehearsals, the
      dry run and the report; CB-6 live passing at the first read; the tester's red commits first
      (dl-058) in each task and in step 4's fold-back;
    - friction (`−`): the rehearsal's failure cost a `tooling-change` plan before `prepare`
-     (plan-113); `main`'s CI held by an advisory outside the cycle (bug-019, plan-111,
-     plan-112); the shards' balance missed twice in a row, the row closed at plan-113 reopened at
-     plan-110 step 7, and missed again on `cbff4f2e`; two pushes of `main` the approver reported
-     made had not reached origin, found by `git ls-remote` (plan-110 step 7 and its `done`);
-     step 2's departure, the sandbox's protection set after the first gate run; point 5's `memory
-     audit`, which WingFoil 0.3.2 does not have; F-058's note to WingFoil stale once the catalog
-     moved to format 3; *(unrecorded)*: scripted edits that truncated a file twice before it was
-     read, restored from git; lines over 100 characters refused by the pre-commit hook after
-     scripted reflows; the dl-020 ruling asked as a command, which no WingFoil verb records;
+     (plan-113); `main`'s CI held by an advisory outside the cycle (bug-019, plan-111, plan-112);
+     the shards' balance missed twice in a row, the row closed at plan-113 reopened at plan-110 step
+     7, and missed again on `cbff4f2e`; the sequencer's W17 state row still "not started" after
+     F4.12's publication, with no owed row; step 2's departure, the sandbox's protection set after
+     the first gate run; point 5's `memory audit`, which WingFoil 0.3.2 does not have; F-058's note
+     to WingFoil stale once the catalog moved to format 3; *(unrecorded)*: two pushes of `main` the
+     approver reported made had not reached origin, found by `git ls-remote` (at plan-110 step 7 and
+     at its `done`); scripted edits that truncated a file twice before it was read, restored from
+     git; lines over 100 characters refused by the pre-commit hook after scripted reflows; the
+     dl-020 ruling asked as a command, which no WingFoil verb records;
    - WingFoil-side (`WF`): `memory audit` absent in 0.3.2; a `forge.*` token family and the
-     governance check's verb (charter Open points 3, 4; dl-049 D4); `explore` checks whether
-     F-056 … F-058 already cover each;
-   - governance (`GOV`): the agents' permissions in a committed settings file (its row, trigger
-     the first `governance-evolution` after this retrospective); a push of `main` confirmed by
-     `git ls-remote` in the approver's packet; scripted edits in the repository's practice (read
-     before write, a dry run); others only as `explore` finds them.
+     governance check's verb (charter Open points 3, 4; dl-049 D4); `explore` checks whether F-056 …
+     F-058 already cover each;
+   - governance (`GOV`): the agents' permissions in a committed settings file (its row, trigger the
+     first `governance-evolution` after this retrospective); a push of `main` confirmed by `git
+     ls-remote` in the approver's packet; scripted edits in the repository's practice (read before
+     write, a dry run); others only as `explore` finds them.
 
    *Alternative:* no list here, `explore` starting from the sources alone.
 
-4. **The register** (dl-031 R3, dl-036 R1). *Recommended:* the inventory holds a table with one
-   line for each open row this cycle touched, each with keep, assign or drop and its own reason:
-   among them the shards' row reopened at plan-110, the sandbox's archiving (closed by this plan
-   once its archive is recorded), `check:runs`' full scrum and kanban scenarios (changed by
-   plan-109), the agents' permissions row (its trigger this retrospective's next
-   `governance-evolution`), and any other row plan-104 … plan-110 or plan-113 added or changed;
-   the rows whose trigger is "the next retrospective" (among them plan-103's ungated bug and
-   plan-111's broken frontmatter) are the periodic one's (dl-031 R1, dl-036 R1), listed "not
-   touched"; every other open row listed "not touched", kept. The row of this pack's
-   retrospective moves to Closed at this plan's close. The decision-log's Debts rule the table;
-   `docs/owed-items.md` is changed at the close.
+4. **The register** (dl-031 R3, dl-036 R1). *Recommended:* the inventory holds a table with one line
+   for each open row this cycle touched, each with keep, assign or drop and its own reason: among
+   them the shards' row reopened at plan-110, the sandbox's archiving (closed by this plan once its
+   archive is recorded), `check:runs`' full scrum and kanban scenarios (changed by plan-109), the
+   agents' permissions row (its trigger this retrospective's next `governance-evolution`; its Source
+   reworded "asked by the approver on 2026-12-18", `repository-practice` rules 1, 2 and 4), the
+   sequencer's W17 state row (its row added at the close if not amended here), and any other row
+   plan-104 … plan-110 or plan-113 added or changed; the ungated-bug row, extended by plan-104 (step
+   2, finding (iv)), proposed keep, its trigger the next periodic retrospective (dl-031 R1, dl-036
+   R1); the other rows whose trigger is "the next retrospective" (among them plan-111's broken
+   frontmatter) listed "not touched"; every other open row listed "not touched", kept. The row of
+   this pack's retrospective moves to Closed at this plan's close. The decision-log's Debts rule the
+   table; `docs/owed-items.md` is changed at the close.
 
 5. **Changes of governance.** *Recommended:* each kept `GOV` candidate is one decision-log under
-   `governance-evolution`, numbered after the retrospective's, opened by its own plan after this
-   one (`engine-practice` rules 1, 2); none ruled or applied here. The approver decides at
+   `governance-evolution`, numbered after the retrospective's, opened by its own plan after this one
+   (`engine-practice` rules 1, 2); none ruled or applied here. The approver decides at
    `additional-points` which candidates are kept, and in which order their plans run.
 
 6. **WingFoil-side points.** *Recommended:* only as feedback notes in the inbox, each reproduced
@@ -140,13 +145,14 @@ Each point has a recommendation.
    `main` by this plan; none if none survives `explore` and the checkpoint. No notice.
 
 7. **The close's notes.** *Recommended:* one Execution Note on `pack-governance-pull-request-merge`,
-   added when the retrospective's decision-log is approved and citing it, completing `pack-cycle`
-   › `retrospective`; one on dl-049 recording what the first of its two packs taught for the
-   second (the conversation pack, D8); none on dl-033 (no shared retrospective).
+   added when the retrospective's decision-log is approved and citing it, completing `pack-cycle` ›
+   `retrospective`; one on dl-049 recording what the first of its two packs taught for the second
+   (the conversation pack, D8); none on dl-033 (no shared retrospective).
 
 8. **Where the work runs.** *Recommended:* on `main`, as plan-098; every push of `main` the
    approver's, read with `git ls-remote` before its CI. No release of a pack, no change of a
-   tech-spec, no change under `src/`, `packs/` or `.wingfoil/`.
+   tech-spec, no change under `src/` or `packs/`; under `.wingfoil/` only rule 9's transient entries
+   (`engine-practice`, a patch bump each time).
 
 ## Steps
 
@@ -158,32 +164,38 @@ by name.
 1. **This plan** (product-owner): `memory add` (`dc8ad785`), its `workflow` and `phase` filled by
    hand (F-038, `engine-practice` rule 1), body; `main`'s CI on `4c949d65` read; an independent
    review (dl-017), amended, re-reviewed if a decision changes (rule 6); the outline ruled by the
-   approver; `submit` (`draft → active`); `main` pushed by the approver and its CI read.
-2. **`explore`** (facilitator, read-only on Memory): two read-only subagents, one per strand,
-   each returning points with their sources, what went well beside what went wrong, and the `WF`,
-   `GOV` and `DEBT` marks: (a) `charter`, `design` and the tooling plans (plan-104 … plan-107,
-   spec-004, dl-049); (b) `author` and `first-release` (plan-108 … plan-110, plan-113, their
-   tasks, prel-013). claude reads the register (point 4), the measures, and for each `WF`
-   candidate WingFoil's documentation and the open notes; merges the strands into the inventory:
-   a section per phase, the cross-cutting themes, `WF`, `GOV`, the register's table, what went
-   well. Committed alone; an independent review checks every citation against its source;
+   approver; `submit` (`draft → active`); `workflow status` read against `engine-practice` rule 9 (a
+   listing of this hand-run plan, W-17, added as a transient entry if it appears); `main` pushed by
+   the approver and its CI read.
+2. **`explore`** (facilitator, read-only on Memory): two read-only subagents, one per strand, each
+   returning points with their sources, what went well beside what went wrong, and the `WF`, `GOV`
+   and `DEBT` marks: (a) `charter`, `design` and the tooling plans (plan-104 … plan-107, task-122 …
+   task-124, spec-004, F-057, F-058, dl-049); (b) `author` and `first-release` (plan-108 … plan-110,
+   plan-113, their tasks, prel-013). claude reads the register (point 4), the measures, and for each
+   `WF` candidate WingFoil's documentation and the open notes; merges the strands into the
+   inventory: a section per phase, the cross-cutting themes, `WF`, `GOV`, the register's table, what
+   went well. Committed alone; an independent review checks every citation against its source;
    amended.
 3. **`additional-points`** (approver): the inventory shown in chat; the approver adds points,
    confirms or drops the *(unrecorded)* candidates and the `GOV` ones. A checkpoint, no commit.
-4. **`capture`** (facilitator): the approver's points added to the inventory in their own commit
-   (or a line saying none were added); the decision-log (`memory add --type decision-log --tags
-   retrospective`, the printed id checked, body by hand, `submit`, `draft → in-discussion`): Keep,
-   Change (governance, each a point for its own plan; WingFoil-side, as notes), Debts (point 4),
-   Observed, each tied to the inventory; the notes of point 6, if any; an independent review of
-   the decision-log and of each note, amended, recorded (dl-017 R3); a re-review when a fix
-   changes a decision.
+4. **`capture`** (facilitator): the approver's points added to the inventory in their own commit (or
+   a line saying none were added); the decision-log (`memory add --type decision-log --tags
+   retrospective`, the printed id checked, body by hand, `submit`, `draft → in-discussion`;
+   `workflow status` read: the decision-log, listed as ungated at `in-discussion` with no run
+   carrying it (W-17), added as a transient entry, rule 9, patch bump, removed at its approval, as
+   plan-104 and plan-105 did): Keep, Change (governance, each a point for its own plan;
+   WingFoil-side, as notes), Debts (point 4), Observed, each tied to the inventory; the notes of
+   point 6, if any; an independent review of the decision-log and of each note, amended, recorded
+   (dl-017 R3); a re-review when a fix changes a decision.
 5. **`approve`** (held by the approver): claude hands the approver `memory approve <id> --reason
-   "…"` with its `cd`; a rejection sends it back to `capture`.
-6. **Close:** dl-020 (no tech-spec amended, unless a step of this plan amends one, ruled by the
+   "…"` with its `cd`; `in-discussion → ready`; a rejection sends it back to `capture`.
+6. **Close:** the stage-close log (phase `retrospective`, the evidence of each `produces`, the gates
+   done); dl-020 (no tech-spec amended, unless a step of this plan amends one, ruled by the
    approver); the notes of point 7; `docs/owed-items.md`: the Debts applied, this pack's
-   retrospective's row and the sandbox's row moved to Closed, every item this plan leaves owed
-   given its row; the privacy check recorded; an independent review of the close; the next plans
-   named; `active → done`, the close's CI left to the next plan.
+   retrospective's row and the sandbox's row moved to Closed, every item this plan leaves owed given
+   its row; the sequencer's W17 row amended or given its row; rule 9's transient entries removed;
+   the privacy check recorded; an independent review of the close; the next plans named; `active →
+   done`, the close's CI left to the next plan.
 
 **Not in this plan:** the periodic retrospective; the `governance-evolution` plans of the kept
 points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-change` plan).
@@ -195,12 +207,27 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   independent subagents (dl-017): this plan, the inventory, the decision-log, each note, the close.
 - **The approver:** rules this outline, adds points at `additional-points`, approves the
   decision-log, rules dl-020 at the close, pushes `main`.
-- **Done when** the inventory and the decision-log are on `main`, the decision-log `approved`, its
-  Debts applied to the register, the notes of point 7 recorded, and the rows of this pack's
-  retrospective and of the sandbox in Closed.
+- **Done when** the inventory and the decision-log are on `main`, the decision-log `ready`
+  (approved), its Debts applied to the register, the notes of point 7 recorded, and the rows of this
+  pack's retrospective and of the sandbox in Closed.
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-19: added (`dc8ad785`); `workflow` and `phase` set by hand to `pack-cycle` and
   `retrospective` (F-038, `engine-practice` rule 1).
+- 2026-12-19: the sandbox `wingfoil/pull-request-merge-sandbox` read with the machine account
+  (`gh api repos/wingfoil/pull-request-merge-sandbox --jq .archived`): `true`, archived by the
+  approver after plan-110's close; its register row moves to Closed at this plan's close.
+- 2026-12-19: independent review of the outline (dl-017, `3e9b6559`): approve after amendments; no
+  blocker; one major (the retrospective's decision-log listed as ungated by `workflow status` at
+  `in-discussion`, a rule 9 transient entry under `.wingfoil/`, which point 8 forbade: point 8 and
+  steps 1 and 4 amended), three medium (the ungated-bug row touched by plan-104, proposed keep, not
+  "not touched"; the sequencer's W17 state row stale, added to points 3 and 4 and to the close; the
+  two pushes not on origin marked *(unrecorded)*), five minor (task-122 … task-124 added; the
+  fold-backs cited to plan-105, plan-107 and plan-110; the cycle's reading with plan-113 and
+  without plan-111 and plan-112 put to the approver; the seven hours' hold; the two owed rows
+  task-127 and task-128 left) and three nits (the stage-close log at the close; F-056's place and
+  the measures' `-s`; the permissions row's Source reworded, this note's sandbox read, `ready`
+  after `in-discussion`), all applied in the commit that records this note. The major and two
+  medium change points 4 and 8: re-review (`engine-practice` rule 6).
