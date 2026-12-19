@@ -1,23 +1,24 @@
 ---
 id: repository-practice
-name: "Repository practice: origin, privacy, main's CI, owed items, line length, corrections"
+name: "Repository practice: origin, privacy, CI, owed items, lines, corrections, permissions"
 type: directive
 kind: custom
-title: "Repository practice: origin, privacy, main's CI, owed items, line length, corrections"
-tags: [custom, governance, privacy, ci, backlog]
+title: "Repository practice: origin, privacy, CI, owed items, lines, corrections, permissions"
+tags: [custom, governance, privacy, ci, backlog, permissions]
 ---
 
-# Directive — Repository practice: origin, privacy, main's CI, owed items, line length, corrections
+# Directive — Repository practice: origin, privacy, CI, owed items, lines, corrections, permissions
 
 Precedence: governance
 
-**Version:** 1.7 · **Date:** 2026-12-09 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.8 · **Date:** 2026-12-19 · **Checked against:** `wingfoil@0.3.2`
 
-Global. Applies to every role, human or agent, that writes text into this repository or pushes to
-it (dl-030); its rule 4, the register of owed items, to every role that leaves, settles or reads
-one (dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, dl-047); its
-rules 7 and 8 to every role that changes a pack, the tooling or an element (task-115); its rule 9 to
-every role that runs a check or reviews (dl-061).
+Global. Applies to every role, human or agent, that writes text into this repository or pushes to it
+(dl-030); its rule 4, the register of owed items, to every role that leaves, settles or reads one
+(dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, dl-047); its rules 7 and
+8 to every role that changes a pack, the tooling or an element (task-115); its rule 9 to every role
+that runs a check or reviews (dl-061); its rule 10 to every role that runs an agent here or changes
+its settings (dl-063).
 
 ## Rules
 1. **The origin of a request.** In a new text of this repository (a Memory element and its
@@ -119,3 +120,19 @@ every role that runs a check or reviews (dl-061).
    pack-release's Validation, dl-054), or a file committed beside it, before the review, its local
    and scratch paths made relative or redacted (rule 2); a scratch folder holds nothing a review
    needs. In force since 2026-12-09 (dl-061 R5).
+10. **The agents' permissions.** `.claude/settings.json`, committed, holds the permissions of the
+    agents that work here: the software group's base as the approver gives it, plus this
+    repository's extras; `.mcp.json`, committed, the MCP servers it enables;
+    `.claude/settings.local.json`, never committed, only this machine's paths (an `env` `PATH`), no
+    `permissions` key. Each changes only through `governance-evolution`. An agent never writes,
+    edits, stages or commits these files, even at the approver's request: it drafts them in the
+    decision-log, the approver writes and commits them, and the agent reads them against it. Their
+    deny rules cover the agent's edit tools in this checkout and a `git add` whose first argument
+    names them; any other staging (an option or `--` before them, `-A`, `.`, `-u`, `-f`, `git commit
+    -a` or with paths), a write through the shell, and a worktree's copies of these files are not
+    covered and are kept by this rule. An agent does not answer "don't ask again" to a permission
+    prompt (it writes an allow rule into the local settings); a rule one leaves is removed, or moved
+    through `governance-evolution`, and each retrospective reads that the local file holds no
+    `permissions` key. An agent's worktrees go under a scratch folder, never under `.claude/`. An
+    agent never asks to push `main`, a bare `git push` from `main` included. In force since
+    2026-12-19, its files from the approver's commit of them (dl-063 R3 … R6).
