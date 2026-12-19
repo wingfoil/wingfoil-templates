@@ -126,13 +126,13 @@ Each point has a recommendation.
    archive is recorded), `check:runs`' full scrum and kanban scenarios (changed by plan-109), the
    agents' permissions row (its trigger this retrospective's next `governance-evolution`; its Source
    reworded "asked by the approver on 2026-12-18", `repository-practice` rules 1, 2 and 4), the
-   sequencer's W17 state row (its row added at the close if not amended here), and any other row
-   plan-104 … plan-110 or plan-113 added or changed; the ungated-bug row, extended by plan-104 (step
-   2, finding (iv)), proposed keep, its trigger the next periodic retrospective (dl-031 R1, dl-036
-   R1); the other rows whose trigger is "the next retrospective" (among them plan-111's broken
-   frontmatter) listed "not touched"; every other open row listed "not touched", kept. The row of
-   this pack's retrospective moves to Closed at this plan's close. The decision-log's Debts rule the
-   table; `docs/owed-items.md` is changed at the close.
+   sequencer's W17 state, which has no row yet (amended at the close, or given its row there), and
+   any other row plan-104 … plan-110 or plan-113 added or changed; the ungated-bug row, extended by
+   plan-104 (step 2, finding (iv)), proposed keep, its trigger the next periodic retrospective
+   (dl-031 R1, dl-036 R1); the other rows whose trigger is "the next retrospective" (among them
+   plan-111's broken frontmatter) listed "not touched"; every other open row listed "not touched",
+   kept. The row of this pack's retrospective moves to Closed at this plan's close. The
+   decision-log's Debts rule the table; `docs/owed-items.md` is changed at the close.
 
 5. **Changes of governance.** *Recommended:* each kept `GOV` candidate is one decision-log under
    `governance-evolution`, numbered after the retrospective's, opened by its own plan after this one
@@ -152,7 +152,7 @@ Each point has a recommendation.
 8. **Where the work runs.** *Recommended:* on `main`, as plan-098; every push of `main` the
    approver's, read with `git ls-remote` before its CI. No release of a pack, no change of a
    tech-spec, no change under `src/` or `packs/`; under `.wingfoil/` only rule 9's transient entries
-   (`engine-practice`, a patch bump each time).
+   (`engine-practice`, each addition and removal a patch bump, rule 9).
 
 ## Steps
 
@@ -181,7 +181,7 @@ by name.
 4. **`capture`** (facilitator): the approver's points added to the inventory in their own commit (or
    a line saying none were added); the decision-log (`memory add --type decision-log --tags
    retrospective`, the printed id checked, body by hand, `submit`, `draft → in-discussion`;
-   `workflow status` read: the decision-log, listed as ungated at `in-discussion` with no run
+   `workflow status` read: the decision-log, if listed as ungated at `in-discussion` with no run
    carrying it (W-17), added as a transient entry, rule 9, patch bump, removed at its approval, as
    plan-104 and plan-105 did): Keep, Change (governance, each a point for its own plan;
    WingFoil-side, as notes), Debts (point 4), Observed, each tied to the inventory; the notes of
@@ -193,9 +193,10 @@ by name.
    done); dl-020 (no tech-spec amended, unless a step of this plan amends one, ruled by the
    approver); the notes of point 7; `docs/owed-items.md`: the Debts applied, this pack's
    retrospective's row and the sandbox's row moved to Closed, every item this plan leaves owed given
-   its row; the sequencer's W17 row amended or given its row; rule 9's transient entries removed;
-   the privacy check recorded; an independent review of the close; the next plans named; `active →
-   done`, the close's CI left to the next plan.
+   its row; the sequencer's W17 state amended (a minor amendment, as plan-098's 1.11), or, if the
+   approver defers it, given its row; rule 9's transient entries removed; the privacy check
+   recorded; an independent review of the close; the next plans named; `active → done`, the close's
+   CI left to the next plan.
 
 **Not in this plan:** the periodic retrospective; the `governance-evolution` plans of the kept
 points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-change` plan).
@@ -231,3 +232,9 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   the measures' `-s`; the permissions row's Source reworded, this note's sandbox read, `ready`
   after `in-discussion`), all applied in the commit that records this note. The major and two
   medium change points 4 and 8: re-review (`engine-practice` rule 6).
+- 2026-12-19: re-review of the amended outline (`engine-practice` rule 6, `f327b804`): approve;
+  every finding of the first review applied in full; no blocker, major or medium; three minor (the
+  sequencer's W17 state named as having no row yet in point 4; step 6 recommending its amendment,
+  as plan-098's 1.11, a row only if the approver defers it; step 4's ungated listing conditional,
+  as step 1's) and one nit (rule 9's bump in point 8), all applied in the commit that records this
+  note; none changes a recommendation: no further re-review.
