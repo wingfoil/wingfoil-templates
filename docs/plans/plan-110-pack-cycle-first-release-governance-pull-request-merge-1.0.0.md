@@ -551,3 +551,7 @@ repository's adoption of the pack, which dl-049 D10 rules out.
   the privacy bullet's placeholders) and one nit (step 9's reads), all applied in the commit that
   records this note. No finding changes a decision or a rule: no re-review (`engine-practice` rule
   6).
+- 2026-12-19: the approver's ruling on the close ("Come raccomandi"): dl-020, no further tech-spec
+  erratum, spec-001 and spec-004 folded back at step 4 (`891fc9fe`), spec-002 untouched. `main`
+  pushed by the approver at `d0d7104e`. Step 10 done but `active → done`, by the commit after this
+  note's; the close's CI left to the next plan.
