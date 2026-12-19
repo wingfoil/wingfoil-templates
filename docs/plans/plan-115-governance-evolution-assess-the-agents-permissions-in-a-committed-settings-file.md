@@ -268,3 +268,8 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   recommended (the permissions only, the signature left to the runner's adoption;
   `repository-practice` 1.8 in class `governance`); the register's trigger read as between two pack
   cycles.
+- 2026-12-19: `main` pushed by the approver at `207f38b8` (plan-115 `draft → active`), read with
+  `git ls-remote`; its CI run 50529242866 `success`, shards 1254 s and 1527 s (17.9%, within the
+  ruling's 20% on this run). `assess` recorded with `workflow finalize` (`56988d3c`); dl-063 added
+  bound to the run (`6aab66a3`), its body (`f0b4c74d`), its review applied (`7566b112`, recorded in
+  dl-063), submitted (`3eb017a3`): `propose` complete, `approve` current.
