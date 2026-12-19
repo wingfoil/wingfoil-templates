@@ -98,7 +98,9 @@ decision-log), `approve` (the approver), `apply`. As plan-100 and plan-101, this
   asking. An agent never writes, edits or commits the settings that govern its own permissions,
   even at the approver's request: it drafts them, and the approver writes and commits the file.
   The same holds for `.claude/settings.local.json` and `.mcp.json`. Today this holds by
-  discipline only: `git add *` and `git commit *` are allowed by the base.
+  discipline only: `git add *` and `git commit *` are allowed by the base; the deny rules of point 4
+  narrow it, but writes through the shell and `git add` and `git commit` of those files stay
+  allowed, a residual the rule states.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
@@ -127,20 +129,27 @@ Each point has a recommendation.
    - **allow:** `check:pins*`, `check:schemas*`, `check:packs*`, `check:runs*`, `check:texts*`,
      `check:composition*`, `validate`, `validate -- *`, `index*`, `compose*`, `measures*`,
      `digest*`; `node dist/tests/*`; `npx --no-install eslint *`;
-   - **ask:** `git push` (as the base); `check:release*` (`npm ci` with scripts in a clone),
-     `validate:publication*` (it writes the Validation), `intake:apply*`, `migrate:states*` (they
-     write the catalog);
+   - **allow, too:** `validate:publication` and `validate:publication -- *`, read-only without
+     `--evidence`;
+   - **ask:** `git push` (as the base, until the runner's adoption, when it moves to deny and the
+     approver pushes through the runner, added to the runner's register row at `apply`);
+     `check:release*` (`npm ci` with scripts in a clone); `*--evidence*` on `validate:publication`
+     (it writes the Validation; ask beats allow); `intake:apply*`, `migrate:states*` (they write the
+     catalog). The criterion: a script that writes Memory or the catalog, or installs with scripts,
+     asks;
    - **deny, tightening the base:** `Edit(.claude/**)`, `Write(.claude/**)`, `Edit(.mcp.json)`,
      `Write(.mcp.json)` (the agent never changes its own permissions); `workflow adopt` with
      `--apply` in the CLI's four forms (the approver's, rule 3); `git push` to `main` in the forms a
-     pattern can name (`git push origin main*`, `git push * main`);
+     pattern can name (`git push origin main*`, `git push * main`, `git push *:main*`, `git push
+     *refs/heads/main*`); `git add .claude*` and `git add .mcp.json*`;
    - not listed, so they keep asking: `clean`, `feedback:note`, `hooks:install`, `site`, the other
      `intake:*` scripts. `publish:pack` stays denied by the base (`npm run [-s] publish*`).
-   Each rule is tried in the approver's environment at `apply` (point 9). The agent never asks to
-   push `main`, whatever the rules allow.
+   Each rule is tried in the approver's environment at `apply` (point 9), a deny only on an inert
+   target. The agent never asks to push `main`, whatever the rules allow.
 5. **The answers to the three questions.** *Recommended:* (1) the base misses nothing this
    repository cannot live with: `git branch` as a list, `git worktree add` and `remove`, `git tag
-   -l`, `git config --get`, `jq`, `head` and `grep` keep asking, accepted; reported back: a global
+   -l`, `git config --get`, `jq`, `head`, `grep` and `npm ci` without `--ignore-scripts` (after
+   every clean worktree) keep asking, accepted; reported back: a global
    option before the verb escapes the deny patterns, and the CLI's wildcard allows `workflow adopt
    … --apply` and a finalize of an approver's phase, which this repository denies or keeps by
    discipline; (2) `git checkout`, `switch`, `merge` and `worktree add` stay in ask (the main
@@ -150,25 +159,33 @@ Each point has a recommendation.
    `PATH`, written in full (no expansion), naming fnm's install directory of Node.js 22.21.0 (not
    the temporary one `fnm env` makes) and `gh`'s directory before the system's, so that commands run
    bare and the rules see them; written by the approver, never committed; `.gitignore` gains
-   `.claude/settings.local.json`. If the Bash tool does not keep the `PATH` (point 9's check
-   fails), the prefixes stay and those commands keep asking.
+   `.claude/settings.local.json`. If the agent's shell does not keep the `PATH` (point 9's check
+   fails), the prefixes stay and those commands keep asking. A "don't ask again" answer to a
+   permission prompt is not used: it writes an allow rule into the local settings; any rule one
+   leaves is removed, or moved through `governance-evolution`; point 9's reading and each later
+   retrospective check that the local file holds no `permissions` key.
 7. **`.mcp.json`.** *Recommended:* added, as the approver's request proposes, with the `wingfoil`
    server run by `npx --no-install wingfoil mcp` (WingFoil 0.3.2, read-only), so that
    `enabledMcpjsonServers` takes effect; it needs `node` on the `PATH` point 6 sets.
 8. **Where the rule lives.** *Recommended:* a new rule of `repository-practice` (1.7 → 1.8): the
    committed settings hold the software group's base plus this repository's extras, the local
    settings only machine paths; each changed only through `governance-evolution`; the agent
-   drafts, the approver writes and commits. Its class stays `governance`: the rule only adds
-   obligations, and the settings' own deny rules carry the security part. *Alternative:* its own
-   `custom/` directive with `Precedence: security`, as dl-061 Q6 (b) offered for the hook.
+   drafts, the approver writes and commits; no "don't ask again" answer (point 6); the residual
+   of point 4's denies stated, and the agent's worktrees kept under a scratch folder, never under
+   `.claude/`. Its class stays `governance`: the rule only adds obligations, and the settings' own
+   deny rules carry the security part. *Alternative:* its own `custom/` directive with
+   `Precedence: security`, as dl-061 Q6 option 2 offered for rule 2; R6 kept `governance`, this
+   recommendation's precedent.
    `AGENTS.md` unchanged (point 2 keeps the name).
-9. **Who applies.** *Recommended:* at `apply`, claude commits `repository-practice` and
-   `.gitignore`; the approver writes and commits `.claude/settings.json` and `.mcp.json` from the
-   decision-log's text, and writes the local settings; claude then reads the committed files against
-   the decision-log (the JSON compared key by key) and, in a new session, checks: bare `node
-   --version` and `gh --version`; the hooks running on a commit; the `wingfoil` server connected;
-   each extra allowing, asking or denying as written. The readings recorded; a failure goes back to
-   the approver with a fix. No tooling task: nothing is coded.
+9. **Who applies.** *Recommended:* at `apply`, first claude commits `repository-practice` and
+   `.gitignore`; then the approver writes and commits `.claude/settings.json` and `.mcp.json` from
+   the decision-log's text, and writes the local settings; claude then reads the committed files
+   against the decision-log (the JSON compared key by key) and, at the agent's next start, checks:
+   bare `node --version` and `gh --version`; the hooks running on a commit; the `wingfoil` server
+   connected; each extra allowing or asking as written, each deny tried only on an inert target
+   (`workflow adopt <a plan id that does not exist> --apply`) and the file denies tried by the
+   approver; the local settings holding no `permissions` key. The readings recorded; a failure goes
+   back to the approver with a fix. No tooling task: nothing is coded.
 10. **Where the work runs.** *Recommended:* on `main`, every push of `main` the approver's, read
     with `git ls-remote` before its CI; between W17's two pack cycles, opening no wave (the
     register's trigger read as in Context); the sequencer's Notes record it, as 1.11 did for
@@ -179,7 +196,7 @@ Each point has a recommendation.
 On `main`. Before every commit, `repository-practice` rules 2 and 5; after every commit under
 `.wingfoil/`, `docs/memory/` or `docs/plans/`, `engine-practice` rule 9's reads (`workflow list`,
 `lint`, `check:composition` exit 0; `workflow status` against the known-noise table); after every
-push of `main`, its CI read (rule 3). Files staged by name.
+push of `main`, its CI read (`repository-practice` rule 3). Files staged by name.
 
 1. **`assess`, this plan:** `memory add` (`38b91c36`), its `workflow` and `phase` filled by hand
    (F-038), body; `main`'s CI on `65ab35a2` read; an independent review (dl-017), amended,
@@ -235,3 +252,15 @@ push of `main`, its CI read (rule 3). Files staged by name.
   the privacy record and "never a finalize of an approver's phase") and two nits (the Steps'
   preamble citing rules 2, 5 and 9; the hook's wording), all applied in the commit that records
   this note. The majors change points 1 … 4: re-review (`engine-practice` rule 6).
+- 2026-12-19: re-review of the amended outline (`engine-practice` rule 6, `d7316639`): approve
+  after amendments; the first review's 17 findings applied in full; no blocker or major; two medium
+  (each deny tried only on an inert target, the file denies by the approver, point 9; no "don't
+  ask again" answer, the local settings checked for a `permissions` key, points 6, 8 and 9), six
+  minor (the denies' residual and the worktrees' place stated, `git add` denies added; the push
+  patterns for `HEAD:main` and `refs/heads/main`; `validate:publication` allowed and
+  `--evidence` asking, the criterion stated; dl-061 Q6 option 2 and R6 cited; `git push`'s later
+  move to deny carried to the runner's row at `apply`; `npm ci` without `--ignore-scripts` in
+  answer (1)) and three nits (no session named; `repository-practice` rule 3 in the Steps; the
+  order of point 9), all applied in the commit that records this note with the reviewer's wording:
+  no further re-review (rule 6).
+
