@@ -14,9 +14,11 @@ dl-062 C1, the first of the two changes of governance the pack retrospective of
 `governance/pull-request-merge` kept (plan-114, dl-062 approved at `535a42bf`): the agents'
 permissions in a committed `.claude/settings.json`, as the register's row asks (Source "asked by the
 approver on 2026-12-18; dl-062 C1"; trigger "the first `governance-evolution` after
-`governance/pull-request-merge`'s retrospective, between two waves"). A change of the files that set
-what the agents of this repository may run is a governance change, so it runs through `base`'s
-`governance-evolution` (`engine-practice` rule 1): `assess` (this plan), `propose` (the
+`governance/pull-request-merge`'s retrospective, between two waves"; its first clause holds; W17 is
+in progress, its first pack's cycle closed and its second not started, so "between two waves" is
+read as between two pack cycles, a reading the approver confirms with the outline). A change of the
+files that set what the agents of this repository may run is a governance change, so it runs through
+`base`'s `governance-evolution` (`engine-practice` rule 1): `assess` (this plan), `propose` (the
 decision-log), `approve` (the approver), `apply`. As plan-100 and plan-101, this plan was added with
 `memory add` and its `workflow` and `phase` edited by hand (F-038, rule 1). `main` at `65ab35a2`
 (plan-114's `active → done`), pushed by the approver; its CI read in step 1.
@@ -26,7 +28,8 @@ decision-log), `approve` (the approver), `apply`. As plan-100 and plan-101, this
   `.claude/settings.json` (shared, committed) the base of its group plus its own extras; in
   `.claude/settings.local.json` only paths of the machine, never working rules; no rule in the
   machine's global files. The base of the software group, the same for its four repositories, has
-  98 rules as last given on 2026-12-18:
+  98 rules as last given on 2026-12-18 (the other three repositories of the group hold it, as the
+  approver's request says):
   - **allow** (43): WingFoil's CLI (`npm run -s wingfoil -- *`, `npm run wingfoil -- *`, `npx
     --no-install wingfoil *`); git's reads (`status`, `log`, `show`, `diff`, `rev-parse`,
     `rev-list`, `merge-base`, `ls-files`, `ls-tree`, `grep`, `branch --show-current`, `worktree
@@ -60,110 +63,152 @@ decision-log), `approve` (the approver), `apply`. As plan-100 and plan-101, this
   the model never in the name; the history never rewritten. Later the same day the approver's
   answer on the runner's model said the signature is adopted in the `governance-evolution` that
   adopts the runner, "or before if needed".
-- **Today:** this repository has no `.claude/` directory and no `.mcp.json`; `.gitignore` names
-  neither (`settings.local.json` is ignored only by this machine's global git ignore); every
-  commit of this repository's agent ends with `Co-Authored-By: Claude Opus 5.5
-  <noreply@anthropic.com>`, the address `dna.yaml` `team.agents` gives (`engine-practice` rule 7,
-  dl-056 E6); the `commit-msg` hook (`.githooks/commit-msg`, dl-061) checks the message's lines, not
-  its trailers.
-- **The scripts this repository has** (`package.json`): `check:pins`, `check:schemas`,
+- **Today:** this repository has no `.claude/` directory and no `.mcp.json`; `.gitignore` holds
+  `node_modules/`, `.cache/`, `dist/` and `_site/` (`settings.local.json` is ignored only by this
+  machine's global git ignore); the agent's own `git commit`s end with `Co-Authored-By: Claude Opus
+  5.5 <noreply@anthropic.com>`, the address `dna.yaml` `team.agents` gives (`engine-practice` rule
+  7, dl-056 E6), while the commits WingFoil writes when the agent runs it (`memory add`, `submit`,
+  `workflow finalize`) carry only `WingFoil-Version:`; the `commit-msg` hook
+  (`.githooks/commit-msg`, dl-061) runs the path rule on the message, trailers included, and checks
+  no trailer's presence or form.
+- **The name `claude`** is the composition's parameter `agent_name` (`composition.yaml`), the key of
+  its additions (`team.agents[claude].executes_as`, `.email`), the generated region of `AGENTS.md`,
+  `wingfoil-release-intake`'s text and the owner of register rows: renaming it reaches all of them.
+- **The scripts this repository has** (`package.json`): `clean`, `build`, `test`, `test:shard`,
+  `lint`, `wingfoil` (the base's `build*`, `test*`, `lint*` and CLI forms cover them but `clean`),
+  `check:pins`, `check:schemas`,
   `check:packs`, `check:runs`, `check:texts`, `check:release`, `check:composition`, `validate`,
   `validate:publication`, `index`, `compose`, `digest`, `measures`, `migrate:states`,
   `feedback:note`, `hooks:install`, `site`, `intake:detect`, `intake:prepare`, `intake:collect`,
   `intake:apply`, `intake:rehearse`, `intake:report`, `publish:pack`.
-- **WingFoil 0.3.2** has `wingfoil mcp`, a read-only MCP server.
+- **What some scripts do:** `check:release` runs `npm ci` without `--ignore-scripts` in a fresh
+  clone, then the whole suite (`src/check-release.ts`); `validate:publication --evidence` writes
+  into a pack-release's Validation; `intake:apply` and `migrate:states` write the catalog.
+- **WingFoil 0.3.2** has `wingfoil mcp`, a read-only MCP server (Resources and role Prompts over
+  stdio).
+- **The base's CLI wildcard** (`npm run -s wingfoil -- *`) also allows what this repository keeps
+  for the approver: `workflow adopt … --apply` (`engine-practice` rule 3) and a `workflow finalize`
+  of an approver's phase; and a global option before the verb (`--format json memory approve …`)
+  escapes the base's deny patterns, which name the verb right after the CLI.
 - **How the agents run commands:** Node.js through fnm, each command prefixed by `export PATH=…
-  && eval "$(fnm env …)" && fnm use 22.21.0`, and `gh` through a `PATH` prefix; a command so
-  prefixed matches none of the base's rules, so it keeps asking.
+  && eval "$(fnm env …)" && fnm use 22.21.0`, and `gh` through a `PATH` prefix; a compound
+  command is allowed only if each of its parts is, and the prefix's parts match no rule, so such a
+  command keeps asking.
 - **Who may write the file:** `.claude/settings.json` sets what the agent itself may run without
   asking. An agent never writes, edits or commits the settings that govern its own permissions,
   even at the approver's request: it drafts them, and the approver writes and commits the file.
-  The same holds for `.claude/settings.local.json` and `.mcp.json`.
+  The same holds for `.claude/settings.local.json` and `.mcp.json`. Today this holds by
+  discipline only: `git add *` and `git commit *` are allowed by the base.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
 Each point has a recommendation.
 
-1. **Scope.** *Recommended:* the permissions (the base, the extras, `settings.local.json`,
-   `.mcp.json`, `.gitignore`) and the commit signature in one decision-log, since the approver gave
-   both for the same `governance-evolution` and the signature changes `dna.yaml` and
-   `engine-practice` rule 7, both governance; the runner's model and its configuration stay for the
-   runner's adoption. *Alternative:* the permissions only, the signature at the runner's adoption.
-2. **The base.** *Recommended:* copied as given (98 rules, `enabledMcpjsonServers`), with no rule
-   removed or loosened; the decision-log holds the full JSON, so that the approver writes the
-   committed file from it.
-3. **The extras.** *Recommended:* the proposed ones: `git push` in ask; allow `npm run -s check:*`,
-   `npm run -s validate*`, `npm run -s index`, `npm run -s compose*`, `npm run -s measures*`, `npm
-   run -s digest*`, `node dist/tests/*`, `npx --no-install eslint *`; ask `npm run -s
-   intake:apply*`, `npm run -s migrate:states*`. Not added, so they keep asking: `feedback:note`,
-   `hooks:install`, `site` and the other `intake:*` scripts; `publish:pack` and
-   `validate:publication` stay as the base and `validate*` place them (deny, allow).
-4. **The answers to the three questions.** *Recommended:* (1) nothing missing from the base; the
-   prefix of Node.js through fnm is this machine's, answered by point 5, not by a rule; (2) `git
-   checkout`, `switch`, `merge` and `worktree add` stay in ask (the main checkout is never switched,
-   a merge into `main` is `--no-ff` with the approver's OK, worktrees go under a scratch folder);
-   (3) the extras of point 3, and `.mcp.json` added (point 6).
-5. **`settings.local.json`.** *Recommended:* only this machine's paths, as the rule says: an `env`
-   `PATH` naming the fnm Node.js 22.21.0 directory and `gh`'s directory before the system's, so the
-   commands run bare and the rules see them; written by the approver on the approver's machine,
-   never committed; `.gitignore` gains `.claude/settings.local.json`.
-6. **`.mcp.json`.** *Recommended:* added, as in the other three repositories, with the `wingfoil`
+1. **The run, on the engine,** as plan-100's and plan-101's: this plan carries the whole run;
+   `workflow finalize` records `assess` once this plan is `active`; the decision-log is added bound
+   to the run (`memory add --type decision-log --workflow <this plan's id> --step
+   governance-evolution.propose`), its `created` evidence completing `propose` once it is
+   `in-discussion`; the approver's `memory approve` completes `approve`; `apply` reads complete at
+   `approve` (W-20, `engine-practice` rule 9's row); this plan closes by `memory submit` (W-21).
+2. **Scope.** *Recommended:* the permissions only (the base, the extras, the local settings,
+   `.mcp.json`, `.gitignore`), in one decision-log (the next number `memory add` gives); the
+   commit signature left to the `governance-evolution` that adopts the runner, as the approver's
+   later answer says, since nothing needs it sooner and the name `claude` reaches the composition's
+   parameter, its additions' keys, `AGENTS.md`'s generated region, `wingfoil-release-intake` and
+   the register's owners. *Alternative:* the signature too, keeping the id `claude` and changing
+   its `email` and the `Co-Authored-By` pair (`engine-practice` rule 7), the commits WingFoil writes
+   left without it on 0.3.2; or renaming it, with the parameter, the additions, the region
+   regenerated and the references.
+3. **The base.** *Recommended:* copied as given (98 rules, `enabledMcpjsonServers`), with no rule
+   removed or loosened; the decision-log holds the full JSON, from which the approver writes the
+   committed file.
+4. **The extras,** each in both forms (`npm run -s …` and `npm run …`), as the base writes its own.
+   *Recommended:*
+   - **allow:** `check:pins*`, `check:schemas*`, `check:packs*`, `check:runs*`, `check:texts*`,
+     `check:composition*`, `validate`, `validate -- *`, `index*`, `compose*`, `measures*`,
+     `digest*`; `node dist/tests/*`; `npx --no-install eslint *`;
+   - **ask:** `git push` (as the base); `check:release*` (`npm ci` with scripts in a clone),
+     `validate:publication*` (it writes the Validation), `intake:apply*`, `migrate:states*` (they
+     write the catalog);
+   - **deny, tightening the base:** `Edit(.claude/**)`, `Write(.claude/**)`, `Edit(.mcp.json)`,
+     `Write(.mcp.json)` (the agent never changes its own permissions); `workflow adopt` with
+     `--apply` in the CLI's four forms (the approver's, rule 3); `git push` to `main` in the forms a
+     pattern can name (`git push origin main*`, `git push * main`);
+   - not listed, so they keep asking: `clean`, `feedback:note`, `hooks:install`, `site`, the other
+     `intake:*` scripts. `publish:pack` stays denied by the base (`npm run [-s] publish*`).
+   Each rule is tried in the approver's environment at `apply` (point 9). The agent never asks to
+   push `main`, whatever the rules allow.
+5. **The answers to the three questions.** *Recommended:* (1) the base misses nothing this
+   repository cannot live with: `git branch` as a list, `git worktree add` and `remove`, `git tag
+   -l`, `git config --get`, `jq`, `head` and `grep` keep asking, accepted; reported back: a global
+   option before the verb escapes the deny patterns, and the CLI's wildcard allows `workflow adopt
+   … --apply` and a finalize of an approver's phase, which this repository denies or keeps by
+   discipline; (2) `git checkout`, `switch`, `merge` and `worktree add` stay in ask (the main
+   checkout is never switched, a merge into `main` is `--no-ff` with the approver's OK, worktrees
+   go under a scratch folder); (3) the extras of point 4, and `.mcp.json` added (point 7).
+6. **`settings.local.json`.** *Recommended:* only this machine's paths, as the rule says: an `env`
+   `PATH`, written in full (no expansion), naming fnm's install directory of Node.js 22.21.0 (not
+   the temporary one `fnm env` makes) and `gh`'s directory before the system's, so that commands run
+   bare and the rules see them; written by the approver, never committed; `.gitignore` gains
+   `.claude/settings.local.json`. If the Bash tool does not keep the `PATH` (point 9's check
+   fails), the prefixes stay and those commands keep asking.
+7. **`.mcp.json`.** *Recommended:* added, as the approver's request proposes, with the `wingfoil`
    server run by `npx --no-install wingfoil mcp` (WingFoil 0.3.2, read-only), so that
-   `enabledMcpjsonServers` takes effect.
-7. **The signature** (if point 1 keeps it). *Recommended:* `engine-practice` rule 7 restated: the
-   author the approver's global identity; the agent's commits end with `Co-Authored-By: Claude Code
-   <352896614+wingfoil-dev@users.noreply.github.com>` and `AI-Model: claude-opus-5-5` (the model's
-   id the agent reports); an approval act with neither; `dna.yaml` `team.agents`' entry `claude`
-   renamed `Claude Code`, its `email` the address above, `approval_authority: false`; in force from
-   the commit after the decision-log's application; the history not rewritten.
+   `enabledMcpjsonServers` takes effect; it needs `node` on the `PATH` point 6 sets.
 8. **Where the rule lives.** *Recommended:* a new rule of `repository-practice` (1.7 → 1.8): the
    committed settings hold the software group's base plus this repository's extras, the local
-   settings only machine paths; each is changed only through `governance-evolution`; the agent
-   drafts, the approver writes and commits; `AGENTS.md` unchanged (its generated region comes from
-   the packs).
-9. **Who applies.** *Recommended:* at `apply`, claude commits the `.wingfoil/` changes
-   (`repository-practice`, `engine-practice`, `dna.yaml`) and `.gitignore`; the approver writes and
-   commits `.claude/settings.json` and `.mcp.json` from the decision-log's text, and writes the
-   local settings; claude then reads the committed files against the decision-log (`jq` on the JSON)
-   and records the reading. No tooling task: nothing is coded.
+   settings only machine paths; each changed only through `governance-evolution`; the agent
+   drafts, the approver writes and commits. Its class stays `governance`: the rule only adds
+   obligations, and the settings' own deny rules carry the security part. *Alternative:* its own
+   `custom/` directive with `Precedence: security`, as dl-061 Q6 (b) offered for the hook.
+   `AGENTS.md` unchanged (point 2 keeps the name).
+9. **Who applies.** *Recommended:* at `apply`, claude commits `repository-practice` and
+   `.gitignore`; the approver writes and commits `.claude/settings.json` and `.mcp.json` from the
+   decision-log's text, and writes the local settings; claude then reads the committed files against
+   the decision-log (the JSON compared key by key) and, in a new session, checks: bare `node
+   --version` and `gh --version`; the hooks running on a commit; the `wingfoil` server connected;
+   each extra allowing, asking or denying as written. The readings recorded; a failure goes back to
+   the approver with a fix. No tooling task: nothing is coded.
 10. **Where the work runs.** *Recommended:* on `main`, every push of `main` the approver's, read
-    with `git ls-remote` before its CI; a `governance-evolution` run between two waves (W17's second
-    pack not started), opening no wave; the answers sent back once applied.
+    with `git ls-remote` before its CI; between W17's two pack cycles, opening no wave (the
+    register's trigger read as in Context); the sequencer's Notes record it, as 1.11 did for
+    dl-059's runs; the answers sent back once applied.
 
 ## Steps
 
-Before every commit, the privacy check and `check:texts` (`repository-practice` rules 2 and 5);
-after every push to `main`, its CI read (rule 3); after every commit under `docs/memory/`,
-`docs/plans/` or `.wingfoil/`, `workflow list`, `lint` and `check:composition` exit 0. Files staged
-by name.
+On `main`. Before every commit, `repository-practice` rules 2 and 5; after every commit under
+`.wingfoil/`, `docs/memory/` or `docs/plans/`, `engine-practice` rule 9's reads (`workflow list`,
+`lint`, `check:composition` exit 0; `workflow status` against the known-noise table); after every
+push of `main`, its CI read (rule 3). Files staged by name.
 
-1. **This plan** (facilitator, `assess`): `memory add` (`38b91c36`), its `workflow` and `phase`
-   filled by hand (F-038), body; `main`'s CI on `65ab35a2` read; an independent review (dl-017),
-   amended, re-reviewed if a decision changes (`engine-practice` rule 6); the outline ruled by the
-   approver; `submit` (`draft → active`); `workflow status` read against `engine-practice` rule 9;
-   `main` pushed by the approver and its CI read.
-2. **`propose`** (facilitator): the decision-log (`memory add --type decision-log`, the printed id
-   checked, body by hand with the files' full text as ruled), an independent review, amended,
-   `submit` (`draft → in-discussion`); `workflow status` read (a listing of the run as rule 9's
-   `governance-evolution` row says, or a finding).
-3. **`approve`** (approver): claude hands the approver `memory approve <id> --reason "…"`; a
-   rejection goes back to `propose`.
-4. **`apply`** (facilitator, with the approver's part): as point 9; the versions bumped
-   (`doc-versioning`); an independent review of the application; the register's row moved to
-   Closed.
-5. **Close:** dl-020 (no tech-spec touched); the answers to the three questions sent; the next
-   plans named (dl-062 C2's, on its row's trigger); `active → done`.
+1. **`assess`, this plan:** `memory add` (`38b91c36`), its `workflow` and `phase` filled by hand
+   (F-038), body; `main`'s CI on `65ab35a2` read; an independent review (dl-017), amended,
+   re-reviewed if a decision changes (`engine-practice` rule 6); the outline ruled by the approver;
+   submitted (`draft → active`) and `assess` recorded with `workflow finalize`; `main` pushed by the
+   approver and its CI read.
+2. **`propose`:** the decision-log added bound to this run (point 1), its body committed with the
+   files' full text as ruled, reviewed and amended, submitted (`draft → in-discussion`).
+3. **`approve`:** the approver given the `memory approve` command (with `cd`, `--reason` and the
+   full id) or `memory reject`; a reject goes back to `propose`.
+4. **`apply`:** point 9, as ruled; the versions bumped (`doc-versioning`); the sequencer's note
+   (point 10); an independent review of the application; the register's row moved to Closed.
+5. **Close:** dl-020 (no tech-spec touched); the answers to the three questions sent; the privacy
+   check of this plan's commits recorded; the close review (dl-017); `memory submit` (this plan
+   `active → done`, the run closed); the next plan named (dl-062 C2's, on its row's trigger).
 
 ## Handoff
 
-- **claude** (`dna.yaml` `team.agents`): facilitator of `assess`, `propose` and `apply`; never
-  `memory approve` or `memory reject`, never pushes `main`, never writes or commits the settings
-  that set its own permissions. The reviewers are independent subagents (dl-017).
-- **The approver:** rules this outline and the decision-log, writes and commits
-  `.claude/settings.json` and `.mcp.json`, writes the local settings, pushes `main`.
-- **Done when** the decision-log is `ready`, the files are committed and read against it, the rules
-  of `repository-practice` (and of `engine-practice` and `dna.yaml` if point 1 keeps the signature)
-  applied, the register's row in Closed and the answers sent.
+- **claude** (facilitator of `assess`, `propose` and `apply`): steps 1, 2, 4 and 5; never `memory
+  approve` or `memory reject`, never a `workflow finalize` of an approver's phase, never pushes
+  `main`, never writes, edits or commits the settings that set its own permissions.
+- **Reviewers (subagents, dl-017):** this plan; the decision-log; the application; the close. Each
+  record: the verdict, the count per severity, what was applied, or not and why (`engine-practice`
+  rule 5).
+- **The approver:** rules this outline and the trigger's reading, and the decision-log; writes and
+  commits `.claude/settings.json` and `.mcp.json`, writes the local settings; pushes `main`.
+- **Done when** the decision-log is `ready`, the files are committed and read against it, point 9's
+  checks recorded, `repository-practice` applied, the register's row in Closed, the answers sent,
+  this plan `done`.
 
 ## Execution Notes
 
@@ -175,3 +220,18 @@ by name.
   2)` 14 min 49 s, `(22.21.0, 1)` 13 min 8 s, `(22.12.0, 1)` 9 min 49 s, each under 22 minutes;
   the shards' step times 1342 s and 2007 s, 33.1% apart, past plan-107 ruling C's 20%, the miss
   the Open shards row holds; Pages 50508942722 `success`.
+- 2026-12-19: independent review of the outline (dl-017, `485d8334`): approve after amendments; no
+  blocker; four major (the run put on the engine as plan-100's and plan-101's, point 1 restored
+  with Steps 1, 2 and 5; the rename of `claude` reaching the composition's parameter, its
+  additions, `AGENTS.md`'s region and the references, so the signature recommended for the runner's
+  adoption, point 2; `check:release` and `validate:publication` asking, the checks listed one by
+  one; each extra in both forms, `index*`, tried at `apply`), seven medium (deny rules on `.claude/`
+  and `.mcp.json` so the safety rule is not discipline only; tightening extras for `workflow adopt
+  --apply` and pushes to `main`, the global-option bypass reported in answer (1); what keeps asking
+  listed in answer (1); the trigger read as between two pack cycles, put to the approver; the
+  signature's need; the false claim on the agent's commits corrected, WingFoil's commits named;
+  point 9's checks of the local `PATH` and the MCP server, with a fallback), four minor (point 8's
+  class with an alternative; the scripts listed in full; `.mcp.json`'s source; the close review,
+  the privacy record and "never a finalize of an approver's phase") and two nits (the Steps'
+  preamble citing rules 2, 5 and 9; the hook's wording), all applied in the commit that records
+  this note. The majors change points 1 … 4: re-review (`engine-practice` rule 6).
