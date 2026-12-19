@@ -264,3 +264,7 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   order of point 9), all applied in the commit that records this note with the reviewer's wording:
   no further re-review (rule 6).
 
+- 2026-12-19: the outline ruled by the approver, "Come raccomandi" (`0a006a1d`): points 1 … 10 as
+  recommended (the permissions only, the signature left to the runner's adoption;
+  `repository-practice` 1.8 in class `governance`); the register's trigger read as between two pack
+  cycles.
