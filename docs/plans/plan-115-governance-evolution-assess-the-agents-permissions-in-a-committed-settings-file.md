@@ -273,3 +273,13 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   ruling's 20% on this run). `assess` recorded with `workflow finalize` (`56988d3c`); dl-063 added
   bound to the run (`6aab66a3`), its body (`f0b4c74d`), its review applied (`7566b112`, recorded in
   dl-063), submitted (`3eb017a3`): `propose` complete, `approve` current.
+- 2026-12-19: dl-063 approved by the approver (`0b8117a1`, `in-discussion → ready`), `main` pushed
+  at `0b8117a1` and read with `git ls-remote`; `workflow status` reads `approve` and `apply`
+  complete (W-20, the known-noise table). `apply`, R8's first item: `repository-practice` 1.8 with
+  rule 10 and `.gitignore` naming `.claude/settings.local.json` (`f1aa07e2`). One departure of form
+  from R6: the directive's name, title and heading shortened to "Repository practice: origin,
+  privacy, CI, owed items, lines, corrections, permissions", so that the heading keeps rule 5's 100
+  characters; and the commit's subject took the `wf(` prefix WingFoil's own commits use, left as
+  it is (no history rewritten). `gh` is in a system folder already on the `PATH`, so the local
+  `PATH` adds only fnm's Node.js folder (dl-063 Q4). Next: the approver writes and commits the
+  files (R8's second item).
