@@ -21,8 +21,8 @@ What it answers (plan-115 › Context, read on `65ab35a2`):
   only paths of the machine, never working rules; no rule in the machine's global files. The base
   of the software group, the same for its four repositories, has 98 rules (allow 43, ask 11, deny
   44) and `enabledMcpjsonServers: ["wingfoil"]`; the approver asked three questions with it (Q7).
-- Today this repository has no `.claude/` and no `.mcp.json`; `.gitignore` names neither. Every
-  command the agent runs asks, unless the machine's own settings allow it.
+- Today this repository has no `.claude/` and no `.mcp.json`; `.gitignore` names neither. Almost
+  every command the agent runs asks, unless the machine's own settings allow it.
 - The agent runs Node.js through fnm and `gh` through a `PATH` prefix; a compound command is
   allowed only if each of its parts is, and the prefix's parts match no rule, so such a command
   keeps asking whatever the rules say.
@@ -69,7 +69,8 @@ as the base writes its own:
    - **ask (8):** `check:release*` (`npm ci` with scripts in a clone); `validate:publication
      *--evidence*` (it writes the Validation; an ask beats an allow); `intake:apply*`,
      `migrate:states*` (they write the catalog). The criterion: a script that writes Memory or the
-     catalog, or installs with scripts, asks;
+     catalog, or installs with scripts, asks; the generated `catalog-index.json` (`index`) and
+     `compose`'s `--out` folder are outputs the checks regenerate, not the catalog;
    - **deny (14), tightening the base:** `Edit(.claude/**)`, `Write(.claude/**)`,
      `Edit(.mcp.json)`, `Write(.mcp.json)`; `workflow adopt *--apply*` in the CLI's four forms;
      `git push origin main*`, `git push * main`, `git push *:main*`, `git push
@@ -127,18 +128,20 @@ The points below are **proposed**; they become rulings when the approver approve
   > 10. **The agents' permissions.** `.claude/settings.json`, committed, holds the permissions of
   >     the agents that work here: the software group's base as the approver gives it, plus this
   >     repository's extras; `.mcp.json`, committed, the MCP servers it enables;
-  >     `.claude/settings.local.json`, never committed, only this machine's paths (an `env`
-  >     `PATH`), no `permissions` key. Each changes only through `governance-evolution`. An agent
-  >     never writes, edits, stages or commits these files, even at the approver's request: it
-  >     drafts them in the decision-log, the approver writes and commits them, and the agent reads
-  >     them against it. Their deny rules cover the agent's edit tools and a `git add` naming them
-  >     first; a write through the shell, or a `git add` naming them among other paths, is not
-  >     covered and is kept by this rule. An agent does not answer "don't ask again" to a
-  >     permission prompt (it writes an allow rule into the local settings); a rule one leaves is
-  >     removed, or moved through `governance-evolution`, and each retrospective reads that the
-  >     local file holds no `permissions` key. An agent's worktrees go under a scratch folder,
-  >     never under `.claude/`. An agent never asks to push `main`. In force since <the date
-  >     the approver commits the settings> (dl-063).
+  >     `.claude/settings.local.json`, never committed, only this machine's paths (an `env` `PATH`),
+  >     no `permissions` key. Each changes only through `governance-evolution`. An agent never
+  >     writes, edits, stages or commits these files, even at the approver's request: it drafts them
+  >     in the decision-log, the approver writes and commits them, and the agent reads them against
+  >     it. Their deny rules cover the agent's edit tools in this checkout and a `git add` whose
+  >     first argument names them; any other staging (an option or `--` before them, `-A`, `.`,
+  >     `-u`, `-f`, `git commit -a` or with paths), a write through the shell, and a worktree's
+  >     copies of these files are not covered and are kept by this rule. An agent does not answer
+  >     "don't ask again" to a permission prompt (it writes an allow rule into the local settings);
+  >     a rule one leaves is removed, or moved through `governance-evolution`, and each
+  >     retrospective reads that the local file holds no `permissions` key. An agent's worktrees go
+  >     under a scratch folder, never under `.claude/`. An agent never asks to push `main`, a bare
+  >     `git push` from `main` included. In force since <1.8's commit date>, its files from the
+  >     approver's commit of them (dl-063 R3 … R6).
 
   The directive's opening paragraph names rule 10 ("its rule 10 to every role that runs an agent
   here or changes its settings (dl-063)"), its title and name gain "agents' permissions", its
@@ -149,15 +152,18 @@ The points below are **proposed**; they become rulings when the approver approve
     `.claude/settings.local.json`;
   - the approver writes `.claude/settings.json` and `.mcp.json` as below, byte for byte, and
     commits them; the approver writes `.claude/settings.local.json` (Q4), never committed;
-  - claude reads the committed files against this element (the JSON compared key by key) and, at
-    the agent's next start, checks: bare `node --version` and `gh --version`; the hooks running on a
-    commit; the `wingfoil` server connected; each allow and ask rule acting as written; each deny
-    tried only on an inert target (`workflow adopt <a plan id that does not exist> --apply`), the
-    file denies tried by the approver; the local settings holding no `permissions` key. The
-    readings are recorded below; a failure goes back to the approver with a fix;
+  - claude reads the committed files against this element (the JSON compared key by key) and, at the
+    agent's next start, checks: bare `node --version` and `gh --version`; the hooks running on a
+    commit; the `wingfoil` server connected; each extra allow and ask rule acting as written; each
+    deny tried only on an inert target (`workflow adopt <a plan id that does not exist> --apply`),
+    the file denies tried by the approver from the root and from a subfolder; the local settings
+    holding no `permissions` key. The readings are recorded below; a failure goes back to the
+    approver with a fix;
   - `docs/owed-items.md`: the permissions row moved to Closed; the runner's row gains `git push`'s
     move to deny;
   - the sequencer's Notes record this run between W17's two pack cycles, opening no wave;
+  - `AGENTS.md` unchanged (R1 keeps the name `claude`);
+  - every push of `main` the approver's, read with `git ls-remote` before its CI;
   - the answers of Q7 given back to the approver.
 
 **`.claude/settings.json`** (the base, then this repository's extras, in each list):
@@ -349,3 +355,14 @@ The points below are **proposed**; they become rulings when the approver approve
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-19: written under plan-115 (`propose`), from its ruled outline.
+- 2026-12-19: independent review (dl-017, `f0b4c74d`): approve after amendments; no blocker or
+  major; two medium (rule 10's uncovered staging forms listed; the file denies' paths relative to
+  the working folder, so a worktree's copies named in rule 10 and the approver's try made from a
+  subfolder too), four minor (rule 10 in force from 1.8's commit, its files from the approver's
+  commit; R8's checks limited to the extras, as point 9 ruled; R8 naming `AGENTS.md` unchanged and
+  the push of `main` read by `git ls-remote`; the generated index and `compose`'s output named as
+  not the catalog) and four nits (a bare push from `main` named; R3 … R6 cited; "almost every
+  command"; the local `PATH` bound to `governance-evolution`, kept as ruled), applied in the
+  commit that records this note; no ruling changed, so no re-review (`engine-practice` rule 6).
+  Two options the review raised, left to the approver at `approve`: the file denies spelled
+  `/.claude/**` and `/.mcp.json` (from the project's root), and `index` moved to ask.
