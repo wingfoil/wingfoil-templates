@@ -3,18 +3,349 @@ id: dl-063-repository-practice-1.8-the-agents-permissions-in-a-committed-setting
 type: decision-log
 title: "repository-practice 1.8: the agents' permissions in a committed settings file"
 status: draft
+tags: ["governance","permissions","security"]
 ---
 
 ## Context
 
-<!-- The question and why it needs an answer now. -->
+dl-062 C1 (the pack retrospective of `governance/pull-request-merge`, GOV-1): the agents'
+permissions in a committed `.claude/settings.json`, as asked by the approver on 2026-12-18.
+Assessed by plan-115 (`governance-evolution` › `assess`), its outline ruled by the approver on
+2026-12-19, "Come raccomandi" (as recommended): the questions below are proposed as plan-115
+recommends. A change of the files that set what the agents of this repository may run, so a
+governance change (`engine-practice` rule 1).
+
+What it answers (plan-115 › Context, read on `65ab35a2`):
+- The approver's request: every software repository of WingFoil holds in `.claude/settings.json`
+  (shared, committed) the base of its group plus its own extras; in `.claude/settings.local.json`
+  only paths of the machine, never working rules; no rule in the machine's global files. The base
+  of the software group, the same for its four repositories, has 98 rules (allow 43, ask 11, deny
+  44) and `enabledMcpjsonServers: ["wingfoil"]`; the approver asked three questions with it (Q7).
+- Today this repository has no `.claude/` and no `.mcp.json`; `.gitignore` names neither. Every
+  command the agent runs asks, unless the machine's own settings allow it.
+- The agent runs Node.js through fnm and `gh` through a `PATH` prefix; a compound command is
+  allowed only if each of its parts is, and the prefix's parts match no rule, so such a command
+  keeps asking whatever the rules say.
+- The base's CLI wildcard (`npm run -s wingfoil -- *`) also allows `workflow adopt … --apply`, the
+  approver's (`engine-practice` rule 3), and a `workflow finalize` of an approver's phase; a global
+  option before the verb (`--format json memory approve …`) escapes the base's deny patterns.
+- Some scripts write or install: `check:release` runs `npm ci` without `--ignore-scripts` in a
+  fresh clone; `validate:publication --evidence` writes a pack-release's Validation;
+  `intake:apply` and `migrate:states` write the catalog. Without `--evidence`,
+  `validate:publication` only reads.
+- WingFoil 0.3.2 has `wingfoil mcp`, a read-only MCP server (Resources and role Prompts over
+  stdio); `enabledMcpjsonServers` has no effect without a `.mcp.json` that defines the server.
+- `.claude/settings.json` sets what the agent itself may run without asking: an agent never writes,
+  edits or commits the settings that govern its own permissions, even at the approver's request.
+  The same holds for `.claude/settings.local.json` and `.mcp.json`. When the agent answers "don't
+  ask again" to a permission prompt, the harness writes an allow rule into the local settings.
+- The commit signature the approver gave on the same day (`Co-Authored-By: Claude Code …` with
+  `AI-Model:`, `dna.yaml`'s `claude` renamed) is left to the `governance-evolution` that adopts the
+  runner, as the approver's later answer said; the name `claude` is the composition's parameter
+  `agent_name`, the key of its additions, `AGENTS.md`'s generated region,
+  `wingfoil-release-intake`'s text and the owner of register rows.
 
 ## Options
 
+**Q1, the scope:**
+1. **The permissions only:** the base, the extras, the local settings, `.mcp.json`, `.gitignore`;
+   the signature left to the runner's adoption.
+2. The signature too, keeping the id `claude` and changing its `email` and the `Co-Authored-By`
+   pair (`engine-practice` rule 7); the commits WingFoil writes left without it on 0.3.2.
+3. The signature too, renaming `claude` to `Claude Code` with the composition's parameter, its
+   additions, `AGENTS.md`'s region regenerated and the references.
+
+**Q2, the base:**
+1. **Copied as given:** its 98 rules and `enabledMcpjsonServers`, none removed or loosened.
+2. Copied without the rules this repository has no use for (the runner's, absent here).
+
+**Q3, this repository's extras,** each script rule in both forms (`npm run -s …` and `npm run …`),
+as the base writes its own:
+1. **As follows:**
+   - **allow (30):** `check:pins*`, `check:schemas*`, `check:packs*`, `check:runs*`,
+     `check:texts*`, `check:composition*`, `validate`, `validate -- *`, `validate:publication`,
+     `validate:publication -- *`, `index*`, `compose*`, `measures*`, `digest*`; `node
+     dist/tests/*`; `npx --no-install eslint *`;
+   - **ask (8):** `check:release*` (`npm ci` with scripts in a clone); `validate:publication
+     *--evidence*` (it writes the Validation; an ask beats an allow); `intake:apply*`,
+     `migrate:states*` (they write the catalog). The criterion: a script that writes Memory or the
+     catalog, or installs with scripts, asks;
+   - **deny (14), tightening the base:** `Edit(.claude/**)`, `Write(.claude/**)`,
+     `Edit(.mcp.json)`, `Write(.mcp.json)`; `workflow adopt *--apply*` in the CLI's four forms;
+     `git push origin main*`, `git push * main`, `git push *:main*`, `git push
+     *refs/heads/main*`; `git add .claude*`, `git add .mcp.json*`;
+   - not listed, so they keep asking: `clean`, `feedback:note`, `hooks:install`, `site`, the other
+     `intake:*` scripts; `publish:pack` stays denied by the base (`npm run [-s] publish*`); `git
+     push` stays asked by the base until the runner's adoption, when it moves to deny and the
+     approver pushes through the runner (the runner's register row carries it).
+2. Only the allow rules, no tightening.
+
+**Q4, the local settings:**
+1. **An `env` `PATH` only,** written in full (no expansion in the settings), naming fnm's
+   installation directory of Node.js 22.21.0 (not the temporary one `fnm env` makes) and `gh`'s
+   directory before the system's, so that commands run bare and the rules see them; no
+   `permissions` key, no "don't ask again" answer; `.gitignore` gains
+   `.claude/settings.local.json`. If the agent's shell does not keep the `PATH` (R8's check), the
+   prefixes stay and those commands keep asking.
+2. No local settings: the prefixes stay.
+
+**Q5, `.mcp.json`:**
+1. **Added,** the `wingfoil` server run by `npx --no-install wingfoil mcp`, so that
+   `enabledMcpjsonServers` takes effect; it needs `node` on Q4's `PATH`.
+2. Not added; `enabledMcpjsonServers` kept as the base's, without effect.
+
+**Q6, where the rule lives:**
+1. **A new `repository-practice` rule 10,** the directive 1.7 → 1.8, `Precedence: governance`
+   kept: the rule only adds obligations, and the settings' own deny rules carry the security part;
+   dl-061 R6 kept `governance` for rule 2 likewise.
+2. A `custom/` directive of its own with `Precedence: security` (classes 1 … 3 follow the
+   subject), as dl-061 Q6 option 2 offered for rule 2.
+
+**Q7, the answers to the approver's three questions:** no option; given back once applied:
+- (1) whether something used every day is missing from the base: nothing this repository cannot
+  live with; `git branch` as a list, `git worktree add` and `remove`, `git tag -l`, `git config
+  --get`, `jq`, `head`, `grep` and `npm ci` without `--ignore-scripts` (after every clean
+  worktree) keep asking, accepted; reported: a global option before the verb escapes the deny
+  patterns, and the CLI's wildcard allows `workflow adopt … --apply` and a finalize of an
+  approver's phase, which this repository denies (Q3) or keeps by discipline;
+- (2) `git checkout`, `switch`, `merge` and `worktree add` stay in ask: the main checkout is never
+  switched, a merge into `main` is `--no-ff` with the approver's OK, worktrees go under a scratch
+  folder;
+- (3) the extras of Q3, and `.mcp.json` added (Q5).
+
 ## Decision
 
-<!-- What was decided, by whom (the approver's ruling), and the consequences. -->
+The points below are **proposed**; they become rulings when the approver approves this element.
+
+- **R1 — Q1, Option 1.**
+- **R2 — Q2, Option 1.**
+- **R3 — Q3, Option 1.**
+- **R4 — Q4, Option 1.**
+- **R5 — Q5, Option 1.**
+- **R6 — Q6, Option 1.** Rule 10's text:
+
+  > 10. **The agents' permissions.** `.claude/settings.json`, committed, holds the permissions of
+  >     the agents that work here: the software group's base as the approver gives it, plus this
+  >     repository's extras; `.mcp.json`, committed, the MCP servers it enables;
+  >     `.claude/settings.local.json`, never committed, only this machine's paths (an `env`
+  >     `PATH`), no `permissions` key. Each changes only through `governance-evolution`. An agent
+  >     never writes, edits, stages or commits these files, even at the approver's request: it
+  >     drafts them in the decision-log, the approver writes and commits them, and the agent reads
+  >     them against it. Their deny rules cover the agent's edit tools and a `git add` naming them
+  >     first; a write through the shell, or a `git add` naming them among other paths, is not
+  >     covered and is kept by this rule. An agent does not answer "don't ask again" to a
+  >     permission prompt (it writes an allow rule into the local settings); a rule one leaves is
+  >     removed, or moved through `governance-evolution`, and each retrospective reads that the
+  >     local file holds no `permissions` key. An agent's worktrees go under a scratch folder,
+  >     never under `.claude/`. An agent never asks to push `main`. In force since <the date
+  >     the approver commits the settings> (dl-063).
+
+  The directive's opening paragraph names rule 10 ("its rule 10 to every role that runs an agent
+  here or changes its settings (dl-063)"), its title and name gain "agents' permissions", its
+  Version 1.8 and Date set at the application.
+- **R7 — Q7** as stated.
+- **R8 — Applied after approval** by plan-115's `apply`, on `main`, no tooling task, in this order:
+  - claude commits `repository-practice` 1.8 (R6) and `.gitignore` with
+    `.claude/settings.local.json`;
+  - the approver writes `.claude/settings.json` and `.mcp.json` as below, byte for byte, and
+    commits them; the approver writes `.claude/settings.local.json` (Q4), never committed;
+  - claude reads the committed files against this element (the JSON compared key by key) and, at
+    the agent's next start, checks: bare `node --version` and `gh --version`; the hooks running on a
+    commit; the `wingfoil` server connected; each allow and ask rule acting as written; each deny
+    tried only on an inert target (`workflow adopt <a plan id that does not exist> --apply`), the
+    file denies tried by the approver; the local settings holding no `permissions` key. The
+    readings are recorded below; a failure goes back to the approver with a fix;
+  - `docs/owed-items.md`: the permissions row moved to Closed; the runner's row gains `git push`'s
+    move to deny;
+  - the sequencer's Notes record this run between W17's two pack cycles, opening no wave;
+  - the answers of Q7 given back to the approver.
+
+**`.claude/settings.json`** (the base, then this repository's extras, in each list):
+
+```json
+{
+  "enabledMcpjsonServers": [
+    "wingfoil"
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(npm run -s wingfoil -- *)",
+      "Bash(npm run wingfoil -- *)",
+      "Bash(npx --no-install wingfoil *)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git diff *)",
+      "Bash(git rev-parse *)",
+      "Bash(git rev-list *)",
+      "Bash(git merge-base *)",
+      "Bash(git ls-files *)",
+      "Bash(git ls-tree *)",
+      "Bash(git grep *)",
+      "Bash(git branch --show-current)",
+      "Bash(git worktree list *)",
+      "Bash(git fetch)",
+      "Bash(git fetch *)",
+      "Bash(git ls-remote *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(npm run -s build*)",
+      "Bash(npm run build*)",
+      "Bash(npm run -s test*)",
+      "Bash(npm run test*)",
+      "Bash(npm test*)",
+      "Bash(npm run -s lint*)",
+      "Bash(npm run lint*)",
+      "Bash(npm run -s typecheck*)",
+      "Bash(npm run typecheck*)",
+      "Bash(npm ci --ignore-scripts*)",
+      "Bash(npm view *)",
+      "Bash(npm audit*)",
+      "Bash(node --test *)",
+      "Bash(node scripts/checks/*)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run watch *)",
+      "Bash(ls)",
+      "Bash(ls *)",
+      "Bash(date)",
+      "Bash(date *)",
+      "Bash(wc *)",
+      "Bash(npm run -s check:pins*)",
+      "Bash(npm run check:pins*)",
+      "Bash(npm run -s check:schemas*)",
+      "Bash(npm run check:schemas*)",
+      "Bash(npm run -s check:packs*)",
+      "Bash(npm run check:packs*)",
+      "Bash(npm run -s check:runs*)",
+      "Bash(npm run check:runs*)",
+      "Bash(npm run -s check:texts*)",
+      "Bash(npm run check:texts*)",
+      "Bash(npm run -s check:composition*)",
+      "Bash(npm run check:composition*)",
+      "Bash(npm run -s validate)",
+      "Bash(npm run validate)",
+      "Bash(npm run -s validate -- *)",
+      "Bash(npm run validate -- *)",
+      "Bash(npm run -s validate:publication)",
+      "Bash(npm run validate:publication)",
+      "Bash(npm run -s validate:publication -- *)",
+      "Bash(npm run validate:publication -- *)",
+      "Bash(npm run -s index*)",
+      "Bash(npm run index*)",
+      "Bash(npm run -s compose*)",
+      "Bash(npm run compose*)",
+      "Bash(npm run -s measures*)",
+      "Bash(npm run measures*)",
+      "Bash(npm run -s digest*)",
+      "Bash(npm run digest*)",
+      "Bash(node dist/tests/*)",
+      "Bash(npx --no-install eslint *)"
+    ],
+    "ask": [
+      "Bash(git commit --amend *)",
+      "Bash(git rebase *)",
+      "Bash(git stash)",
+      "Bash(git stash *)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(npm audit fix*)",
+      "Bash(npm run -s wingfoil -- workflow end *)",
+      "Bash(npm run wingfoil -- workflow end *)",
+      "Bash(npx --no-install wingfoil workflow end *)",
+      "Bash(npx wingfoil workflow end *)",
+      "Bash(npm run -s check:release*)",
+      "Bash(npm run check:release*)",
+      "Bash(npm run -s validate:publication *--evidence*)",
+      "Bash(npm run validate:publication *--evidence*)",
+      "Bash(npm run -s intake:apply*)",
+      "Bash(npm run intake:apply*)",
+      "Bash(npm run -s migrate:states*)",
+      "Bash(npm run migrate:states*)"
+    ],
+    "deny": [
+      "Bash(npm run -s wingfoil -- memory approve *)",
+      "Bash(npm run -s wingfoil -- memory reject *)",
+      "Bash(npm run -s wingfoil -- memory deprecate *)",
+      "Bash(npm run wingfoil -- memory approve *)",
+      "Bash(npm run wingfoil -- memory reject *)",
+      "Bash(npm run wingfoil -- memory deprecate *)",
+      "Bash(npx --no-install wingfoil memory approve *)",
+      "Bash(npx --no-install wingfoil memory reject *)",
+      "Bash(npx --no-install wingfoil memory deprecate *)",
+      "Bash(npx wingfoil memory approve *)",
+      "Bash(npx wingfoil memory reject *)",
+      "Bash(npx wingfoil memory deprecate *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(npm publish*)",
+      "Bash(npm run -s publish*)",
+      "Bash(npm run publish*)",
+      "Bash(gh release create *)",
+      "Bash(gh release delete *)",
+      "Bash(node scripts/runner/run.mjs)",
+      "Bash(node scripts/runner/run.mjs *)",
+      "Bash(node scripts/runner/gate.mjs *)",
+      "Bash(node scripts/runner/sync.mjs *)",
+      "Edit(scripts/runner/**)",
+      "Write(scripts/runner/**)",
+      "Bash(npm run -s wingfoil -- workflow rekey *)",
+      "Bash(npm run wingfoil -- workflow rekey *)",
+      "Bash(npx --no-install wingfoil workflow rekey *)",
+      "Bash(npx wingfoil workflow rekey *)",
+      "Bash(npm run -s wingfoil -- memory amend *)",
+      "Bash(npm run wingfoil -- memory amend *)",
+      "Bash(npx --no-install wingfoil memory amend *)",
+      "Bash(npx wingfoil memory amend *)",
+      "Bash(node scripts/runner/gate.mjs)",
+      "Bash(node scripts/runner/sync.mjs)",
+      "Bash(scripts/runner/run.mjs*)",
+      "Bash(scripts/runner/gate.mjs*)",
+      "Bash(scripts/runner/sync.mjs*)",
+      "Bash(./scripts/runner/*)",
+      "Read(**/runner.local.yaml)",
+      "Bash(git diff --no-index*)",
+      "Bash(git diff * --no-index*)",
+      "Bash(git grep --no-index*)",
+      "Bash(git grep * --no-index*)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(.mcp.json)",
+      "Write(.mcp.json)",
+      "Bash(npm run -s wingfoil -- workflow adopt *--apply*)",
+      "Bash(npm run wingfoil -- workflow adopt *--apply*)",
+      "Bash(npx --no-install wingfoil workflow adopt *--apply*)",
+      "Bash(npx wingfoil workflow adopt *--apply*)",
+      "Bash(git push origin main*)",
+      "Bash(git push * main)",
+      "Bash(git push *:main*)",
+      "Bash(git push *refs/heads/main*)",
+      "Bash(git add .claude*)",
+      "Bash(git add .mcp.json*)"
+    ]
+  }
+}
+```
+
+**`.mcp.json`:**
+
+```json
+{
+  "mcpServers": {
+    "wingfoil": {
+      "command": "npx",
+      "args": [
+        "--no-install",
+        "wingfoil",
+        "mcp"
+      ]
+    }
+  }
+}
+```
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-19: written under plan-115 (`propose`), from its ruled outline.
