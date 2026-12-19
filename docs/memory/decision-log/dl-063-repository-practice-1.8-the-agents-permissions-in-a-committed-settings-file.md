@@ -2,7 +2,7 @@
 id: dl-063-repository-practice-1.8-the-agents-permissions-in-a-committed-settings-file
 type: decision-log
 title: "repository-practice 1.8: the agents' permissions in a committed settings file"
-status: draft
+status: in-discussion
 tags: ["governance","permissions","security"]
 ---
 
