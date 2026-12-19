@@ -296,3 +296,8 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   bindings"; W-23 in the known behaviours' history; D1's counts and "a chosen three"), all applied
   in the commit that records this note. No decision changes: no re-review (`engine-practice` rule
   6).
+- 2026-12-19: dl-062 `draft → in-discussion` (`3e146413`). `workflow status` read against
+  `engine-practice` rule 9: plan-010 and dl-007 on its table, and dl-062 listed as ungated at
+  `in-discussion`, no open run carrying it (W-17): added as a transient entry, `engine-practice`
+  1.3.4 → 1.3.5 (rule 9, dl-060 R3, R4), in the commit that records this note; removed at its
+  approval, as plan-104 and plan-105 did.
