@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "wingfoil": {
+      "command": "npx",
+      "args": [
+        "--no-install",
+        "wingfoil",
+        "mcp"
+      ]
+    }
+  }
+}
