@@ -238,3 +238,9 @@ points; the conversation pack (dl-049 D8); the shards' rebalance (its `tooling-c
   as plan-098's 1.11, a row only if the approver defers it; step 4's ungated listing conditional,
   as step 1's) and one nit (rule 9's bump in point 8), all applied in the commit that records this
   note; none changes a recommendation: no further re-review.
+- 2026-12-19: `main`'s CI on `4c949d65` (plan-110's `done`), pushed by the approver, read on origin
+  with `git ls-remote`: run 50473996279 `success`: `validate (22.21.0, 2)` 20 min 19 s, `(22.12.0,
+  2)` 15 min 14 s, `(22.21.0, 1)` 12 min 54 s, `(22.12.0, 1)` 10 min 2 s, each under 22 minutes;
+  the shards' step times 1337 s and 2098 s, 36.3% apart, past plan-107 ruling C's 20%, the miss
+  the Open shards row already holds; Pages 50473996319 `success`. The outline goes to the
+  approver's ruling.
