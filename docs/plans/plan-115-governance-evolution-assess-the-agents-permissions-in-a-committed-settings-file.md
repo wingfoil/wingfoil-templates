@@ -283,3 +283,14 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   it is (no history rewritten). `gh` is in a system folder already on the `PATH`, so the local
   `PATH` adds only fnm's Node.js folder (dl-063 Q4). Next: the approver writes and commits the
   files (R8's second item).
+- 2026-12-19: the approver's `.claude/settings.json` and `.mcp.json` committed (`8d019a12`) and
+  pushed, read with `git ls-remote`; its CI run 50537876370 `success`: `validate (22.21.0, 2)` 19
+  min 13 s, `(22.21.0, 1)` 14 min 53 s, `(22.12.0, 2)` 13 min 40 s, `(22.12.0, 1)` 10 min 52 s,
+  each under 22 minutes; the shards' step times 815 s and 1018 s, 19.9% apart, within plan-107
+  ruling C's 20%; Pages 50537876406 `success`. The run on `0b8117a1` was cancelled by the
+  workflow's concurrency, superseded by this one.
+- 2026-12-19: dl-063 R8's checks at the agent's first start with the files, recorded in dl-063
+  (`6b85588f`, with the sequencer 1.13's note, dl-063 R8): the files equal to dl-063, the
+  `wingfoil` server connected, the hooks running (a first commit refused by `check:texts`, the
+  line fixed), the denies refused on inert targets. Bare `node` ran at v22.23.5, not R4's 22.21.0;
+  on 2026-12-20 the approver accepted it, a departure from R4 recorded in dl-063.
