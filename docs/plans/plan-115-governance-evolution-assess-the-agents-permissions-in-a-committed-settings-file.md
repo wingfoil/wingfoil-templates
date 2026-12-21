@@ -322,13 +322,14 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
     by the approver, never committed. R8's checks recorded in dl-063, with two departures ruled by
     the approver: bare `node` at fnm's default version (2026-12-20); the file denies failing from
     a subfolder, answered by rule 10's session at the root and the two inert `Write` denies
-    removed (2026-12-21). Open: dl-020's ruling, `active → done`, the push of `main`.
+    removed (2026-12-21). Open: the close review, dl-020's ruling, `active → done`, the push of
+    `main`.
   - **dl-020:** no tech-spec amended by this plan; *recommended:* no erratum, the approver's
     ruling recorded before `active → done`.
-  - **Q7's answers (dl-063 R7):** given back to the approver on 2026-12-21, for the request of
-    2026-12-18, with what `apply` added: the base's `Write(scripts/runner/**)` never matches
-    (`Edit(...)` rules cover every edit tool), and a session started in a subfolder reads none of
-    the committed rules.
+  - **Q7's answers (dl-063 R7):** given back to the approver with this close (2026-12-21), for
+    the request of 2026-12-18, with what `apply` added: the base's `Write(scripts/runner/**)`
+    never matches (`Edit(...)` rules cover every edit tool), and a session started in a subfolder
+    reads none of the committed rules.
   - **The register:** the permissions row in Closed; the runner's row with `git push`'s move to
     deny; the row of dl-062 C2 (a push of `main` confirmed by `git ls-remote`) has its trigger met
     by this close.
@@ -336,8 +337,18 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   - **Numbers:** dl-063 used; none reserved.
   - **Privacy:** every commit of this plan checked before it was made (no local or scratch path, no
     private repository or project, no session, the requester of 2026-12-18 not named); the only
-    personal identity in the plan's commits is the approver's, in the approval record WingFoil
-    writes (`0b8117a1`).
+    personal identity is the approver's: the commits' author (the approver's global git identity)
+    and the approval record WingFoil writes (`0b8117a1`).
   - **Next plans,** *recommended:* dl-062 C2's `governance-evolution` (its row's trigger met);
     the shards' `tooling-change` on its row's trigger; then `governance/pull-request-conversation`
     (dl-049 D8, W17's second pack).
+  - Done: dl-063 `ready`, the files committed and read against it, R8's checks recorded,
+    `repository-practice` 1.9 applied, the permissions row in Closed, Q7's answers given back (the
+    Handoff's "Done when"); `active → done` by the commit after this note's; the close's CI left
+    to the next plan.
+- 2026-12-21: the close review (dl-017, `d3f4886f`): approve after amendments; no blocker, major
+  or medium; three minor (the "Done" line and the close's CI; the privacy record naming the
+  commits' author; Q7's answers given with this close) and three nits (the close review among
+  what stays open; "the approver's shell profile" in dl-063; 1.9's hash in the register), all
+  applied in the commit that records this note; no ruling changed, no re-review (`engine-practice`
+  rule 6).

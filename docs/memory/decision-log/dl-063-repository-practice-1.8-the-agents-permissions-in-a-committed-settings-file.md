@@ -376,10 +376,10 @@ The points below are **proposed**; they become rulings when the approver approve
   - **the `wingfoil` server:** connected, its four Resources listed (`dna`, `workflows`, the
     active instance's next step, `status`);
   - **bare `node` and `gh`:** both run bare; `gh` 2.45.0 from the system's folder; `node`
-    v22.23.5, not R4's 22.21.0: the agent's shell loads the user's shell profile, whose `fnm env`
-    puts fnm's default version (v22.23.5) before the local `PATH`. A failure of R4's check, sent
-    to the approver with a fix of the machine's profile (skip `fnm env` in an agent's shell);
-    that fix reaches every project's agent sessions on the machine, so the approver ruled on
+    v22.23.5, not R4's 22.21.0: the agent's shell loads the approver's shell profile, whose `fnm
+    env` puts fnm's default version (v22.23.5) before the local `PATH`. A failure of R4's check,
+    sent to the approver with a fix of the machine's profile (skip `fnm env` in an agent's
+    shell); that fix reaches every project's agent sessions on the machine, so the approver ruled on
     2026-12-20 to accept v22.23.5, a departure from R4 recorded here: `node` runs bare at fnm's
     default version, within `engines` (`>=22.12.0`), the CI keeping 22.12.0 and 22.21.0; the local
     `PATH` left as written, no global file changed;
