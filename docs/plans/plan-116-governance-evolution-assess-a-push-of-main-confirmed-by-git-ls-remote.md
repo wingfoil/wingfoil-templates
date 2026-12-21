@@ -2,7 +2,7 @@
 id: plan-116-governance-evolution-assess-a-push-of-main-confirmed-by-git-ls-remote
 type: plan
 title: "governance-evolution assess: a push of main confirmed by git ls-remote"
-status: draft
+status: active
 workflow: "governance-evolution"
 phase: "assess"
 tags: ["governance","ci"]
