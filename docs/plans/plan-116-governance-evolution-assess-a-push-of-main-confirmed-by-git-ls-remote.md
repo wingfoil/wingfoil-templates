@@ -208,3 +208,7 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   allowed, rather than no command moving `main`; the ref `git ls-remote` names, read again if
   `origin/main` differs after the fetch), all applied in the commit that records this note. They
   narrow a stop and add one that only tells the approver: no further re-review (rule 6).
+- 2026-12-21: the outline ruled by the approver, "Come raccomandi" (as recommended): points 1 … 9
+  as recommended (both parts in `repository-practice` rule 3, 1.9 → 1.10, `engine-practice`
+  untouched; C2's "asks for it" read as the packet announcing the reading claude makes; `main`
+  only, no tags).
