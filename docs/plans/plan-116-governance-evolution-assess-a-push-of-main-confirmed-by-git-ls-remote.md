@@ -227,9 +227,15 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
 - 2026-12-21: `main`'s CI on `0edcb1ae` (the ref read with `git ls-remote`): run 50825417170
   `success`, no annotation: `validate (22.21.0, 2)` 19 min 49 s, `(22.21.0, 1)` 15 min 53 s,
   `(22.12.0, 2)` 12 min 57 s, `(22.12.0, 1)` 9 min 43 s, each under 22 minutes; the shards' step
-  times 795 s and 1026 s, 22.5% apart, past plan-107 ruling C's 20%: a miss, added to the Open
-  shards row with plan-115's on `65ab35a2` (33.1%, run 50508942836), which plan-115 named but did
-  not add; Pages 50825417155 `success`.
+  times (plan-107 ruling C: the jobs less their set-up steps, summed over both Node.js versions)
+  1497 s and 1929 s, 22.4% apart, past ruling C's 20%: a miss. Pages 50825417155 `success`.
+- 2026-12-21: two claims corrected (`repository-practice` rule 6), found by the close review: the
+  shards' times of this plan's note on `c2d5857d` and of plan-115's note on `8d019a12` were the
+  step "Test, shard N of 2" alone, not ruling C's measure. On `c2d5857d` (run 50820432857):
+  1456 s and 1491 s, 2.3% apart, not 776 s and 785 s, 1.1%; within 20% still. On `8d019a12`
+  (run 50537876370): 1512 s and 1937 s, 21.9% apart, not 815 s and 1018 s, 19.9%: a miss, not a
+  pass. The Open shards row gains the misses on `65ab35a2` (33.1%, run 50508942836, which
+  plan-115 named but did not add), `8d019a12` and `0edcb1ae`.
 - 2026-12-21: independent review of the application (dl-017, `cc9658f1`): approve; no blocker,
   major or medium; one minor (the CI on `0edcb1ae` promised by the previous note and not read in
   the apply note), applied by the note above. Rule 3 and the opening paragraph equal dl-064 R3's
@@ -241,7 +247,8 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
     the push of `main`.
   - **dl-020:** no tech-spec amended by this plan; *recommended:* no erratum, the approver's
     ruling recorded before `active → done`.
-  - **The register:** dl-062 C2's row in Closed; the shards row with the two misses above.
+  - **The register:** dl-062 C2's row in Closed; the shards row with the misses on `65ab35a2`,
+    `8d019a12` and `0edcb1ae`.
   - **The sequencer:** 1.13 → 1.14, the C2 entry naming plan-116, dl-064 and 1.10.
   - **Numbers:** dl-064 used; none reserved.
   - **Privacy:** every commit of this plan checked before it was made (no local or scratch path, no
@@ -249,9 +256,15 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
     the commits' author (the approver's global git identity) and the approval record WingFoil
     writes (`5441b7f0`).
   - **Next plans,** *recommended:* the shards' rebalancing as its own `tooling-change` plan (its
-    row's trigger is "the next `tooling-change` plan"; the row holds misses on `65ab35a2` and
-    `0edcb1ae`, the two latest runs of `main` before this close); then
+    row's trigger is "the next `tooling-change` plan"; the row holds misses on `65ab35a2`,
+    `8d019a12` and `0edcb1ae`, three of the last four completed runs of `main`); then
     `governance/pull-request-conversation` (dl-049 D8, W17's second pack).
   - Done: dl-064 `ready`, `repository-practice` 1.10 applied and reviewed, the register's row in
     Closed (the Handoff's "Done when"); `active → done` by the commit after this note's; the
     close's push read with `git ls-remote` and its run read by the next plan (rule 3, 1.10).
+- 2026-12-21: the close review (dl-017, `588f5c58`): request changes; no blocker; one major (the
+  shards measured on the test step alone, not ruling C's measure, hiding the miss on `8d019a12`
+  and making the close's "two latest runs" false), one minor (a separator lost in the shards
+  row) and one nit (the misses named in the register's bullet), all applied in the commit that
+  records this note, the claims corrected by the note above. The major changes figures and a
+  claim, not a ruling or a check: no re-review (`engine-practice` rule 6).
