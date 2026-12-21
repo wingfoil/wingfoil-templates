@@ -314,3 +314,30 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   rule 6). Next: Q7's answers given back to the approver, with the base's inert
   `Write(scripts/runner/**)`; the close (dl-020, the privacy check, the close review, `memory
   submit`); `main` pushed by the approver, read with `git ls-remote`, then its CI.
+- 2026-12-21: close.
+  - **The run:** `governance-evolution` with `assess` (`56988d3c`), `propose` (`3eb017a3`),
+    `approve` (`0b8117a1`) and `apply` complete; dl-063 `ready`. Applied: `repository-practice`
+    1.8 (`f1aa07e2`) and 1.9 (`aef3e868`, reworded `b99ef937`); `.gitignore`; the approver's
+    `.claude/settings.json` and `.mcp.json` (`8d019a12`, `c645a2d4`); the local settings, written
+    by the approver, never committed. R8's checks recorded in dl-063, with two departures ruled by
+    the approver: bare `node` at fnm's default version (2026-12-20); the file denies failing from
+    a subfolder, answered by rule 10's session at the root and the two inert `Write` denies
+    removed (2026-12-21). Open: dl-020's ruling, `active → done`, the push of `main`.
+  - **dl-020:** no tech-spec amended by this plan; *recommended:* no erratum, the approver's
+    ruling recorded before `active → done`.
+  - **Q7's answers (dl-063 R7):** given back to the approver on 2026-12-21, for the request of
+    2026-12-18, with what `apply` added: the base's `Write(scripts/runner/**)` never matches
+    (`Edit(...)` rules cover every edit tool), and a session started in a subfolder reads none of
+    the committed rules.
+  - **The register:** the permissions row in Closed; the runner's row with `git push`'s move to
+    deny; the row of dl-062 C2 (a push of `main` confirmed by `git ls-remote`) has its trigger met
+    by this close.
+  - **The sequencer:** 1.12 → 1.13, the note on dl-062 C1 and C2 between W17's pack cycles.
+  - **Numbers:** dl-063 used; none reserved.
+  - **Privacy:** every commit of this plan checked before it was made (no local or scratch path, no
+    private repository or project, no session, the requester of 2026-12-18 not named); the only
+    personal identity in the plan's commits is the approver's, in the approval record WingFoil
+    writes (`0b8117a1`).
+  - **Next plans,** *recommended:* dl-062 C2's `governance-evolution` (its row's trigger met);
+    the shards' `tooling-change` on its row's trigger; then `governance/pull-request-conversation`
+    (dl-049 D8, W17's second pack).
