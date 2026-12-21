@@ -87,15 +87,20 @@ Each point has a recommendation.
    outline.
 4. **The reading.** *Recommended:* the expected commit is the clone's `HEAD` when the approver
    reports the push (`git rev-parse HEAD`), so that the approver's own commits before the push
-   (an approve, a submit, a settings file) are included. claude then reads `git ls-remote origin
-   refs/heads/main` before anything that depends on the push (the CI, the next plan's first note):
+   (an approve, a submit, a settings file) are included; a new reading keeps it. claude then
+   reads `git ls-remote origin refs/heads/main` before anything that depends on the push (the CI,
+   the next plan's first note); the tests below use the ref it names:
+   - the reading fails (network, authentication) or names no ref: claude tells the approver and
+     reads nothing that depends on the push until a reading succeeds;
    - the ref equal to the expected commit: pushed, recorded with its hash, "read with `git
      ls-remote`";
-   - otherwise `git fetch`, then:
-     - the expected commit an ancestor of the ref (`git merge-base --is-ancestor`): pushed, with
-       later commits on origin the clone lacks; claude stops and tells the approver, who brings
-       the clone's `main` up to origin's before anything is committed (no allowed command of the
-       agent moves `main`);
+   - otherwise `git fetch` (if `origin/main` then differs from the ref, read again), then:
+     - the expected commit an ancestor of the ref (`git merge-base --is-ancestor`): pushed,
+       recorded with the ref's hash; if the ref is not an ancestor of the clone's `HEAD` (origin
+       holds commits the clone lacks), claude tells the approver with both hashes, and the
+       approver brings the clone's `main` up to origin's before anything is committed (no allowed
+       command of the agent does: `git merge` and `git pull` are not allowed); the CI of the ref's
+       commit is read meanwhile, only commits wait;
      - the ref an ancestor of the expected commit: not (or not fully) pushed; claude tells the
        approver at once with both hashes and reads nothing that depends on the push until a new
        reading matches;
@@ -196,3 +201,10 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   the stage-close log only after a gate), all applied in the commit that records this note. The
   medium adds a step to point 4: a re-review of point 4 (rule 6); the rest is wording and
   citations.
+- 2026-12-21: re-review of point 4 (`engine-practice` rule 6, `1c035116`): approve after
+  amendments; the medium applied; no blocker, major or medium; three minor (the clone's `main`
+  behind only when origin's ref is not an ancestor of `HEAD`; the CI read meanwhile, only commits
+  waiting; a failed or empty reading) and three nits (both hashes; `git merge` and `git pull` not
+  allowed, rather than no command moving `main`; the ref `git ls-remote` names, read again if
+  `origin/main` differs after the fetch), all applied in the commit that records this note. They
+  narrow a stop and add one that only tells the approver: no further re-review (rule 6).
