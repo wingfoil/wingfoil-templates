@@ -268,3 +268,6 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   row) and one nit (the misses named in the register's bullet), all applied in the commit that
   records this note, the claims corrected by the note above. The major changes figures and a
   claim, not a ruling or a check: no re-review (`engine-practice` rule 6).
+- 2026-12-21: the approver's ruling on the close, "Come raccomandi" (as recommended): dl-020, no
+  tech-spec erratum. Next: `memory submit` (`active → done`) by the approver, then the push of
+  `main`, read with `git ls-remote` (rule 3, 1.10).
