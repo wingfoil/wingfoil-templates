@@ -30,11 +30,12 @@ in step 1 (`repository-practice` rule 3's last clause).
 - **What happened** (the inventory of 2026-12-19 §6.4): since plan-087 every push of `main` is the
   approver's (dl-052; `engine-practice` rule 7). Twice a push the approver reported made had not
   reached origin, found by `git ls-remote` (at plan-110 step 7 and at its `done`); the approver
-  pushed again. Nothing recorded it but the inventory.
-- **Practice since:** every plan from plan-110 records "pushed by the approver, read with `git
-  ls-remote`" before its CI (plan-114, plan-115 nine times each); dl-063 R8 wrote it for its own
-  run ("every push of `main` the approver's, read with `git ls-remote` before its CI"). No
-  directive says so: it holds by habit.
+  pushed again. *(unrecorded)* Nothing recorded it but the inventory, and this clone's reflog does
+  not prove a failed push.
+- **Practice since:** plan-114 and plan-115 record each push of `main` as "pushed by the approver,
+  read with `git ls-remote`" before its CI; dl-063 R8 wrote it for its own run ("every push of
+  `main` the approver's, read with `git ls-remote` before its CI"). No directive says so: it holds
+  by habit.
 - **The rules today:**
   - `repository-practice` rule 3 (1.9): after every push of `main`, the conclusion of the CI run
     that includes the push and its warning annotations are read, "a later push cancels an earlier
@@ -42,18 +43,22 @@ in step 1 (`repository-practice` rule 3's last clause).
     how the push is known to be on origin nor which run is read.
   - `engine-practice` rule 4 (1.3.6): every gate goes to the approver as one packet: the step, the
     ask, the recommendation, the evidence, the standing rule, the full command. A push of `main`
-    is not a gate; the packets that end with one ("then the push of `main`") give the command
-    `git push origin main` with no expected commit.
-  - `engine-practice` rule 7: the agent never pushes `main`; `repository-practice` rule 10 (1.9):
-    an agent never asks to push `main`, and `.claude/settings.json` denies `git push` to `main`.
+    is not a gate; the packets that end with one ("then the push of `main`"), given in chat, give
+    the command `git push origin main` with no expected commit.
+  - `engine-practice` rule 7: the agent never pushes `main` ("the agent reads `main`'s CI on
+    it"); `repository-practice` rule 10 (1.9): an agent never asks to push `main` (it never
+    requests permission to run a push itself), and `.claude/settings.json` denies `git push` to
+    `main`.
 - **What `git ls-remote origin refs/heads/main` gives:** the commit origin's `main` points to,
-  read from origin, not from the clone's `origin/main` (which only `git fetch` moves); it is in
+  read from origin, not from the clone's `origin/main` (which moves only on a fetch or a
+  successful push from this clone, so a push made elsewhere or a failed push is not seen); it is in
   the committed allow rules (`Bash(git ls-remote *)`). The CI run of a commit is found with `gh run
   list --commit <sha>` (allowed); a run cancelled by the workflow's concurrency (as on `0b8117a1`)
   is superseded by the later push's run.
-- **Tags:** a pack-release's tag is pushed by the approver too (`engine-practice` rule 7); its
-  presence on origin is read today with `git ls-remote --tags` only at a first release
-  (plan-110). Not in dl-062 C2's text.
+- **Tags:** a pack-release's tag is pushed by the approver too (`engine-practice` rule 7); it has
+  been read with `git ls-remote` at each pack-release's publication since plan-087 (prel-009 …
+  prel-013, plan-090, plan-110), by habit in the pack-release plans. Not in dl-062 C2's text,
+  which names a push of `main`.
 - **The runner's adoption** (its register row, suspended on F-056) moves `git push` to deny and
   the approver pushes through the runner: the reading stays the same.
 
@@ -68,39 +73,53 @@ Each point has a recommendation.
    `in-discussion`; the approver's `memory approve` completes `approve`; `apply` reads complete
    at `approve` (W-20, `engine-practice` rule 9's row); this plan closes by `memory submit`
    (W-21).
-2. **Where the rule lives.** *Recommended:* `repository-practice` rule 3 (1.9 → 1.10), which
-   already governs what follows a push of `main`: the reading (the remote ref, then the CI run of
-   that commit) belongs with the CI's reading; `engine-practice` rule 4 gains one clause, the
-   packet's part (point 3), 1.3.6 → 1.4. *Alternative:* both parts in `engine-practice` rule 4,
-   leaving rule 3 as it is; or both in rule 3, the packet's part included.
-3. **The packet.** *Recommended:* a packet that ends with a push of `main` (or a tag) names the
-   commit expected on origin (the short hash of the clone's `HEAD` at the packet) and gives `git
-   push origin main` with `cd`, as today; the agent then runs `git ls-remote origin
-   refs/heads/main` itself; the approver is not asked for a reading.
-4. **The reading.** *Recommended:* after the approver says the push is made, claude reads `git
-   ls-remote origin refs/heads/main` before anything that depends on it (the CI, the next plan's
-   first note, a `git fetch` based check):
-   - the ref equals the expected commit: the push is recorded with the hash, "read with `git
-     ls-remote`", and the CI run of that commit (`gh run list --commit <sha>`) is read as rule 3
-     says;
-   - it does not: claude tells the approver at once, with the two hashes, and reads nothing that
-     depends on the push until a new reading matches; a later commit on origin that contains the
-     expected one (`git merge-base --is-ancestor`) counts as pushed, the run read being that
-     later commit's.
-5. **Tags.** *Recommended:* the same reading for a tag the approver pushes (`git ls-remote --tags
-   origin <tag>`), so that a pack-release's Publication cites a tag read on origin.
-   *Alternative:* `main` only, as dl-062 C2 says; tags left to `pack-release-cycle`.
-6. **Measure.** *Recommended:* none new: a mismatch is recorded in the plan's Execution Notes
-   (`repository-practice` rule 6's spirit), and the next retrospective reads them; no register
-   row.
+2. **Where the rule lives.** *Recommended:* both parts in `repository-practice` rule 3 (1.9 →
+   1.10), which already governs what follows a push of `main`: the packet's part (point 3) and the
+   reading (point 4); `engine-practice` untouched. A push is not a gate, and rule 4 governs gates.
+   *Alternatives:* the packet's part in `engine-practice` rule 7 (who pushes `main`; 1.3.6 → 1.4),
+   a departure from C2's "rule 4 or rule 3" the approver rules; or in rule 4 (1.4), as C2 names.
+3. **The packet.** *Recommended:* a packet that ends with a push of `main` hands the approver the
+   command `git push origin main` with `cd`, for the approver's own shell; the agent never runs it
+   or requests permission to run it (`repository-practice` rule 10, `engine-practice` rule 7). The
+   packet says that the agent reads the remote ref once the approver reports the push; the
+   approver is not asked for a reading. C2's "the approver's packet … asks for it" read so: the
+   packet announces the reading, and claude makes it; the approver rules this reading with the
+   outline.
+4. **The reading.** *Recommended:* the expected commit is the clone's `HEAD` when the approver
+   reports the push (`git rev-parse HEAD`), so that the approver's own commits before the push
+   (an approve, a submit, a settings file) are included. claude then reads `git ls-remote origin
+   refs/heads/main` before anything that depends on the push (the CI, the next plan's first note):
+   - the ref equal to the expected commit: pushed, recorded with its hash, "read with `git
+     ls-remote`";
+   - otherwise `git fetch`, then: the expected commit an ancestor of the ref (`git merge-base
+     --is-ancestor`): pushed, with later commits on origin; the ref an ancestor of the expected
+     commit: not pushed, claude tells the approver at once with both hashes and reads nothing that
+     depends on the push until a new reading matches; neither: diverged (not expected, `main`
+     being protected and a force-push refused): claude stops and tells the approver with both
+     hashes, nothing rewritten;
+   - the CI run read is the one of the commit the ref names (`gh run list --commit <sha>`),
+     however many commits the push carries; an earlier commit's run cancelled by the workflow's
+     concurrency is noted as superseded;
+   - rule 3's last clause becomes: the next plan reads the ref of the close's push, then the run
+     of that commit, and cites both.
+5. **Tags.** *Recommended:* `main` only, as C2 says; a tag's reading stays as the pack-release
+   plans do it by habit. *Alternative:* the same reading for a tag the approver pushes (`git
+   ls-remote --tags origin <tag>`), an extension of C2 the approver rules; point 3's packet then
+   covers a tag's push too.
+6. **Measure.** *Recommended:* none new: a mismatch is recorded in the plan's Execution Notes and
+   its stage-close log (`engine-practice` rule 4), and the next retrospective reads them; no
+   register row.
 7. **`AGENTS.md`:** unchanged (its generated region names no push reading; the rule is a
    `custom/` directive's).
-8. **Who applies.** *Recommended:* claude, on `main`: the directive(s) bumped (`doc-versioning`,
-   the Date), a commit; the register's C2 row moved to Closed; an independent review of the
-   application; no tooling task (nothing is coded), no settings changed.
+8. **Who applies.** *Recommended:* claude, on `main`: `repository-practice` 1.10 (the Version and
+   the Date, `doc-versioning`; its opening paragraph citing rule 3's source, the decision-log),
+   or, under point 2's alternatives, `engine-practice` 1.4 with its opening paragraph's list of
+   amendments; a commit; the register's C2 row moved to Closed; the sequencer's C2 entry naming
+   this plan, its decision-log and the version, as plan-115 did for C1 (1.13 → 1.14); an
+   independent review of the application; no tooling task (nothing is coded), no settings changed.
 9. **Where the work runs.** *Recommended:* on `main`, every push of `main` the approver's, read
    with `git ls-remote` already from this plan's first push (the practice it writes down); between
-   W17's pack cycles, opening no wave (the sequencer 1.13's note covers it, no new amendment).
+   W17's pack cycles, opening no wave (the sequencer 1.13's note covers it).
 
 ## Steps
 
@@ -119,8 +138,8 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
    rules' full text as ruled, reviewed and amended, submitted (`draft → in-discussion`).
 3. **`approve`:** the approver given the `memory approve` command (with `cd`, `--reason` and the
    full id) or `memory reject`; a reject goes back to `propose`.
-4. **`apply`:** point 8, as ruled; an independent review of the application; the register's row
-   moved to Closed.
+4. **`apply`:** point 8, as ruled; the versions bumped (`doc-versioning`); an independent review
+   of the application; the register's row moved to Closed.
 5. **Close:** dl-020 (no tech-spec touched); the privacy check of this plan's commits recorded;
    the close review (dl-017); `memory submit` (this plan `active → done`, the run closed); the
    next plan named (the shards' `tooling-change` on its row's trigger, then W17's second pack).
@@ -147,3 +166,15 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   51 s, `(22.12.0, 2)` 12 min 52 s, `(22.21.0, 2)` 12 min 39 s, `(22.12.0, 1)` 10 min 0 s, each
   under 22 minutes; the shards' step times 776 s and 785 s, 1.1% apart, within plan-107 ruling
   C's 20%; Pages 50820432927 `success`.
+- 2026-12-21: independent review of the outline (dl-017, `d1f0f5c4`): approve after amendments; no
+  blocker or major; four medium (the expected commit defined as `HEAD` when the approver reports
+  the push, with the fetch, the ancestor cases and a divergence, point 4; the tags' reading since
+  plan-087 corrected and `main` only recommended, point 5; both parts in `repository-practice`
+  rule 3, a push being no gate, with rule 7 or rule 4 as alternatives, point 2; the packet's
+  command for the approver's own shell, reconciled with rule 10, point 3), five minor (the
+  practice since plan-114 and plan-115; rule 6's citation dropped for the stage-close log; the
+  opening paragraphs and the sequencer's C2 entry at `apply`; rule 3's last clause, several
+  commits in one push and a cancelled run; C2's "asks for it" read for the approver) and three
+  nits (`origin/main` moved by a push too; packets given in chat; *(unrecorded)* and the reflog),
+  all applied in the commit that records this note. The mediums change points 2 … 5:
+  re-review (`engine-practice` rule 6).
