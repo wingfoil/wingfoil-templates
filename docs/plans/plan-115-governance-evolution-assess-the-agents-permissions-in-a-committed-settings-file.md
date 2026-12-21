@@ -352,3 +352,6 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   what stays open; "the approver's shell profile" in dl-063; 1.9's hash in the register), all
   applied in the commit that records this note; no ruling changed, no re-review (`engine-practice`
   rule 6).
+- 2026-12-21: the approver's ruling on the close, "Come raccomandi" (as recommended): dl-020, no
+  tech-spec erratum. Q7's answers given back to the approver with this close. Next: `memory
+  submit` (`active → done`) by the approver, then the push of `main`, read with `git ls-remote`.
