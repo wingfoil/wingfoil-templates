@@ -127,10 +127,11 @@ its settings (dl-063).
     `permissions` key. Each changes only through `governance-evolution`. An agent never writes,
     edits, stages or commits these files, even at the approver's request: it drafts them in the
     decision-log, the approver writes and commits them, and the agent reads them against it. An
-    agent's session starts at the repository's root: started in a subfolder, it reads neither
-    `.claude/settings.json` nor its rules, its edits of `.claude/` and `.mcp.json` included. Their
-    deny rules cover the agent's edit tools in a session started at the root and a `git add` whose
-    first argument names them; any other staging (an option or `--` before them, `-A`, `.`, `-u`,
+    agent's session starts at the root of its checkout (the repository's, or its worktree's):
+    started in a subfolder, it does not read `.claude/settings.json`, so none of its rules apply,
+    the denies on `.claude/` and `.mcp.json` included. The deny rules of these files cover the
+    agent's edit tools in a session started at the root and a `git add` whose first argument names
+    them; any other staging (an option or `--` before them, `-A`, `.`, `-u`,
     `-f`, `git commit -a` or with paths), a write through the shell, a session started in a
     subfolder, and a worktree's copies of these files are not covered and are kept by this rule. An
     agent does not answer "don't ask again" to a permission prompt (it writes an allow rule into the

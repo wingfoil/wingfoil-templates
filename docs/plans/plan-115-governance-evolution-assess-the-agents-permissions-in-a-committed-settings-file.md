@@ -298,7 +298,19 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   written (the approver saw only `intake:apply`'s prompt); the file denies hold from the root and
   fail from `docs/`, where a session reads none of `.claude/settings.json`'s rules, and the
   `Write(...)` path rules never match. The approver's ruling on the fix (A and B): the two inert
-  `Write` denies removed from `.claude/settings.json` by the approver; `repository-practice` 1.9,
-  rule 10 asking an agent's session to start at the repository's root. R8's other items:
-  `docs/owed-items.md`'s permissions row moved to Closed and the runner's row gaining `git push`'s
-  move to deny; the sequencer 1.13's note (`6b85588f`); `AGENTS.md` unchanged.
+  `Write` denies removed from `.claude/settings.json` by the approver (`c645a2d4`, deny 56);
+  `repository-practice` 1.9, rule 10 asking an agent's session to start at the root of its
+  checkout. R8's other items: `docs/owed-items.md`'s permissions row moved to Closed and the
+  runner's row gaining `git push`'s move to deny; the sequencer 1.13's note (`6b85588f`);
+  `AGENTS.md` unchanged.
+- 2026-12-21: independent review of the application (dl-017, `aef3e868` and the approver's
+  `c645a2d4`): approve after amendments; no blocker or major; three medium (the hooks' reading
+  missing from dl-063; rule 10's new sentence ambiguous, "their deny rules" no longer pointing to
+  the files; the `Write` denies' removal recorded before the approver's commit, now cited), three
+  minor (the 2026-12-19 note's file-deny claim corrected by a new bullet, rule 6; this note's
+  "next"; R6's quoted text against the directive's rule 10) and two nits (the probe's `Write`
+  landing in `docs/.claude/`; the root of a worktree's checkout), all applied in the commit that
+  records this note. Rule 10's wording changes, not its ruling: no re-review (`engine-practice`
+  rule 6). Next: Q7's answers given back to the approver, with the base's inert
+  `Write(scripts/runner/**)`; the close (dl-020, the privacy check, the close review, `memory
+  submit`); `main` pushed by the approver, read with `git ls-remote`, then its CI.

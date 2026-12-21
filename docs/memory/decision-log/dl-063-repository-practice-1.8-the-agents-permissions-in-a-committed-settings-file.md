@@ -398,8 +398,9 @@ The points below are **proposed**; they become rulings when the approver approve
   - **the file denies, tried by the approver** in a new session from the root and from `docs/`:
     from the root, the agent's `Write` of `.claude/probe.txt` and `Edit` of `.mcp.json` refused
     ("File is in a directory that is denied by your permission settings"); from `docs/`, both
-    done (`docs/.claude/probe.txt` written, the root's `.mcp.json` edited, each allowed by the
-    harness's auto mode), and undone by the approver. A failure of R8's check, read against the
+    done, each allowed by the harness's auto mode, and undone by the approver: the `Write` reached
+    `docs/.claude/probe.txt` (not the root's `.claude/`); the edit of the root's `.mcp.json`, not
+    refused, shows the failure. A failure of R8's check, read against the
     harness's documentation: a session reads `.claude/settings.json` from its working folder
     only, so started in a subfolder it reads none of R3's rules, and no pattern a committed file
     can hold (none naming this machine's paths) reaches the root from there; a hook would sit in
@@ -408,8 +409,15 @@ The points below are **proposed**; they become rulings when the approver approve
     `Write(.mcp.json)` and the base's `Write(scripts/runner/**)` are inert;
   - **the fix, ruled by the approver on 2026-12-21** (A and B as proposed): R3's two inert denies
     `Write(.claude/**)` and `Write(.mcp.json)` removed from `.claude/settings.json` by the
-    approver; the base's `Write(scripts/runner/**)` kept as given (R2), reported with Q7's
-    answers; rule 10 of R6 gains "An agent's session starts at the repository's root" and names a
-    session started in a subfolder among what the denies do not cover, `repository-practice`
-    1.8 → 1.9. R3's JSON block above stays as approved; the committed file differs from it by
-    those two lines.
+    approver's commit `c645a2d4` (deny 56); the base's `Write(scripts/runner/**)` kept as given
+    (R2), reported with Q7's answers; rule 10 of R6 gains "An agent's session starts at the root
+    of its checkout" and names a session started in a subfolder among what the denies do not
+    cover, `repository-practice` 1.8 → 1.9. R3's JSON block above stays as approved; the
+    committed file differs from it by those two lines. R6's quoted text stays as approved; the
+    directive's rule 10 differs from it by the session's root and the uncovered case of a
+    subfolder;
+  - **the hooks**, read at the first start and missing from the 2026-12-19 note: a first commit
+    refused by `check:texts` (a 101-character line), the line fixed, the commit then accepted;
+  - **a claim corrected** (`repository-practice` rule 6): the 2026-12-19 note's "tried by the
+    approver from the root and from a subfolder" was then still to be done; it was tried on
+    2026-12-21, as above.
