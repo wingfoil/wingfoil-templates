@@ -224,3 +224,34 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   2026-12-21; the register's C2 row moved to Closed, settled by dl-064; the sequencer 1.14, the
   C2 entry naming plan-116, dl-064 and 1.10; `AGENTS.md`, `engine-practice` and the settings
   unchanged. Next: the review of the application.
+- 2026-12-21: `main`'s CI on `0edcb1ae` (the ref read with `git ls-remote`): run 50825417170
+  `success`, no annotation: `validate (22.21.0, 2)` 19 min 49 s, `(22.21.0, 1)` 15 min 53 s,
+  `(22.12.0, 2)` 12 min 57 s, `(22.12.0, 1)` 9 min 43 s, each under 22 minutes; the shards' step
+  times 795 s and 1026 s, 22.5% apart, past plan-107 ruling C's 20%: a miss, added to the Open
+  shards row with plan-115's on `65ab35a2` (33.1%, run 50508942836), which plan-115 named but did
+  not add; Pages 50825417155 `success`.
+- 2026-12-21: independent review of the application (dl-017, `cc9658f1`): approve; no blocker,
+  major or medium; one minor (the CI on `0edcb1ae` promised by the previous note and not read in
+  the apply note), applied by the note above. Rule 3 and the opening paragraph equal dl-064 R3's
+  text word by word; R6's items done.
+- 2026-12-21: close.
+  - **The run:** `governance-evolution` with `assess` (`0edcb1ae`), `propose` (`10866471`),
+    `approve` (`5441b7f0`) and `apply` (`cc9658f1`) complete; dl-064 `ready`;
+    `repository-practice` 1.10 applied. Open: the close review, dl-020's ruling, `active → done`,
+    the push of `main`.
+  - **dl-020:** no tech-spec amended by this plan; *recommended:* no erratum, the approver's
+    ruling recorded before `active → done`.
+  - **The register:** dl-062 C2's row in Closed; the shards row with the two misses above.
+  - **The sequencer:** 1.13 → 1.14, the C2 entry naming plan-116, dl-064 and 1.10.
+  - **Numbers:** dl-064 used; none reserved.
+  - **Privacy:** every commit of this plan checked before it was made (no local or scratch path, no
+    private repository or project, no session); the only personal identity is the approver's:
+    the commits' author (the approver's global git identity) and the approval record WingFoil
+    writes (`5441b7f0`).
+  - **Next plans,** *recommended:* the shards' rebalancing as its own `tooling-change` plan (its
+    row's trigger is "the next `tooling-change` plan"; the row holds misses on `65ab35a2` and
+    `0edcb1ae`, the two latest runs of `main` before this close); then
+    `governance/pull-request-conversation` (dl-049 D8, W17's second pack).
+  - Done: dl-064 `ready`, `repository-practice` 1.10 applied and reviewed, the register's row in
+    Closed (the Handoff's "Done when"); `active → done` by the commit after this note's; the
+    close's push read with `git ls-remote` and its run read by the next plan (rule 3, 1.10).
