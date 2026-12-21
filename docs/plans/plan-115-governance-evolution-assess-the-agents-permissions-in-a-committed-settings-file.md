@@ -294,3 +294,11 @@ push of `main`, its CI read (`repository-practice` rule 3). Files staged by name
   `wingfoil` server connected, the hooks running (a first commit refused by `check:texts`, the
   line fixed), the denies refused on inert targets. Bare `node` ran at v22.23.5, not R4's 22.21.0;
   on 2026-12-20 the approver accepted it, a departure from R4 recorded in dl-063.
+- 2026-12-21: dl-063 R8's last readings, recorded in dl-063: the extra allow and ask rules act as
+  written (the approver saw only `intake:apply`'s prompt); the file denies hold from the root and
+  fail from `docs/`, where a session reads none of `.claude/settings.json`'s rules, and the
+  `Write(...)` path rules never match. The approver's ruling on the fix (A and B): the two inert
+  `Write` denies removed from `.claude/settings.json` by the approver; `repository-practice` 1.9,
+  rule 10 asking an agent's session to start at the repository's root. R8's other items:
+  `docs/owed-items.md`'s permissions row moved to Closed and the runner's row gaining `git push`'s
+  move to deny; the sequencer 1.13's note (`6b85588f`); `AGENTS.md` unchanged.

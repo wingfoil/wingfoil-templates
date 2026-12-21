@@ -392,3 +392,24 @@ The points below are **proposed**; they become rulings when the approver approve
     each refused by the rules before running;
   - **the file denies** (`Edit`, `Write` on `.claude/**` and `.mcp.json`): tried by the approver
     from the root and from a subfolder, not by the agent.
+- 2026-12-21: R8, the rest of the readings:
+  - **the extra allow and ask rules:** the approver saw no prompt but for `intake:apply`: each
+    allow and ask rule tried acts as written;
+  - **the file denies, tried by the approver** in a new session from the root and from `docs/`:
+    from the root, the agent's `Write` of `.claude/probe.txt` and `Edit` of `.mcp.json` refused
+    ("File is in a directory that is denied by your permission settings"); from `docs/`, both
+    done (`docs/.claude/probe.txt` written, the root's `.mcp.json` edited, each allowed by the
+    harness's auto mode), and undone by the approver. A failure of R8's check, read against the
+    harness's documentation: a session reads `.claude/settings.json` from its working folder
+    only, so started in a subfolder it reads none of R3's rules, and no pattern a committed file
+    can hold (none naming this machine's paths) reaches the root from there; a hook would sit in
+    the same unread file. The harness also warned that a path-scoped `Write(...)` rule never
+    matches: `Edit(...)` rules cover every edit tool, so R3's `Write(.claude/**)`,
+    `Write(.mcp.json)` and the base's `Write(scripts/runner/**)` are inert;
+  - **the fix, ruled by the approver on 2026-12-21** (A and B as proposed): R3's two inert denies
+    `Write(.claude/**)` and `Write(.mcp.json)` removed from `.claude/settings.json` by the
+    approver; the base's `Write(scripts/runner/**)` kept as given (R2), reported with Q7's
+    answers; rule 10 of R6 gains "An agent's session starts at the repository's root" and names a
+    session started in a subfolder among what the denies do not cover, `repository-practice`
+    1.8 → 1.9. R3's JSON block above stays as approved; the committed file differs from it by
+    those two lines.

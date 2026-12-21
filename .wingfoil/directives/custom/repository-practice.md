@@ -11,7 +11,7 @@ tags: [custom, governance, privacy, ci, backlog, permissions]
 
 Precedence: governance
 
-**Version:** 1.8 · **Date:** 2026-12-19 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.9 · **Date:** 2026-12-21 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that writes text into this repository or pushes to it
 (dl-030); its rule 4, the register of owed items, to every role that leaves, settles or reads one
@@ -126,13 +126,17 @@ its settings (dl-063).
     `.claude/settings.local.json`, never committed, only this machine's paths (an `env` `PATH`), no
     `permissions` key. Each changes only through `governance-evolution`. An agent never writes,
     edits, stages or commits these files, even at the approver's request: it drafts them in the
-    decision-log, the approver writes and commits them, and the agent reads them against it. Their
-    deny rules cover the agent's edit tools in this checkout and a `git add` whose first argument
-    names them; any other staging (an option or `--` before them, `-A`, `.`, `-u`, `-f`, `git commit
-    -a` or with paths), a write through the shell, and a worktree's copies of these files are not
-    covered and are kept by this rule. An agent does not answer "don't ask again" to a permission
-    prompt (it writes an allow rule into the local settings); a rule one leaves is removed, or moved
-    through `governance-evolution`, and each retrospective reads that the local file holds no
-    `permissions` key. An agent's worktrees go under a scratch folder, never under `.claude/`. An
-    agent never asks to push `main`, a bare `git push` from `main` included. In force since
-    2026-12-19, its files from the approver's commit of them (dl-063 R3 … R6).
+    decision-log, the approver writes and commits them, and the agent reads them against it. An
+    agent's session starts at the repository's root: started in a subfolder, it reads neither
+    `.claude/settings.json` nor its rules, its edits of `.claude/` and `.mcp.json` included. Their
+    deny rules cover the agent's edit tools in a session started at the root and a `git add` whose
+    first argument names them; any other staging (an option or `--` before them, `-A`, `.`, `-u`,
+    `-f`, `git commit -a` or with paths), a write through the shell, a session started in a
+    subfolder, and a worktree's copies of these files are not covered and are kept by this rule. An
+    agent does not answer "don't ask again" to a permission prompt (it writes an allow rule into the
+    local settings); a rule one leaves is removed, or moved through `governance-evolution`, and each
+    retrospective reads that the local file holds no `permissions` key. An agent's worktrees go
+    under a scratch folder, never under `.claude/`. An agent never asks to push `main`, a bare `git
+    push` from `main` included. In force since 2026-12-19, its files from the approver's commit of
+    them (dl-063 R3 … R6); the session at the root since 2026-12-21 (dl-063 R8, the approver's
+    ruling on the file denies' check).

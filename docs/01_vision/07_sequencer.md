@@ -159,9 +159,9 @@ Ordered between M3 and M4; its id comes after M4's by number, as W14 is ordered 
 - **Between W17's two pack cycles,** after `governance/pull-request-merge`'s retrospective
   (plan-114, dl-062) and before `governance/pull-request-conversation`'s cycle, run the
   `governance-evolution` plans of dl-062 C1 (the agents' permissions: plan-115, dl-063,
-  `repository-practice` 1.8) and C2 (a push of `main` confirmed by `git ls-remote`). They open no
-  wave: the register's trigger "between two waves" read as between two pack cycles, as the
-  approver ruled with plan-115's outline (2026-12-19).
+  `repository-practice` 1.8, 1.9) and C2 (a push of `main` confirmed by `git ls-remote`). They
+  open no wave: the register's trigger "between two waves" read as between two pack cycles, as
+  the approver ruled with plan-115's outline (2026-12-19).
 
 ## Open questions for the sequencer review
 
