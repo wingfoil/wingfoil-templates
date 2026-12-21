@@ -218,3 +218,9 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   made as point 4 says. dl-064 added bound to the run (`31c2f855`), its body (`b10397e0`), its
   review applied (`15ab8e79`, recorded in dl-064), submitted (`10866471`): `propose` complete,
   `approve` current. The CI on `0edcb1ae` read in the next note.
+- 2026-12-21: dl-064 approved by the approver (`5441b7f0`, `in-discussion → ready`); `approve`
+  complete. `apply` (dl-064 R6): `repository-practice` 1.10, rule 3's last sentence and the push
+  read on origin as R3 quotes, the opening paragraph as quoted, "<1.10's commit date>" written
+  2026-12-21; the register's C2 row moved to Closed, settled by dl-064; the sequencer 1.14, the
+  C2 entry naming plan-116, dl-064 and 1.10; `AGENTS.md`, `engine-practice` and the settings
+  unchanged. Next: the review of the application.

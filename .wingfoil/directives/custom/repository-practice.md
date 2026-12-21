@@ -11,14 +11,15 @@ tags: [custom, governance, privacy, ci, backlog, permissions]
 
 Precedence: governance
 
-**Version:** 1.9 · **Date:** 2026-12-21 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.10 · **Date:** 2026-12-21 · **Checked against:** `wingfoil@0.3.2`
 
-Global. Applies to every role, human or agent, that writes text into this repository or pushes to it
-(dl-030); its rule 4, the register of owed items, to every role that leaves, settles or reads one
-(dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, dl-047); its rules 7 and
-8 to every role that changes a pack, the tooling or an element (task-115); its rule 9 to every role
-that runs a check or reviews (dl-061); its rule 10 to every role that runs an agent here or changes
-its settings (dl-063).
+Global. Applies to every role, human or agent, that writes text into this repository or pushes
+to it (dl-030); its rule 3's packet to every role that hands a push of `main` to the approver
+(dl-064); its rule 4, the register of owed items, to every role that leaves, settles or reads
+one (dl-031); its rules 5 and 6 to every role that writes text into it (dl-046, dl-047); its
+rules 7 and 8 to every role that changes a pack, the tooling or an element (task-115); its
+rule 9 to every role that runs a check or reviews (dl-061); its rule 10 to every role that
+runs an agent here or changes its settings (dl-063).
 
 ## Rules
 1. **The origin of a request.** In a new text of this repository (a Memory element and its
@@ -48,9 +49,39 @@ its settings (dl-063).
    ranges when a fix exists (bug-003's and bug-004's precedent), otherwise by an exact override or
    by the approver's ruling. A warning whose advisories are all covered by an open bug, or by an
    approver's ruling recorded in that bug, opens no new bug. Detection is unchanged: the CI runs on
-   every push. In force since 2026-11-02 (dl-035 A2). At a plan's close, the run of its last push
-   (the close note and `active → done`) is read by the next plan, which cites it. In force since
-   2026-11-04 (dl-038 C3).
+   every push. In force since 2026-11-02 (dl-035 A2). At a plan's close, the ref of its last push
+   (the close note and `active → done`) and the run of that commit are read by the next plan,
+   which cites both. In force since 2026-11-04 (dl-038 C3); the ref since 2026-12-21 (dl-064).
+
+   **The push read on origin.** A packet that ends with a push of `main` hands the approver `git
+   push origin main`, with `cd`, for the approver's own shell, and says that the agent reads the
+   remote ref once the approver reports the push; the agent never runs the push or requests
+   permission to run it (rule 10, `engine-practice` rule 7). The expected commit is the `HEAD` of
+   the checkout of `main` when the approver reports the push (`git rev-parse HEAD` there), so that
+   the approver's own commits before it are included; a new reading keeps it. Before anything
+   that depends on the push (its CI, the next plan's first note), the agent reads `git ls-remote
+   origin refs/heads/main` and tests the ref it names:
+   - the reading fails or names no ref: the agent tells the approver and reads nothing that
+     depends on the push until a reading succeeds;
+   - the ref equal to the expected commit: pushed, recorded with its hash, "read with `git
+     ls-remote`";
+   - otherwise `git fetch` (if `origin/main` then differs from the ref, the agent reads again and
+     tests from the first case), then:
+     - the expected commit an ancestor of the ref (`git merge-base --is-ancestor`): pushed,
+       recorded with the ref's hash. If the ref is not an ancestor of the checkout's `HEAD`, the
+       agent tells the approver with both hashes, and the approver brings the clone's `main` up
+       to origin's before anything is committed; the CI of the ref's commit is read meanwhile;
+     - the ref an ancestor of the expected commit: not (or not fully) pushed. The agent tells the
+       approver at once with both hashes and reads nothing that depends on the push until a new
+       reading shows it pushed (the ref equal to, or a descendant of, the expected commit);
+     - neither: diverged. The agent stops and tells the approver with both hashes; nothing is
+       rewritten.
+
+   The run read is the one of the commit the ref names (`gh run list --commit <sha>`), however
+   many commits the push carries; an earlier commit's run cancelled by the workflow's concurrency
+   is noted as superseded. A reading other than the ref equal to the expected commit (a failed one
+   included) is recorded in the plan's Execution Notes, and in its stage-close log when the push
+   follows a gate. In force since 2026-12-21 (dl-064).
 4. **The owed items.** `docs/owed-items.md` holds every open owed item, one row each: the item, its
    source (element and section), its owner and its trigger. An item without an owner names the
    approver; an item without a trigger takes "the next retrospective". A plan or a task adds the row
