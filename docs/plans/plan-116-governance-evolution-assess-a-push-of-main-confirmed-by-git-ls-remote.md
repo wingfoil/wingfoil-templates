@@ -56,8 +56,8 @@ in step 1 (`repository-practice` rule 3's last clause).
   list --commit <sha>` (allowed); a run cancelled by the workflow's concurrency (as on `0b8117a1`)
   is superseded by the later push's run.
 - **Tags:** a pack-release's tag is pushed by the approver too (`engine-practice` rule 7); it has
-  been read with `git ls-remote` at each pack-release's publication since plan-087 (prel-009 …
-  prel-013, plan-090, plan-110), by habit in the pack-release plans. Not in dl-062 C2's text,
+  been read with `git ls-remote` at each pack-release's publication since plan-090 (prel-009 …
+  prel-013; plan-090, plan-110), by habit in the pack-release plans. Not in dl-062 C2's text,
   which names a push of `main`.
 - **The runner's adoption** (its register row, suspended on F-056) moves `git push` to deny and
   the approver pushes through the runner: the reading stays the same.
@@ -91,12 +91,17 @@ Each point has a recommendation.
    refs/heads/main` before anything that depends on the push (the CI, the next plan's first note):
    - the ref equal to the expected commit: pushed, recorded with its hash, "read with `git
      ls-remote`";
-   - otherwise `git fetch`, then: the expected commit an ancestor of the ref (`git merge-base
-     --is-ancestor`): pushed, with later commits on origin; the ref an ancestor of the expected
-     commit: not pushed, claude tells the approver at once with both hashes and reads nothing that
-     depends on the push until a new reading matches; neither: diverged (not expected, `main`
-     being protected and a force-push refused): claude stops and tells the approver with both
-     hashes, nothing rewritten;
+   - otherwise `git fetch`, then:
+     - the expected commit an ancestor of the ref (`git merge-base --is-ancestor`): pushed, with
+       later commits on origin the clone lacks; claude stops and tells the approver, who brings
+       the clone's `main` up to origin's before anything is committed (no allowed command of the
+       agent moves `main`);
+     - the ref an ancestor of the expected commit: not (or not fully) pushed; claude tells the
+       approver at once with both hashes and reads nothing that depends on the push until a new
+       reading matches;
+     - neither: diverged (origin holds commits the clone lacks while the clone's are unpushed;
+       the push was refused): claude stops and tells the approver with both hashes, nothing
+       rewritten;
    - the CI run read is the one of the commit the ref names (`gh run list --commit <sha>`),
      however many commits the push carries; an earlier commit's run cancelled by the workflow's
      concurrency is noted as superseded;
@@ -106,16 +111,19 @@ Each point has a recommendation.
    plans do it by habit. *Alternative:* the same reading for a tag the approver pushes (`git
    ls-remote --tags origin <tag>`), an extension of C2 the approver rules; point 3's packet then
    covers a tag's push too.
-6. **Measure.** *Recommended:* none new: a mismatch is recorded in the plan's Execution Notes and
-   its stage-close log (`engine-practice` rule 4), and the next retrospective reads them; no
-   register row.
+6. **Measure.** *Recommended:* none new: a mismatch is recorded in the plan's Execution Notes,
+   and in its stage-close log when the push follows a gate (`engine-practice` rule 4); the next
+   retrospective reads them; no register row.
 7. **`AGENTS.md`:** unchanged (its generated region names no push reading; the rule is a
    `custom/` directive's).
 8. **Who applies.** *Recommended:* claude, on `main`: `repository-practice` 1.10 (the Version and
-   the Date, `doc-versioning`; its opening paragraph citing rule 3's source, the decision-log),
+   the Date, `doc-versioning`; its opening paragraph citing rule 3's source, the decision-log, and
+   widened to every role that hands a push of `main` to the approver, which the packet's part
+   reaches),
    or, under point 2's alternatives, `engine-practice` 1.4 with its opening paragraph's list of
    amendments; a commit; the register's C2 row moved to Closed; the sequencer's C2 entry naming
-   this plan, its decision-log and the version, as plan-115 did for C1 (1.13 → 1.14); an
+   this plan, its decision-log and the version, as plan-115 did for C1 (1.13 → 1.14: its Date,
+   the "On <date> (amendment 1.14)" line and an "Amendment 1.14" paragraph); an
    independent review of the application; no tooling task (nothing is coded), no settings changed.
 9. **Where the work runs.** *Recommended:* on `main`, every push of `main` the approver's, read
    with `git ls-remote` already from this plan's first push (the practice it writes down); between
@@ -178,3 +186,13 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   nits (`origin/main` moved by a push too; packets given in chat; *(unrecorded)* and the reflog),
   all applied in the commit that records this note. The mediums change points 2 … 5:
   re-review (`engine-practice` rule 6).
+- 2026-12-21: re-review of the amended outline (`engine-practice` rule 6, `2e68017d`): approve
+  after amendments; the first review's 12 findings applied; no blocker or major; one medium (the
+  expected commit an ancestor of origin's ref leaves the clone's `main` behind: claude stops, the
+  approver brings it up to origin's before anything is committed, point 4), three minor (the
+  divergence's cause; the tags read since plan-090, not plan-087, which the previous note's
+  "since plan-087" also misnamed; the opening paragraph widened to whoever hands a push of
+  `main`, point 8) and three nits (the sequencer's amendment lines; "not (or not fully) pushed";
+  the stage-close log only after a gate), all applied in the commit that records this note. The
+  medium adds a step to point 4: a re-review of point 4 (rule 6); the rest is wording and
+  citations.
