@@ -212,3 +212,9 @@ push of `main`, its remote ref read with `git ls-remote`, then its CI (`reposito
   as recommended (both parts in `repository-practice` rule 3, 1.9 → 1.10, `engine-practice`
   untouched; C2's "asks for it" read as the packet announcing the reading claude makes; `main`
   only, no tags).
+- 2026-12-21: plan-116 submitted (`52a0feb8`, `draft → active`) and `assess` recorded with
+  `workflow finalize` (`0edcb1ae`). `main` pushed by the approver; the expected commit `0edcb1ae`
+  (`HEAD` at the approver's report), `git ls-remote` naming `0edcb1ae`: pushed, the first reading
+  made as point 4 says. dl-064 added bound to the run (`31c2f855`), its body (`b10397e0`), its
+  review applied (`15ab8e79`, recorded in dl-064), submitted (`10866471`): `propose` complete,
+  `approve` current. The CI on `0edcb1ae` read in the next note.
