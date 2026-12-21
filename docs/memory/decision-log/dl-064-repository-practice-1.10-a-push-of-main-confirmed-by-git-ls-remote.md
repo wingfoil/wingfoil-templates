@@ -2,7 +2,7 @@
 id: dl-064-repository-practice-1.10-a-push-of-main-confirmed-by-git-ls-remote
 type: decision-log
 title: "repository-practice 1.10: a push of main confirmed by git ls-remote"
-status: in-discussion
+status: ready
 tags: ["governance","ci"]
 ---
 
