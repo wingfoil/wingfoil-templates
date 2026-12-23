@@ -138,3 +138,12 @@ A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, n
   tree in publication mode and `workflow list`, each exit 0. The pre-commit hook passed on every
   commit. Criteria 1 … 4 hold; 5 is the delivery. SA-1 (`engine-practice` rule 8) may be cited: the
   evidence is green and the build review has no open finding.
+- 2026-12-23: delivery (criterion 5): `in-review → approved` by the approver on SA-1 (`12ca2f48`),
+  with bug-020 `→ resolved` (`6c3bd5b6`); merged `--no-ff` at `06cc17f7` on the approver's OK, after
+  `npm ci` and `npm run build`; `check:texts`, `lint`, `check:composition` and `workflow list` exit
+  0, `npm audit` exit 0 in the five folders; pushed by the approver, read on origin with `git
+  ls-remote`. `main`'s CI on the merge, run 51363952356, `success`: `validate (22.12.0, 1)` 12 min
+  53 s, `validate (22.12.0, 2)` 19 min 43 s, `validate (22.21.0, 1)` 9 min 43 s, `validate (22.21.0,
+  2)` 18 min 1 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job; Pages 51363952542 `success`. task-132 submitted again on its branch
+  (`48f3f13a`). `approved → done`.

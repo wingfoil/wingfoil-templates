@@ -75,3 +75,11 @@ installs the releases afresh.
   (`tooling-change`). `workflow status` lists this bug as ungated, its `planned` gate routed to the
   approver: covered by the register's row on that case (plan-118 › close).
 - 2026-12-23: `triaged → planned` by the approver (`4a1a0cd6`), its fix in plan-119.
+- 2026-12-23: fixed by task-133 (plan-119): `planned → in-progress` by the approver (`9850c137`),
+  `in-progress → in-review` by claude's `submit` (`341f662f`), `in-review → resolved` by the
+  approver (`6c3bd5b6`); the fix `9da6ca20`, merged at `06cc17f7`. Branch CI 51360062969 `success`;
+  `main`'s CI on the merge, run 51363952356, `success`: `validate (22.12.0, 1)` 12 min 53 s,
+  `validate (22.12.0, 2)` 19 min 43 s, `validate (22.21.0, 1)` 9 min 43 s, `validate (22.21.0, 2)`
+  18 min 1 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job; Pages 51363952542 `success`. The Expected holds. `resolved → closed` is the
+  approver's.

@@ -155,3 +155,13 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
 - 2026-12-23: step 2: task-133 added (`c47dc874`), its body `b1f09c87`, reviewed, its amendments
   applied in the commit that records this note. WIP read: task-132 `in-progress` on its branch, none
   `in-review`; it is parked before task-133 starts (point 7).
+- 2026-12-23: step 2: task-133 `backlog` (`79a1ef3e`), task-132 parked (`f532a2e4`), the fix
+  `9da6ca20` frozen, its build review approve after amendments to a note; branch CI 51360062969
+  `success` and dl-039's local list exit 0; `approved` (`12ca2f48`), merged `06cc17f7`, pushed by
+  the approver. `main`'s CI on the merge, run 51363952356, `success`: `validate (22.12.0, 1)` 12 min
+  53 s, `validate (22.12.0, 2)` 19 min 43 s, `validate (22.21.0, 1)` 9 min 43 s, `validate (22.21.0,
+  2)` 18 min 1 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job; Pages 51363952542 `success`; the shards' step times, summed over both
+  versions, shard 1 1323 s and shard 2 2225 s, 40.5% of the larger: recorded, gating nothing
+  (plan-117 ruling B), the split task-132 changes. task-133 `approved → done`; bug-020 `→ closed`
+  waits for the approver.
