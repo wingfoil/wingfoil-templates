@@ -181,3 +181,5 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   further re-review. Next: the approver's rulings A … D on the outline.
 - 2026-12-23: the outline ruled ("Come raccomandi", The approver's rulings). Step 1's last act: this
   plan `draft → active`.
+- 2026-12-23: active (`1dfcd0b6`). WIP read: 0 `in-progress`, 0 `in-review`. The task added as
+  task-132 (`790b4975`), its body committed with this note, its independent review next.
