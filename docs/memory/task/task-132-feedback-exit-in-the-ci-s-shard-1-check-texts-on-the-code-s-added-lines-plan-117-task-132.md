@@ -163,3 +163,17 @@ hold, are not.
   least one test. The build is frozen at `63d6f144`.
 - 2026-12-23: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
   local path, session or private name. Next: the branch CI and dl-039's local list.
+- 2026-12-23: correction (`repository-practice` rule 6) of the green note's "the hook with the new
+  check refused two of the developer's own lines": the hook refused one, of 124 characters; the one
+  of 101 was found by a separate count before the commit.
+- 2026-12-23: dl-039's local list on Node.js 22.21.0, from the clean worktree at `3bae311f`
+  (documentation only since the frozen `63d6f144`), after `npm ci` and `npm run build`:
+  `validate:publication`, the golden tree in publication mode and `workflow list`, each exit 0.
+- 2026-12-23: the branch CI on `3bae311f`, run 51340202783, `failure`: `validate (22.12.0, 1)` (5
+  min 39 s) and `validate (22.21.0, 1)` (5 min 42 s) stop at "Audit every matrix release's
+  lockfile", on GHSA-fchq-xxfc-3c5m (`hono` before 4.13.26, low), published on 2026-12-22, after
+  `main`'s last run, `success` on `5a05c551` (2026-12-21); their tests and the checks before the
+  audit passed, the overlays (`feedback-exit` among them) did not run. `validate (22.12.0, 2)` (14
+  min 22 s) and `validate (22.21.0, 2)` (11 min 32 s) `success`. This task changes no lockfile: the
+  finding is not the build's, and any push of `main` would meet it. Criterion 7 waits for the fix on
+  `main`, merged into this branch, and a new run; the way of the fix goes to the approver.
