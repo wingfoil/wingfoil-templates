@@ -20,12 +20,13 @@ What it answers (plan-120 › Context, read on `634f79b9`):
   `.ts` file under `src/` or `tests/`, outside `tests/fixtures/`, with none of the Markdown
   exemptions; `repository-practice` rule 5 (1.10) and dl-046 P1 name Markdown files only.
 - No directive says how the shards' balance is read. plan-107's ruling C defined the measure and
-  dl-062 D2 the row's closing; plan-117's ruling B replaced both with the sum over the last ten
+  dl-062 D2 the row's closing; plan-117's ruling B amended both: the sum over the last ten
   successful runs of `main`, within 20%. The measure was read wrongly twice, on the tests' step
   alone (plan-116 › Execution Notes 2026-12-21), one a miss recorded as a pass.
-- 22 minutes per job is a hard gate of a task's branch CI (plan-107 ruling C), a job over 25 goes to
-  the approver (dl-039 R3), and plan-117's ruling B keeps both on every run; no rule in force says
-  what a job of `main` between 22 and 25 minutes asks for. None has been over 22 since task-124.
+- 22 minutes per job is a hard gate of a task's branch CI where its Acceptance says so (plan-107
+  ruling C), a job over 25 goes to the approver (dl-039 R3), and plan-117's ruling B
+  keeps both on every run; no rule in force says what a job of `main` between 22 and 25 minutes
+  asks for. None has been over 22 since task-124.
 
 ## Options
 
@@ -67,30 +68,34 @@ The points below are **proposed**; they become rulings when the approver approve
 
   The rest of the rule is unchanged, but for one sentence added after "ruled by the approver).":
 
-  > The `.ts` files in force since 2026-12-23 (task-132, plan-117 ruling C; written here by dl-065).
+  > The rule covers the `.ts` files since 2026-12-23 (task-132, plan-117 ruling C; written here by
+  > dl-065).
 
 - **R2 — Q2, Option 1, and Q3, Option 1.** Rule 3 gains a last paragraph, after "The push read on
-  origin" and its cases; the rest of rule 3 is unchanged:
+  origin" and its cases and indented as it is, inside the rule; the rest of rule 3 is unchanged:
 
   > **The shards' balance.** The CI's tests and checks are split between two shards. A shard's time
   > in a run is the durations of its jobs less their set-up steps (job set-up, checkout, Node.js,
-  > the cache's save or restore, install, build), summed over both Node.js versions; the closing
-  > "Post" steps stay in; the tests' step alone is never the measure. The balance is the
-  > two shards' times, each summed over the last ten runs counted: their difference is at most 20%
-  > of the larger sum. A single run's distance gates nothing and asks for no re-run.
+  > the cache step, `Install`, `Build`; not "Build the search page", a check), summed over both
+  > Node.js versions; the closing "Post" steps, the cache's save among them, stay in; the tests'
+  > step alone is never the measure. The balance is the two shards' times, each summed over the
+  > last ten runs counted: their difference is at most 20% of the larger sum. A single run's
+  > distance gates nothing and asks for no re-run.
   > - **The runs counted:** the CI runs of pushes of `main` that end in `success`, whether a plan
   >   read them or not, a re-run once, by its latest attempt; no tag's run, no failed or cancelled
-  >   one. The figures come from GitHub's job data. The plan that reads `main`'s CI records the
-  >   run's two times in its Execution Notes, and in the shards' register row while one is Open.
-  > - **The count** starts again at a change of the split: a check step added, removed or moved
-  >   between the shards, or another way of dealing the test files. Its first run is the first that
-  >   includes the change's merge. A new test file does not restart it, and is noted where the times
-  >   are recorded. Nothing is judged before the tenth run; an Open row stays Open through a
-  >   restart.
+  >   one. The figures come from GitHub's job data. The plan that reads `main`'s CI records the two
+  >   times of each run counted since the last one recorded, in its Execution Notes, and in the
+  >   shards' register row while it is Open.
+  > - **The count** starts again at a change of the split: a check step that runs on `main` added,
+  >   removed or moved between the shards, or another way of dealing the test files. Its first run
+  >   is the first that includes the change's merge. A new test file does not restart it, and is
+  >   noted where the times are recorded. Nothing is judged before the tenth run; the shards' row,
+  >   if Open, stays Open through a restart.
   > - **From the tenth run** each run counted is judged with the nine before it, by the plan that
-  >   records it. Within 20%, an Open row moves to Closed. Past 20%, the miss goes to the approver
-  >   with the step times: on the Open row, once per count; when none is Open, on a new one, owner
-  >   claude, its trigger as the approver rules. The row then stays Open until a later sum is within
+  >   records it. Within 20%, the shards' row, if Open, moves to Closed. Past 20%, with no shards'
+  >   row Open, the miss opens one (owner claude, its trigger as the approver rules) and goes to
+  >   the approver with the step times; with it Open, only the count's first miss goes to the
+  >   approver, and a later one only adds its times. The row stays Open until a later sum is within
   >   20% or the approver rules otherwise.
   > - **The minutes.** On every run of `main`, a job over 22 minutes adds a register row of its own,
   >   or extends that row while it is Open: owner claude, trigger the next `tooling-change` plan,
@@ -98,19 +103,21 @@ The points below are **proposed**; they become rulings when the approver approve
   >   (dl-039 R3). A task's branch CI keeps its own limits: 25 minutes in the task loops, 22 where
   >   the task's Acceptance says so.
   >
-  > In force since 2026-12-23 for the sum over ten runs (plan-117 ruling B), since <1.11's commit
-  > date> for the rest (dl-065).
+  > In force since 2026-12-23 for the measure, the sum over ten runs and its 20% (plan-117 ruling
+  > B); the 25 minutes since dl-039 R3; since <1.11's commit date> for the runs counted, the
+  > count's restart, the row after the tenth run and the row for a job over 22 minutes (dl-065).
 
 - **R3 — Q4, Option 1.** The register gains a row: a committed command that computes the shards'
   balance from the CI's runs as rule 3 defines it; Source dl-065 R3; owner claude; trigger the next
   `tooling-change` plan.
 - **R4 — Applied after approval** by plan-120's `apply`, on `main`, no tooling task:
-  - claude commits `repository-practice` 1.11 (R1, R2), its Version and Date set, its opening
-    paragraph unchanged;
+  - claude commits `repository-practice` 1.11 (R1, R2), its Version and Date set, the date in
+    R2's last sentence filled in, its opening paragraph unchanged;
   - a note on dl-046 (P1 extended to the `.ts` files) and one on dl-039 (R3, the 22 minutes on
     `main`), each naming this element;
   - `docs/owed-items.md`: plan-117 ruling D's row moved to Closed, settled by dl-065; the shards'
-    row citing rule 3 for the measure, its count (2 of 10 at `634f79b9`) kept; R3's row added;
+    row citing rule 3 for the measure, its count kept, with the runs read since `634f79b9`
+    added; R3's row added;
   - `engine-practice`, `AGENTS.md`, the workflows, the settings, the code, `README.md` and the
     sequencer unchanged;
   - an independent review of the application.
@@ -123,3 +130,12 @@ by hand from the definition.
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-23: written under plan-120 (`propose`), from its ruled outline.
+- 2026-12-23: independent review (dl-017, `2a47f4e7`): approve after amendments; no blocker or
+  major; three medium (a miss after the tenth run: "once per count" moved from plan-120's place and
+  ambiguous; the runs no plan reads counted but not recorded; the cache's save and the "Build the
+  search page" check in the set-up steps' list), five minor (R2's in-force dates; a step that never
+  runs on `main`; which row is Open; the count and the date at `apply`) and four nits, all applied
+  in the commit that records this note. A clarification of plan-120 point 4: a miss that opens a row
+  always goes to the approver, and with the row Open only the count's first; a new row's owner is
+  claude and its trigger the approver's. The rule's text changes: re-review (`engine-practice` rule
+  6).
