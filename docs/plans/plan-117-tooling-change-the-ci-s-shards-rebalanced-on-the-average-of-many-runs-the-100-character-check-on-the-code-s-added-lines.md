@@ -71,9 +71,10 @@ P3).
      `tests/`, outside `tests/fixtures/`: at most 100 characters, counted as for Markdown, in the
      same three diff modes, so in the hooks and the CI with no new step. The Markdown exemptions do
      not apply to code. A long string or expression is split, a long regular expression built from
-     parts; a line that cannot be split, such as a URL too long alone, goes to the approver. The
-     lines over 100 already on `main` stay until a change touches them. The Markdown rule and its
-     exemptions are unchanged; the comments of `src/check-texts.ts` that say "Markdown" only follow.
+     parts; a line that cannot be split, such as a URL too long alone, goes to the approver, whose
+     ruling says how the check admits it. The lines over 100 already on `main` stay until a change
+     touches them. The Markdown rule and its exemptions are unchanged; the comments of
+     `src/check-texts.ts` that say "Markdown" only follow.
 2. **Rulings asked:**
    - **A. The split.** Recommended: **`feedback-exit` to shard 1**, one step moved, the closest of
      the two single moves. Alternatives: `kanban-exit` instead (6.7% apart against 3.9%, a small
@@ -112,7 +113,8 @@ P3).
    clone: R1's trigger, a change to `src/matrix.ts`, is not met.
 6. **After the merge:** `npm run build` in every clone that commits, since the hook refuses a commit
    when the build is older than the check's sources; `main`'s CI read; the lines row closed, the
-   shards row's trigger rewritten as ruling B says, ruling D's row opened.
+   shards row's trigger rewritten as ruling B says, ruling D's row opened, the note on dl-062
+   (ruling B) written.
 
 Not in this plan: a rewrite of the 162 lines; a change of the tests' deal; a committed script for
 the balance's measure; the other rows of the register.
@@ -145,7 +147,7 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 - **Done when:** `feedback-exit` runs in shard 1 of both workflows; an added `.ts` line of 101
   characters is refused by the hook and by the CI; `main`'s CI is green with every job under 22
   minutes; the lines row is closed and the shards row holds ruling B's trigger; ruling D's follow-up
-  has its row; the task and this plan are `done`.
+  has its row; dl-062 has its note; the task and this plan are `done`.
 
 ## Execution Notes
 
@@ -161,3 +163,7 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   means; the estimate's runner), all applied in the commit that records this note. The measures were
   recomputed by claude, with the review's figures confirmed. Ruling A's recommendation changes from
   `kanban-exit` to `feedback-exit`: re-review (`engine-practice` rule 6).
+- 2026-12-23: re-review of `cb1c05e2`: approve after amendments; the nine findings resolved, the
+  figures confirmed; one minor (the note on dl-062 had no step) and one nit (how a line that cannot
+  be split gets through), both applied in the commit that records this note. Wording only: no
+  further re-review. Next: the approver's rulings A … D on the outline.
