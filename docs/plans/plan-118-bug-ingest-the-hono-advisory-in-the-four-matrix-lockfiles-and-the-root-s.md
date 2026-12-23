@@ -2,7 +2,7 @@
 id: plan-118-bug-ingest-the-hono-advisory-in-the-four-matrix-lockfiles-and-the-root-s
 type: plan
 title: "bug-ingest: the hono advisory in the four matrix lockfiles and the root's"
-status: draft
+status: active
 workflow: "bug-ingest"
 phase: "capture"
 tags: ["bug","tooling","dependencies"]
