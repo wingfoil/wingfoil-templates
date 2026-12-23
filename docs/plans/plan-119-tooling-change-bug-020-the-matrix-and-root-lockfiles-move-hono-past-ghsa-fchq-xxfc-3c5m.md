@@ -127,8 +127,8 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   approve` or `memory reject`: it gives the approver the commands, with `cd`, `--reason` and the
   full id. No pull request.
 - **Gates:** the outline's OK, bug-020's `planned`, `in-progress`, `resolved` and `closed`,
-  task-133's `backlog`, approval and merge OK (done, 2026-12-23); dl-020's ruling and the `hono` 4
-  row (open).
+  task-133's `backlog`, approval and merge OK, dl-020's ruling and the `hono` 4 row (all done,
+  2026-12-23); none open.
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-020 `closed`, this plan `done`.
 
@@ -189,3 +189,9 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   privacy check's range on `main`, first parent: `5ad5dd33` … the commit that records this note,
   plan-118's among them), all applied in the commit that records this note. The medium changes an
   ask to the approver: re-review (`engine-practice` rule 6).
+- 2026-12-23: re-review of `bc0fdd5e`: approve, no open finding. The approver's rulings at the
+  close, in chat ("Come raccomandi"): dl-020, nothing to fold back into a tech-spec; the `hono` 4
+  row added to the register as proposed, in the commit that records this note. Nothing pushed since
+  `06cc17f7`: the ref of this plan's last push and its CI are read by plan-117 (dl-038 C3), whose
+  task-132 is merged on `main` at `3b0952ef`. The task's branch and worktree are removed on the
+  approver's OK, with task-132's. `active → done`.
