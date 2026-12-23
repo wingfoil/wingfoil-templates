@@ -71,7 +71,18 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 
 ## Design
 
-<!-- Written at the start of the build: the steps, red first. -->
+A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, no test.
+1. **Red:** on `task/task-133-hono-lockfiles`, from `main` at `9850c137`, in a worktree of its own:
+   `npm audit` in the four matrix folders and the root, exit code and summary line recorded
+   (criterion 1).
+2. **Fix:** with `node -v` and `npm -v` read, `npm audit fix --package-lock-only --ignore-scripts`
+   in the five folders; the diff read line by line (criterion 2). One commit, the five lockfiles
+   staged by name.
+3. **Green and adr-003:** `npm audit` and `npm ls hono` in the five folders; in the root `npm ci`,
+   `npm audit signatures`, `npm run build`, `npm run check:pins`; the registry and the release notes
+   read (criterion 3).
+4. **Checks:** the build review (dl-017); then, on the frozen commit, the branch's push, its CI, and
+   dl-039 R1's local list (criterion 4); the notes committed, `in-progress → in-review`.
 
 ## Execution Notes
 
@@ -80,3 +91,10 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
   blocker, major or medium, two minor (`check:pins` needs the build; criterion 4 names every warning
   of the root tree's audit step) and two nits (task-132's return; plan-119's Gates line), all
   applied in the commit that records this note. No re-review: wording (`engine-practice` rule 6).
+- 2026-12-23: `pending → backlog` by the approver (`79a1ef3e`), with bug-020 `planned → in-progress`
+  (`9850c137`); task-132 parked on its branch (`f532a2e4`), so this is the one tooling task in
+  progress; `backlog → in-progress` (`88028cad`).
+- 2026-12-23: red (criterion 1), at `88028cad`, npm 11.6.2 on Node.js 22.21.0, after `npm ci`: `npm
+  audit` exit 1, "1 low severity vulnerability" (`hono`), in `src/matrix/wingfoil-0.2.2`, `-0.3.0`,
+  `-0.3.1`, `-0.3.2` and in the root; the CI's first red run 51340202783. This task changes no test
+  (`tooling-delivery` › `red`): no tester invocation, no red commit.
