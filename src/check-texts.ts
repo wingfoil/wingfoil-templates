@@ -1,13 +1,15 @@
 // `npm run check:texts -- [--base <ref> | --range <a>..<b>]` (task-102, dl-046): the 100-character
-// rule on the lines a diff adds to this repository's Markdown files. It reads one diff (the staged
-// one, the lines a branch adds since its merge base, or a range), never whole files, so the long
-// lines already in a file stay as they are (dl-046 P3). A line's length is its count of Unicode
-// code points without its line ending; the exemptions (dl-046 P1) are read from the whole file as
-// the diff's side holds it. The `built-in/` folders of `.wingfoil/` and WingFoil's generated
-// region, which the packs' composition writes, are exempt too (task-115 D1). The path rule
-// (task-120, dl-061 R2, `check-texts-paths.ts`) reads the same diff's added lines in every text
-// file, the commit messages of a `--base` or `--range` mode, and a message file (`--message`, the
-// `commit-msg` hook's input); in the staged mode the diff reads the index git gives a hook.
+// rule on the lines a diff adds to this repository's Markdown files and, since task-132 (plan-117
+// ruling C), to the TypeScript files of `src/` and `tests/`, where no exemption applies. It reads
+// one diff (the staged one, the lines a branch adds since its merge base, or a range), never whole
+// files, so the long lines already in a file stay as they are (dl-046 P3). A line's length is its
+// count of Unicode code points without its line ending; the exemptions (dl-046 P1) are read from
+// the whole file as the diff's side holds it. The `built-in/` folders of `.wingfoil/` and
+// WingFoil's generated region, which the packs' composition writes, are exempt too (task-115 D1).
+// The path rule (task-120, dl-061 R2, `check-texts-paths.ts`) reads the same diff's added lines in
+// every text file, the commit messages of a `--base` or `--range` mode, and a message file
+// (`--message`, the `commit-msg` hook's input); in the staged mode the diff reads the index git
+// gives a hook.
 import { readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 
@@ -182,11 +184,19 @@ const BUILT_IN = /^\.wingfoil\/(?:[^/]+\/)*built-in\//;
 
 /**
  * A Markdown file the rule reads (dl-046 P1): out of it the fixtures, the catalog and the
- * `built-in/` folders of `.wingfoil/`.
+ * `built-in/` folders of `.wingfoil/`. `isCode` accepts the TypeScript ones (plan-117 ruling C).
  */
 export function inScope(path: string): boolean {
   return path.endsWith('.md') && !path.startsWith('tests/fixtures/') && path !== 'CATALOG.md'
     && !BUILT_IN.test(path);
+}
+
+/**
+ * A TypeScript file the rule reads (plan-117 ruling C): under `src/` or `tests/`, out of the
+ * fixtures. None of the Markdown exemptions applies to its lines.
+ */
+function isCode(path: string): boolean {
+  return /^(?:src|tests)\/.*\.ts$/.test(path) && !path.startsWith('tests/fixtures/');
 }
 
 /** The file's lines, without their endings; the empty piece after a trailing newline dropped. */
@@ -275,10 +285,10 @@ interface Breach {
   length: number;
 }
 
-/** The breaches of one file: its added lines over the limit and not exempt. */
+/** The breaches of one file: its added lines over the limit, not exempt (code has no exemption). */
 export function fileBreaches(path: string, text: string, added: number[]): Breach[] {
   const lines = splitLines(text);
-  const exempt = exemptLines(lines);
+  const exempt = isCode(path) ? new Set<number>() : exemptLines(lines);
   const breaches: Breach[] = [];
   for (const n of added) {
     const line = lines[n - 1];
@@ -385,7 +395,9 @@ TextsResult {
     changed.forEach((file, i) => {
       const bytes = blobs[i] ?? Buffer.alloc(0);
       const text = bytes.toString('utf8');
-      if (inScope(file.path)) breaches.push(...fileBreaches(file.path, text, file.lines));
+      if (inScope(file.path) || isCode(file.path)) {
+        breaches.push(...fileBreaches(file.path, text, file.lines));
+      }
       if (PATH_EXEMPT.has(file.path) || bytes.includes(0)) return;
       const added = new Set(file.lines);
       for (const found of pathFindings(text)) {

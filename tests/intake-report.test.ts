@@ -23,8 +23,8 @@ const KINDS: Record<string, string> = {
 };
 const SUMS = [`${'a'.repeat(64)}  compat.yaml`];
 
-/** The checks shard 2 runs besides the tests (task-124, ruling B). */
-const SHARD_TWO_ONLY: readonly string[] = ['kanban-exit', 'feedback-exit', 'runs'];
+/** The checks shard 2 runs besides the tests (task-124, then plan-117's ruling A). */
+const SHARD_TWO_ONLY: readonly string[] = ['kanban-exit', 'runs'];
 
 /** The ids a shard runs, in CHECK_IDS's order: the tests on both, the others on one (task-124). */
 function idsOf(shard: number): string[] {
@@ -214,11 +214,19 @@ describe('the checks per Node.js version, from two shards (task-089)', () => {
     assert.ok(!markdown.includes('no checks'));
   });
 
-  it('reads runs and the two overlays from shard 2, the others from shard 1 (task-124)', () => {
-    const red = (shard: number, id: string): CheckLeg => {
-      const one = leg('22.12.0', 'success', shard);
-      return { ...one, checks: { ...one.checks, [id]: 'failure' } };
-    };
+  const red = (shard: number, id: string): CheckLeg => {
+    const one = leg('22.12.0', 'success', shard);
+    return { ...one, checks: { ...one.checks, [id]: 'failure' } };
+  };
+
+  it('reads feedback-exit from shard 1 (task-132)', () => {
+    const line = nodeLine(report(input({ legs: [red(1, 'feedback-exit'), ...FOUR.slice(1)] }))
+      .markdown, '22.12.0');
+    assert.ok(line?.includes(', feedback-exit failure, '), line);
+  });
+
+  // Already green before task-132: the checks whose shard does not change.
+  it('reads runs and kanban-exit from shard 2, lint from shard 1 (task-124)', () => {
     for (const id of SHARD_TWO_ONLY) {
       const line = nodeLine(report(input({ legs: [FOUR[0], red(2, id), ...FOUR.slice(2)] as
         CheckLeg[] })).markdown, '22.12.0');
@@ -273,7 +281,7 @@ describe('the checks per Node.js version, from two shards (task-089)', () => {
 });
 
 describe('the shard of each check (task-124)', () => {
-  it('maps test to both shards, runs and two overlays to shard 2, every other check to 1', () => {
+  it('maps test to both shards, runs and one overlay to shard 2, every other check to 1', () => {
     const expected = Object.fromEntries(CHECK_IDS.map((id) => [id, id === 'test' ? [1, 2]
       : SHARD_TWO_ONLY.includes(id) ? [2] : [1]]));
     assert.deepEqual({ ...CHECK_SHARDS }, expected);
@@ -281,7 +289,7 @@ describe('the shard of each check (task-124)', () => {
 
   it('lists the checks of each shard in CHECK_IDS\'s order', () => {
     assert.deepEqual(checksOf(1), idsOf(1));
-    assert.deepEqual(checksOf(2), ['test', 'kanban-exit', 'feedback-exit', 'runs']);
+    assert.deepEqual(checksOf(2), ['test', 'kanban-exit', 'runs']);
   });
 });
 
@@ -293,6 +301,7 @@ describe('the checks of a verify leg (task-081)', () => {
     }
   });
 
+  // Already green before task-132: the checks whose shard does not change.
   it('accepts a check only from a shard that runs it (task-124)', () => {
     const from = (shard: number, id: string): string =>
       JSON.stringify({ node: '22.12.0', shard, checks: { [id]: 'success' } });
@@ -331,14 +340,21 @@ describe('the checks of a verify leg (task-081)', () => {
       }
     });
 
-  it('reads feedback-exit in shard 2, after kanban-exit, and refuses it in shard 1 (task-124)',
-    () => {
-      const ids: readonly string[] = CHECK_IDS;
-      assert.equal(ids.indexOf('feedback-exit'), ids.indexOf('kanban-exit') + 1);
-      const two = { node: '22.21.0', shard: 2, checks: { 'feedback-exit': 'success' } };
-      assert.deepEqual(parseChecks(JSON.stringify(two)), two);
-      assert.equal(parseChecks(JSON.stringify({ ...two, shard: 1 })), undefined);
-    });
+  it('accepts feedback-exit from shard 1 (task-132)', () => {
+    const one = { node: '22.21.0', shard: 1, checks: { 'feedback-exit': 'success' } };
+    assert.deepEqual(parseChecks(JSON.stringify(one)), one);
+  });
+
+  it('refuses feedback-exit from shard 2 (task-132)', () => {
+    const two = { node: '22.21.0', shard: 2, checks: { 'feedback-exit': 'success' } };
+    assert.equal(parseChecks(JSON.stringify(two)), undefined);
+  });
+
+  // Already green before task-132: CHECK_IDS does not change with the shard.
+  it('keeps feedback-exit right after kanban-exit (task-100)', () => {
+    const ids: readonly string[] = CHECK_IDS;
+    assert.equal(ids.indexOf('feedback-exit'), ids.indexOf('kanban-exit') + 1);
+  });
 
   it('refuses a node not named, an id not of the fixed set, an outcome not known, not JSON', () => {
     const good = leg('22.12.0');

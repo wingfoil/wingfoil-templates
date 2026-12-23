@@ -34,8 +34,8 @@ function job(name: string): Job {
   return found;
 }
 
-/** The checks shard 2 runs besides the tests, as ci.yml runs them (task-124, ruling B). */
-const SHARD_TWO_ONLY: readonly string[] = ['kanban-exit', 'feedback-exit', 'runs'];
+/** The checks shard 2 runs besides the tests, as ci.yml runs them (plan-117, ruling A). */
+const SHARD_TWO_ONLY: readonly string[] = ['kanban-exit', 'runs'];
 /** The ids a verify leg of `shard` records, in CHECK_IDS's order (task-124). */
 function idsOf(shard: 1 | 2): string[] {
   return CHECK_IDS.filter((id) => id === 'test'
@@ -206,13 +206,18 @@ describe('the verify job (task-081)', () => {
     assert.equal(run('audit-root'), 'npm audit --omit=dev');
   });
 
-  it('runs feedback-exit after kanban-exit and before the runs, in shard 2 (task-124)', () => {
+  it('runs feedback-exit in shard 1 (task-132)', () => {
+    const feedback = job('verify').steps.find((step) => step.id === 'feedback-exit');
+    assert.equal(feedback?.if, 'matrix.shard == 1');
+  });
+
+  // Already green before task-132: the steps' order does not change with the shard.
+  it('runs feedback-exit after kanban-exit and before the runs (task-100)', () => {
     const steps = job('verify').steps;
     const at = (id: string): number => steps.findIndex((step) => step.id === id);
     const feedback = steps[at('feedback-exit')];
     assert.equal(feedback?.run?.trim(),
       'npm run validate -- --overlay tests/fixtures/feedback-exit');
-    assert.equal(feedback?.if, 'matrix.shard == 2');
     assert.equal(feedback?.['continue-on-error'], true);
     assert.ok(at('kanban-exit') >= 0 && at('kanban-exit') < at('feedback-exit'),
       'after kanban-exit');
@@ -298,7 +303,7 @@ describe('the verify job\'s scripts, run (task-081)', () => {
     }
   });
 
-  it('records shard 2\'s tests, runs and two overlays, its job passing on green (task-124)', () => {
+  it('records shard 2\'s tests, runs and one overlay, its job passing on green (task-132)', () => {
     const [write, , fail] = job('verify').steps.slice(-3);
     for (const failing of [['test'], ['runs'], ['kanban-exit'], []]) {
       const dir = mkdtempSync(join(tmpdir(), 'intake-verify-shard-'));
@@ -309,7 +314,7 @@ describe('the verify job\'s scripts, run (task-081)', () => {
         const leg = JSON.parse(readFileSync(join(dir, 'checks.json'), 'utf8')) as
           { node: string; shard: number; checks: Record<string, string> };
         assert.deepEqual(leg, { node: '22.21.0', shard: 2, checks: Object.fromEntries(
-          ['test', 'kanban-exit', 'feedback-exit', 'runs'].map((id) =>
+          ['test', 'kanban-exit', 'runs'].map((id) =>
             [id, failing.includes(id) ? 'failure' : 'success'])) });
         assert.ok(readFileSync(join(dir, 'summary.md'), 'utf8')
           .includes('### Checks on Node.js 22.21.0, shard 2'));

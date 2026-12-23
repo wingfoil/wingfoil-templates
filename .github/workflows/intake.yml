@@ -198,7 +198,7 @@ jobs:
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/kanban-exit
       - id: feedback-exit
-        if: matrix.shard == 2
+        if: matrix.shard == 1
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/feedback-exit
       - id: bindings-exit

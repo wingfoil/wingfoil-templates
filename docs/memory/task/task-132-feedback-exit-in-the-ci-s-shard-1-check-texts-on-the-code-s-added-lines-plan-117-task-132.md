@@ -2,7 +2,7 @@
 id: task-132-feedback-exit-in-the-ci-s-shard-1-check-texts-on-the-code-s-added-lines-plan-117-task-132
 type: task
 title: "feedback-exit in the CI's shard 1, check:texts on the code's added lines (plan-117 task-132)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-117 task-132
 depends_on: []
@@ -79,7 +79,37 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
 
 ## Design
 
-<!-- Written at `design`, before the red tests. -->
+On `task/task-132-shards-texts` from `main` at `d08b2f99`, in a worktree of its own, on Node.js
+22.21.0. No new module and no new exported interface: the tests reach both changes through what
+exists (`CHECK_SHARDS`, `checksOf`, `parseChecks`, the workflow files, `checkTexts`), so no stub is
+committed.
+
+**The split:** the `if` of the `feedback-exit` step in `ci.yml` and in `intake.yml`, and
+`CHECK_SHARDS['feedback-exit']` to `[1]`. The releases (criterion 1, the cache unchanged): by
+task-124's measure, shard 1 installs 0.2.2, 0.3.0 and 0.3.2, shard 2's three commands 0.3.0 and
+0.3.2; shard 2 keeps two of the three, so its releases stay among shard 1's.
+
+**The lines:** in `src/check-texts.ts`, a predicate `isCode(path)` (`.ts`, under `src/` or `tests/`,
+not under `tests/fixtures/`) beside `inScope`, which keeps to Markdown; `checkTexts` reads a file
+either accepts; `fileBreaches` takes no exemption for a file `isCode` accepts. The message of a
+breach is unchanged. A `.d.ts` is read as a `.ts`; `.mts` and `.cts`, which the repository does not
+hold, are not.
+
+**The red steps**, the tester's, two commits:
+1. `test(ci): … red (task-132)`:
+   - `tests/ci-workflow.test.ts`: `ON_SHARD_TWO` without `feedback-exit`, its step on
+     `matrix.shard == 1 && github.ref_type != 'tag'`; the `SHARD_ONE` comment and the titles that
+     count shard 2's checks;
+   - `tests/intake-workflow.test.ts`: `SHARD_TWO_ONLY` without it, its step on `matrix.shard == 1`,
+     shard 2's recorded outcomes `test`, `kanban-exit`, `runs`, shard 1's with `feedback-exit`;
+   - `tests/intake-report.test.ts`: `SHARD_TWO_ONLY` and `checksOf(2)` without it, `parseChecks`
+     accepting it from shard 1 and refusing it from shard 2.
+2. `test(texts): … red (task-132)`, `tests/check-texts.test.ts`:
+   - red: an added line of 101 characters under `src/` and under `tests/`, staged, `--base` and
+     `--range`; the same line starting with `|`, in a link reference's form, between two fences,
+     between a `---` on line 1 and the next, inside each of the two generated regions;
+   - already green, named as such: 100 characters; a `.ts` under `tests/fixtures/` and elsewhere;
+     `.js`, `.mjs` and `.yml`; a long line already there and not added.
 
 ## Execution Notes
 
@@ -90,3 +120,78 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
   criterion 5), two minor (the link reference line, WingFoil's region and the `---` of line 1 named
   in criterion 2; a line that cannot be split) and two nits (`parseChecks`' name; the 100-character
   case among those already green), all applied in the commit that records this note.
+- 2026-12-23: `pending → backlog` by the approver (`d08b2f99`), read on `main`; WIP read: 0
+  `in-progress`, 0 `in-review`. The Design written on the branch.
+- 2026-12-23: red 1, the tester's (`eda1e21e`), on Node.js 22.21.0: `npm run build`, then `node
+  --test` on each of the three files of `dist/tests/`: 83 tests, 18 failing, each on an assertion
+  about `feedback-exit`'s shard; `npm run lint` exit 0.
+  - `ci-workflow.test.js`, 23 tests, 2 failing: "runs every other check in one shard only, shard 2
+    two of them off tags" and "runs self-test mode on branches and publication mode on tags".
+  - `intake-workflow.test.js`, 22 tests, 4 failing: "applies the artifact, then runs every check",
+    "runs feedback-exit in shard 1", "records each outcome, not the conclusion" (shard 1's) and
+    "records shard 2's tests, runs and one overlay".
+  - `intake-report.test.js`, 38 tests, 12 failing: "reads one line per version", "reads
+    feedback-exit from shard 1", "names feedback-exit in each version's line", "shows test failure
+    when either shard's tests are red", "shows each absent shard's checks missing", "maps test to
+    both shards", "lists the checks of each shard", "reads each shard's full checks.json", "reads a
+    valid checks.json", "reads the shard of a leg", "accepts feedback-exit from shard 1" and
+    "refuses feedback-exit from shard 2". "shows test failure", "reads a valid checks.json" and
+    "reads the shard of a leg" keep their text: they fail because `parseChecks` still refuses shard
+    1's full checks, which now hold `feedback-exit`.
+  - Already green, named by a comment: `feedback-exit` after `kanban-exit` and before the runs in
+    `intake.yml`, right after `kanban-exit` in `CHECK_IDS`; `runs` and `kanban-exit` read and
+    accepted from shard 2 only. `ci.yml`'s order case (task-097) is unchanged and green.
+- 2026-12-23: red 2, the tester's (`0b28f5d2`), on Node.js 22.21.0: `npm run build`, then `node
+  --test dist/tests/check-texts.test.js`: 60 tests, 9 failing, each because the check exits 0 where
+  1 is expected; `npm run lint` exit 0.
+  - Failing: 101 characters under `src/` and `tests/`, staged, with `--base` and with `--range`; a
+    `.ts` line of 101 characters that starts with `|`, in a link reference's form, between two
+    fences, between a `---` on line 1 and the next, inside this repository's generated region and
+    inside WingFoil's.
+  - Already green, named in their titles: the same six shapes exempt in a Markdown file; 100
+    characters, as code points and without the CRLF; a `.ts` under `tests/fixtures/` or outside
+    `src/` and `tests/`; `.js`, `.mjs` and `.yml`; a long line already there and not added.
+- 2026-12-23: green: the split at `fd69f863`, the lines at `63d6f144`, no red test changed. While it
+  was built, the hook with the new check refused two of the developer's own `src/check-texts.ts`
+  lines (101 and 124 characters), rewrapped. On Node.js 22.21.0 at `63d6f144`: `npm test`'s suite
+  2046 tests, 2046 pass, 0 fail; `npm run lint`, `check:schemas`, `check:packs`, `check:pins` and
+  `check:texts -- --base origin/main` exit 0 (criterion 6).
+- 2026-12-23: independent build review (dl-017) of `63d6f144`: approve, no finding. Red first
+  confirmed by rebuilding each stage: 18 failing at `eda1e21e`, 9 more at `0b28f5d2`, none at
+  `63d6f144`. Ten mutations (the fixtures not excluded, only `src/` read, the pattern not anchored,
+  any extension, each of five exemptions left on, `feedback-exit` on both shards), each caught by at
+  least one test. The build is frozen at `63d6f144`.
+- 2026-12-23: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
+  local path, session or private name. Next: the branch CI and dl-039's local list.
+- 2026-12-23: correction (`repository-practice` rule 6) of the green note's "the hook with the new
+  check refused two of the developer's own lines": the hook refused one, of 124 characters; the one
+  of 101 was found by a separate count before the commit.
+- 2026-12-23: dl-039's local list on Node.js 22.21.0, from the clean worktree at `3bae311f`
+  (documentation only since the frozen `63d6f144`), after `npm ci` and `npm run build`:
+  `validate:publication`, the golden tree in publication mode and `workflow list`, each exit 0.
+- 2026-12-23: the branch CI on `3bae311f`, run 51340202783, `failure`: `validate (22.12.0, 1)` (5
+  min 39 s) and `validate (22.21.0, 1)` (5 min 42 s) stop at "Audit every matrix release's
+  lockfile", on GHSA-fchq-xxfc-3c5m (`hono` before 4.13.26, low), published on 2026-12-22, after
+  `main`'s last run, `success` on `5a05c551` (2026-12-21); their tests and the checks before the
+  audit passed, the overlays (`feedback-exit` among them) did not run. `validate (22.12.0, 2)` (14
+  min 22 s) and `validate (22.21.0, 2)` (11 min 32 s) `success`. This task changes no lockfile: the
+  finding is not the build's, and any push of `main` would meet it. Criterion 7 waits for the fix on
+  `main`, merged into this branch, and a new run; the way of the fix goes to the approver.
+- 2026-12-23: parked `in-progress → backlog` (`f532a2e4`) while task-133 (plan-119) fixed the
+  advisory of run 51340202783; `main` with the fix (`06cc17f7`) merged into this branch
+  (`478799f8`), then `backlog → in-progress` (`48f3f13a`). The build is unchanged: since the frozen
+  `63d6f144` only `docs/` and the five `package-lock.json` files moved, `hono` 4.13.28, reviewed
+  under task-133, so the build review stands. The lockfiles being no documentation, the branch CI
+  and dl-039's local list run again on this head.
+- 2026-12-23: criterion 7, on `05cdc3ff` (the build frozen at `63d6f144`, `main` with task-133
+  merged, documentation since). The branch CI, run 51365803506, `success`: `validate (22.12.0, 1)`
+  17 min 20 s, `validate (22.21.0, 1)` 10 min 52 s, `validate (22.12.0, 2)` 19 min 7 s, `validate
+  (22.21.0, 2)` 11 min 29 s, each under 22 minutes; `feedback-exit` run and `success` on both
+  shard-1 jobs, skipped on shard 2; the audit steps `success`, no annotation on any job. The shards'
+  step times, summed over both versions: shard 1 1655 s, shard 2 1801 s, 8.1% of the larger
+  (recorded, gating nothing, ruling B; `main`'s last run on the old split, 51363952356, 40.5%).
+  dl-039's local list on Node.js 22.21.0, from the clean worktree after `npm ci` and `npm run
+  build`: `validate:publication`, the golden tree in publication mode and `workflow list`, each exit
+  0. The privacy check of the branch's diff and messages again: no local path, session or private
+  name. Criteria 1 … 7 hold; 8 is the delivery. SA-1 (`engine-practice` rule 8) may be cited: the
+  evidence is green and the build review has no open finding.

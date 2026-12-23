@@ -1,6 +1,6 @@
 // task-102 (plan-081, dl-046): `npm run check:texts`, the 100-character rule on the lines a diff
-// adds to Markdown. Each test builds a throw-away git repository under the system's temporary
-// directory.
+// adds to Markdown and to the code of `src/` and `tests/` (task-132, plan-117 ruling C). Each test
+// builds a throw-away git repository under the system's temporary directory.
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
@@ -151,7 +151,7 @@ describe('check:texts, what counts (task-102 criterion 2, dl-046 P1)', () => {
       [breach('a.md', 1, 101)]);
   });
 
-  it('reads Markdown files only', () => {
+  it('reads no .txt or .yaml file', () => {
     assertPasses(added({ 'a.txt': 'x\n' }, { 'a.txt': `${long(150)}\n`, 'b.yaml': `${long(150)}\n`,
       'c.md.txt': `${long(150)}\n` }));
   });
@@ -330,6 +330,88 @@ describe('check:texts, the exemptions (task-102 criterion 2)', () => {
       'docs/built-in/x.md': `${long(104)}\n` }),
     [breach('.wingfoil/directives/custom/x.md', 1, 103), breach('docs/CATALOG.md', 1, 101),
       breach('docs/built-in/x.md', 1, 104), breach('tests/fixtures.md', 1, 102)]);
+  });
+});
+
+describe('check:texts, the code\'s lines (task-132 criterion 2, plan-117 ruling C)', () => {
+  /** A short line, then one of 101 characters, in a file under `src/` and in one under `tests/`. */
+  const LONG = { 'src/a.ts': `x\n${long(101)}\n`, 'tests/support/b.ts': `x\n${long(101)}\n` };
+  const BREACHES = [breach('src/a.ts', 2, 101), breach('tests/support/b.ts', 2, 101)];
+
+  it('refuses a staged line of 101 characters under src/ and tests/', () => {
+    withRepo((repo) => {
+      commit(repo, { 'src/a.ts': 'x\n' }, 'base');
+      for (const [path, content] of Object.entries(LONG)) repo.write(path, content);
+      repo.git(['add', '-A']);
+      assertBreaches(checkTexts(repo.dir, []), BREACHES);
+    });
+  });
+
+  it('refuses a line of 101 characters a branch adds under src/ and tests/, with --base', () => {
+    withRepo((repo) => {
+      commit(repo, { 'src/a.ts': 'x\n' }, 'base');
+      repo.git(['checkout', '--quiet', '-b', 'feature']);
+      commit(repo, LONG);
+      assertBreaches(checkTexts(repo.dir, ['--base', 'main']), BREACHES);
+    });
+  });
+
+  it('refuses a line of 101 characters added under src/ and tests/, with --range', () => {
+    assertBreaches(added({ 'src/a.ts': 'x\n' }, LONG), BREACHES);
+  });
+
+  /** What a Markdown file exempts: its lines, the 101-character one's number among them. */
+  const shapes: [string, string[], number][] = [
+    ['that starts with |', [`| ${long(99)}`], 1],
+    ['in a link reference\'s form', [`[key]: ${long(94)}`], 1],
+    ['between two fences', ['```', long(101), '```'], 2],
+    ['between a --- on line 1 and the next', ['---', long(101), '---'], 2],
+    ['inside this repository\'s generated region', ['<!-- generated:begin x -->', long(101),
+      '<!-- generated:end x -->'], 2],
+    ['inside WingFoil\'s generated region', ['<!-- wingfoil:generated:begin -->', long(101),
+      '<!-- wingfoil:generated:end -->'], 2],
+  ];
+  for (const [what, lines, at] of shapes) {
+    it(`refuses a .ts line of 101 characters ${what}`, () => {
+      assertBreaches(added({ 'src/a.ts': 'x\n' }, { 'src/a.ts': `${lines.join('\n')}\n` }),
+        [breach('src/a.ts', at, 101)]);
+    });
+  }
+
+  // Already green before task-132, when no .ts file is read: what the rule must leave as it is.
+  it('exempts the same lines in a Markdown file (already green)', () => {
+    for (const [what, lines] of shapes) {
+      const result = added({ 'a.md': 'x\n' }, { 'a.md': `${lines.join('\n')}\n` });
+      assert.deepEqual(result, { code: 0, out: [], err: [] }, what);
+    }
+  });
+
+  it('passes a line of 100 characters, as code points and without its CRLF (already green)', () => {
+    const content = `${long(100)}\n${long(100, '😀')}\n${long(100)}\r\n`;
+    withRepo((repo) => {
+      commit(repo, { 'src/a.ts': 'x\n' }, 'base');
+      for (const path of ['src/a.ts', 'tests/a.test.ts']) repo.addBlob(path, Buffer.from(content));
+      assertPasses(checkTexts(repo.dir, []));
+    });
+  });
+
+  it('reads no .ts under tests/fixtures/ or outside src/ and tests/ (already green)', () => {
+    const paths = ['tests/fixtures/a.ts', 'tests/fixtures/x/src/a.ts', 'a.ts', 'scripts/a.ts',
+      'docs/src/a.ts', 'srcs/a.ts'];
+    assertPasses(added({ 'a.md': 'x\n' },
+      Object.fromEntries(paths.map((path) => [path, `${long(150)}\n`]))));
+  });
+
+  it('reads no .js, .mjs or .yml under src/ or tests/ (already green)', () => {
+    const paths = ['src/a.js', 'src/a.mjs', 'src/a.yml', 'tests/a.js', 'tests/a.mjs',
+      'tests/a.yml'];
+    assertPasses(added({ 'a.md': 'x\n' },
+      Object.fromEntries(paths.map((path) => [path, `${long(150)}\n`]))));
+  });
+
+  it('passes a long .ts line already in the file and not added (already green)', () => {
+    assertPasses(added({ 'src/a.ts': `${long(150)}\nshort\n`, 'tests/a.ts': `${long(150)}\n` },
+      { 'src/a.ts': `${long(150)}\nshort\nmore\n`, 'tests/a.ts': `new\n${long(150)}\n` }));
   });
 });
 
