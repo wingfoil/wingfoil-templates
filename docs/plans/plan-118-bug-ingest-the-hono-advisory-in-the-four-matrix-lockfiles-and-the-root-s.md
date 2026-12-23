@@ -110,3 +110,9 @@ name.
   owned by the fix's plan; none open. dl-020: no tech-spec touched. No push of `main` made by this
   plan. Next: bug-020's fix, plan-119 (`tooling-change`); plan-117's task-132 resumes after its
   merge.
+- 2026-12-23: close review (dl-017, `50ac9027`): approve after amendments; no blocker, major or
+  medium, two minor, both applied here: the `workflow status` read of the close also lists
+  plan-119's open run (added at `5ad5dd33`, `draft`), under the same `tooling-change` row as
+  plan-117's; the privacy check (`repository-practice` rule 2) of this plan's commits, `14bb341e` …
+  `50ac9027` and the one that records this note, lines and messages: no local path, session or
+  private name. No re-review: records only (`engine-practice` rule 6).
