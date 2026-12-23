@@ -180,4 +180,12 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   receives security fixes only, until the end of April 2027, while `@modelcontextprotocol/sdk` asks
   `^4.11.4`; after that date an advisory may have no fix within the ranges, and the matrix audit
   would stay red. Proposed: a register row, owner approver, trigger a `hono` advisory with no fixed
-  4.x, or a WingFoil release whose SDK accepts hono 5, or April 2027, whichever first.
+  4.x, or an `@modelcontextprotocol/sdk` release within the pinned WingFoil releases' ranges that
+  accepts hono 5, or the end of April 2027, whichever first.
+- 2026-12-23: independent review of the close (dl-017, `1b4070bb`): approve after amendments; no
+  blocker or major, one medium (the hono row's trigger is an SDK release, the matrix lockfiles
+  taking the SDK by range, not a WingFoil one), one minor (the shards' 40.5% on `06cc17f7`: plan-117
+  carries it into the register's shards row, which it rewrites at its close) and one nit (the
+  privacy check's range on `main`, first parent: `5ad5dd33` … the commit that records this note,
+  plan-118's among them), all applied in the commit that records this note. The medium changes an
+  ask to the approver: re-review (`engine-practice` rule 6).
