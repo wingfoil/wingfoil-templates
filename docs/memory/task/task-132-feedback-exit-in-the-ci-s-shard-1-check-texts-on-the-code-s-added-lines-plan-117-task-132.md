@@ -151,3 +151,15 @@ hold, are not.
   - Already green, named in their titles: the same six shapes exempt in a Markdown file; 100
     characters, as code points and without the CRLF; a `.ts` under `tests/fixtures/` or outside
     `src/` and `tests/`; `.js`, `.mjs` and `.yml`; a long line already there and not added.
+- 2026-12-23: green: the split at `fd69f863`, the lines at `63d6f144`, no red test changed. While it
+  was built, the hook with the new check refused two of the developer's own `src/check-texts.ts`
+  lines (101 and 124 characters), rewrapped. On Node.js 22.21.0 at `63d6f144`: `npm test`'s suite
+  2046 tests, 2046 pass, 0 fail; `npm run lint`, `check:schemas`, `check:packs`, `check:pins` and
+  `check:texts -- --base origin/main` exit 0 (criterion 6).
+- 2026-12-23: independent build review (dl-017) of `63d6f144`: approve, no finding. Red first
+  confirmed by rebuilding each stage: 18 failing at `eda1e21e`, 9 more at `0b28f5d2`, none at
+  `63d6f144`. Ten mutations (the fixtures not excluded, only `src/` read, the pattern not anchored,
+  any extension, each of five exemptions left on, `feedback-exit` on both shards), each caught by at
+  least one test. The build is frozen at `63d6f144`.
+- 2026-12-23: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
+  local path, session or private name. Next: the branch CI and dl-039's local list.
