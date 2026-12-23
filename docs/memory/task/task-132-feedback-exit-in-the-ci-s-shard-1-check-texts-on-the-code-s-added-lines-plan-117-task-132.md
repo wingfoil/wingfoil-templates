@@ -79,7 +79,37 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
 
 ## Design
 
-<!-- Written at `design`, before the red tests. -->
+On `task/task-132-shards-texts` from `main` at `d08b2f99`, in a worktree of its own, on Node.js
+22.21.0. No new module and no new exported interface: the tests reach both changes through what
+exists (`CHECK_SHARDS`, `checksOf`, `parseChecks`, the workflow files, `checkTexts`), so no stub is
+committed.
+
+**The split:** the `if` of the `feedback-exit` step in `ci.yml` and in `intake.yml`, and
+`CHECK_SHARDS['feedback-exit']` to `[1]`. The releases (criterion 1, the cache unchanged): by
+task-124's measure, shard 1 installs 0.2.2, 0.3.0 and 0.3.2, shard 2's three commands 0.3.0 and
+0.3.2; shard 2 keeps two of the three, so its releases stay among shard 1's.
+
+**The lines:** in `src/check-texts.ts`, a predicate `isCode(path)` (`.ts`, under `src/` or `tests/`,
+not under `tests/fixtures/`) beside `inScope`, which keeps to Markdown; `checkTexts` reads a file
+either accepts; `fileBreaches` takes no exemption for a file `isCode` accepts. The message of a
+breach is unchanged. A `.d.ts` is read as a `.ts`; `.mts` and `.cts`, which the repository does not
+hold, are not.
+
+**The red steps**, the tester's, two commits:
+1. `test(ci): … red (task-132)`:
+   - `tests/ci-workflow.test.ts`: `ON_SHARD_TWO` without `feedback-exit`, its step on
+     `matrix.shard == 1 && github.ref_type != 'tag'`; the `SHARD_ONE` comment and the titles that
+     count shard 2's checks;
+   - `tests/intake-workflow.test.ts`: `SHARD_TWO_ONLY` without it, its step on `matrix.shard == 1`,
+     shard 2's recorded outcomes `test`, `kanban-exit`, `runs`, shard 1's with `feedback-exit`;
+   - `tests/intake-report.test.ts`: `SHARD_TWO_ONLY` and `checksOf(2)` without it, `parseChecks`
+     accepting it from shard 1 and refusing it from shard 2.
+2. `test(texts): … red (task-132)`, `tests/check-texts.test.ts`:
+   - red: an added line of 101 characters under `src/` and under `tests/`, staged, `--base` and
+     `--range`; the same line starting with `|`, in a link reference's form, between two fences,
+     between a `---` on line 1 and the next, inside each of the two generated regions;
+   - already green, named as such: 100 characters; a `.ts` under `tests/fixtures/` and elsewhere;
+     `.js`, `.mjs` and `.yml`; a long line already there and not added.
 
 ## Execution Notes
 
@@ -90,3 +120,5 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
   criterion 5), two minor (the link reference line, WingFoil's region and the `---` of line 1 named
   in criterion 2; a line that cannot be split) and two nits (`parseChecks`' name; the 100-character
   case among those already green), all applied in the commit that records this note.
+- 2026-12-23: `pending → backlog` by the approver (`d08b2f99`), read on `main`; WIP read: 0
+  `in-progress`, 0 `in-review`. The Design written on the branch.
