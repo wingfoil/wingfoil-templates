@@ -2,7 +2,7 @@
 id: plan-119-tooling-change-bug-020-the-matrix-and-root-lockfiles-move-hono-past-ghsa-fchq-xxfc-3c5m
 type: plan
 title: "tooling-change: bug-020, the matrix and root lockfiles move hono past GHSA-fchq-xxfc-3c5m"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci","dependencies"]
