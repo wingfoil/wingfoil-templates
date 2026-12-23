@@ -98,3 +98,20 @@ A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, n
   audit` exit 1, "1 low severity vulnerability" (`hono`), in `src/matrix/wingfoil-0.2.2`, `-0.3.0`,
   `-0.3.1`, `-0.3.2` and in the root; the CI's first red run 51340202783. This task changes no test
   (`tooling-delivery` › `red`): no tester invocation, no red commit.
+- 2026-12-23: the fix (criterion 2), `9da6ca20`: `node -v` 22.21.0, `npm -v` 11.6.2; `npm audit fix
+  --package-lock-only --ignore-scripts` exit 0 in the five folders; the diff is the five
+  `package-lock.json` files, three lines each (`version`, `resolved`, `integrity`), `hono` 4.13.18
+  (4.13.16 in `-0.3.2`) → 4.13.28; no flag, no `package.json` and nothing under `.wingfoil/`
+  changed. The hook refused the commit until `npm ci` and `npm run build` were run again, the
+  lockfile being newer than the build, as it is made to.
+- 2026-12-23: green (criterion 3), at `9da6ca20`: `npm audit` exit 0 in the five folders, `npm audit
+  --omit=dev` exit 0 in the root ("found 0 vulnerabilities"); `npm ls hono --package-lock-only`
+  shows only `hono@4.13.28` in each. In the root, after `npm ci`: `npm audit signatures` exit 0, 190
+  packages with verified signatures and 44 with verified attestations (the counts of plan-103);
+  after `npm run build`, `check:pins` exit 0.
+- 2026-12-23: adr-003's review of `hono` 4.13.28 (criterion 3), from the registry against 4.13.18
+  (published 2026-11-11) and 4.13.16 (2026-11-01): published 2026-12-22, MIT, `node >=16.9.0`, no
+  dependencies, published by GitHub Actions with SLSA provenance, each the same in the three. Its
+  release notes from 4.13.17 to 4.13.28: a patch line of fixes, with security releases at 4.13.18,
+  4.13.23, 4.13.26 (this advisory), 4.13.27 and 4.13.28 and hardening at 4.13.21 and 4.13.22; two
+  additions in 4.13.19 (options of `secure-headers` and `jwt`); none announces a breaking change.
