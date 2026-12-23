@@ -99,3 +99,14 @@ name.
   dl-017 R1 asks a plan's review before its `submit`; a departure recorded, not undone, and told to
   the approver with the triage. No re-review: facts and wording, no change of scope or decision
   (`engine-practice` rule 6).
+- 2026-12-23: step 2 done: the review applied (`27f705c8`), bug-020 submitted `draft → open`
+  (`ceb7bfa0`), completing `capture`. Step 3: triaged by the approver as `major` (`42b23ed4`, `open
+  → triaged`), completing `triage`; the run listed `complete` until this plan's close. Step 4,
+  close. `workflow status` read against `engine-practice` rule 9: plan-010's run and dl-007, its
+  standing entries; plan-117's open run, the `tooling-change` row; this plan's run, transient, gone
+  at `done`; bug-020 listed as ungated at `triaged`, as outline point 1 foresaw: covered by the
+  register's row on that case, its Source extended with bug-020 in the commit that records this
+  note. Stage-close log: gates done, the triage (`42b23ed4`); waiting, bug-020's `planned` gate,
+  owned by the fix's plan; none open. dl-020: no tech-spec touched. No push of `main` made by this
+  plan. Next: bug-020's fix, plan-119 (`tooling-change`); plan-117's task-132 resumes after its
+  merge.

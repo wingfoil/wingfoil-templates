@@ -71,3 +71,6 @@ installs the releases afresh.
   severity's reasoning on what `wingfoil` reaches) and two nits (the commit of the Reproduction, the
   cache key); all applied in the commit that records this note. No re-review: facts and wording, no
   change of scope or decision (`engine-practice` rule 6).
+- 2026-12-23: triaged by the approver as `major` (`42b23ed4`); its fix to plan-119
+  (`tooling-change`). `workflow status` lists this bug as ungated, its `planned` gate routed to the
+  approver: covered by the register's row on that case (plan-118 › close).
