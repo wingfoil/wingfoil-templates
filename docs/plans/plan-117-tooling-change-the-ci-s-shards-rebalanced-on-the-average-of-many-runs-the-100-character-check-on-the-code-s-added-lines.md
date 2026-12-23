@@ -30,30 +30,27 @@ pack cycles.
 `success`, the longest job 15 min 2 s, the shards 3.8% apart.
 
 **The shards, measured** on 2026-12-23 (ruling C's measure: each job less its set-up steps, summed
-over both Node.js versions) on the last 59 successful CI runs of `main` and of branches, 2026-12-14
-to 2026-12-21, all after task-124's split:
+over both Node.js versions) on 60 successful CI runs of `main` and of branches, 2026-12-14 to
+2026-12-21, all after task-124's split; the release tags' runs left out, since a tag runs other
+checks. `--test-shard` deals the test files in turn by name, so a new test file moves the later
+ones to the other shard: the figures below are of the 44 runs (29 of `main`) with today's 87 test
+files, from 2026-12-15.
 
-| Mean per run, both versions | Shard 1 | Shard 2 |
-|---|---|---|
-| The tests | 742 s | 878 s |
-| The checks of one shard | 620 s | 778 s |
-| The whole | 1362 s | 1656 s |
+| Mean per run, both versions | Shard 1 | Shard 2 | Apart | Runs of 44 past 20% |
+|---|---|---|---|---|
+| Today | 1350 s | 1731 s | 22.0% | 23 |
+| `kanban-exit` moved to shard 1 | 1487 s | 1594 s | 6.7% | 6 |
+| `feedback-exit` moved to shard 1 | 1510 s | 1571 s | 3.9% | 5 |
 
-- Shard 2 is the heavier on 54 of the 59 runs: the imbalance is systematic, 294 s of mean. The
-  largest movable parts are `check:runs` (470 s), `feedback-exit` (161 s), `scrum-exit` (140 s),
-  `software-exit` and `kanban-exit` (139 s each).
-- **`kanban-exit` moved to shard 1**, computed on the same runs: the means 1501 s and 1517 s,
-  shard 2 the heavier on 31 of 59, the median distance 9.0% (today 18.0%). `feedback-exit` moved
-  instead: 1524 s and 1494 s, 8.8%; both moved: 1662 s and 1356 s, 17.8%.
-- **One run is too noisy a measure.** Even with the means equal, 8 of the 59 runs would pass 20%
-  (26 today), because the two shards run on different runners, whose speed varies. The row's own
-  closing condition, every run of `main` within 20%, would so not be met by any split. Summed over
-  ten consecutive runs the noise goes. On the 35 runs of `main` among the 59 (26 windows of ten):
-  with `kanban-exit` moved, no window passes 20% (the largest 13.8%, the median 6.8%); today 18 of
-  the 26 do.
-- The tests' own share is uneven too (shard 2's 1.18 times shard 1's): `--test-shard` deals the
-  test files in turn by name, so a new test file moves every later one to the other shard. The
-  balance can shift again at any new test file; ruling B's measure reads that.
+- **The imbalance is systematic:** shard 2 is the heavier on 43 of the 44 runs. The two moves are
+  computed on the same runs, the moved step's seconds taken as measured on shard 2's runner; on
+  shard 1's they would vary with that runner's speed.
+- **One run is too noisy a measure.** The two shards run on different runners, whose speed varies,
+  so single runs pass 20% with either move. The row's own closing condition, every run of `main`
+  within 20%, would so not be met by either. Summed over ten consecutive runs of `main` (20 windows
+  of ten) the noise goes: today 18 windows pass 20%; with `kanban-exit` moved none does (the largest
+  15.2%, the median 10.3%), nor with `feedback-exit` moved (12.5%, 7.6%). On all 36 runs of `main`
+  among the 60, whatever their test files, the same: 20 windows of 27 today, none with either move.
 
 **The lines, measured** at `5a05c551`: 162 lines over 100 characters in `src/` and `tests/`,
 outside `tests/fixtures/`, in 59 files. adr-004 keeps ESLint to correctness and determinism, "no
@@ -65,38 +62,44 @@ P3).
 
 1. **One tooling task, expected task-132** (`tooling-delivery` 7, `pack: ""`), for both rows, on its
    own branch in a worktree of its own, merged `--no-ff` on the approver's OK:
-   - **The split:** `kanban-exit` moves from shard 2 to shard 1 in `ci.yml` (off tags, as today) and
-     in `intake.yml`'s verify job, through `CHECK_SHARDS` (`src/intake-report.ts`); the comments
+   - **The split:** `feedback-exit` moves from shard 2 to shard 1 in `ci.yml` (off tags, as today)
+     and in `intake.yml`'s verify job, through `CHECK_SHARDS` (`src/intake-report.ts`); the comments
      that describe the layout follow. Every check still runs once per Node.js version. The cache is
-     unchanged: `kanban-exit` selects 0.3.0 and 0.3.2, which shard 1 already installs, and shard
-     2's releases stay among shard 1's (task-124 › Design).
-   - **The lines:** `check:texts` also reads the lines a change adds to a `.ts` file under `src/`
-     or `tests/`, outside `tests/fixtures/`: at most 100 characters, counted as for Markdown, in
-     the same three diff modes, so in the hooks and the CI with no new step. No exemption: a long
-     string or expression is split. The lines over 100 already on `main` stay until a change
-     touches them. The Markdown rule and its exemptions are unchanged.
+     unchanged: `feedback-exit` selects releases shard 1 already installs, and shard 2's stay among
+     shard 1's (task-124 › Design).
+   - **The lines:** `check:texts` also reads the lines a change adds to a `.ts` file under `src/` or
+     `tests/`, outside `tests/fixtures/`: at most 100 characters, counted as for Markdown, in the
+     same three diff modes, so in the hooks and the CI with no new step. The Markdown exemptions do
+     not apply to code. A long string or expression is split, a long regular expression built from
+     parts; a line that cannot be split, such as a URL too long alone, goes to the approver. The
+     lines over 100 already on `main` stay until a change touches them. The Markdown rule and its
+     exemptions are unchanged; the comments of `src/check-texts.ts` that say "Markdown" only follow.
 2. **Rulings asked:**
-   - **A. The split.** Recommended: **`kanban-exit` to shard 1**, one step moved, the means 1.1%
-     apart. Alternatives: `feedback-exit` instead (2.0%, no gain over it); the test files dealt by
-     a list of weights kept in the repository, which survives new files but must be maintained; a
-     third shard, two more jobs per run.
-   - **B. The measure of the balance, amending plan-107 ruling C.** Recommended: **the sum over the
-     last ten successful runs of `main`**, within 20%, read by the plan that reads `main`'s CI; a
-     single run's distance is recorded with no re-run and no register entry. The hard gates stay on
-     every run: each job under 22 minutes, over 25 to the approver (dl-039 R3). The shards row
-     closes when the first ten runs of `main` since the merge are within 20%, and until then stays
-     Open with that trigger; past 20% on such a sum, a new row. Alternative: ruling C as it is,
-     with the row's "every run", which the measures above show no split meets.
+   - **A. The split.** Recommended: **`feedback-exit` to shard 1**, one step moved, the closest of
+     the two single moves. Alternatives: `kanban-exit` instead (6.7% apart against 3.9%, a small
+     difference beside the noise); the test files dealt by a list of weights kept in the repository,
+     which survives new files but must be maintained; a third shard, two more jobs per run.
+   - **B. The measure of the balance, amending plan-107 ruling C and dl-062 D2** (its "closed only
+     on every run of `main` since the change"), with a note on dl-062. Recommended: **the sum over
+     the last ten successful runs of `main`**, within 20%, read by the plan that reads `main`'s CI;
+     no re-run for a single run's distance. The hard gates stay on every run: each job under 22
+     minutes, over 25 to the approver (dl-039 R3). After the merge the row stays Open, and each
+     run's two step times are added to it; at the tenth, within 20% the row closes, past 20% it
+     stays Open and goes to the approver with the step times. Afterwards, a sum past 20% opens a new
+     row. A new test file does not restart the count; the row notes it. Alternative: ruling C and D2
+     as they are, which the measures above show neither move meets.
    - **C. Where the lines are checked.** Recommended: **`check:texts`, on added lines**. The
      alternative, ESLint's `max-len`, reads whole files: 162 lines rewritten now, and adr-004
      amended.
    - **D. The rule's text.** `repository-practice` rule 5 speaks of Markdown files only, and a
      directive changes only through `governance-evolution`. Recommended: **a short
-     `governance-evolution` plan right after this one**, extending rule 5 to those `.ts` files and
-     writing ruling B's measure where the directive reads `main`'s CI (rule 3); a register row
-     holds it until then. Alternative: that plan first, the tooling after it.
+     `governance-evolution` plan right after this one**, whose decision-log amends dl-046 P1,
+     extends rule 5 to those `.ts` files and writes ruling B's measure where the directive reads
+     `main`'s CI (rule 3); a register row holds it until then. In between, the hook refuses a long
+     `.ts` line citing a rule that names Markdown only: the approver's ruling here is the authority
+     for it. Alternative: that plan first, the tooling after it, with no such gap.
 3. **Red, the tester's** (dl-018, dl-058), before the code: `tests/ci-workflow.test.ts`,
-   `tests/intake-workflow.test.ts` and `tests/intake-report.test.ts` with `kanban-exit` on shard 1
+   `tests/intake-workflow.test.ts` and `tests/intake-report.test.ts` with `feedback-exit` on shard 1
    and refused on shard 2; `tests/check-texts.test.ts` with an added `.ts` line of 101 characters
    refused and one of 100 accepted, under `src/` and `tests/`, a fixture's not read, a long line
    already there not reported, a `|` or a fence in code giving no exemption. No new test file: the
@@ -109,7 +112,7 @@ P3).
    clone: R1's trigger, a change to `src/matrix.ts`, is not met.
 6. **After the merge:** `npm run build` in every clone that commits, since the hook refuses a commit
    when the build is older than the check's sources; `main`'s CI read; the lines row closed, the
-   shards row's trigger rewritten as ruling B says.
+   shards row's trigger rewritten as ruling B says, ruling D's row opened.
 
 Not in this plan: a rewrite of the 162 lines; a change of the tests' deal; a committed script for
 the balance's measure; the other rows of the register.
@@ -139,10 +142,10 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   the notes; the tester and the reviewers are separate agents (dl-058, dl-017). It never runs
   `memory approve` or `memory reject`: it gives the approver the commands. No pull request.
 - **Gates:** the outline's OK; the task's gates.
-- **Done when:** `kanban-exit` runs in shard 1 of both workflows; an added `.ts` line of 101
+- **Done when:** `feedback-exit` runs in shard 1 of both workflows; an added `.ts` line of 101
   characters is refused by the hook and by the CI; `main`'s CI is green with every job under 22
-  minutes; the lines row is closed and the shards row holds ruling B's trigger; the task and this
-  plan are `done`.
+  minutes; the lines row is closed and the shards row holds ruling B's trigger; ruling D's follow-up
+  has its row; the task and this plan are `done`.
 
 ## Execution Notes
 
@@ -150,3 +153,11 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 - 2026-12-23: added (`c8d8bf86`); `workflow` and `phase` set by hand to `tooling-change` and
   `deliver` (F-038, `engine-practice` rule 1). Origin's `main` read at `5a05c551`, its CI run
   50830766391 `success` (Context).
+- 2026-12-23: independent review of the outline (dl-017, `b7d6fce5`): approve after amendments; no
+  blocker, two major (a run of `main`, 50300981117, missing from the sample and runs with other test
+  files mixed in; `feedback-exit` wrongly said to bring no gain over `kanban-exit`), five minor
+  (ruling B's first ten runs and its misses; dl-062 D2 named; a line that cannot be split; the gap
+  before ruling D's plan; the comments of `src/check-texts.ts`) and two nits (the count with equal
+  means; the estimate's runner), all applied in the commit that records this note. The measures were
+  recomputed by claude, with the review's figures confirmed. Ruling A's recommendation changes from
+  `kanban-exit` to `feedback-exit`: re-review (`engine-practice` rule 6).
