@@ -2,7 +2,7 @@
 id: plan-117-tooling-change-the-ci-s-shards-rebalanced-on-the-average-of-many-runs-the-100-character-check-on-the-code-s-added-lines
 type: plan
 title: "tooling-change: the CI's shards rebalanced on the average of many runs, the 100-character check on the code's added lines"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci","tests"]
