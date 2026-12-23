@@ -177,3 +177,9 @@ hold, are not.
   min 22 s) and `validate (22.21.0, 2)` (11 min 32 s) `success`. This task changes no lockfile: the
   finding is not the build's, and any push of `main` would meet it. Criterion 7 waits for the fix on
   `main`, merged into this branch, and a new run; the way of the fix goes to the approver.
+- 2026-12-23: parked `in-progress → backlog` (`f532a2e4`) while task-133 (plan-119) fixed the
+  advisory of run 51340202783; `main` with the fix (`06cc17f7`) merged into this branch
+  (`478799f8`), then `backlog → in-progress` (`48f3f13a`). The build is unchanged: since the frozen
+  `63d6f144` only `docs/` and the five `package-lock.json` files moved, `hono` 4.13.28, reviewed
+  under task-133, so the build review stands. The lockfiles being no documentation, the branch CI
+  and dl-039's local list run again on this head.
