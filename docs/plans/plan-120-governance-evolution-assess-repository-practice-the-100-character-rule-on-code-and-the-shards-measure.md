@@ -33,13 +33,16 @@ pushed by the approver, read with `git ls-remote`; its CI is run 51446256521, re
   the shards row "only on every run of `main`". plan-117's ruling B replaced both: the sum over the
   last ten successful runs of `main`, no re-run, a single run's distance gating nothing. All three
   live in plans, a decision-log and a register row that will close; no directive says how the
-  balance is read. Once it was read wrongly, on the tests' step alone: a miss was recorded as a pass
-  and corrected later (plan-116 › Execution Notes 2026-12-21).
-- **The minutes.** plan-107's ruling C keeps each job under 22 minutes, and dl-039 R3 sends a job
-  over 25 to the approver, written in the task loops for a task's branch CI only. Nothing says what
-  a job of `main` between 22 and 25 minutes asks for. None has been over 22 since task-124's split.
-- **The tool.** The figures were computed by an uncommitted script from GitHub's job data; plan-117
-  left a committed one out of its scope.
+  balance is read. It was read wrongly twice, on the tests' step alone, in plan-115 and plan-116;
+  one was a miss recorded as a pass (plan-116 › Execution Notes 2026-12-21).
+- **The minutes.** plan-107's ruling C makes 22 minutes per job a hard gate of the task's branch CI;
+  dl-039 R3 has every task record its branch CI's durations and the closing plan `main`'s, and sends
+  a job over 25 to the approver. plan-117's ruling B keeps both on every run. No rule in force says
+  what a job of `main` between 22 and 25 minutes asks for; dl-059 D3 made a shard-1 job over 22 on
+  `main` a trigger for the shards' rebalancing, in a row now closed. None has been over 22 since
+  task-124's split (the longest 20 min 19 s, run 50473996279).
+- **The tool.** The figures were computed by a script that is not committed *(unrecorded)*;
+  plan-117 left a committed one out of its scope.
 
 ## Proposed outline (ruled by the approver before `submit`)
 
@@ -48,44 +51,53 @@ pushed by the approver, read with `git ls-remote`; its CI is run 51446256521, re
    add --type decision-log --workflow <this plan's id> --step governance-evolution.propose`); the
    approver's `memory approve` completes `approve`; `apply` reads complete at `approve` (W-20); this
    plan closes by `memory submit` (W-21).
-2. **One decision-log, one directive.** *Recommended:* both changes in one decision-log and one
-   bump, `repository-practice` 1.10 → 1.11, rules 3 and 5; `engine-practice`, `AGENTS.md`, the
-   workflows, the code and the settings unchanged. *Alternative:* one decision-log per rule, two
-   runs for two texts already ruled.
+2. **One decision-log, one directive.** *Recommended:* everything in one decision-log and one bump,
+   `repository-practice` 1.10 → 1.11, rules 3 and 5; `engine-practice`, `AGENTS.md`, the workflows,
+   the code and the settings unchanged. Rulings B and C are already given and are written down here;
+   what is marked **new** in points 4, 5 and 6 goes beyond ruling D and is asked now.
+   *Alternative:* one decision-log per rule, two runs.
 3. **Rule 5, the lines.** *Recommended:* what plan-117's ruling C says and task-132 built, no more:
    the rule covers a line a change adds to a Markdown file, or to a `.ts` file under `src/` or
    `tests/`; the exemptions are Markdown's and none applies to a `.ts` line; `tests/fixtures/` stays
    out of scope for both; a line of code that cannot be split goes to the approver, whose ruling
    says how the check admits it; the long lines already on `main` stay until a change touches them.
    Its in-force date for `.ts` files is 2026-12-23, the check's (task-132, plan-117 ruling C).
-4. **Rule 3, the balance.** *Recommended:* a paragraph of its own, "The shards' balance", that
-   writes ruling B:
-   - a shard's time in a run is its jobs' durations less their set-up steps (job set-up, checkout,
-     Node.js, the cache's save or restore, install, build), summed over both Node.js versions, never
-     the tests' step alone;
-   - the balance is the two shards' times summed over the last ten successful runs of `main`, their
-     difference within 20% of the larger sum; a single run's distance gates nothing and asks no
-     re-run;
-   - the plan that reads `main`'s CI records the run's two times, and in the shards row while one is
-     Open;
-   - a change of the split starts the count again, and nothing is judged before the tenth run; a new
-     test file does not, and is noted;
-   - at the tenth run, or at any later one when no row is Open, a sum past 20% goes to the approver
-     with the step times, on the Open row or on a new one; within 20%, an Open row closes.
-5. **Rule 3, the minutes.** *Recommended:* the same paragraph keeps the per-job limits on every run
-   of `main` and says what the first asks for: a job over 22 minutes adds a register row (or extends
-   the Open shards row), owner claude, trigger the next `tooling-change` plan; a job over 25 goes to
-   the approver when found, as dl-039 R3. *Alternative:* the two figures only, as plan-107 and
-   plan-117 have them, the 22 minutes asking for nothing named.
-6. **The measure's tool.** *Recommended:* no code in this run; a register row for a committed
-   command that computes rule 3's figures from a run's id (owner claude, trigger the next
-   `tooling-change` plan), since the definition was applied wrongly once and ten runs are to be
-   summed. *Alternative:* no row, the definition in rule 3 being enough.
+4. **Rule 3, the balance.** *Recommended:* a paragraph of its own, "The shards' balance".
+   - **As ruling B says:** a shard's time in a run is its jobs' durations less their set-up steps
+     (job set-up, checkout, Node.js, the cache's save or restore, install, build; the closing
+     "Post" steps stay in, as in the figures recorded so far), summed over both Node.js versions,
+     never the tests' step alone. The balance is the two shards' times summed over the last ten
+     successful runs of `main`, their difference within 20% of the larger sum. A single run's
+     distance gates nothing and asks for no re-run. A new test file does not restart the count and
+     is noted.
+   - **New, which runs count:** the CI runs of pushes of `main` that end in `success`, read by a
+     plan or not, a re-run counted once by its latest attempt; not a tag's run, nor a failed or
+     cancelled one. The window is computed from GitHub's job data; the plan that reads `main`'s CI
+     records the run's two times in its notes, and in the shards row while one is Open.
+   - **New, what restarts the count:** a change of the split, that is a check step added, removed or
+     moved between the shards, or another way of dealing the test files. The first run counted is
+     the one that includes the change's merge; nothing is judged before the tenth.
+   - **New, after the tenth run:** each successful run is judged on the latest ten. Within 20%, an
+     Open row closes. Past 20%, the miss goes to the approver once with the step times, on the Open
+     row or, when none is, on a new one; the row then stays Open, its times added, until ten runs
+     are within 20% or the approver rules otherwise. *Alternative:* after a miss, only a new split
+     or the approver's ruling closes the row.
+5. **Rule 3, the minutes (new).** *Recommended:* on every run of `main`, a job over 22 minutes adds
+   a register row of its own, owner claude, trigger the next `tooling-change` plan, never merged
+   into the shards row, which closes on the balance; a job over 25 goes to the approver when found,
+   as dl-039 R3. A task's branch CI is unchanged: 25 minutes in the task loops, 22 where the task's
+   Acceptance says so. *Alternatives:* a row only at the second job over 22 within ten runs, since
+   runners vary; or the two figures alone, the 22 minutes asking for nothing named on `main`.
+6. **The measure's tool (new).** *Recommended:* no code in this run; a register row for a committed
+   command that computes rule 3's figures from the runs' ids (owner claude, trigger the next
+   `tooling-change` plan), since the measure was read wrongly twice and ten runs are to be summed.
+   *Alternative:* no row, the definition in rule 3 being enough.
 7. **`apply`,** by claude, on `main`: the directive at 1.11 with its Date (`doc-versioning`), its
    opening paragraph unchanged (rules 3 and 5 already reach their roles); a note on dl-046 (P1
-   extended) with the decision-log's id; the register: ruling D's row to Closed, the shards row
-   citing rule 3, point 6's row added; an independent review of the application. The sequencer
-   unchanged: its note names dl-062's changes, and plan-117 has no entry either.
+   extended) and, for point 5, on dl-039 (R3), each with the decision-log's id; the register:
+   ruling D's row to Closed, the shards row citing rule 3, point 6's row added; an independent
+   review of the application. The sequencer unchanged: its note names dl-062's changes, and plan-117
+   has no entry either.
 
 Not in this plan: a change of `check:texts` or of the CI; the 162 long lines already in the code;
 `.js`, `.mjs` and `.yml` files; the shards row's closing, which waits for its tenth run.
@@ -96,9 +108,10 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
 `.wingfoil/`, `docs/memory/` or `docs/plans/`, `engine-practice` rule 9's reads; every push of
 `main` the approver's, read as rule 3 says. Files staged by name.
 
-1. **`assess`:** this body committed; an independent review (dl-017), re-reviewed if a decision
-   changes (`engine-practice` rule 6); the approver rules the outline; `submit` (`draft → active`);
-   `workflow finalize` of `assess`.
+1. **`assess`:** this body committed; `main`'s CI on `634f79b9` read (and, after each later push of
+   `main` this plan makes, its run), its shards' times added to the shards row; an independent
+   review (dl-017), re-reviewed if a decision changes (`engine-practice` rule 6); the approver rules
+   the outline; `submit` (`draft → active`); `workflow finalize` of `assess`.
 2. **`propose`:** the decision-log added bound to the run, its body with the rules' full text,
    reviewed and amended, submitted (`draft → in-discussion`).
 3. **`approve`:** the approver's `memory approve`, or `memory reject`, back to `propose`.
@@ -122,3 +135,12 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-23: added (`b97fcfa1`); `workflow` and `phase` set by hand to `governance-evolution` and
   `assess` (F-038, `engine-practice` rule 1).
+- 2026-12-23: independent review of the outline (dl-017, `61721bc4`): approve after amendments; no
+  blocker or major; three medium (points 5 and 6 not marked as beyond ruling D; the restart of the
+  count at a change of the split added without saying so and not defined; the row's life after a
+  miss unworkable), seven minor (which runs count; where the times live; the 22 minutes on a branch;
+  a row of its own for a job over 22; dl-039 R3's and dl-059 D3's parts in Context; the runs of this
+  plan added to the shards row, with dl-039's note; two wrong readings, not one) and two nits (the
+  "Post" steps; the script *(unrecorded)*), all applied in the commit that records this note. The
+  alternative of a row at the second job over 22 minutes is added to point 5 as the review
+  suggests. Points 4 and 5 change: re-review (`engine-practice` rule 6).
