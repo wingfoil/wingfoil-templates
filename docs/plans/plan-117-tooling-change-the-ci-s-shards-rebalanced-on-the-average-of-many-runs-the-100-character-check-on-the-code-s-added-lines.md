@@ -183,3 +183,6 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   plan `draft → active`.
 - 2026-12-23: active (`1dfcd0b6`). WIP read: 0 `in-progress`, 0 `in-review`. The task added as
   task-132 (`790b4975`), its body committed with this note, its independent review next.
+- 2026-12-23: task-132's body reviewed (task-132 › Execution Notes), one major applied: point 4's
+  files gain `README.md`, whose sentence on the hooks names Markdown lines only and which no point
+  listed; the approver reads it with the task's `pending → backlog`. Next: `draft → pending`.

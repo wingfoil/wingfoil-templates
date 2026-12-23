@@ -20,7 +20,7 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
 - **The split** (task-124): `.github/workflows/ci.yml` runs `check:runs` and the `kanban-exit` and
   `feedback-exit` overlays on shard 2, off tags, and every other check but the tests on shard 1.
   `.github/workflows/intake.yml`'s verify job mirrors it by each step's `if`. `CHECK_SHARDS`
-  (`src/intake-report.ts`) maps each check to its shards; `parseLeg`, `nodeLines` and verify's
+  (`src/intake-report.ts`) maps each check to its shards; `parseChecks`, `nodeLines` and verify's
   step "Write each check's outcome" read it. `tests/ci-workflow.test.ts` (`ON_SHARD_TWO`),
   `tests/intake-workflow.test.ts` and `tests/intake-report.test.ts` (`SHARD_TWO_ONLY`, `checksOf`,
   the `feedback-exit` cases) pin it.
@@ -39,13 +39,16 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
 2. **The lines** (ruling C): `check:texts` refuses an added line of more than 100 characters (code
    points, without its ending) in a `.ts` file under `src/` or `tests/`, outside `tests/fixtures/`,
    in the staged, `--base` and `--range` modes, with the output and exit codes it has for Markdown.
-   No Markdown exemption applies to a `.ts` file: a line that starts with `|`, that stands between
-   two fences or two `---`, or inside a `generated:begin` region is read. A long line already in
+   No Markdown exemption applies to a `.ts` file: a line is read when it starts with `|`, has a link
+   reference's form (`[key]: value`), stands between two fences, between a `---` on line 1 and the
+   next, or inside a generated region, this repository's or WingFoil's. A line that cannot be split
+   goes to the approver, whose ruling says how the check admits it. A long line already in
    the file and not added is not reported; other files (`.js`, `.mjs`, `.yml`, a `.ts` elsewhere)
    are not read. The Markdown rule and the path rule are unchanged.
 3. **The comments** that describe either follow: `ci.yml`'s header, `intake.yml`'s verify comment if
    it names the split, `CHECK_SHARDS`' in `src/intake-report.ts`, the tests' `SHARD_ONE` comment;
-   the header and `inScope`'s comment of `src/check-texts.ts`, naming plan-117's ruling C.
+   the header and `inScope`'s comment of `src/check-texts.ts`, naming plan-117's ruling C; and
+   `README.md`'s sentence on the hooks, which says "the 100-character lines of Markdown".
 4. **Red, the tester's** (dl-018, dl-058), before the code, in `tests/` and this file only, no new
    test file; each commit `test(<scope>): … red (task-132)` with a "Role: tester" trailer:
    - `ci`: the three shard test files with `feedback-exit` on shard 1 and refused on shard 2,
@@ -53,10 +56,11 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
    - `texts`: `tests/check-texts.test.ts` with criterion 2's cases, 101 characters refused and 100
      accepted, under `src/` and under `tests/`, in each of the three modes at least once.
    Each red run's command and failing count recorded here. Cases that already pass on today's code
-   (a file not read, a line not added) are named as such.
-5. **Green, the developer's:** only `ci.yml`, `intake.yml`, `src/intake-report.ts` and
-   `src/check-texts.ts` change outside `tests/` and `docs/`; a red test changes only by a finding
-   recorded here. The task's own `.ts` lines keep to 100 characters.
+   (100 characters, a file not read, a line not added) are named as such.
+5. **Green, the developer's:** only `ci.yml`, `intake.yml`, `src/intake-report.ts`,
+   `src/check-texts.ts` and `README.md` (criterion 3's sentence) change outside `tests/` and
+   `docs/`; a red test changes only by a finding recorded here. The task's own `.ts` lines keep to
+   100 characters.
 6. **Checks before review**, on Node.js 22.21.0: `npm test` (every test passing), `npm run lint`,
    `npm run check:schemas`, `npm run check:packs`, `npm run check:pins` and `npm run check:texts --
    --base origin/main` exit 0.
@@ -81,3 +85,8 @@ What exists (`main` at plan-117's `submit`, `1dfcd0b6`):
 
 - 2026-12-23: added (`790b4975`); its number free on every branch. Bound to plan-117 by its title,
   its Context and its `pack` comment, as task-131 to plan-113.
+- 2026-12-23: independent review of the body (dl-017, `eaf0152a`): approve after amendments; no
+  blocker, one major (`README.md`'s sentence on the hooks, made false by the change and left out of
+  criterion 5), two minor (the link reference line, WingFoil's region and the `---` of line 1 named
+  in criterion 2; a line that cannot be split) and two nits (`parseChecks`' name; the 100-character
+  case among those already green), all applied in the commit that records this note.
