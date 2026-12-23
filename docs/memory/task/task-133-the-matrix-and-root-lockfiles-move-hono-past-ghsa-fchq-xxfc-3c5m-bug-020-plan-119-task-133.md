@@ -2,7 +2,7 @@
 id: task-133-the-matrix-and-root-lockfiles-move-hono-past-ghsa-fchq-xxfc-3c5m-bug-020-plan-119-task-133
 type: task
 title: "The matrix and root lockfiles move hono past GHSA-fchq-xxfc-3c5m (bug-020, plan-119 task-133)"
-status: pending
+status: backlog
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-119 task-133
 depends_on: []
