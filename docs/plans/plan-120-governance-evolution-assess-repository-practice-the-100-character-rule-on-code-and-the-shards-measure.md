@@ -160,3 +160,7 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   steps `success`; the shards (each job less its set-up steps, summed over both Node.js versions)
   1230 s and 1506 s, 18.3% apart, the second of ruling B's ten runs, added to the register's shards
   row; the two together 2.0% apart. Pages 51446256572 `success`.
+- 2026-12-23: the outline ruled by the approver, in chat ("Come raccomandi"): points 1 … 7 as
+  recommended, the new parts of points 4, 5 and 6 included (which runs count, what restarts the
+  count, the row after the tenth run, a row for a job of `main` over 22 minutes, a row for a
+  committed command). This plan `draft → active`, then `assess` recorded with `workflow finalize`.
