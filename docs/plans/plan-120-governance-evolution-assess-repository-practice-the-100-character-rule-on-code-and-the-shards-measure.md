@@ -164,3 +164,7 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   recommended, the new parts of points 4, 5 and 6 included (which runs count, what restarts the
   count, the row after the tenth run, a row for a job of `main` over 22 minutes, a row for a
   committed command). This plan `draft → active`, then `assess` recorded with `workflow finalize`.
+- 2026-12-23: active (`assess` recorded with `workflow finalize`, `7b324952`). dl-065 added bound to
+  the run (`099920f9`), its body (`2a47f4e7`), its review and re-review recorded in it; submitted
+  next: `propose` complete, `approve` current. Stage-close log: done, the outline; waiting, dl-065's
+  `in-discussion → ready` by the approver; open, dl-020's ruling and this plan's `active → done`.

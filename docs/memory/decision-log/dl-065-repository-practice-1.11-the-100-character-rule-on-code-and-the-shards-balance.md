@@ -139,3 +139,7 @@ by hand from the definition.
   always goes to the approver, and with the row Open only the count's first; a new row's owner is
   claude and its trigger the approver's. The rule's text changes: re-review (`engine-practice` rule
   6).
+- 2026-12-23: re-review of `c32923ad`: approve; the 12 findings resolved; two nits, not applied: a
+  row closed by the approver's ruling while the sum is still past 20% is opened again by the next
+  miss, unless the ruling says otherwise; an early line wrap in Context. Next: `draft →
+  in-discussion`, then the approver's gate.
