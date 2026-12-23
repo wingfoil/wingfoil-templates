@@ -186,3 +186,21 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 - 2026-12-23: task-132's body reviewed (task-132 › Execution Notes), one major applied: point 4's
   files gain `README.md`, whose sentence on the hooks names Markdown lines only and which no point
   listed; the approver reads it with the task's `pending → backlog`. Next: `draft → pending`.
+- 2026-12-23: step 2 done: task-132 `backlog` by the approver (`d08b2f99`), built, reviewed, held by
+  the `hono` advisory of its first branch CI (bug-020: plan-118, plan-119, both `done`), approved
+  (`22700c9b`) and merged at `3b0952ef` on the approver's OK. `main` pushed by the approver at
+  `d420a734`, read with `git ls-remote`, plan-119's last push with it (dl-038 C3); its CI run
+  51385592098 `success`, the longest job 17 min 14 s, no annotation (task-132 › Execution Notes).
+  task-132 `done` (`a6199b3a`).
+- 2026-12-23: step 3, the close. The register: the code-lines row to Closed (task-132); the shards
+  row rewritten as ruling B says, with `main`'s last run on the old split (40.5%, `06cc17f7`) and
+  the first of the ten since the merge (10.5%, `d420a734`), its trigger the tenth; a new row for
+  ruling D's `governance-evolution` plan. The note on dl-062 written (ruling B). The build of point
+  6 made in the main checkout. The privacy check (`repository-practice` rule 2) of this plan's
+  commits on `main`, first parent, `c8d8bf86` … the commit that records this note, and of the task's
+  branch, lines and messages: no local path, session or private name. dl-020: no tech-spec erratum
+  or ruling in this plan (the CI's layout and `check:texts`, which no tech-spec describes), for the
+  approver's ruling at this close. `workflow status` read against `engine-practice` rule 9:
+  plan-010's run and dl-007, its standing entries, and this plan's own run, the `tooling-change`
+  row, until `done`. Stage-close log: gates done, the outline's rulings A … D, task-132's `backlog`,
+  approval and merge OK; open, dl-020's ruling and this plan's `active → done`.

@@ -141,3 +141,9 @@ Each change of governance takes effect only when its own decision-log is approve
   sequencer 1.12 (W17 in progress, F4.12 done), the two task branches removed from origin with the
   approver's OK; D5's notes on the charter and on dl-049. C1 and C2 wait for their own plans: C1
   on the permissions row, C2 on a row of its own added at the close.
+- 2026-12-23: D2's closing condition of the shards row ("closed only on every run of `main` since
+  the change, not a chosen three") amended by the approver's ruling B of plan-117, with plan-107
+  ruling C: the balance is read on the sum of the shards' step times over the last ten successful
+  runs of `main`, within 20%, since a single run varies with the runners' speed. The row stays Open
+  until the tenth run since task-132's merge (`3b0952ef`); the 22 and 25 minutes per job stay on
+  every run. D3's row is settled by task-132 (plan-117 ruling C).
