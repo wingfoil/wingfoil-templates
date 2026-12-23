@@ -2,7 +2,7 @@
 id: bug-020-npm-audit-fails-on-hono-before-4.13.26-ghsa-fchq-xxfc-3c5m-low-in-the-four-matrix-lockfiles-and-the-root-lockfile
 type: bug
 title: "npm audit fails on hono before 4.13.26 (GHSA-fchq-xxfc-3c5m, low) in the four matrix lockfiles and the root lockfile"
-status: in-progress
+status: resolved
 severity: "major"        # critical | major | minor
 pack: ""            # the pack element id, or empty for tooling
 tags: ["tooling","ci","dependencies"]

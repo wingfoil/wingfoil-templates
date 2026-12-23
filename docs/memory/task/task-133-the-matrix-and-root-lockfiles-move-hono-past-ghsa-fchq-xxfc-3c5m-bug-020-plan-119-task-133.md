@@ -2,7 +2,7 @@
 id: task-133-the-matrix-and-root-lockfiles-move-hono-past-ghsa-fchq-xxfc-3c5m-bug-020-plan-119-task-133
 type: task
 title: "The matrix and root lockfiles move hono past GHSA-fchq-xxfc-3c5m (bug-020, plan-119 task-133)"
-status: backlog
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-119 task-133
 depends_on: []
@@ -71,7 +71,18 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 
 ## Design
 
-<!-- Written at the start of the build: the steps, red first. -->
+A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, no test.
+1. **Red:** on `task/task-133-hono-lockfiles`, from `main` at `9850c137`, in a worktree of its own:
+   `npm audit` in the four matrix folders and the root, exit code and summary line recorded
+   (criterion 1).
+2. **Fix:** with `node -v` and `npm -v` read, `npm audit fix --package-lock-only --ignore-scripts`
+   in the five folders; the diff read line by line (criterion 2). One commit, the five lockfiles
+   staged by name.
+3. **Green and adr-003:** `npm audit` and `npm ls hono` in the five folders; in the root `npm ci`,
+   `npm audit signatures`, `npm run build`, `npm run check:pins`; the registry and the release notes
+   read (criterion 3).
+4. **Checks:** the build review (dl-017); then, on the frozen commit, the branch's push, its CI, and
+   dl-039 R1's local list (criterion 4); the notes committed, `in-progress → in-review`.
 
 ## Execution Notes
 
@@ -80,3 +91,50 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
   blocker, major or medium, two minor (`check:pins` needs the build; criterion 4 names every warning
   of the root tree's audit step) and two nits (task-132's return; plan-119's Gates line), all
   applied in the commit that records this note. No re-review: wording (`engine-practice` rule 6).
+- 2026-12-23: `pending → backlog` by the approver (`79a1ef3e`), with bug-020 `planned → in-progress`
+  (`9850c137`); task-132 parked on its branch (`f532a2e4`), so this is the one tooling task in
+  progress; `backlog → in-progress` (`88028cad`).
+- 2026-12-23: red (criterion 1), at `88028cad`, npm 11.6.2 on Node.js 22.21.0, after `npm ci`: `npm
+  audit` exit 1, "1 low severity vulnerability" (`hono`), in `src/matrix/wingfoil-0.2.2`, `-0.3.0`,
+  `-0.3.1`, `-0.3.2` and in the root; the CI's first red run 51340202783. This task changes no test
+  (`tooling-delivery` › `red`): no tester invocation, no red commit.
+- 2026-12-23: the fix (criterion 2), `9da6ca20`: `node -v` 22.21.0, `npm -v` 11.6.2; `npm audit fix
+  --package-lock-only --ignore-scripts` exit 0 in the five folders; the diff is the five
+  `package-lock.json` files, three lines each (`version`, `resolved`, `integrity`), `hono` 4.13.18
+  (4.13.16 in `-0.3.2`) → 4.13.28; no flag, no `package.json` and nothing under `.wingfoil/`
+  changed. The hook refused the commit until `npm ci` and `npm run build` were run again, the
+  lockfile being newer than the build, as it is made to.
+- 2026-12-23: green (criterion 3), at `9da6ca20`: `npm audit` exit 0 in the five folders, `npm audit
+  --omit=dev` exit 0 in the root ("found 0 vulnerabilities"); `npm ls hono --package-lock-only`
+  shows only `hono@4.13.28` in each. In the root, after `npm ci`: `npm audit signatures` exit 0, 190
+  packages with verified signatures and 44 with verified attestations (the counts of plan-103);
+  after `npm run build`, `check:pins` exit 0.
+- 2026-12-23: adr-003's review of `hono` 4.13.28 (criterion 3), from the registry against 4.13.18
+  (published 2026-11-11) and 4.13.16 (2026-11-01): published 2026-12-22, MIT, `node >=16.9.0`, no
+  dependencies, published by GitHub Actions with SLSA provenance, each the same in the three. Its
+  release notes from 4.13.17 to 4.13.28: a patch line of fixes, with security releases at 4.13.18,
+  4.13.23, 4.13.26 (this advisory), 4.13.27 and 4.13.28 and hardening at 4.13.21 and 4.13.22; two
+  additions in 4.13.19 (options of `secure-headers` and `jwt`); none announces a breaking change.
+- 2026-12-23: independent build review (dl-017) of `9da6ca20`, at `e0901aee`: approve after
+  amendments; no blocker, major or medium, one minor and one nit, both on the note of adr-003's
+  review and applied here; the lockfiles unchanged, red and green reproduced, the integrity hash
+  read against the registry. (minor) Some of the fixes since 4.13.16 reject input accepted before
+  (`mount`, `jwt`, `basic-auth`, `validator`, the Lambda adapters); none reaches the installed
+  `wingfoil` releases: apart from the SDK's examples, only `@hono/node-server` imports `hono`, its
+  `hono/ws` and `hono/utils/mime`, and `wingfoil` does not import the SDK's module that loads it.
+  (nit) hono 4 receives security fixes only, until the end of April 2027 (release notes of 4.13.26):
+  an advisory after that may have no 4.x fix, the SDK asking `^4.11.4`; told to the approver at
+  plan-119's close. No re-review: wording (`engine-practice` rule 6). The build is frozen at
+  `9da6ca20`.
+- 2026-12-23: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
+  local path, session or private name.
+- 2026-12-23: checks on the frozen build (criterion 4), at `c518907a` (documentation only since
+  `9da6ca20`). The branch CI, run 51360062969, `success`: `validate (22.12.0, 1)` 9 min 53 s,
+  `validate (22.21.0, 1)` 12 min 7 s, `validate (22.12.0, 2)` 11 min 49 s, `validate (22.21.0, 2)`
+  12 min 23 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job; the shards' step times, summed over both versions, shard 1 1288 s and shard
+  2 1426 s, 9.7% of the larger (recorded, gating nothing). dl-039's local list on Node.js 22.21.0,
+  from the clean worktree after `npm ci` and `npm run build`: `validate:publication`, the golden
+  tree in publication mode and `workflow list`, each exit 0. The pre-commit hook passed on every
+  commit. Criteria 1 … 4 hold; 5 is the delivery. SA-1 (`engine-practice` rule 8) may be cited: the
+  evidence is green and the build review has no open finding.
