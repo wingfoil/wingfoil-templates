@@ -2,7 +2,7 @@
 id: plan-120-governance-evolution-assess-repository-practice-the-100-character-rule-on-code-and-the-shards-measure
 type: plan
 title: "governance-evolution assess: repository-practice, the 100-character rule on code and the shards' measure"
-status: draft
+status: active
 workflow: "governance-evolution"
 phase: "assess"
 tags: ["governance","ci","texts"]
