@@ -126,7 +126,8 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   reviews by an independent reviewer (a subagent with no part in the text). It never runs `memory
   approve` or `memory reject`: it gives the approver the commands, with `cd`, `--reason` and the
   full id. No pull request.
-- **Gates:** the outline's OK and bug-020 `planned` (open).
+- **Gates:** the outline's OK and bug-020 `planned` (done, 2026-12-23); task-133's `backlog` with
+  bug-020 `in-progress` (open).
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-020 `closed`, this plan `done`.
 
@@ -151,3 +152,6 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   outline is ready for the approver.
 - 2026-12-23: step 1 done: the approver's rulings recorded above; bug-020 `triaged → planned`
   (`4a1a0cd6`); `draft → active`.
+- 2026-12-23: step 2: task-133 added (`c47dc874`), its body `b1f09c87`, reviewed, its amendments
+  applied in the commit that records this note. WIP read: task-132 `in-progress` on its branch, none
+  `in-review`; it is parked before task-133 starts (point 7).

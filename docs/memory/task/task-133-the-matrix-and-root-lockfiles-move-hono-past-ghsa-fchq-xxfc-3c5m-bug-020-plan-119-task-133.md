@@ -49,14 +49,14 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 3. **Green and adr-003's review** (points 3, 4): `npm audit` exits 0 in the five folders and `npm
    audit --omit=dev` in the root; `npm ls hono --package-lock-only` shows only the moved version in
    each; in the root, after `npm ci`, `npm audit signatures` verifies (its signatures and
-   attestations counted) and `npm run check:pins` exits 0; the moved version's licence, publisher,
-   provenance, publication date, dependencies and engines read from the registry against 4.13.18's
-   and 4.13.16's, and its changes since them from the release notes.
+   attestations counted) and, after `npm run build`, `npm run check:pins` exits 0; the moved
+   version's licence, publisher, provenance, publication date, dependencies and engines read from
+   the registry against 4.13.18's and 4.13.16's, and its changes since them from the release notes.
 4. **Checks on the frozen commit**, after the build review (point 5, dl-039): the branch CI
-   `success`, its three audit steps `success` on both shard-1 jobs and no "advisories in the root
-   tree" warning in the annotations; every job's duration recorded, each under 22 minutes, one over
-   25 to the approver; the shards' step times recorded, gating nothing (plan-117 ruling B); from a
-   clean worktree on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run
+   `success`, its three audit steps `success` on both shard-1 jobs and no warning titled "npm audit
+   of the whole root tree (dl-035)" in the annotations; every job's duration recorded, each under 22
+   minutes, one over 25 to the approver; the shards' step times recorded, gating nothing (plan-117
+   ruling B); from a clean worktree on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run
    validate:publication`, the golden tree in publication mode (`npm run validate:publication --
    --tree tests/fixtures/compose/tree --param project_name=Golden`) and `npm run -s wingfoil --
    workflow list`, each exit 0; the pre-commit hook passed on every commit (dl-061).
@@ -66,8 +66,8 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
    --no-ff --no-commit`, `npm ci` and `npm run build` in the main checkout, then `git commit`;
    `workflow list`, `lint` and `check:composition` exit 0; the approver pushes `main`, read on
    origin with `git ls-remote`; `main`'s CI green with no audit failure or warning, its run and
-   every job's duration recorded in bug-020's and plan-119's notes; then the close commit and
-   `approved → done`.
+   every job's duration recorded in bug-020's and plan-119's notes; task-132 submitted again under
+   plan-117 (plan-119 point 7); then the close commit and `approved → done`.
 
 ## Design
 
@@ -76,3 +76,7 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-23: independent review of the body (dl-017, `b1f09c87`): approve after amendments; no
+  blocker, major or medium, two minor (`check:pins` needs the build; criterion 4 names every warning
+  of the root tree's audit step) and two nits (task-132's return; plan-119's Gates line), all
+  applied in the commit that records this note. No re-review: wording (`engine-practice` rule 6).
