@@ -119,6 +119,18 @@ P3).
 Not in this plan: a rewrite of the 162 lines; a change of the tests' deal; a committed script for
 the balance's measure; the other rows of the register.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-23, in chat: "Come raccomandi", on the outline as reviewed and
+re-reviewed (`d8c010da`). Points 1 … 6 stand as recommended:
+- **A:** `feedback-exit` moves to shard 1;
+- **B:** the balance is read on the sum over the last ten successful runs of `main`, within 20%,
+  amending plan-107 ruling C and dl-062 D2; the shards row stays Open until the tenth run since the
+  merge; the 22 and 25 minutes stay on every run;
+- **C:** `check:texts` reads the lines a change adds to the `.ts` files of `src/` and `tests/`;
+- **D:** a `governance-evolution` plan right after this one brings the directive in line; until
+  then this ruling is the authority for the check on `.ts` lines.
+
 ## Steps
 
 On `main` for the plan, on the task's branch for the change. Before every commit,
@@ -167,3 +179,5 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   figures confirmed; one minor (the note on dl-062 had no step) and one nit (how a line that cannot
   be split gets through), both applied in the commit that records this note. Wording only: no
   further re-review. Next: the approver's rulings A … D on the outline.
+- 2026-12-23: the outline ruled ("Come raccomandi", The approver's rulings). Step 1's last act: this
+  plan `draft → active`.
