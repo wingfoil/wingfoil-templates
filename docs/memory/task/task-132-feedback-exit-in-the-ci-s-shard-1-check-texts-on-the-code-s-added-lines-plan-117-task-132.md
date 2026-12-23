@@ -2,7 +2,7 @@
 id: task-132-feedback-exit-in-the-ci-s-shard-1-check-texts-on-the-code-s-added-lines-plan-117-task-132
 type: task
 title: "feedback-exit in the CI's shard 1, check:texts on the code's added lines (plan-117 task-132)"
-status: approved
+status: done
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery v7), plan-117 task-132
 depends_on: []
