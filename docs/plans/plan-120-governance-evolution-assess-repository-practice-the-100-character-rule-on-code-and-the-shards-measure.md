@@ -64,30 +64,32 @@ pushed by the approver, read with `git ls-remote`; its CI is run 51446256521, re
    Its in-force date for `.ts` files is 2026-12-23, the check's (task-132, plan-117 ruling C).
 4. **Rule 3, the balance.** *Recommended:* a paragraph of its own, "The shards' balance".
    - **As ruling B says:** a shard's time in a run is its jobs' durations less their set-up steps
-     (job set-up, checkout, Node.js, the cache's save or restore, install, build; the closing
-     "Post" steps stay in, as in the figures recorded so far), summed over both Node.js versions,
-     never the tests' step alone. The balance is the two shards' times summed over the last ten
-     successful runs of `main`, their difference within 20% of the larger sum. A single run's
-     distance gates nothing and asks for no re-run. A new test file does not restart the count and
-     is noted.
+     (job set-up, checkout, Node.js, the cache's save or restore, install, build), summed over both
+     Node.js versions, never the tests' step alone. A clarification, not ruling B's text: the
+     closing "Post" steps stay in, as in the register's figures. The balance is the two shards'
+     times summed over the last ten successful runs of `main`, their difference within 20% of the
+     larger sum. A single run's distance gates nothing and asks for no re-run. A new test file does
+     not restart the count and is noted.
    - **New, which runs count:** the CI runs of pushes of `main` that end in `success`, read by a
      plan or not, a re-run counted once by its latest attempt; not a tag's run, nor a failed or
      cancelled one. The window is computed from GitHub's job data; the plan that reads `main`'s CI
      records the run's two times in its notes, and in the shards row while one is Open.
    - **New, what restarts the count:** a change of the split, that is a check step added, removed or
      moved between the shards, or another way of dealing the test files. The first run counted is
-     the one that includes the change's merge; nothing is judged before the tenth.
+     the one that includes the change's merge; nothing is judged before the tenth. An Open row stays
+     Open through a restart, and is judged at the new count's tenth run.
    - **New, after the tenth run:** each successful run is judged on the latest ten. Within 20%, an
-     Open row closes. Past 20%, the miss goes to the approver once with the step times, on the Open
-     row or, when none is, on a new one; the row then stays Open, its times added, until ten runs
-     are within 20% or the approver rules otherwise. *Alternative:* after a miss, only a new split
-     or the approver's ruling closes the row.
+     Open row closes. Past 20%, the miss goes to the approver, once per count, with the step times,
+     on the Open row or, when none is, on a new one; the row then stays Open, its times added, until
+     the sum over the latest ten runs is within 20% or the approver rules otherwise. *Alternative:*
+     after a miss, only a new split or the approver's ruling closes the row.
 5. **Rule 3, the minutes (new).** *Recommended:* on every run of `main`, a job over 22 minutes adds
-   a register row of its own, owner claude, trigger the next `tooling-change` plan, never merged
-   into the shards row, which closes on the balance; a job over 25 goes to the approver when found,
-   as dl-039 R3. A task's branch CI is unchanged: 25 minutes in the task loops, 22 where the task's
-   Acceptance says so. *Alternatives:* a row only at the second job over 22 within ten runs, since
-   runners vary; or the two figures alone, the 22 minutes asking for nothing named on `main`.
+   a register row of its own, or extends that row while it is Open: owner claude, trigger the next
+   `tooling-change` plan, never merged into the shards row, which closes on the balance; a job over
+   25 goes to the approver when found, as dl-039 R3. A task's branch CI is unchanged: 25 minutes in
+   the task loops, 22 where the task's Acceptance says so. *Alternatives:* a row only at the second
+   job over 22 within ten runs, since runners vary; or the two figures alone, the 22 minutes asking
+   for nothing named on `main`.
 6. **The measure's tool (new).** *Recommended:* no code in this run; a register row for a committed
    command that computes rule 3's figures from the runs' ids (owner claude, trigger the next
    `tooling-change` plan), since the measure was read wrongly twice and ten runs are to be summed.
@@ -128,7 +130,8 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
 - **Reviewers:** separate agents (dl-017), for the outline, the decision-log, the application and
   the close.
 - **Done when:** the decision-log is `ready`; `repository-practice` 1.11 holds both rules as
-  approved and is reviewed; dl-046 has its note; ruling D's row is in Closed; this plan is `done`.
+  approved and is reviewed; dl-046 has its note, and dl-039 its own if point 5 is ruled so;
+  ruling D's row is in Closed, and point 6's row added if ruled so; this plan is `done`.
 
 ## Execution Notes
 
@@ -144,3 +147,10 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   "Post" steps; the script *(unrecorded)*), all applied in the commit that records this note. The
   alternative of a row at the second job over 22 minutes is added to point 5 as the review
   suggests. Points 4 and 5 change: re-review (`engine-practice` rule 6).
+- 2026-12-23: re-review of `ed154186`: approve after amendments; the 12 findings resolved; no
+  blocker, major or medium, three minor ("until ten runs are within 20%" readable as a test of each
+  run; a restart while a row is Open; a second job over 22 minutes while its row is Open) and two
+  nits (the "Post" steps named as a clarification of ruling B; "Done when" behind point 7), all
+  applied in the commit that records this note. They state the evident intent and change no
+  recommendation: no further re-review (`engine-practice` rule 6). Next: the approver's rulings on
+  the outline.
