@@ -183,3 +183,15 @@ hold, are not.
   `63d6f144` only `docs/` and the five `package-lock.json` files moved, `hono` 4.13.28, reviewed
   under task-133, so the build review stands. The lockfiles being no documentation, the branch CI
   and dl-039's local list run again on this head.
+- 2026-12-23: criterion 7, on `05cdc3ff` (the build frozen at `63d6f144`, `main` with task-133
+  merged, documentation since). The branch CI, run 51365803506, `success`: `validate (22.12.0, 1)`
+  17 min 20 s, `validate (22.21.0, 1)` 10 min 52 s, `validate (22.12.0, 2)` 19 min 7 s, `validate
+  (22.21.0, 2)` 11 min 29 s, each under 22 minutes; `feedback-exit` run and `success` on both
+  shard-1 jobs, skipped on shard 2; the audit steps `success`, no annotation on any job. The shards'
+  step times, summed over both versions: shard 1 1655 s, shard 2 1801 s, 8.1% of the larger
+  (recorded, gating nothing, ruling B; `main`'s last run on the old split, 51363952356, 40.5%).
+  dl-039's local list on Node.js 22.21.0, from the clean worktree after `npm ci` and `npm run
+  build`: `validate:publication`, the golden tree in publication mode and `workflow list`, each exit
+  0. The privacy check of the branch's diff and messages again: no local path, session or private
+  name. Criteria 1 … 7 hold; 8 is the delivery. SA-1 (`engine-practice` rule 8) may be cited: the
+  evidence is green and the build review has no open finding.
