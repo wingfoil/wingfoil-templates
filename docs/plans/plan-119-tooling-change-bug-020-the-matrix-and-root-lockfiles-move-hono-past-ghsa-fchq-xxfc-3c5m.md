@@ -68,13 +68,13 @@ npm 10.9.x also drops `"peer": true` flags (bug-020 › Reproduction).
    list`, `lint` and `check:composition`; the approver pushes `main`, read on origin with `git
    ls-remote`; `main`'s CI green, its run and every job's duration recorded in bug-020's and this
    plan's notes. Then `main` is merged into task-132's branch, under plan-117.
-
-7. **The tooling loop's limit, for the approver's ruling:** `tooling-delivery` 7 has at most 1
-   tooling task `in-progress` and 1 `in-review`, checked by hand; `memory.yaml`'s limits are 2 and
-   2. task-132 (plan-117) is `in-progress`, on its branch only (on `main` it reads `backlog`), so
-   this fix would be the second. **Recommended: a one-off exception** for this fix, since task-132's
-   code is frozen and it waits only for this merge; it does not move until then. The alternative,
-   task-132 parked back to `backlog`, costs its gate again for no gain.
+7. **The tooling loop's limit kept:** `tooling-delivery` 7 has at most 1 tooling task `in-progress`
+   and 1 `in-review`, checked by hand; `memory.yaml`'s limits are 2 and 2. task-132 (plan-117) is
+   `in-progress`, on its branch only (on `main` it reads `backlog`), its code frozen, waiting only
+   for this merge. Claude parks it back to `backlog` on its branch (`memory park`, the type's
+   `returns`) before this fix starts, and submits it again (`backlog → in-progress`) after the
+   merge: no gate of the approver, two state commits. The alternative, a one-off exception to the
+   limit, saves those two commits only.
 
 **bug-020 through its gates** (`memory.yaml`), as bug-019's: `triaged → planned` by the approver
 before this plan's `submit`; `planned → in-progress` by the approver when the task starts;
@@ -98,10 +98,10 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
    `submit` (`draft → active`).
 2. **The task:** the WIP limits read, `memory.yaml`'s and `tooling-delivery`'s (point 7); added, its
    number recorded here, its body reviewed, `submit` (`draft → pending`), `backlog` by the approver;
-   started; red, fix, green, adr-003's review; the build review; the branch CI and dl-039's local
-   list on the frozen commit; `in-review`; the approver's approval, which may rest on SA-1, and the
-   merge OK; merged as point 6; `main`'s CI read; the task `done`; bug-020 `→ closed` by the
-   approver.
+   task-132 parked (point 7); started; red, fix, green, adr-003's review; the build review; the
+   branch CI and dl-039's local list on the frozen commit; `in-review`; the approver's approval,
+   which may rest on SA-1, and the merge OK; merged as point 6; `main`'s CI read; task-132 submitted
+   again, under plan-117; the task `done`; bug-020 `→ closed` by the approver.
 3. **Close:** bug-020's and this plan's notes; the privacy check (`repository-practice` rule 2) of
    the branch's diff and of this plan's commits; the register's ungated-bug row, its Source
    extended; dl-020 (no erratum expected), the approver's ruling recorded; the close review; this
@@ -116,7 +116,7 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   checks and notes; bug-020's `submit` to `in-review`; the reviews by an independent reviewer (a
   subagent with no part in the text). It never runs `memory approve` or `memory reject`: it gives
   the approver the commands, with `cd`, `--reason` and the full id. No pull request.
-- **Gates:** the outline's OK (point 7's exception included) and bug-020 `planned` (open).
+- **Gates:** the outline's OK and bug-020 `planned` (open).
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-020 `closed`, this plan `done`.
 
@@ -131,3 +131,8 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   why no local suite and no clean clone; the register's two rows) and one nit (point 3's precedent),
   all applied in the commit that records this note. The two medium change an ask and a rule of the
   outline: re-review (`engine-practice` rule 6).
+- 2026-12-23: re-review of `ea17befe`: approve after one amendment; the six findings resolved; no
+  blocker or major, one medium (point 7 gave the parking of task-132 a gate it does not cost) and
+  one nit (the numbered list split), both applied in the commit that records this note. With no gate
+  at stake, point 7 now parks task-132 rather than asking for an exception: re-review of that point
+  (`engine-practice` rule 6).
