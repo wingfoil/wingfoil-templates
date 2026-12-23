@@ -122,3 +122,32 @@ hold, are not.
   case among those already green), all applied in the commit that records this note.
 - 2026-12-23: `pending → backlog` by the approver (`d08b2f99`), read on `main`; WIP read: 0
   `in-progress`, 0 `in-review`. The Design written on the branch.
+- 2026-12-23: red 1, the tester's (`eda1e21e`), on Node.js 22.21.0: `npm run build`, then `node
+  --test` on each of the three files of `dist/tests/`: 83 tests, 18 failing, each on an assertion
+  about `feedback-exit`'s shard; `npm run lint` exit 0.
+  - `ci-workflow.test.js`, 23 tests, 2 failing: "runs every other check in one shard only, shard 2
+    two of them off tags" and "runs self-test mode on branches and publication mode on tags".
+  - `intake-workflow.test.js`, 22 tests, 4 failing: "applies the artifact, then runs every check",
+    "runs feedback-exit in shard 1", "records each outcome, not the conclusion" (shard 1's) and
+    "records shard 2's tests, runs and one overlay".
+  - `intake-report.test.js`, 38 tests, 12 failing: "reads one line per version", "reads
+    feedback-exit from shard 1", "names feedback-exit in each version's line", "shows test failure
+    when either shard's tests are red", "shows each absent shard's checks missing", "maps test to
+    both shards", "lists the checks of each shard", "reads each shard's full checks.json", "reads a
+    valid checks.json", "reads the shard of a leg", "accepts feedback-exit from shard 1" and
+    "refuses feedback-exit from shard 2". "shows test failure", "reads a valid checks.json" and
+    "reads the shard of a leg" keep their text: they fail because `parseChecks` still refuses shard
+    1's full checks, which now hold `feedback-exit`.
+  - Already green, named by a comment: `feedback-exit` after `kanban-exit` and before the runs in
+    `intake.yml`, right after `kanban-exit` in `CHECK_IDS`; `runs` and `kanban-exit` read and
+    accepted from shard 2 only. `ci.yml`'s order case (task-097) is unchanged and green.
+- 2026-12-23: red 2, the tester's (`0b28f5d2`), on Node.js 22.21.0: `npm run build`, then `node
+  --test dist/tests/check-texts.test.js`: 60 tests, 9 failing, each because the check exits 0 where
+  1 is expected; `npm run lint` exit 0.
+  - Failing: 101 characters under `src/` and `tests/`, staged, with `--base` and with `--range`; a
+    `.ts` line of 101 characters that starts with `|`, in a link reference's form, between two
+    fences, between a `---` on line 1 and the next, inside this repository's generated region and
+    inside WingFoil's.
+  - Already green, named in their titles: the same six shapes exempt in a Markdown file; 100
+    characters, as code points and without the CRLF; a `.ts` under `tests/fixtures/` or outside
+    `src/` and `tests/`; `.js`, `.mjs` and `.yml`; a long line already there and not added.
