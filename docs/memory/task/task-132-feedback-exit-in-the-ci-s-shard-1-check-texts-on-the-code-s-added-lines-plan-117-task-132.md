@@ -195,3 +195,12 @@ hold, are not.
   0. The privacy check of the branch's diff and messages again: no local path, session or private
   name. Criteria 1 … 7 hold; 8 is the delivery. SA-1 (`engine-practice` rule 8) may be cited: the
   evidence is green and the build review has no open finding.
+- 2026-12-23: delivery (criterion 8): `in-review → approved` by the approver (`22700c9b`); merged
+  `--no-ff` at `3b0952ef` on the approver's OK; `check:texts`, `lint`, `check:composition` and
+  `workflow list` exit 0; pushed by the approver at `d420a734`, read on origin with `git ls-remote`.
+  `main`'s CI on `d420a734`, run 51385592098, `success`: `validate (22.12.0, 1)` 17 min 14 s,
+  `validate (22.12.0, 2)` 15 min 42 s, `validate (22.21.0, 1)` 16 min 54 s, `validate (22.21.0, 2)`
+  14 min 54 s, each under 22 minutes; the audit steps `success` on both shard-1 jobs, no annotation
+  on any job; the shards 2013 s and 1802 s, 10.5% of the larger, the first of ruling B's ten runs;
+  Pages 51385592095 `success`. The register's code-lines row goes to Closed at plan-117's close.
+  `approved → done`.
