@@ -87,6 +87,15 @@ Not in this plan: any other dependency update; a change to the CI's audit steps 
 task-132's work itself (only its parking and return, point 7); the register's two rows due at the
 next `tooling-change` plan (the shards, the code lines), which plan-117 carries.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-23, in chat: "Come raccomandi", on the outline as reviewed
+(`a48c5e34`), with bug-020 moved `triaged → planned` (`4a1a0cd6`). Points 1 … 7 stand as proposed:
+`hono` moved to 4.13.28 (or a later 4.x that `audit fix` picks) in the five lockfiles with npm
+11.6.2, nothing else; the risk of a version one day old accepted; red and green by `npm audit`;
+adr-003's review; dl-039's checks with no local suite; task-132 parked within the tooling loop's
+limit.
+
 ## Steps
 
 On `main` for the plan and the bug, on the task's branch for the fix. Before every commit,
@@ -140,3 +149,5 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
 - 2026-12-23: re-review of `f731fb37`: approve; no finding but two nits (point 7's parking named in
   "Not in this plan" and in the Handoff), both applied in the commit that records this note. The
   outline is ready for the approver.
+- 2026-12-23: step 1 done: the approver's rulings recorded above; bug-020 `triaged → planned`
+  (`4a1a0cd6`); `draft → active`.

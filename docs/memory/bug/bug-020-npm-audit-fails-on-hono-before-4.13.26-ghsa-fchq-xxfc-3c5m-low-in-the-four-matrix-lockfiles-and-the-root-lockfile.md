@@ -74,3 +74,4 @@ installs the releases afresh.
 - 2026-12-23: triaged by the approver as `major` (`42b23ed4`); its fix to plan-119
   (`tooling-change`). `workflow status` lists this bug as ungated, its `planned` gate routed to the
   approver: covered by the register's row on that case (plan-118 › close).
+- 2026-12-23: `triaged → planned` by the approver (`4a1a0cd6`), its fix in plan-119.
