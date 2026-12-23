@@ -115,3 +115,16 @@ A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, n
   release notes from 4.13.17 to 4.13.28: a patch line of fixes, with security releases at 4.13.18,
   4.13.23, 4.13.26 (this advisory), 4.13.27 and 4.13.28 and hardening at 4.13.21 and 4.13.22; two
   additions in 4.13.19 (options of `secure-headers` and `jwt`); none announces a breaking change.
+- 2026-12-23: independent build review (dl-017) of `9da6ca20`, at `e0901aee`: approve after
+  amendments; no blocker, major or medium, one minor and one nit, both on the note of adr-003's
+  review and applied here; the lockfiles unchanged, red and green reproduced, the integrity hash
+  read against the registry. (minor) Some of the fixes since 4.13.16 reject input accepted before
+  (`mount`, `jwt`, `basic-auth`, `validator`, the Lambda adapters); none reaches the installed
+  `wingfoil` releases: apart from the SDK's examples, only `@hono/node-server` imports `hono`, its
+  `hono/ws` and `hono/utils/mime`, and `wingfoil` does not import the SDK's module that loads it.
+  (nit) hono 4 receives security fixes only, until the end of April 2027 (release notes of 4.13.26):
+  an advisory after that may have no 4.x fix, the SDK asking `^4.11.4`; told to the approver at
+  plan-119's close. No re-review: wording (`engine-practice` rule 6). The build is frozen at
+  `9da6ca20`.
+- 2026-12-23: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
+  local path, session or private name.
