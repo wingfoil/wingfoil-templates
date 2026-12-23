@@ -28,15 +28,14 @@ const steps = job['steps'] as Step[];
 
 /**
  * Every check but the shard's tests runs once per Node.js version (task-089), in shard 1 but
- * `check:runs` and the kanban-exit and feedback-exit overlays, which run in shard 2 off tags
- * (task-124).
+ * `check:runs` and the kanban-exit overlay, which run in shard 2 off tags (task-124, task-132).
  */
 const SHARD_ONE = 'matrix.shard == 1';
 /** Shard 2's checks and its cache restore: on branches only, a tag's shard 2 runs the tests. */
 const SHARD_TWO = `matrix.shard == 2 && github.ref_type != 'tag'`;
-/** The checks shard 2 runs besides its tests (task-124, ruling B). */
+/** The checks shard 2 runs besides its tests (task-124, then plan-117's ruling A). */
 const ON_SHARD_TWO = ['npm run validate -- --overlay tests/fixtures/kanban-exit',
-  'npm run validate -- --overlay tests/fixtures/feedback-exit', 'npm run check:runs'];
+  'npm run check:runs'];
 
 function stepRunning(command: string): Step | undefined {
   return steps.find((step) => step.run?.split('\n').some((line) => line.trim() === command));
@@ -135,7 +134,7 @@ describe('the CI workflow (task-013)', () => {
     assert.equal(stepRunning('npm test'), undefined, 'the whole suite runs in no job');
   });
 
-  it('runs every other check in one shard only, shard 2 three of them off tags (task-124)', () => {
+  it('runs every other check in one shard only, shard 2 two of them off tags (task-132)', () => {
     for (const command of ['npm run lint', 'npm run check:pins', 'npm run check:schemas',
       'npm run check:packs', 'npm audit --omit=dev',
       'npm run site -- --out "$RUNNER_TEMP/site"']) {
@@ -162,7 +161,7 @@ describe('the CI workflow (task-013)', () => {
         `${what} in shard 1 only, or in shard 2 off tags`);
     }
     assert.deepEqual(onTwo, ['actions/cache/restore', ...ON_SHARD_TWO],
-      'shard 2 restores the cache and runs check:runs and two overlays, nothing else');
+      'shard 2 restores the cache and runs check:runs and one overlay, nothing else');
     assert.ok(steps.every((step) => !Object.hasOwn(step, 'continue-on-error')));
   });
 
@@ -173,6 +172,7 @@ describe('the CI workflow (task-013)', () => {
       'npm run validate -- --tree tests/fixtures/compose/tree --param project_name=Golden',
       'npm run validate -- --overlay tests/fixtures/software-exit',
       'npm run validate -- --overlay tests/fixtures/scrum-exit',
+      'npm run validate -- --overlay tests/fixtures/feedback-exit',
       'npm run validate -- --overlay tests/fixtures/bindings-exit']) {
       assert.equal(stepRunning(command)?.if, branch, `${command} in shard 1`);
     }
