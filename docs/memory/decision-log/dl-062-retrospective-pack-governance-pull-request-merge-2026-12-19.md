@@ -145,5 +145,5 @@ Each change of governance takes effect only when its own decision-log is approve
   the change, not a chosen three") amended by the approver's ruling B of plan-117, with plan-107
   ruling C: the balance is read on the sum of the shards' step times over the last ten successful
   runs of `main`, within 20%, since a single run varies with the runners' speed. The row stays Open
-  until the tenth run since task-132's merge (`3b0952ef`); the 22 and 25 minutes per job stay on
-  every run. D3's row is settled by task-132 (plan-117 ruling C).
+  until the tenth run since task-132's merge (`3b0952ef`), and past it if the sum is over 20%; the
+  22 and 25 minutes per job stay on every run. D3's row is settled by task-132 (plan-117 ruling C).

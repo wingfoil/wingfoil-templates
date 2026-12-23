@@ -204,3 +204,12 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   plan-010's run and dl-007, its standing entries, and this plan's own run, the `tooling-change`
   row, until `done`. Stage-close log: gates done, the outline's rulings A … D, task-132's `backlog`,
   approval and merge OK; open, dl-020's ruling and this plan's `active → done`.
+- 2026-12-23: independent review of the close (dl-017, `038afb80`): approve after amendments; no
+  blocker, major or medium, two minor (the reason plan-113's closing was reopened, dropped from the
+  shards row; the removal of the branches and worktrees not named as open) and two nits (the per-job
+  minutes and a later sum past 20% missing from the register; the note on dl-062 read as if the
+  tenth run closed the row whatever the sum), all applied in the commit that records this note. The
+  CI figures were recomputed from GitHub's data and confirmed. No decision changes: no re-review
+  (`engine-practice` rule 6). For the approver at this close: dl-020's ruling, as proposed; the
+  removal of `task/task-132-shards-texts` and `task/task-133-hono-lockfiles`, locally and on origin,
+  with their worktrees; this plan's `active → done`.
