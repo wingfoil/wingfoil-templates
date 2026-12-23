@@ -36,9 +36,10 @@ one: "Audit the root lockfile" (`npm audit --omit=dev`) passes and "Audit the wh
 warning only" warns, as dl-035 A1 has it.
 
 The severity proposed is `major`, not the advisory's low (dl-035 A2, severity from the advisory and
-the path): the defect is in the AWS Lambda adapters, which nothing in this repository's `src/`
-imports, but it turns every CI run red, skips shard 1's later steps and blocks every merge until the
-fix, as bug-016 and bug-017 (for the approver's triage).
+the path): the defect is in the AWS Lambda adapters, which neither this repository's `src/` nor, in
+the root's installed tree (`wingfoil` 0.3.2), `wingfoil`, `@modelcontextprotocol/sdk` or
+`@hono/node-server` refers to, but it turns every CI run red, skips shard 1's later steps and blocks
+every merge until the fix, as bug-016 and bug-017 (for the approver's triage).
 
 ## Expected
 
@@ -50,15 +51,23 @@ version is the fixing task's.
 
 ## Reproduction
 
-On a clean checkout of `main` at `d08b2f99` (any commit since `5a05c551`, now that the advisory is
-published), with Node.js 22.21.0: `npm audit` exits 1 in `src/matrix/wingfoil-0.2.2`, `-0.3.0`,
-`-0.3.1`, `-0.3.2` and in the root; `npm audit --omit=dev` in the root exits 0. On copies of the
-five folders' `package.json` and `package-lock.json`, `npm audit fix --package-lock-only` with npm
-11.6.2 moves `hono` to 4.13.28 (published on 2026-12-22) and nothing else, three lines per lockfile,
-and `npm audit` then exits 0 in each.
+On a clean checkout of `main` at `5a05c551` (or any later commit before the fix, now that the
+advisory is published), with Node.js 22.21.0: `npm audit` exits 1 in `src/matrix/wingfoil-0.2.2`,
+`-0.3.0`, `-0.3.1`, `-0.3.2` and in the root; `npm audit --omit=dev` in the root exits 0. On copies
+of the five folders' `package.json` and `package-lock.json`, `npm audit fix --package-lock-only`
+with npm 11.6.2 moves `hono` to 4.13.28 (published on 2026-12-22) and nothing else, three lines per
+lockfile, and `npm audit` then exits 0 in each. npm 10.9.4 and 10.9.0, bundled with the CI's two
+Node.js versions, also drop `"peer": true` flags, two per matrix lockfile and nine in the root's, a
+metadata change only. The changed lockfiles change the CI's matrix cache key, so the next run
+installs the releases afresh.
 
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-23: captured under plan-118 (`bug-ingest`), as the approver asked on 2026-12-23, found by
   task-132's branch CI (plan-117).
+- 2026-12-23: independent review (dl-017, `a7b8e1c4`, with plan-118): approve after amendments; no
+  blocker, no major, one medium (the `"peer"` flags npm 10.9.x drops), one minor on this bug (the
+  severity's reasoning on what `wingfoil` reaches) and two nits (the commit of the Reproduction, the
+  cache key); all applied in the commit that records this note. No re-review: facts and wording, no
+  change of scope or decision (`engine-practice` rule 6).

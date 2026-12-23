@@ -22,7 +22,7 @@ leaves `workflow` and `phase` empty (F-038), so this plan was added with `memory
 fields edited by hand (`engine-practice` rule 1). It runs beside plan-117 (`active`), whose task-132
 waits for the fix.
 
-**The inventory** (read on 2026-12-23 at `d08b2f99`, Node.js 22.21.0):
+**The inventory** (read on 2026-12-23 at `d08b2f99`, npm 11.6.2 on Node.js 22.21.0):
 - The advisory: GHSA-fchq-xxfc-3c5m, "Hono: AWS Lambda adapters put the `Host` header into the
   request URL without a check, leading to path confusion behind an Application Load Balancer",
   severity low, published 2026-12-22 18:47 UTC; `hono` vulnerable `<4.13.26`, fixed in 4.13.26
@@ -50,7 +50,7 @@ waits for the fix.
    the register's row on that case covers it, its Source extended at the close.
 2. **The bug:** `major` proposed, as bug-016's and bug-017's (every CI run red, every merge blocked
    until the fix), a tooling bug (`pack` empty). The fix is not chosen here.
-3. **The fix:** plan-119, a `tooling-change` plan of its own after the triage (one run per plan,
+3. **The fix:** a `tooling-change` plan of its own after the triage (one run per plan,
    `engine-practice` rule 2), with its tooling task.
 4. **The checks** (dl-017): the bug's and this plan's review before the bug's `submit`; the close
    review before this plan's `submit`.
@@ -84,3 +84,18 @@ name.
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-23: step 1 done: this plan's body (`04f24cce`), submitted (`a6db01c3`). Step 2: bug-020
+  added bound to the run (`8e83f7e0`), its body (`a7b8e1c4`). The inventory's reads (npm 11.6.2 on
+  Node.js 22.21.0): `npm audit --package-lock-only` exit 1 in the four matrix folders and the root,
+  `npm audit --omit=dev` in the root exit 0; on copies of the five folders, `npm audit fix
+  --package-lock-only` moves `hono` to 4.13.28 only, `npm audit` then exit 0; `gh api
+  /advisories/GHSA-fchq-xxfc-3c5m`; `npm view hono time`; `gh run view 51340202783` and its
+  annotations.
+- 2026-12-23: independent review (dl-017, `a7b8e1c4`) of this plan with bug-020: approve after
+  amendments; no blocker, no major, one medium (on the bug), four minor (one on the bug; here, the
+  fix's plan named by its purpose, `repository-practice` rule 4; these notes and the npm version;
+  the review's place) and two nits (on the bug); all applied in the commit that records this note.
+  The review's place: this plan was submitted before its review, following plan-111's order, where
+  dl-017 R1 asks a plan's review before its `submit`; a departure recorded, not undone, and told to
+  the approver with the triage. No re-review: facts and wording, no change of scope or decision
+  (`engine-practice` rule 6).
