@@ -4,28 +4,75 @@ type: task
 title: "The matrix and root lockfiles move hono past GHSA-fchq-xxfc-3c5m (bug-020, plan-119 task-133)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery v7), plan-119 task-133
 depends_on: []
 tags: ["tooling","ci","dependencies"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-119's only task (outline points 1 … 7, the approver's OK of 2026-12-23), fixing bug-020
+(`major`, tooling, `planned` at `4a1a0cd6`): since the advisory GHSA-fchq-xxfc-3c5m on `hono`
+(`<4.13.26`, low) was published on 2026-12-22, the CI's "Audit every matrix release's lockfile" step
+fails on every push (first red run 51340202783 on `3bae311f`, task-132's branch; `main`'s last run,
+50830766391 on `5a05c551`, is green and older than the advisory). task-132 (plan-117) waits for it.
+
+What exists (`main` at `4a1a0cd6`):
+- `src/matrix/wingfoil-0.2.2/package-lock.json`, `-0.3.0` and `-0.3.1`: `hono` 4.13.18; `-0.3.2`:
+  4.13.16; a runtime dependency of the pinned `wingfoil`, through `@modelcontextprotocol/sdk`
+  (`^4.11.4`) and `@hono/node-server` (peer, `^4 || ^5.0.0-0`).
+- The root `package-lock.json`: `hono` 4.13.18, `dev`, through `wingfoil`: `npm audit --omit=dev`
+  passes, the whole-tree audit warns (dl-035 A1).
+- On copies of the five folders, `npm audit fix --package-lock-only` with npm 11.6.2 on Node.js
+  22.21.0 changes three lines per lockfile (`version`, `resolved`, `integrity`), to 4.13.28, nothing
+  else; npm 10.9.x also drops `"peer": true` flags (bug-020 › Reproduction).
+- The CI's matrix cache is keyed by the matrix lockfiles (`ci.yml`), so a changed one installs its
+  release afresh.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+A lockfile-only change with no code: no test is written or changed (`tooling-delivery` › `red`
+records that it changes no test, so no tester invocation and no red commit); a test asserting a
+transitive version would duplicate `npm audit`, which needs the network, and go stale. The red and
+green are the commands' exit codes, recorded in the Execution Notes with their summary lines.
+
+1. **Red** (recorded): on the branch before the fix, `npm audit` exits 1 naming `hono` ("1 low
+   severity vulnerability") in `src/matrix/wingfoil-0.2.2`, `-0.3.0`, `-0.3.1`, `-0.3.2` and in the
+   root; the CI's first red run, 51340202783, cited.
+2. **The fix** (plan-119 points 1, 2): `node -v` 22.21.0 and `npm -v` 11.6.2 read first
+   (`/usr/local/bin` first in `PATH`); `npm audit fix --package-lock-only --ignore-scripts` in the
+   five folders; the fix commit's diff is the five `package-lock.json` files, three lines each,
+   moving only the `hono` entry, to 4.13.28 (expected, not required: a later 4.x that `audit fix`
+   picks is recorded and reviewed under criterion 3); no `"peer"` or `"dev"` flag added or removed;
+   every `package.json`, the pinned `wingfoil` versions, `.wingfoil/` and `composition.yaml`
+   unchanged. Any other move goes to the approver (dl-019) before any other approach.
+3. **Green and adr-003's review** (points 3, 4): `npm audit` exits 0 in the five folders and `npm
+   audit --omit=dev` in the root; `npm ls hono --package-lock-only` shows only the moved version in
+   each; in the root, after `npm ci`, `npm audit signatures` verifies (its signatures and
+   attestations counted) and `npm run check:pins` exits 0; the moved version's licence, publisher,
+   provenance, publication date, dependencies and engines read from the registry against 4.13.18's
+   and 4.13.16's, and its changes since them from the release notes.
+4. **Checks on the frozen commit**, after the build review (point 5, dl-039): the branch CI
+   `success`, its three audit steps `success` on both shard-1 jobs and no "advisories in the root
+   tree" warning in the annotations; every job's duration recorded, each under 22 minutes, one over
+   25 to the approver; the shards' step times recorded, gating nothing (plan-117 ruling B); from a
+   clean worktree on Node.js 22.21.0, after `npm ci` and `npm run build`: `npm run
+   validate:publication`, the golden tree in publication mode (`npm run validate:publication --
+   --tree tests/fixtures/compose/tree --param project_name=Golden`) and `npm run -s wingfoil --
+   workflow list`, each exit 0; the pre-commit hook passed on every commit (dl-061).
+5. **Delivery and after the merge** (points 6, 7): the branch `task/task-133-hono-lockfiles` from
+   `main`, in a worktree of its own, started once task-132 is parked on its branch; the privacy
+   check of the diff recorded (`repository-practice` rule 2); on the approver's OK, `git merge
+   --no-ff --no-commit`, `npm ci` and `npm run build` in the main checkout, then `git commit`;
+   `workflow list`, `lint` and `check:composition` exit 0; the approver pushes `main`, read on
+   origin with `git ls-remote`; `main`'s CI green with no audit failure or warning, its run and
+   every job's duration recorded in bug-020's and plan-119's notes; then the close commit and
+   `approved → done`.
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+<!-- Written at the start of the build: the steps, red first. -->
 
 ## Execution Notes
 
-<!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, or a pack task
-     that changes tests/, each red run: the command and its failing count (dl-018), each red
-     commit's subject test(<scope>): … red (task-<nnn>) and "Role: tester" trailer (dl-058 T3).
-     An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
-     ruling with its date; the Acceptance text stays as approved (dl-019).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+<!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
