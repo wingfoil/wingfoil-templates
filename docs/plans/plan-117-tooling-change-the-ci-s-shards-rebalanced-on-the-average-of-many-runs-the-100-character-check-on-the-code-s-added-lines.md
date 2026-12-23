@@ -213,3 +213,8 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   (`engine-practice` rule 6). For the approver at this close: dl-020's ruling, as proposed; the
   removal of `task/task-132-shards-texts` and `task/task-133-hono-lockfiles`, locally and on origin,
   with their worktrees; this plan's `active → done`.
+- 2026-12-23: the approver's rulings at the close, in chat ("Come raccomandi"): dl-020, nothing to
+  fold back into a tech-spec; `task/task-132-shards-texts` and `task/task-133-hono-lockfiles`, both
+  merged in `main`, removed locally and from origin with their worktrees. The ref of this plan's
+  last push and its CI, the second of ruling B's ten runs if `success`, are read by the next plan
+  (dl-038 C3). `active → done`.
