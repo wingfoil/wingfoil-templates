@@ -83,3 +83,5 @@ installs the releases afresh.
   18 min 1 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
   annotation on any job; Pages 51363952542 `success`. The Expected holds. `resolved → closed` is the
   approver's.
+- 2026-12-23: `resolved → closed` by the approver (`e1b98b20`); `workflow status` lists this bug no
+  more.

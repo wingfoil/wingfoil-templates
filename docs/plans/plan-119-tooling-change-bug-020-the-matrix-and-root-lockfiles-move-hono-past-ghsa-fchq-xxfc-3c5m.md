@@ -126,8 +126,9 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   reviews by an independent reviewer (a subagent with no part in the text). It never runs `memory
   approve` or `memory reject`: it gives the approver the commands, with `cd`, `--reason` and the
   full id. No pull request.
-- **Gates:** the outline's OK and bug-020 `planned` (done, 2026-12-23); task-133's `backlog` with
-  bug-020 `in-progress` (open).
+- **Gates:** the outline's OK, bug-020's `planned`, `in-progress`, `resolved` and `closed`,
+  task-133's `backlog`, approval and merge OK (done, 2026-12-23); dl-020's ruling and the `hono` 4
+  row (open).
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-020 `closed`, this plan `done`.
 
@@ -165,3 +166,18 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   versions, shard 1 1323 s and shard 2 2225 s, 40.5% of the larger: recorded, gating nothing
   (plan-117 ruling B), the split task-132 changes. task-133 `approved → done`; bug-020 `→ closed`
   waits for the approver.
+- 2026-12-23: step 3, the close. bug-020 `→ closed` by the approver (`e1b98b20`). The register's
+  ungated-bug row, its Source extended with this plan, kept Open. `workflow status` read against
+  `engine-practice` rule 9: plan-010's run and dl-007, its standing entries; plan-117's and this
+  plan's open runs, the `tooling-change` row; bug-020 gone at `closed`; its reads at `planned`,
+  `in-progress`, `in-review` and `resolved` were not recorded, as bug-019's. The privacy check
+  (`repository-practice` rule 2) of the branch's diff (`06cc17f7^1..06cc17f7^2`) and of this plan's
+  commits on `main`, lines and messages: no local path, session or private name. dl-020: no
+  tech-spec erratum or ruling in this plan (a lockfile-only move of a transitive dependency), for
+  the approver's ruling at this close. Stage-close log: gates done, the outline, bug-020's four,
+  task-133's `backlog`, approval and merge OK; open, the two rulings of this close.
+- 2026-12-23: for the approver's ruling at this close, found by task-133's build review: hono 4
+  receives security fixes only, until the end of April 2027, while `@modelcontextprotocol/sdk` asks
+  `^4.11.4`; after that date an advisory may have no fix within the ranges, and the matrix audit
+  would stay red. Proposed: a register row, owner approver, trigger a `hono` advisory with no fixed
+  4.x, or a WingFoil release whose SDK accepts hono 5, or April 2027, whichever first.
