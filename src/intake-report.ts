@@ -22,13 +22,14 @@ export const CHANGELOG_MAX_BYTES = 1 << 20;
 /** The shards of each Node.js version, each running the checks `CHECK_SHARDS` gives it. */
 export const SHARDS = [1, 2] as const;
 /**
- * The shards that run each check (task-089, task-124): the tests on both, `runs` and two overlays
- * on shard 2, every other check on shard 1, so that each runs once per Node.js version.
+ * The shards that run each check (task-089, task-124, task-132): the tests on both, `runs` and
+ * `kanban-exit` on shard 2, every other check on shard 1, so that each runs once per Node.js
+ * version.
  */
 export const CHECK_SHARDS: Readonly<Record<CheckId, readonly (1 | 2)[]>> = {
   test: [1, 2], lint: [1], pins: [1], schemas: [1], packs: [1], site: [1], 'audit-root': [1],
   'audit-pins': [1], validate: [1], golden: [1], 'software-exit': [1], 'scrum-exit': [1],
-  'kanban-exit': [2], 'feedback-exit': [2], 'bindings-exit': [1], runs: [2], publication: [1],
+  'kanban-exit': [2], 'feedback-exit': [1], 'bindings-exit': [1], runs: [2], publication: [1],
 };
 
 /** The checks a shard runs, in `CHECK_IDS`'s order (task-124). */
