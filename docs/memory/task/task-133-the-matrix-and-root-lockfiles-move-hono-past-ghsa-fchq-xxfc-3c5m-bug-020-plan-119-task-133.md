@@ -128,3 +128,13 @@ A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, n
   `9da6ca20`.
 - 2026-12-23: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
   local path, session or private name.
+- 2026-12-23: checks on the frozen build (criterion 4), at `c518907a` (documentation only since
+  `9da6ca20`). The branch CI, run 51360062969, `success`: `validate (22.12.0, 1)` 9 min 53 s,
+  `validate (22.21.0, 1)` 12 min 7 s, `validate (22.12.0, 2)` 11 min 49 s, `validate (22.21.0, 2)`
+  12 min 23 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job; the shards' step times, summed over both versions, shard 1 1288 s and shard
+  2 1426 s, 9.7% of the larger (recorded, gating nothing). dl-039's local list on Node.js 22.21.0,
+  from the clean worktree after `npm ci` and `npm run build`: `validate:publication`, the golden
+  tree in publication mode and `workflow list`, each exit 0. The pre-commit hook passed on every
+  commit. Criteria 1 … 4 hold; 5 is the delivery. SA-1 (`engine-practice` rule 8) may be cited: the
+  evidence is green and the build review has no open finding.
