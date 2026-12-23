@@ -154,3 +154,9 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   applied in the commit that records this note. They state the evident intent and change no
   recommendation: no further re-review (`engine-practice` rule 6). Next: the approver's rulings on
   the outline.
+- 2026-12-23: `main`'s CI on `634f79b9` (plan-117's last push, the ref read with `git ls-remote`),
+  run 51446256521 `success`, no annotation: `validate (22.12.0, 1)` 10 min 33 s, `(22.12.0, 2)` 14
+  min 10 s, `(22.21.0, 1)` 10 min 24 s, `(22.21.0, 2)` 11 min 29 s, each under 22 minutes; the audit
+  steps `success`; the shards (each job less its set-up steps, summed over both Node.js versions)
+  1230 s and 1506 s, 18.3% apart, the second of ruling B's ten runs, added to the register's shards
+  row; the two together 2.0% apart. Pages 51446256572 `success`.
