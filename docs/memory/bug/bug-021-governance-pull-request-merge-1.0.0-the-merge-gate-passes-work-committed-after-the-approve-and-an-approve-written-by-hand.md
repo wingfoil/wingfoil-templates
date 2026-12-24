@@ -18,9 +18,11 @@ does (Reproduction).
 
 **1. Work committed after the approve.**
 
-| Branch, after a real approve | The gate | |---|---| | a new source file, then the gate's finalize
-| exit 0 | | the gate's finalize, then a new source file | exit 0 | | the first of the two merged,
-`GATE_EVENT=push` on the merge | exit 0 |
+| Branch, after a real approve | The gate |
+|---|---|
+| a new source file, then the gate's finalize | exit 0 |
+| the gate's finalize, then a new source file | exit 0 |
+| the first of the two merged, `GATE_EVENT=push` on the merge | exit 0 |
 
 The output names the approve and the finalize only, nothing about the later commit:
 
