@@ -115,3 +115,8 @@ name.
   `main` made by this plan yet: one after `active → done`, its ref and CI read by the next plan
   (dl-038 C3), the sixth of the ten runs if `success`. Next: the plan that fixes the merge gate of
   `governance/pull-request-merge` and releases it.
+- 2026-12-24: close review (dl-017, `c938dec4`): approve after amendments; no blocker, major or
+  medium, one minor (the shards' row not citing this plan in its Source), applied in the commit that
+  records this note; no re-review: a citation (`engine-practice` rule 6). The five runs' figures
+  were recomputed from GitHub's job data and confirmed. The privacy check covers this commit too.
+  Handoff's "done when" met. `active → done`.
