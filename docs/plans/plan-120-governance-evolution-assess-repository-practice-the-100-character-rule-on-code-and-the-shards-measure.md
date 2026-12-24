@@ -190,3 +190,8 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   Stage-close log: gates done, the outline and dl-065's `in-discussion → ready`; open, dl-020's
   ruling and this plan's `active → done`; `main` pushed once, after it, its ref and CI read by the
   next plan (dl-038 C3), the third of the ten runs if `success`.
+- 2026-12-24: independent review of the close (dl-017, `c7277581`): approve; no finding above two
+  nits, both applied by this note: the privacy check covers this commit too, and the commits after
+  it are checked as they are made; open for the approver: dl-020's ruling, this plan's `active →
+  done`, the push of `main`. The figures of the two runs were recomputed from GitHub's job data and
+  confirmed.
