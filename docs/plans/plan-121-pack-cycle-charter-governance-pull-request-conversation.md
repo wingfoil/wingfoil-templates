@@ -183,6 +183,15 @@ approved before the charter; plan-104 point 3 held that a departure from dl-049 
     pack's with this pack composed.
 13. **Adoption:** any WingFoil project on GitHub that has the merge pack; not this repository (D10).
 
+## The approver's rulings
+
+Given on 2026-12-24, in chat, on the outline as re-reviewed at `452e9688`: every point as
+recommended ("Come raccomandi"). The maintained line confirmed (point 1, dl-001 D7); the departures
+from dl-049 D3 of points 3 … 7 ruled as written there, listed in a section of the charter and
+accepted with it, a note on dl-049 naming it; `/wf resume` (point 7); a `design` phase after the
+charter (point 10); the feedback note (point 11). A finding of step 2 that changes a point goes back
+to the approver before step 3.
+
 ## Steps
 
 On the branch above. Before every commit, `repository-practice` rules 2 and 5; files staged by name.
@@ -275,3 +284,9 @@ pack.
   4.7% apart. Pages 51547123477 `success`.
 - 2026-12-24: the approver's rulings on the outline, recorded above ("Come raccomandi"): every point
   as recommended. Step 1's last act: this plan `draft → active`, then the branch.
+- 2026-12-24: correction (`repository-practice` rule 6): the two notes above, committed at
+  `f593708c`, say the shards' times are in the register's row and the rulings are recorded above;
+  neither was, the edit having failed before that commit. Both are written in the commit that
+  records this note, after `draft → active` (`ed47020d`). `workflow status` read after it against
+  `engine-practice` rule 9: plan-010's run and dl-007 only, this plan not listed, so no transient
+  entry.
