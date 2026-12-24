@@ -2,7 +2,7 @@
 id: plan-121-pack-cycle-charter-governance-pull-request-conversation
 type: plan
 title: "pack-cycle charter: governance/pull-request-conversation"
-status: draft
+status: active
 workflow: "pack-cycle"
 phase: "charter"
 tags: ["packs","pull-requests","governance","W17"]
