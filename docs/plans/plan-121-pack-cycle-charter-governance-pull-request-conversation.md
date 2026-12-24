@@ -406,3 +406,23 @@ pack.
   charter's acceptance (all 2026-12-24); open: the merge OK, the push of `main` by the approver,
   dl-020's ruling, this plan's `active → done`. The close review, the branch's CI, the merge and
   `main`'s CI follow, each recorded when done.
+- 2026-12-24: close review (dl-017) of `f7c73a30`: approve after amendments; no blocker or major;
+  one medium (the close's engine reads and the diff's files unrecorded: below), four minor (the
+  `design` row out of order: moved; the rows late: below; two added rules missing from the ruling's
+  paragraph: below; the vision's F4.13 stale: a register row added in Open, owner the approver) and
+  one nit (the merge gate row's trigger: applied). No ruling, rule or scope changes: no re-review
+  (`engine-practice` rule 6).
+- 2026-12-24: from that review. `workflow list` exit 0, 11 warnings (5 `W_WORKFLOW_UNBOUND_TOKEN`, 1
+  `W_PHASE_PRODUCES_OWNER_IMPLICIT`, 5 `W_PHASE_EXIT_STATE_UNDETERMINED`), and `workflow status`
+  exit 0, plan-010's run and dl-007 only, 11 diagnostics, read at `f7c73a30` against
+  `engine-practice` rule 9's table: nothing outside it. `git diff main...HEAD --stat` names eight
+  files: the charter, this plan, dl-049 (its note), F-060 with the feedback index,
+  `docs/wingfoil-known-behaviours.md` (W-24), `docs/owed-items.md` (its rows) and `engine-practice`
+  (its version line only, 1.3.6 → 1.3.8). The two register rows come later than
+  `repository-practice` rule 4 asks: the merge gate's was due in `82f7b821`, which records the
+  ruling that leaves it, and the `design` phase's in `817e6e39`, which records point 10's; both were
+  added in `f7c73a30`, and this note cites them for the two rulings. Two rules the reviews added
+  were in the charter at `2c4e79fd` but not in the list shown to the approver before the ruling: the
+  open threads recorded and used in the reject command are the members' only, and a "request
+  changes" review with neither a body nor such threads launches nothing and gets a fixed reply. They
+  are shown with the merge OK.
