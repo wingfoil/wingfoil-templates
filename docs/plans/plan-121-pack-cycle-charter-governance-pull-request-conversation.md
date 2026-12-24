@@ -197,6 +197,16 @@ On step 2's findings (2026-12-24, "Come raccomandi"): point 1's `requires` is `b
 lets pass (work after the approve, an approve written by hand) is captured as a bug, with a plan of
 its own, after this charter and fixed before this pack's first release.
 
+On the rules the charter's reviews added (2026-12-24, "Come raccomandi", the charter as at
+`2c4e79fd`): all taken. A "request changes" review is recorded and answered like a comment, its
+answer carrying the reject command only at `in-review` (point 8 corrected); the agent adds to the
+ledger only its one answer, never creates or removes a Memory element, never publishes a merge
+commit, and never builds a command handed to a person, which the script does; the `/wf` commands
+are the members' alone; while parked, comments and reviews get a fixed reply and launch nothing, a
+forge approval still answered; the item is found from the title and the `Implements:` line, none or
+two launching nothing. Whether `requires` then excludes the merge pack's 1.0.0 stays an Open point
+of the charter, for the `design` phase.
+
 ## Steps
 
 On the branch above. Before every commit, `repository-practice` rules 2 and 5; files staged by name.
@@ -371,3 +381,5 @@ pack.
   that records this note, so no further re-review, as the review says. `/wf bug` and the reject
   command change author, not content. Next: the rules added since the rulings shown to the approver,
   then `submit`.
+- 2026-12-24: the approver's ruling on the rules the reviews added, recorded above ("Come
+  raccomandi"): the charter goes to `submit` as at `2c4e79fd`.
