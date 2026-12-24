@@ -2,7 +2,7 @@
 id: dl-065-repository-practice-1.11-the-100-character-rule-on-code-and-the-shards-balance
 type: decision-log
 title: "repository-practice 1.11: the 100-character rule on code and the shards' balance"
-status: in-discussion
+status: ready
 tags: ["governance","ci","texts"]
 ---
 
