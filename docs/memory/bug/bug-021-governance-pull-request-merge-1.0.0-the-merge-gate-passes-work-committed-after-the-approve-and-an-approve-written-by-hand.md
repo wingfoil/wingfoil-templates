@@ -22,7 +22,9 @@ does (Reproduction).
 |---|---|
 | a new source file, then the gate's finalize | exit 0 |
 | the gate's finalize, then a new source file | exit 0 |
-| the first of the two merged, `GATE_EVENT=push` on the merge | exit 0 |
+| the approve commit amended to carry a source file, then the gate's finalize | exit 0 |
+| the first of these merged, `GATE_EVENT=push` on the merge | exit 0 |
+| a new source file on a second branch, the item merged and not yet done | exit 0; exit 1 only on the push of its merge |
 
 The output names the approve and the finalize only, nothing about the later commit:
 
@@ -31,12 +33,13 @@ task:task-002-… approved at 99b1613, its gate finalized at c11f317
 ```
 
 **2. An approve written by hand.** A commit that sets the item to `approved` with the subject
-WingFoil uses, its author set to the approver's name and email with git's own options, then the
-gate's finalize: exit 0. `wingfoil memory history --format json` lists it as `"operation":
-"approve"` with `"approver": null`, `"reason": null` and `"wingfoil": null`, where a real one has
-all three; the script reads only the operation and the states. With WingFoil's trailers copied into
-the message too, the three fields are filled as in a real approve, and the gate exits 0: nothing in
-`memory history` tells the two apart. The gate's finalize written by hand passes in the same way.
+WingFoil uses, then the gate's finalize: exit 0, whoever its author is, the approver's name and
+email set with git's own options or not. `wingfoil memory history --format json` lists it as
+`"operation": "approve"` with `"approver": null`, `"reason": null` and `"wingfoil": null`, where the
+real one of case 1 has all three; the script reads only the operation and the states. With
+WingFoil's trailers copied into the message too, the three fields are filled as in a real approve,
+and the gate exits 0: nothing in `memory history` tells the two apart. The gate's finalize written
+by hand passes in the same way.
 
 **Control:** the same item at `in-review`, with no approve and no finalize, exit 1, with the three
 expected lines.
@@ -50,27 +53,45 @@ required review does not cover the item's own files.
 
 **Severity,** `major` proposed: unapproved work reaches the integration branch with the gate green,
 by an ordinary mistake (a last fix pushed after the approve), with no intent needed. Not `critical`:
-it takes write access to the branch, and a project's own review rules on the forge still apply.
+the merge itself still takes a role allowed to merge, and a project's own review rules on the forge
+still apply. Write access to the repository is not needed to write the approve: a fork's branch is
+its owner's (read from the forge's model, not run on one).
 
 ## Expected
 
 - **Work after the approve:** the gate exits 1, on a pull request and on the push of its merge, when
-  a commit after the item's approve brings a change the approver did not approve, before or after
-  the gate's finalize; the message names the commit. The records the pack's own flow writes after
-  the approve (the gate's finalize, an empty commit) still pass.
+  a commit the head holds, and neither the approve nor the integration branch does, changes a file,
+  before or after the gate's finalize, the item's own file included; the message names the commit. A
+  merge of the integration branch is an open question below. The records the pack's own flow writes
+  after the approve (the finalizes of `open` and `gate`, both empty commits) still pass, whether
+  `open` is recorded before the approve or after it.
+- **An approve that carries work:** the gate exits 1 when the approve commit changes anything but
+  the item's own state, as an approve amended with a source file does.
+- **A second pull request** for an item already merged is refused on the pull request, not only on
+  the push of its merge.
 - **An approve not written by WingFoil:** the gate exits 1 on an approve that `memory history` shows
   with no approver or no WingFoil version.
-- **What cannot be told apart is said:** an approve with the trailers copied is stated as a limit in
-  the README, with what a project can do about it, or is closed by a stronger proof if the fix
-  chooses one (a signed commit, for example).
+- **What cannot be told apart is said:** an approve with the trailers copied, and work placed under
+  a real approve by a rewrite of the branch, are stated as limits in the README, with what a project
+  can do about them, or are closed by a stronger proof if the fix chooses one (a signed commit, for
+  example).
 - spec-004 §6.4, the script, its tests, the directive and the README say the same thing; every
-  branch the pack's end-to-end script passes today still passes, or its change is ruled.
+  branch the pack's end-to-end script and the gate's own tests pass today still passes, or its
+  change is ruled.
 
-Left to the fix, for the approver's ruling: whether the integration branch merged into the item's
-branch after the approve passes, a conflict solved in it included (plan-121's own run did this on
-its bug); whether the approver's email is checked against `dna.yaml`; how far the hand-written
-finalize is refused; the version the fix is released as (`pack-semver`), since a stricter gate can
-fail a pull request that passes today.
+Left to the fix, for the approver's ruling:
+- whether the integration branch merged into the item's branch after the approve passes, a conflict
+  solved in it included (plan-121's own run did this on its bug), and whether a merge commit's own
+  content is read, on the item's branch and on the integration branch (today a file added in either
+  merge passes);
+- how a task at `approved` with later work gets back to a passing gate, since it has no reject there
+  (a bug at `resolved` has one): the commit removed from the branch, its revert accepted, or a new
+  state move;
+- whether the approver's email is checked against `dna.yaml`;
+- how far the hand-written finalize is refused;
+- the version the fix is released as (`pack-semver`), since a stricter gate can fail a pull request
+  that passes today; a 2.0.0 would also change the `^1` that
+  `governance/pull-request-conversation`'s charter requires.
 
 `governance/pull-request-conversation`'s first release waits for the fixed version (its charter's
 exit criterion).
@@ -94,7 +115,11 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
 3. **An approve written by hand:** from `in-review`, set the task's `status` to `approved` in its
    file and commit it with the subject `wf(task): approve <task id> [in-review → approved]`;
    finalize the gate as in 1; run it: exit 0. With `Approver:`, `Reason:` and `WingFoil-Version:`
-   trailers copied from a real approve: exit 0.
+   trailers copied from a real approve and the approver as its author: exit 0.
+4. **An approve that carries work:** after a real approve, `git commit --amend --no-edit` with a new
+   source file staged; finalize the gate as in 1; run it: exit 0.
+5. **A second pull request:** merge the item's branch, its `done` not recorded; from the integration
+   branch, fetched, a new branch with a new source file; run the gate with the same item: exit 0.
 
 ## Execution Notes
 
@@ -103,3 +128,11 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
   ruling of 2026-12-24 there. The cases run again for this capture on a fresh clone of a scratch
   project of plan-121, its script byte-identical to the one released in 1.0.0 (`extras/` unchanged
   since the tag); nothing was pushed, and no forge was called.
+- 2026-12-24: independent review (dl-017, `147e984c`, with plan-122): approve after amendments;
+  every case of Observed reproduced; no blocker, two major (an approve commit that itself carries
+  work; no way back for a task at `approved` once the gate refuses its later work), five medium
+  (`open`'s finalize after the approve; "after the approve" ambiguous; a second pull request for a
+  merged item; write access not needed on a fork; the hand-written approve passing whoever its
+  author is), five minor and one nit, all applied in the commit that records this note, the first
+  major and the second pull request run again before it. Expected gains checks: re-review
+  (`engine-practice` rule 6).

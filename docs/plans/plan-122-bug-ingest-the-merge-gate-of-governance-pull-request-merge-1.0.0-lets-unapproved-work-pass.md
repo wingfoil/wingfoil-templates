@@ -41,11 +41,11 @@ plan.
    closing the bug; this plan then closes by `memory submit` (W-21). Once triaged, `workflow status`
    lists the bug as ungated at `triaged`: the register's row on that case covers it, its Source
    extended at the close.
-2. **One bug,** not two: the approver's ruling names one, both gaps are the same check's, and one
-   change of §6.4 answers both.
+2. **One bug,** not two: the approver's ruling names one, both gaps are the same check's, and both
+   are amendments of §6.4.
 3. **The severity:** `major` proposed. Unapproved work reaches the integration branch with the gate
-   green, by an ordinary mistake and with no intent needed; not `critical`: it needs write access to
-   the branch, and a project's own review rules on the forge still apply.
+   green, by an ordinary mistake and with no intent needed; not `critical`: the merge still takes a
+   role allowed to merge, and a project's own review rules on the forge still apply.
 4. **The fix is not chosen here.** The bug's Expected says what must hold and what is left open. Its
    plan amends spec-004 §6.4, then the script, its tests and the README, then a release of the pack.
 5. **The checks** (dl-017): this plan and the bug reviewed before either is submitted; the close
@@ -61,8 +61,10 @@ name.
    two, amended; this plan submitted (`draft → active`), then the bug (`draft → open`).
 2. **`triage`:** the approver given the `memory approve` command (with `cd`, `--reason` and the full
    id) or `memory reject`.
-3. **Close:** the close review; `memory submit` (this plan `active → done`, the run closed); the
-   fix's plan named by its purpose.
+3. **Close:** the CI of plan-121's last push read, its shards' times recorded here and in the
+   shards' row; the merge gate's row kept Open, its Source extended with the bug and its trigger set
+   to the fix's plan; the close review; `memory submit` (this plan `active → done`, the run closed);
+   the fix's plan named by its purpose.
 
 ## Handoff
 
@@ -80,3 +82,9 @@ name.
   ls-remote`; its CI, the fifth of the shards' ten runs if `success`, in progress at this note.
   plan-121's branch, merged, removed on origin and locally.
 - 2026-12-24: added (`c9c12e78`); `workflow` and `phase` set by hand (`engine-practice` rule 1).
+- 2026-12-24: step 1: the bug added bound to the run (`6bfd2671`), its body (`b55c5f39`,
+  `147e984c`). Independent review (dl-017) of both at `147e984c`: approve after amendments; no
+  blocker, two major, five medium, five minor, one nit, listed in the bug's notes but for this
+  plan's two minor (the close's duties on plan-121's last CI and on the register's row; "one change
+  answers both"); all applied in the commit that records this note. The bug's Expected gains checks:
+  re-review next.
