@@ -199,11 +199,13 @@ On the branch above. Before every commit, `repository-practice` rules 2 and 5; f
    first task. Each comment is a ledger commit and an `agent execute` with a fake adapter; no forge
    is called. The fake agent follows the directive on the handoff; it is also made to misbehave, by
    following WingFoil's prompt instead, and by a commit written by hand as an approve under the
-   fixture's fictional approver, and the item is moved while a run is under way. The approves and
-   rejects of the scratch repositories are the approver's, from commands handed over, as in
-   plan-104. This settles points 2, 3 and 4 and point 5's push check; the trust file, the projection
-   and the commands are the `design` phase's to probe. Recorded here with commands and exit codes. A
-   finding that changes a point goes to the approver before step 3.
+   fixture's fictional approver, and the item is moved while a run is under way. One launch of a
+   real agent, which the approver runs in a terminal from a command handed over, shows where such an
+   agent writes its handoff (point 4). The approves and rejects of the scratch repositories are the
+   approver's, from commands handed over, as in plan-104. This settles points 2, 3 and 4 and point
+   5's push check; the trust file, the projection and the commands are the `design` phase's to
+   probe. Recorded here with commands and exit codes. A finding that changes a point goes to the
+   approver before step 3.
 3. **The charter:** `memory add --type pack`, `pack_path` and `requires` filled by editing the draft
    (W-02), its sections as `pack-governance-pull-request-merge`'s, step 2 cited; the notes on dl-049
    for the points that depart; the feedback note of point 11.
@@ -261,3 +263,7 @@ pack.
   point's title) and three minor (`in-progress` without a reject; the reason for the recommended way
   to rule the departures; the script in step 2), all applied as the review proposes, in the commit
   that records this note. Points 4 and 5 change: a second re-review (`engine-practice` rule 6).
+- 2026-12-24: second re-review, of `4f119709`: approve after one amendment; the eight findings
+  resolved; one medium (a scripted fake agent cannot show whether a real one follows the directive
+  on the handoff: step 2 gains one launch of a real agent), applied in the commit that records this
+  note; no further re-review, as the review says. Next: the approver's rulings on the outline.
