@@ -426,3 +426,8 @@ pack.
   open threads recorded and used in the reject command are the members' only, and a "request
   changes" review with neither a body nor such threads launches nothing and gets a fixed reply. They
   are shown with the merge OK.
+- 2026-12-24: the branch's CI on the frozen commit `f7c73a30` (dl-039 R3): run 51577978057
+  `success`, no annotation: `validate (22.12.0, 1)` 16 min 42 s, `(22.21.0, 1)` 12 min 40 s,
+  `(22.12.0, 2)` 11 min 52 s, `(22.21.0, 2)` 14 min 43 s, none over 22 minutes; the audit steps
+  `success`. The commits after it change only this plan's notes and the register (docs only, no
+  rerun). The merge OK is asked next.
