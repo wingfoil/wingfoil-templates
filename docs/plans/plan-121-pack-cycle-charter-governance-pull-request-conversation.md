@@ -23,19 +23,22 @@ cycles are done (plan-115, plan-116), and so are the plans the approver ordered 
 newest WingFoil release `compat.yaml` lists (0.3.2), whose findings settle this outline's points
 with the approver.
 
-**What a probe of 0.3.2 found before this outline** (dl-062 K6; Execution Notes 2026-12-24). Three
-of dl-049 D3's clauses do not hold as written:
+**What a probe of 0.3.2 found before this outline** (dl-062 K6; Execution Notes 2026-12-24). Two of
+dl-049 D3's clauses cannot be built as written, and a third gives a poor result:
 - **A comment has no way in.** `wingfoil agent execute` takes no text: the agent's prompt is fixed,
   and names only the role, the element and the commit its context is read at.
 - **The run log takes no `inbound` entry.** Its reader accepts WingFoil's own records only: one
   foreign line in `<element>.jsonl` makes `agent execute` and `agent list` fail for that element.
-- **No agent holds the step while the pull request is open.** `pull-request-merge` opens it once the
-  item is `in-review`; the methodology's next step is then `approve`, the approver's, which WingFoil
-  never lets an agent run. The agent's step, `build`, comes back only after a reject.
+- **The phase's role is the wrong one while the pull request is open.** `pull-request-merge` opens
+  it once the item is `in-review`. The methodology's next step is then `approve`, the approver's,
+  which WingFoil never lets an agent run; the only step an agent can run is the merge pack's own
+  `gate`, whose role checks and records the merge. The step that changes the work, `build`, comes
+  back only after a reject.
 
-Two more shape the pack: the built-in agent adapters need a terminal, so a CI job needs an adapter
-of the project's own; and `handles` on a member of `dna.yaml` is ignored with a warning, which
-`pack-compatibility` refuses.
+Three more shape the pack: the built-in agent adapters need a terminal, so a CI job needs an adapter
+of the project's own; no pack declares `paths.runs`, without which `agent execute` refuses to start;
+and `handles` on a member of `dna.yaml` is ignored with a warning, which `pack-compatibility`
+refuses.
 
 **Hosting.** `pack-cycle` is hand-run (`engine-practice` rule 3, W-17), as plan-104 was: the plan
 added with `memory add`, its fields edited, its stage-close log kept. It runs on branch
@@ -52,8 +55,11 @@ spec-004 §4, §5, §10; the charter `pack-governance-pull-request-merge` and th
 
 ## Proposed outline (ruled by the approver before `submit`)
 
-A point marked **departs** changes a clause of dl-049 D3; the approver's ruling here is recorded in
-a note on dl-049, as plan-105's departure from Q3 (a) was (dl-062 D5).
+A point marked **departs** changes a clause of dl-049 D3. *Recommended:* the charter lists these
+departures in a section of its own, so that the approver's acceptance rules them, and a note on
+dl-049 names it, as for plan-105's departure from Q3 (a) (dl-062 D5). *Alternative:* a decision-log
+amending D3, written and approved before the charter; plan-104 point 3 held that a departure from
+dl-049 needs one.
 
 1. **Identity.** `governance/pull-request-conversation`, `axis: governance`, element
    `pack-governance-pull-request-conversation`; `requires: [governance/pull-request-merge@^1]` (D1),
@@ -66,6 +72,7 @@ a note on dl-049, as plan-105's departure from Q3 (a) was (dl-062 D5).
    - a directive, `pull-request-conversation`, bound `global`: how an agent reads and answers a
      comment, what it may change, that a forge approval is no approval, and that a coordinator never
      decides a gate;
+   - a `dna` fragment that declares `paths.runs`, the run log's folder;
    - the ledger (point 4), the projection (point 6), the `/wf` commands (point 7);
    - README and CHANGELOG, two examples and one preset.
 
@@ -74,71 +81,95 @@ a note on dl-049, as plan-105's departure from Q3 (a) was (dl-062 D5).
    is not a step of the item's life: it completes no phase and moves no state. *Alternative:* a
    workflow of its own, iterated over the items in review, whose steps would sit on the engine's
    frontier beside the merge pack's with nothing to complete them.
-3. **Who answers (departs: "the role is the phase's").** The item's state decides, never the
-   commenter:
+3. **Who answers (departs: "the role is the phase's").** A comment counts when a member mentions the
+   agent, or leaves a "request changes" review (D3). *Recommended:* the item's state decides the
+   role, read at the pull request's head, never the commenter:
 
-   | Item's state | What a member's comment does |
+   | Item's state | What it does |
    |---|---|
-   | in work (`in-progress`, after a reject) | launches `developer` (`product-owner` without `software`), who may change the branch |
-   | `in-review` | launches `reviewer` (`product-owner` without `software`), who answers and changes nothing; if a change is wanted, the reply carries the approver's exact `memory reject` command |
-   | approved or later | launches nothing; a fixed reply says why |
+   | `in-progress`, after a reject | launches `developer` (`product-owner` without `software`), who may change the branch |
+   | `in-review` | launches `reviewer` (`product-owner` without `software`), who answers and changes no work; if a change is wanted, the reply carries the approver's exact `memory reject` command |
+   | any other (`backlog`, `approved`, a bug's `planned` or `resolved`, …) | launches nothing; a fixed reply says why |
 
-   A change made after the approve would be merged unapproved, since the merge gate reads the
-   approve and not what follows it: hence the last row. The script holds the middle row, not the
-   agent's goodwill: it pushes such a run only if its commits touch the ledger and the run log
-   alone. *Alternative:* no agent at `in-review`, so the pull request answers only after a reject,
-   which leaves the pack little to do.
+   Nothing is launched after the approve because a later change would be merged unapproved: the
+   merge gate reads the approve, not what follows it.
+   *Alternative (a), D3 to the letter:* the role of the step on the frontier. While the item is
+   `in-review` that is `gate`'s, so a comment would launch the role that records the merge check,
+   for a question that has nothing to do with it.
+   *Alternative (b):* no agent at `in-review`, so the pull request answers only after a reject.
 4. **The ledger (departs: "an `inbound` entry of the run log").** The comment's text, author, URL
    and hash are committed before the run. *Recommended:* a file of the pack's own per item,
-   `docs/conversations/<element>.jsonl` (a parameter), which the directive tells the agent to read.
-   It leaves the element's file untouched, so a comment never changes Memory nor what the merge gate
-   reads. *Alternative:* a section of the element itself, which does reach the agent's context by
-   itself (probed), but writes a commenter's text into Memory, on an element that may be under
-   approval. Without an input of WingFoil's own, "the agent read it" rests on the directive: the
-   charter says so.
+   `docs/conversations/<element>.jsonl`, which the directive tells the agent to read and to write
+   its answer in; the script then posts the answer, so the agent never holds the forge's token. The
+   folder is fixed: no parameter reaches an extra (spec-004 §4). It leaves the element's file
+   untouched, so a comment never changes Memory nor what the merge gate reads. *Alternative:* a
+   section of the element itself, which does reach the agent's context by itself (probed), but
+   writes a commenter's text into Memory, on an element that may be under approval. Without an input
+   of WingFoil's own, "the agent read it" rests on the directive: the charter says so. On a public
+   repository a recorded comment stays in the history for good, which the README tells the project.
 5. **Trust (departs: `handles` in `dna.yaml`).** *Recommended:* a file of the project, shipped as an
    extra, mapping each forge login to a `team.members` email; the listener reads it from the
-   integration branch, never from the pull request, and refuses an email `dna.yaml` does not hold.
-   When a WingFoil release reads `handles`, it takes over. *Alternative:* the forge's own "member"
-   or "collaborator" mark, which needs no file but names people WingFoil does not know. In every
-   case:
-   - a comment by anyone else, by a bot or on a pull request from a fork launches nothing;
-   - the text reaches the script as data, never inside a shell command;
-   - one run at a time per pull request; an edited comment starts none;
-   - the job commits as the agent, never as a member, so WingFoil refuses an approval from it.
+   integration branch and refuses an email `dna.yaml` does not hold. When a WingFoil release reads
+   `handles`, it takes over. *Alternative:* the forge's own "member" or "collaborator" mark, which
+   needs no file but names people WingFoil does not know. In every case:
+   - **who:** anyone else's comment, the listener's own account's, or one on a pull request from a
+     fork launches nothing. D3 lets a non-member's be captured as feedback "at most": this version
+     does not, since anyone could then write into the repository; a person captures it with
+     `feedback-ingest`;
+   - **what the agent is told:** the text reaches the script as data, never inside a shell command,
+     and the directive treats text a member quotes as untrusted;
+   - **what runs:** a pull request that itself changes `.wingfoil/`, the CI files, the pack's
+     scripts or the trust file gets no agent;
+   - **what is pushed,** after each run, by the script and never by the agent: nothing, if a new
+     commit has another author than the agent, is an approve, a reject or a finalize, or touches the
+     files above; at `in-review`, nothing beyond the ledger, the run log and the element's Execution
+     Notes, where WingFoil's prompt tells the agent to write its handoff. WingFoil alone does not
+     protect the approval here: it trusts the email git is configured with, which a job can set;
+   - **when:** one run at a time per pull request; an edited comment starts none; the state is read
+     again before the push, and the run is discarded if the branch has moved.
+
+   A limit remains: GitHub runs the listener for a review from the pull request's own branch, so
+   whoever can push a branch here can change it. They already hold write access; the `design` phase
+   says how far the secrets can be kept from it.
 6. **The projection (departs: "the PR body").** *Recommended:* one comment the listener writes and
    then updates, with the run's phases and the open approvals from `workflow status`, plus the
-   `wf:<phase>` labels. The body holds the `Implements:` line the merge gate reads, and each edit of
-   it runs the gate again. *Alternative:* a marked region of the body, as D3 has it.
-7. **The commands.** `/wf status` and `/wf next` print WingFoil's answer. `/wf bug` (with
-   `software`) and `/wf dl` add the element as a draft on the item's branch, with the comment as its
-   source; a person takes it on from there. *Recommended* for `/wf park <reason>`, whose verb D3
-   leaves to the charter: a pause of the pack's own, kept in the ledger and lifted by `/wf resume`
-   (**new**). WingFoil's `memory park` is another thing: it sends the task back to `backlog`.
+   `wf:<phase>` labels. The body holds the `Implements:` line the merge gate reads, and an edit of
+   it made with the project's own token runs the gate again. *Alternative:* a marked region of the
+   body, as D3 has it.
+7. **The commands (departs: `/wf bug` and `/wf dl` map to the ingests).** `/wf status` and `/wf
+   next` print WingFoil's answer. *Recommended* for `/wf bug` (with `software`) and `/wf dl`: the
+   reply carries the ready command that opens the ingest with the comment as its source, and a
+   person runs it from the integration branch. *Alternative:* the listener commits the new element
+   itself: on the item's branch it would travel with an unrelated change, after the approve
+   included, and two open branches could take the same number. *Recommended* for `/wf park
+   <reason>`, whose verb D3 leaves to the charter: a pause of the pack's own, kept in the ledger and
+   lifted by `/wf resume` (**new**). WingFoil's `memory park` is another thing: it sends the task
+   back to `backlog`.
 8. **A reject and an approval on the forge.** As D3: at a "request changes" review, or when asked,
    the threads still open become the `--reason` of the `memory reject` command handed to the
    approver; a forge approval from the approver's account is answered with the exact `memory
    approve` command. Nothing is committed for either.
-9. **The agent in CI.** The project supplies three things the pack cannot ship, each in the README's
-   procedure: an adapter of its own that needs no terminal, the agent's credential as a CI secret,
-   and a token whose pushes start the CI (GitHub's default one does not, so the merge gate would not
-   run on the agent's commits). *Recommended:* the pack names no agent product; the examples and
-   tests use the fake adapter.
+9. **The agent in CI.** The project supplies what the pack cannot ship, each in the README's
+   procedure: the agent's `email` and `adapter` in `dna.yaml`, an adapter of its own that needs no
+   terminal, the agent's credential as a CI secret, and a token whose pushes start the CI (GitHub's
+   default one does not, so the merge gate would not run on the agent's commits). *Recommended:* the
+   pack names no agent product; the examples and tests use the fake adapter.
 10. **A `design` phase follows,** as for the merge pack (dl-062 K1): a tech-spec with the listener's
-    contract (events, permissions, trust, the ledger's format, the push check). `schema/` unchanged.
-    *Alternative:* straight to `author`, the contract written in the tasks; not advised for a job
-    that holds a write token and answers to comments.
+    contract (events, permissions, trust, the ledger's format, the push check, the token's reach).
+    `schema/` unchanged. *Alternative:* straight to `author`, the contract written in the tasks; not
+    advised for a job that holds a write token and answers to comments.
 11. **A feedback note to WingFoil,** written in this plan after step 2: an input for `agent
     execute`, recorded with the run. Points 3 and 4 are workarounds until then; `handles` is already
     asked (F-058 item 4).
 12. **Acceptance** (dl-049 D6), beyond the merge pack's common criteria (composition with no
     warning, examples, preset, catalog, adoption run). Offline, against the fake forge extended with
-    comments, reviews and labels, and its contract test:
+    comments, reviews, their threads and labels, and its contract test:
     - a member's comment reaches the role of point 3's table, and is in the ledger before the run;
-    - a non-member's, a bot's or a fork's launches nothing; a re-run from the ledger gives the same
-      input;
-    - a run at `in-review` that changes any other file is not pushed;
-    - a forge approval writes no commit, and an approve from the job's identity is refused;
+    - a non-member's, the listener's own or a fork's launches nothing; a re-run from the ledger
+      gives the same input;
+    - each case of point 5 that must not be pushed is not: another file at `in-review`, an approve
+      under the approver's email, a branch that moved;
+    - a forge approval writes no commit;
     - after a conversation the merge gate still passes on an approved item.
 
     Then a live run in a public sandbox at the first release, never in CI. D6 asks a `check:runs`
@@ -150,16 +181,22 @@ a note on dl-049, as plan-105's departure from Q3 (a) was (dl-062 D5).
 
 On the branch above. Before every commit, `repository-practice` rules 2 and 5; files staged by name.
 
-1. **This outline:** independent review (dl-017); the approver's rulings; `main`'s CI read; `submit`
-   (`draft → active`) on `main`; `workflow status` read against `engine-practice` rule 9.
+1. **This outline:** independent review (dl-017); the approver's rulings; `main`'s CI read, its
+   shards' two times recorded; `submit` (`draft → active`) on `main`; `workflow status` read against
+   `engine-practice` rule 9.
 2. **The run on the engine** (dl-032 E2, dl-037 E1, E2). A draft of the pack as an untracked overlay
    under `tests/fixtures/`, `npm run validate -- --overlay` on it; then, in scratch repositories on
    0.3.2, composed with `software`, `methodology/kanban` and the merge pack, and with `base` and the
    merge pack alone: one task through a comment at `in-review`, a reject, a comment in work, the
    approve, the merge gate and the merge; a second task approved at once with a comment after it; a
    bug the same way as the first task. Each comment is a ledger commit and an `agent execute` with a
-   fake adapter; no forge is called. Recorded here with commands and exit codes. A finding that
-   changes a point goes to the approver before step 3.
+   fake adapter; no forge is called. The fake agent follows WingFoil's prompt, handoff included; it
+   is also made to misbehave, by a commit written by hand as an approve under the approver's email,
+   and the item is moved while a run is under way. The approves and rejects of the scratch
+   repositories are the approver's, from commands handed over, as in plan-104. This settles points
+   2, 3 and 4 and point 5's push check; the trust file, the projection and the commands are the
+   `design` phase's to probe. Recorded here with commands and exit codes. A finding that changes a
+   point goes to the approver before step 3.
 3. **The charter:** `memory add --type pack`, `pack_path` and `requires` filled by editing the draft
    (W-02), its sections as `pack-governance-pull-request-merge`'s, step 2 cited; the notes on dl-049
    for the points that depart; the feedback note of point 11.
@@ -201,3 +238,12 @@ pack.
   executed by an agent". (vi) `handles` on a member: "unknown field(s) ignored:
   team.members[0].handles" on every command. (vii) An agent's email on a reserved domain
   (`.example`) is refused, which the pack's fixtures must allow for.
+- 2026-12-24: independent review of the outline (dl-017, `8ad27b20`): approve after amendments; no
+  blocker, five major (the claim that no agent holds a step at `in-review`, false: the merge pack's
+  `gate` does; the push check refusing an agent that writes WingFoil's handoff; an approve forged
+  from the job; the pull request's own code beside the secrets; `/wf bug` and `/wf dl` committing on
+  the item's branch after the approve), six medium (departures not marked; how they are ruled; the
+  state table's holes; `paths.runs`, the agent's email and adapter; the ledger's path as a
+  parameter; what step 2 settles) and three minor (an edit by the default token; the open threads in
+  the fake forge; the shards' times), all applied in the commit that records this note. Points 3, 5
+  and 7 change: re-review (`engine-practice` rule 6).
