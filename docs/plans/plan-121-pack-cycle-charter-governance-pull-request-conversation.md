@@ -388,3 +388,21 @@ pack.
   charter, `proposed`, carried by no open run (W-17); 11 diagnostics, as the table counts. The
   charter's listing added as a transient entry (`engine-practice` 1.3.7) in the commit that records
   this note, removed once it is `accepted`. Next: step 5, the approver's gate.
+- 2026-12-24: step 5: the approver accepted the charter (`proposed → accepted`, `34c2d025`), with
+  the command handed over in full. `workflow status` after it: the ungated elements dl-007 only, so
+  the transient entry removed in the commit that records this note (`engine-practice` 1.3.8, rule
+  9).
+- 2026-12-24: step 6, the close. The register (`repository-practice` rule 4), two rows added in Open
+  in the commit that records this note: the merge gate's bug (owner claude, the next plan after this
+  close), and the `design` phase of this pack (the charter's Open points 1 … 6; owner claude, the
+  next plan of its cycle after the bug is captured). The untracked draft of step 2 is out of the
+  tree, never committed; `design` writes the push check anew if the draft is not at hand, from this
+  plan's notes and the charter. dl-020: no tech-spec erratum found in this plan, for the approver's
+  ruling. Numbers: F-060 and W-24 used, none reserved. The privacy check (`repository-practice` rule
+  2) of the branch's diff and messages against `main`: no local or scratch path, no session, no
+  private repository or project. Stage-close log (`engine-practice` rule 3): phase `charter`; its
+  `produces`, `docs/memory/pack/pack-governance-pull-request-conversation.md`, `accepted`
+  (`34c2d025`); gates done: the outline, step 2's findings, the rules the reviews added, the
+  charter's acceptance (all 2026-12-24); open: the merge OK, the push of `main` by the approver,
+  dl-020's ruling, this plan's `active → done`. The close review, the branch's CI, the merge and
+  `main`'s CI follow, each recorded when done.
