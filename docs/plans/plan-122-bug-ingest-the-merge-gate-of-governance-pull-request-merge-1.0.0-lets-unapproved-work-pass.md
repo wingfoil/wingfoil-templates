@@ -2,7 +2,7 @@
 id: plan-122-bug-ingest-the-merge-gate-of-governance-pull-request-merge-1.0.0-lets-unapproved-work-pass
 type: plan
 title: "bug-ingest: the merge gate of governance/pull-request-merge 1.0.0 lets unapproved work pass"
-status: active
+status: done
 workflow: "bug-ingest"
 phase: "capture"
 tags: ["bug","pack","pull-request"]
