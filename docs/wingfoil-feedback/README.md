@@ -109,6 +109,7 @@ full element ids. Read beyond `COLLABORATION.md`'s table (plan-091 point 6):
 | [F-057](F-057-a-sub-s-step-stays-finalizable-on-an-element-that-has-left-its-main-s-where.md) | A sub's step stays finalizable on an element that has left its main's where | defect | open | |
 | [F-058](F-058-schema-3529bc0148ff.md) | The pack schemas changed (sha256:3529bc0148ff) | request | open | |
 | [F-059](F-059-a-run-binding-s-args-patterns-are-neither-required-per-placeholder-nor-applied.md) | A run binding's args patterns are neither required per placeholder nor applied | defect | open | |
+| [F-060](F-060-agent-execute-takes-no-text-so-a-request-to-the-agent-has-no-way-in.md) | agent execute takes no text, so a request to the agent has no way in | request | open | |
 
 ## Context
 

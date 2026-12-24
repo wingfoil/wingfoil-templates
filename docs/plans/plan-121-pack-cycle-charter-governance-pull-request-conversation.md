@@ -192,6 +192,11 @@ accepted with it, a note on dl-049 naming it; `/wf resume` (point 7); a `design`
 charter (point 10); the feedback note (point 11). A finding of step 2 that changes a point goes back
 to the approver before step 3.
 
+On step 2's findings (2026-12-24, "Come raccomandi"): point 1's `requires` is `base@^2` and
+`governance/pull-request-merge@^1`; what the merge gate of `governance/pull-request-merge` 1.0.0
+lets pass (work after the approve, an approve written by hand) is captured as a bug, with a plan of
+its own, after this charter and fixed before this pack's first release.
+
 ## Steps
 
 On the branch above. Before every commit, `repository-practice` rules 2 and 5; files staged by name.
