@@ -92,3 +92,7 @@ The points below are **proposed**; they become rulings when the approver approve
 - 2026-11-05, plan-062: actions applied (R4): R1 and R2 in the `review` phase of `tooling-delivery`
   v3 and `kanban-delivery` v5 (`ded156e`), G12's row moved to Closed with them (R3); the note on
   dl-017 written. First applied to task-076 and, by plan-062 ruling 4, to plan-062's branch.
+- 2026-12-24, plan-120: R3 extended by dl-065 (R2) for `main`: on every run of `main` a job over 22
+  minutes adds a register row of its own, or extends it while it is Open (owner claude, trigger the
+  next `tooling-change` plan); a job over 25 minutes still goes to the approver when it is read.
+  `repository-practice` 1.11, rule 3; a task's branch CI keeps its own limits.

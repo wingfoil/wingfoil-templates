@@ -168,3 +168,9 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   the run (`099920f9`), its body (`2a47f4e7`), its review and re-review recorded in it; submitted
   next: `propose` complete, `approve` current. Stage-close log: done, the outline; waiting, dl-065's
   `in-discussion → ready` by the approver; open, dl-020's ruling and this plan's `active → done`.
+- 2026-12-24: dl-065 approved by the approver (`f4e7b1b8`, `in-discussion → ready`): `approve`
+  complete, and `apply` reads complete with it (W-20). `apply` on `main`, by claude, in the commit
+  that records this note: `repository-practice` 1.11 (rules 3 and 5, dl-065 R1 and R2, the date of
+  R2's last sentence 2026-12-24); the notes on dl-046 and dl-039; `docs/owed-items.md`: ruling D's
+  row in Closed, the shards' row citing rule 3 with its count kept (no run of `main` since
+  `634f79b9`, nothing pushed), the row of dl-065 R3 added in Open. Its independent review next.

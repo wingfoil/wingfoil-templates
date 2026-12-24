@@ -11,7 +11,7 @@ tags: [custom, governance, privacy, ci, backlog, permissions]
 
 Precedence: governance
 
-**Version:** 1.10 · **Date:** 2026-12-21 · **Checked against:** `wingfoil@0.3.2`
+**Version:** 1.11 · **Date:** 2026-12-24 · **Checked against:** `wingfoil@0.3.2`
 
 Global. Applies to every role, human or agent, that writes text into this repository or pushes
 to it (dl-030); its rule 3's packet to every role that hands a push of `main` to the approver
@@ -82,6 +82,39 @@ runs an agent here or changes its settings (dl-063).
    is noted as superseded. A reading other than the ref equal to the expected commit (a failed one
    included) is recorded in the plan's Execution Notes, and in its stage-close log when the push
    follows a gate. In force since 2026-12-21 (dl-064).
+
+   **The shards' balance.** The CI's tests and checks are split between two shards. A shard's time
+   in a run is the durations of its jobs less their set-up steps (job set-up, checkout, Node.js,
+   the cache step, `Install`, `Build`; not "Build the search page", a check), summed over both
+   Node.js versions; the closing "Post" steps, the cache's save among them, stay in; the tests'
+   step alone is never the measure. The balance is the two shards' times, each summed over the
+   last ten runs counted: their difference is at most 20% of the larger sum. A single run's
+   distance gates nothing and asks for no re-run.
+   - **The runs counted:** the CI runs of pushes of `main` that end in `success`, whether a plan
+     read them or not, a re-run once, by its latest attempt; no tag's run, no failed or cancelled
+     one. The figures come from GitHub's job data. The plan that reads `main`'s CI records the two
+     times of each run counted since the last one recorded, in its Execution Notes, and in the
+     shards' register row while it is Open.
+   - **The count** starts again at a change of the split: a check step that runs on `main` added,
+     removed or moved between the shards, or another way of dealing the test files. Its first run
+     is the first that includes the change's merge. A new test file does not restart it, and is
+     noted where the times are recorded. Nothing is judged before the tenth run; the shards' row,
+     if Open, stays Open through a restart.
+   - **From the tenth run** each run counted is judged with the nine before it, by the plan that
+     records it. Within 20%, the shards' row, if Open, moves to Closed. Past 20%, with no shards'
+     row Open, the miss opens one (owner claude, its trigger as the approver rules) and goes to
+     the approver with the step times; with it Open, only the count's first miss goes to the
+     approver, and a later one only adds its times. The row stays Open until a later sum is within
+     20% or the approver rules otherwise.
+   - **The minutes.** On every run of `main`, a job over 22 minutes adds a register row of its own,
+     or extends that row while it is Open: owner claude, trigger the next `tooling-change` plan,
+     never merged into the shards' row. A job over 25 minutes goes to the approver when it is read
+     (dl-039 R3). A task's branch CI keeps its own limits: 25 minutes in the task loops, 22 where
+     the task's Acceptance says so.
+
+   In force since 2026-12-23 for the measure, the sum over ten runs and its 20% (plan-117 ruling
+   B); the 25 minutes since dl-039 R3; since 2026-12-24 for the runs counted, the
+   count's restart, the row after the tenth run and the row for a job over 22 minutes (dl-065).
 4. **The owed items.** `docs/owed-items.md` holds every open owed item, one row each: the item, its
    source (element and section), its owner and its trigger. An item without an owner names the
    approver; an item without a trigger takes "the next retrospective". A plan or a task adds the row
@@ -104,21 +137,25 @@ runs an agent here or changes its settings (dl-063).
    "asked by the approver on <date>" with what it concerns; the plan active on `main`, or the next
    plan if none is active, cites it in an Execution Note. In force since 2026-11-02 (dl-036 R1 …
    R4).
-5. **Lines of at most 100 characters.** A line a change adds to a Markdown file of this repository
-   is at most 100 characters, counted as Unicode characters (code points), not bytes, without its
-   line ending. Exempt: a frontmatter line; a table row (its first non-blank character, after any
-   block quote markers, is `|`); a link reference line; a fence line and the code between two
-   fences (an indented code block is not exempt); the lines from a `generated:begin` marker to its
-   `generated:end`, both included, and from WingFoil's `wingfoil:generated:begin` marker to its
-   `wingfoil:generated:end` (task-115 D1). Out of its scope: `tests/fixtures/`, `CATALOG.md` and
+5. **Lines of at most 100 characters.** A line a change adds to a Markdown file of this
+   repository, or to a TypeScript file (`.ts`) under `src/` or `tests/`, is at most 100
+   characters, counted as Unicode characters (code points), not bytes, without its line ending.
+   Exempt, in a Markdown file only: a frontmatter line; a table row (its first non-blank
+   character, after any block quote markers, is `|`); a link reference line; a fence line and
+   the code between two fences (an indented code block is not exempt); the lines from a
+   `generated:begin` marker to its `generated:end`, both included, and from WingFoil's
+   `wingfoil:generated:begin` marker to its `wingfoil:generated:end` (task-115 D1). No line of
+   a `.ts` file is exempt: one that cannot be split goes to the approver, whose ruling says how
+   the check admits it. Out of its scope: `tests/fixtures/`, `CATALOG.md` and
    the `built-in/` folders of `.wingfoil/`, which the packs' composition writes (task-115 D1).
    Only the lines a change adds are read: the long lines already on `main` stay as they are. The
    check is `npm run check:texts` (task-102): before every commit, beside the privacy check (rule
    2), on the staged diff, and the commit waits for its exit 0; the CI runs it on every branch
    against its merge base with `main` and, on `main`, on the pushed range. In force since 2026-11-22
    (dl-046 P1, P2); the composition's files exempt since 2026-12-02 (task-115 D1, ruled by the
-   approver). The check runs before every commit by the hooks in `.githooks/` (a merge git completes
-   by itself runs `pre-merge-commit`, not `pre-commit`: its message is still checked by
+   approver). The rule covers the `.ts` files since 2026-12-23 (task-132, plan-117 ruling C; written
+   here by dl-065). The check runs before every commit by the hooks in `.githooks/` (a merge git
+   completes by itself runs `pre-merge-commit`, not `pre-commit`: its message is still checked by
    `commit-msg`, its lines read by `main`'s CI), installed once per clone by `npm run
    hooks:install`: every role that commits here installs them in every clone it commits from, the
    approver's included, where they run on every `memory add`, `submit`, `approve`, `reject` and

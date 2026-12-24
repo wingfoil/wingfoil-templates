@@ -61,3 +61,7 @@ The points below are **proposed**; they become rulings when the approver approve
   files the packs' composition writes and this repository cannot edit (three composed lines over
   100 characters at the adoption); `check:texts` and `repository-practice` 1.5, rule 5, changed
   in task-115 (a1).
+- 2026-12-24, plan-120: P1's scope extended by dl-065 (R1; plan-117 ruling C): the rule and its
+  check also cover a line a change adds to a `.ts` file under `src/` or `tests/`, outside
+  `tests/fixtures/`, with none of the Markdown exemptions; `check:texts` since task-132
+  (`3b0952ef`), `repository-practice` 1.11, rule 5.
