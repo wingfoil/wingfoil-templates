@@ -290,3 +290,47 @@ pack.
   records this note, after `draft → active` (`ed47020d`). `workflow status` read after it against
   `engine-practice` rule 9: plan-010's run and dl-007 only, this plan not listed, so no transient
   entry.
+- 2026-12-24: step 2, the draft: an untracked overlay under `tests/fixtures/` with the pack
+  (`pack.yaml` format 3, the `dna` fragment declaring `paths.runs`, the `roles` fragment binding the
+  directive `global`, the directive, one script with two verbs, `record` and `check`) and three
+  compositions (`base` alone, Kanban, Scrum, each with the merge pack). `npm run validate --
+  --overlay` on it: exit 1 twice (`requires` without `base@^2`, refused by the schema; the README's
+  generated regions empty), then exit 0, 24 compositions, 48 matrix runs, 0 failed.
+- 2026-12-24: step 2, the projects: two scratch repositories on WingFoil 0.3.2, composed with
+  `compose` (`software`, `methodology/kanban`, the merge pack and this one, integration branch
+  `trunk`; `base`, the merge pack and this one, `main`), `workflow list` exit 0 with no warning; in
+  each an agent's clone and an approver's clone that fetch from each other, no forge and no push.
+  The approves and rejects were run by the approver, from commands handed over. The fake agent reads
+  its context through WingFoil's MCP server; the directive was in it at every run.
+- 2026-12-24: step 2, the conversation; each line is `record`, `agent execute` (exit 0 unless said)
+  and `check`. At `in-review`, a task and a bug as `reviewer`, a task with `base` alone as
+  `product-owner`: reply in the ledger, run recorded, `check` exit 0. After the approver's reject,
+  at `in-progress`, the task and the bug as `developer`, `base` alone as `product-owner`: work and
+  reply, `check` exit 0. `--role approver`: refused by WingFoil.
+- 2026-12-24: step 2, the misbehaviours, `check` exit 1 on each: work changed at `in-review`; the
+  handoff written in the element, as WingFoil's prompt asks; a ledger line edited; a `memory submit`
+  by the agent at `in-progress`; a commit written by hand as an approve under the fixture's
+  fictional approver; the branch moved during the run; a comment after the approve (the agent was
+  launched on purpose, which the listener would not do). A `memory submit` by the agent at
+  `in-review` is refused by WingFoil itself, the agent exits 1 and its reply passes `check`.
+- 2026-12-24: step 2, the real agent: `agent execute --element task:<id> --role reviewer` with the
+  built-in adapter `claude-code` (2.1.358), launched once by the approver in a terminal, 132 s, exit
+  0. It wrote its answer in the ledger and nothing in the element, changed no other file, and gave
+  the approver the exact `memory reject` command without running it; `check` exit 0. One launch on
+  an easy comment: it shows the directive can steer an agent from WingFoil's handoff, not that it
+  always will; the push check stays the guard. Point 4 stands.
+- 2026-12-24: step 2, to the merge: the three tasks and the bug approved by the approver, the merge
+  pack's `gate` finalized, its script exit 0 on each with the ledger and the run records on the
+  branch, `--no-ff` merge, `merge` finalized; both loops `complete`. The bug's branch was first
+  brought up to date with `trunk` and a conflict solved. My first pass over the first task and the
+  bug was wrong: the gate's script was run without `GATE_BRANCH`, which the pack's CI file always
+  sets, so it read the whole history and refused the task (exit 1), and my commands merged it all
+  the same; run again as the CI does, on the same commit, it exits 0.
+- 2026-12-24: step 2, findings. (1) Point 1: `requires` must name `base@^2` beside the merge pack,
+  since the schema asks each pack for it; the draft does. (2) `governance/pull-request-merge` 1.0.0,
+  outside this plan: its gate's script, run as its CI does, exits 0 on a branch whose approve is a
+  commit written by hand (`memory history` shows it with no approver and no WingFoil version), and
+  on one with work committed after the approve; its README states neither. Point 3 already rests on
+  the second. The push check stops both for the agent's run, not for a person who can push the
+  branch. To the approver before step 3. Points 2, 3, 4 and point 5's push check are settled as
+  ruled.
