@@ -267,3 +267,11 @@ pack.
   resolved; one medium (a scripted fake agent cannot show whether a real one follows the directive
   on the handoff: step 2 gains one launch of a real agent), applied in the commit that records this
   note; no further re-review, as the review says. Next: the approver's rulings on the outline.
+- 2026-12-24: `main`'s CI on `32616591` (plan-120's last push, the ref read with `git ls-remote`),
+  run 51547123340 `success`, no annotation: `validate (22.12.0, 1)` 13 min 4 s, `(22.12.0, 2)` 18
+  min 22 s, `(22.21.0, 1)` 16 min 49 s, `(22.21.0, 2)` 14 min 32 s, each under 22 minutes; the audit
+  steps `success`; the shards (`repository-practice` rule 3) 1758 s and 1942 s, 9.5% apart, the
+  third of the ten runs, added to the register's shards row; the three together 5001 s and 5250 s,
+  4.7% apart. Pages 51547123477 `success`.
+- 2026-12-24: the approver's rulings on the outline, recorded above ("Come raccomandi"): every point
+  as recommended. Step 1's last act: this plan `draft → active`, then the branch.
