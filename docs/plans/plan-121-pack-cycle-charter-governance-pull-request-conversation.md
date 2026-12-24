@@ -383,3 +383,8 @@ pack.
   then `submit`.
 - 2026-12-24: the approver's ruling on the rules the reviews added, recorded above ("Come
   raccomandi"): the charter goes to `submit` as at `2c4e79fd`.
+- 2026-12-24: step 4: `memory submit` of the charter (`draft → proposed`, `bd1d11fa`); `workflow
+  status` read against `engine-practice` rule 9 after it: the ungated elements dl-007 and the
+  charter, `proposed`, carried by no open run (W-17); 11 diagnostics, as the table counts. The
+  charter's listing added as a transient entry (`engine-practice` 1.3.7) in the commit that records
+  this note, removed once it is `accepted`. Next: step 5, the approver's gate.
