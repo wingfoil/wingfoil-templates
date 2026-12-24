@@ -339,3 +339,28 @@ pack.
   the second. The push check stops both for the agent's run, not for a person who can push the
   branch. To the approver before step 3. Points 2, 3, 4 and point 5's push check are settled as
   ruled.
+- 2026-12-24: step 2, what `pack-compatibility` asks of a run by hand (dl-037 E2) and the notes
+  above lack. WingFoil 0.3.2 (`6de2e13c004bbf419acfa7dc4d98d5a7468cd693`). Composed from `817e6e39`:
+  `software`, `methodology/kanban` and `base` with the merge pack, plus the draft, which is
+  untracked and cannot be repeated from the repository. Parameters off their defaults: the names and
+  emails, `integration_branch` `trunk`, `wip_in_review` 2 (both in the Kanban project). Counts, by
+  verb: 13 approves and rejects by the approver, all exit 0; 16 `agent execute`, 13 exit 0 and 3 not
+  (the agent's `memory submit` at `in-review`, `--role approver`, both sought; the built-in adapter
+  with no terminal, a check before the approver's launch); 16 `check` counted, 9 exit 0 and 7 exit
+  1, each sought and listed above. The other commands (`memory add`, `memory submit`, `workflow
+  start`, `finalize`, `status`) were not counted: not a full count. Their non-zero exits, all slips
+  of the driving commands: two `memory submit` of tasks with no `release` field; one bug's gate
+  `finalize`, its gate script and its merge, over an unsolved conflict; the gate script without
+  `GATE_BRANCH`. Reached: the three tasks `approved` and merged, the bug `resolved` and merged, one
+  rejected and resubmitted on each project and the bug too; loops `complete 2` and `complete 1` with
+  Kanban, `complete 1` with `base`.
+- 2026-12-24: step 3: the rulings on step 2's findings recorded above; the charter added
+  (`b411fa21`) and written with dl-049's note, F-060 and W-24 (`82f7b821`).
+- 2026-12-24: step 4: independent review of `82f7b821` (dl-017): approve after amendments; no
+  blocker, three major (the agent could add to the ledger a line in a member's name; forge text
+  inside a command a person pastes; "nothing is committed" against a review that is recorded), seven
+  medium (Memory elements created by a run; who may use the `/wf` commands; dl-049 D6 criteria
+  dropped; promises with no criterion; comments lost while queued; how the item is found; this
+  plan's run record) and five minor, all applied in the commit that records this note. Points 5 and
+  8 gain rules, no ruling is reversed: re-review (`engine-practice` rule 6), then the additions
+  shown to the approver before `submit`.

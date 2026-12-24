@@ -20,6 +20,7 @@ WingFoil 0.3.2 (`6de2e13c`), a project with a `task`, an agent with an `email` a
 ```
 $ wingfoil agent execute --element task:task-001-round-the-fares --role reviewer --prompt "hi"
 error: unknown option '--prompt'                                                       # exit 2
+hint: did you mean "--format"?
 $ wingfoil agent execute --element task:task-001-round-the-fares --role reviewer       # exit 0
 WingFoil run task-001-round-the-fares/adhoc/3: act as role "reviewer" on element
 task:task-001-round-the-fares.
@@ -34,10 +35,10 @@ The help lists no option that takes a text. The run log is no place for one eith
 ```
 $ wingfoil agent execute --element task:task-001-round-the-fares --role reviewer
 error: run log docs/runs/task-001-round-the-fares.jsonl: line 4 is not a valid run record: missing
-key 'id'
+key 'id'                                                                               # exit 1
 $ wingfoil agent list --past
 error: run log docs/runs/task-001-round-the-fares.jsonl: line 4 is not a valid run record: missing
-key 'id'
+key 'id'                                                                               # exit 1
 ```
 
 What is left is a file of the project's own, committed before the run, and a directive that tells
