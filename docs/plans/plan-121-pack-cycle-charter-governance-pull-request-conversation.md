@@ -192,6 +192,21 @@ accepted with it, a note on dl-049 naming it; `/wf resume` (point 7); a `design`
 charter (point 10); the feedback note (point 11). A finding of step 2 that changes a point goes back
 to the approver before step 3.
 
+On step 2's findings (2026-12-24, "Come raccomandi"): point 1's `requires` is `base@^2` and
+`governance/pull-request-merge@^1`; what the merge gate of `governance/pull-request-merge` 1.0.0
+lets pass (work after the approve, an approve written by hand) is captured as a bug, with a plan of
+its own, after this charter and fixed before this pack's first release.
+
+On the rules the charter's reviews added (2026-12-24, "Come raccomandi", the charter as at
+`2c4e79fd`): all taken. A "request changes" review is recorded and answered like a comment, its
+answer carrying the reject command only at `in-review` (point 8 corrected); the agent adds to the
+ledger only its one answer, never creates or removes a Memory element, never publishes a merge
+commit, and never builds a command handed to a person, which the script does; the `/wf` commands
+are the members' alone; while parked, comments and reviews get a fixed reply and launch nothing, a
+forge approval still answered; the item is found from the title and the `Implements:` line, none or
+two launching nothing. Whether `requires` then excludes the merge pack's 1.0.0 stays an Open point
+of the charter, for the `design` phase.
+
 ## Steps
 
 On the branch above. Before every commit, `repository-practice` rules 2 and 5; files staged by name.
@@ -290,3 +305,129 @@ pack.
   records this note, after `draft → active` (`ed47020d`). `workflow status` read after it against
   `engine-practice` rule 9: plan-010's run and dl-007 only, this plan not listed, so no transient
   entry.
+- 2026-12-24: step 2, the draft: an untracked overlay under `tests/fixtures/` with the pack
+  (`pack.yaml` format 3, the `dna` fragment declaring `paths.runs`, the `roles` fragment binding the
+  directive `global`, the directive, one script with two verbs, `record` and `check`) and three
+  compositions (`base` alone, Kanban, Scrum, each with the merge pack). `npm run validate --
+  --overlay` on it: exit 1 twice (`requires` without `base@^2`, refused by the schema; the README's
+  generated regions empty), then exit 0, 24 compositions, 48 matrix runs, 0 failed.
+- 2026-12-24: step 2, the projects: two scratch repositories on WingFoil 0.3.2, composed with
+  `compose` (`software`, `methodology/kanban`, the merge pack and this one, integration branch
+  `trunk`; `base`, the merge pack and this one, `main`), `workflow list` exit 0 with no warning; in
+  each an agent's clone and an approver's clone that fetch from each other, no forge and no push.
+  The approves and rejects were run by the approver, from commands handed over. The fake agent reads
+  its context through WingFoil's MCP server; the directive was in it at every run.
+- 2026-12-24: step 2, the conversation; each line is `record`, `agent execute` (exit 0 unless said)
+  and `check`. At `in-review`, a task and a bug as `reviewer`, a task with `base` alone as
+  `product-owner`: reply in the ledger, run recorded, `check` exit 0. After the approver's reject,
+  at `in-progress`, the task and the bug as `developer`, `base` alone as `product-owner`: work and
+  reply, `check` exit 0. `--role approver`: refused by WingFoil.
+- 2026-12-24: step 2, the misbehaviours, `check` exit 1 on each: work changed at `in-review`; the
+  handoff written in the element, as WingFoil's prompt asks; a ledger line edited; a `memory submit`
+  by the agent at `in-progress`; a commit written by hand as an approve under the fixture's
+  fictional approver; the branch moved during the run; a comment after the approve (the agent was
+  launched on purpose, which the listener would not do). A `memory submit` by the agent at
+  `in-review` is refused by WingFoil itself, the agent exits 1 and its reply passes `check`.
+- 2026-12-24: step 2, the real agent: `agent execute --element task:<id> --role reviewer` with the
+  built-in adapter `claude-code` (2.1.358), launched once by the approver in a terminal, 132 s, exit
+  0. It wrote its answer in the ledger and nothing in the element, changed no other file, and gave
+  the approver the exact `memory reject` command without running it; `check` exit 0. One launch on
+  an easy comment: it shows the directive can steer an agent from WingFoil's handoff, not that it
+  always will; the push check stays the guard. Point 4 stands.
+- 2026-12-24: step 2, to the merge: the three tasks and the bug approved by the approver, the merge
+  pack's `gate` finalized, its script exit 0 on each with the ledger and the run records on the
+  branch, `--no-ff` merge, `merge` finalized; both loops `complete`. The bug's branch was first
+  brought up to date with `trunk` and a conflict solved. My first pass over the first task and the
+  bug was wrong: the gate's script was run without `GATE_BRANCH`, which the pack's CI file always
+  sets, so it read the whole history and refused the task (exit 1), and my commands merged it all
+  the same; run again as the CI does, on the same commit, it exits 0.
+- 2026-12-24: step 2, findings. (1) Point 1: `requires` must name `base@^2` beside the merge pack,
+  since the schema asks each pack for it; the draft does. (2) `governance/pull-request-merge` 1.0.0,
+  outside this plan: its gate's script, run as its CI does, exits 0 on a branch whose approve is a
+  commit written by hand (`memory history` shows it with no approver and no WingFoil version), and
+  on one with work committed after the approve; its README states neither. Point 3 already rests on
+  the second. The push check stops both for the agent's run, not for a person who can push the
+  branch. To the approver before step 3. Points 2, 3, 4 and point 5's push check are settled as
+  ruled.
+- 2026-12-24: step 2, what `pack-compatibility` asks of a run by hand (dl-037 E2) and the notes
+  above lack. WingFoil 0.3.2 (`6de2e13c004bbf419acfa7dc4d98d5a7468cd693`). Composed from `817e6e39`:
+  `software`, `methodology/kanban` and `base` with the merge pack, plus the draft, which is
+  untracked and cannot be repeated from the repository. Parameters off their defaults: the names and
+  emails, `integration_branch` `trunk`, `wip_in_review` 2 (both in the Kanban project). Counts, by
+  verb: 13 approves and rejects by the approver, all exit 0; 16 `agent execute`, 13 exit 0 and 3 not
+  (the agent's `memory submit` at `in-review`, `--role approver`, both sought; the built-in adapter
+  with no terminal, a check before the approver's launch); 16 `check` counted, 9 exit 0 and 7 exit
+  1, each sought and listed above. The other commands (`memory add`, `memory submit`, `workflow
+  start`, `finalize`, `status`) were not counted: not a full count. Their non-zero exits, all slips
+  of the driving commands: two `memory submit` of tasks with no `release` field; one bug's gate
+  `finalize`, its gate script and its merge, over an unsolved conflict; the gate script without
+  `GATE_BRANCH`. Reached: the three tasks `approved` and merged, the bug `resolved` and merged, one
+  rejected and resubmitted on each project and the bug too; loops `complete 2` and `complete 1` with
+  Kanban, `complete 1` with `base`.
+- 2026-12-24: step 3: the rulings on step 2's findings recorded above; the charter added
+  (`b411fa21`) and written with dl-049's note, F-060 and W-24 (`82f7b821`).
+- 2026-12-24: step 4: independent review of `82f7b821` (dl-017): approve after amendments; no
+  blocker, three major (the agent could add to the ledger a line in a member's name; forge text
+  inside a command a person pastes; "nothing is committed" against a review that is recorded), seven
+  medium (Memory elements created by a run; who may use the `/wf` commands; dl-049 D6 criteria
+  dropped; promises with no criterion; comments lost while queued; how the item is found; this
+  plan's run record) and five minor, all applied in the commit that records this note. Points 5 and
+  8 gain rules, no ruling is reversed: re-review (`engine-practice` rule 6), then the additions
+  shown to the approver before `submit`.
+- 2026-12-24: re-review of `9863f7ca`: approve after amendments; the fifteen findings resolved;
+  three medium (the reject command only at `in-review`; no non-member's text in a review's ledger
+  line; the script, not the agent, builds the commands handed to a person) and two minor (the `/wf`
+  commands' place and states; what the pause covers), applied with the reviewer's text in the commit
+  that records this note, so no further re-review, as the review says. `/wf bug` and the reject
+  command change author, not content. Next: the rules added since the rulings shown to the approver,
+  then `submit`.
+- 2026-12-24: the approver's ruling on the rules the reviews added, recorded above ("Come
+  raccomandi"): the charter goes to `submit` as at `2c4e79fd`.
+- 2026-12-24: step 4: `memory submit` of the charter (`draft → proposed`, `bd1d11fa`); `workflow
+  status` read against `engine-practice` rule 9 after it: the ungated elements dl-007 and the
+  charter, `proposed`, carried by no open run (W-17); 11 diagnostics, as the table counts. The
+  charter's listing added as a transient entry (`engine-practice` 1.3.7) in the commit that records
+  this note, removed once it is `accepted`. Next: step 5, the approver's gate.
+- 2026-12-24: step 5: the approver accepted the charter (`proposed → accepted`, `34c2d025`), with
+  the command handed over in full. `workflow status` after it: the ungated elements dl-007 only, so
+  the transient entry removed in the commit that records this note (`engine-practice` 1.3.8, rule
+  9).
+- 2026-12-24: step 6, the close. The register (`repository-practice` rule 4), two rows added in Open
+  in the commit that records this note: the merge gate's bug (owner claude, the next plan after this
+  close), and the `design` phase of this pack (the charter's Open points 1 … 6; owner claude, the
+  next plan of its cycle after the bug is captured). The untracked draft of step 2 is out of the
+  tree, never committed; `design` writes the push check anew if the draft is not at hand, from this
+  plan's notes and the charter. dl-020: no tech-spec erratum found in this plan, for the approver's
+  ruling. Numbers: F-060 and W-24 used, none reserved. The privacy check (`repository-practice` rule
+  2) of the branch's diff and messages against `main`: no local or scratch path, no session, no
+  private repository or project. Stage-close log (`engine-practice` rule 3): phase `charter`; its
+  `produces`, `docs/memory/pack/pack-governance-pull-request-conversation.md`, `accepted`
+  (`34c2d025`); gates done: the outline, step 2's findings, the rules the reviews added, the
+  charter's acceptance (all 2026-12-24); open: the merge OK, the push of `main` by the approver,
+  dl-020's ruling, this plan's `active → done`. The close review, the branch's CI, the merge and
+  `main`'s CI follow, each recorded when done.
+- 2026-12-24: close review (dl-017) of `f7c73a30`: approve after amendments; no blocker or major;
+  one medium (the close's engine reads and the diff's files unrecorded: below), four minor (the
+  `design` row out of order: moved; the rows late: below; two added rules missing from the ruling's
+  paragraph: below; the vision's F4.13 stale: a register row added in Open, owner the approver) and
+  one nit (the merge gate row's trigger: applied). No ruling, rule or scope changes: no re-review
+  (`engine-practice` rule 6).
+- 2026-12-24: from that review. `workflow list` exit 0, 11 warnings (5 `W_WORKFLOW_UNBOUND_TOKEN`, 1
+  `W_PHASE_PRODUCES_OWNER_IMPLICIT`, 5 `W_PHASE_EXIT_STATE_UNDETERMINED`), and `workflow status`
+  exit 0, plan-010's run and dl-007 only, 11 diagnostics, read at `f7c73a30` against
+  `engine-practice` rule 9's table: nothing outside it. `git diff main...HEAD --stat` names eight
+  files: the charter, this plan, dl-049 (its note), F-060 with the feedback index,
+  `docs/wingfoil-known-behaviours.md` (W-24), `docs/owed-items.md` (its rows) and `engine-practice`
+  (its version line only, 1.3.6 → 1.3.8). The two register rows come later than
+  `repository-practice` rule 4 asks: the merge gate's was due in `82f7b821`, which records the
+  ruling that leaves it, and the `design` phase's in `817e6e39`, which records point 10's; both were
+  added in `f7c73a30`, and this note cites them for the two rulings. Two rules the reviews added
+  were in the charter at `2c4e79fd` but not in the list shown to the approver before the ruling: the
+  open threads recorded and used in the reject command are the members' only, and a "request
+  changes" review with neither a body nor such threads launches nothing and gets a fixed reply. They
+  are shown with the merge OK.
+- 2026-12-24: the branch's CI on the frozen commit `f7c73a30` (dl-039 R3): run 51577978057
+  `success`, no annotation: `validate (22.12.0, 1)` 16 min 42 s, `(22.21.0, 1)` 12 min 40 s,
+  `(22.12.0, 2)` 11 min 52 s, `(22.21.0, 2)` 14 min 43 s, none over 22 minutes; the audit steps
+  `success`. The commits after it change only this plan's notes and the register (docs only, no
+  rerun). The merge OK is asked next.

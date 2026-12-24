@@ -281,3 +281,8 @@ The points below are **proposed**; they become rulings when the approver approve
   with mutations in the build reviews (K5) are kept; a test asserts a rule, not the repository's
   state, and a rule's every reader is found in its task (N2); the outlines' first reviews and the
   live run's Design carry most of the review findings (N3).
+- 2026-12-24, plan-121: the charter `pack-governance-pull-request-conversation` departs from D3 on
+  six points (the role a comment launches, the ledger's place, how a member is recognised, a
+  non-member's comment, the projection's place, `/wf bug` and `/wf dl`), each with its reason in its
+  section "Departures from dl-049 D3"; the approver ruled them at plan-121's outline, and the
+  acceptance of the charter settles them. This element's Decision is unchanged.
