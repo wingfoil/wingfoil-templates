@@ -431,3 +431,7 @@ pack.
   `(22.12.0, 2)` 11 min 52 s, `(22.21.0, 2)` 14 min 43 s, none over 22 minutes; the audit steps
   `success`. The commits after it change only this plan's notes and the register (docs only, no
   rerun). The merge OK is asked next.
+- 2026-12-24: the approver's rulings at the close, in chat ("Come raccomandi"): the merge; the two
+  rules not shown before the earlier ruling confirmed (members' open threads only; an empty review
+  launches nothing); dl-020, no tech-spec erratum. The merge, `--no-ff` into `main` (`ab1e9a18`).
+  The push by the approver, `main`'s CI and `active → done` follow.
