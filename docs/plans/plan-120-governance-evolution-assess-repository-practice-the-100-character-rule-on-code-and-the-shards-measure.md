@@ -195,3 +195,6 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   it are checked as they are made; open for the approver: dl-020's ruling, this plan's `active →
   done`, the push of `main`. The figures of the two runs were recomputed from GitHub's job data and
   confirmed.
+- 2026-12-24: the approver's ruling at the close, in chat ("Come raccomandi"): dl-020, no tech-spec
+  erratum. The ref of this plan's last push and its CI, the third of the ten runs if `success`, are
+  read by the next plan (dl-038 C3). `active → done`.
