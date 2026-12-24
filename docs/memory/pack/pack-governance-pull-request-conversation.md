@@ -2,7 +2,7 @@
 id: pack-governance-pull-request-conversation
 type: pack
 title: "Pull request conversation"
-status: proposed
+status: accepted
 axis: "governance"
 name: "pull-request-conversation"
 slot: ""
