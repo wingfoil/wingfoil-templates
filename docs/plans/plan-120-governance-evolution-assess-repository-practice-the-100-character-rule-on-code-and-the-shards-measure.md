@@ -174,3 +174,19 @@ On `main`. Before every commit, `repository-practice` rules 2 and 5; after every
   R2's last sentence 2026-12-24); the notes on dl-046 and dl-039; `docs/owed-items.md`: ruling D's
   row in Closed, the shards' row citing rule 3 with its count kept (no run of `main` since
   `634f79b9`, nothing pushed), the row of dl-065 R3 added in Open. Its independent review next.
+- 2026-12-24: independent review of the application (dl-017, `51788f11`): approve after amendments;
+  the directive equal to dl-065's R1 and R2 word for word, by script; no blocker, major or medium;
+  one minor (the shards row's trigger named the tenth run since `3b0952ef`, wrong after a restart of
+  the count) and one nit (the words "amending plan-107 ruling C and dl-062 D2" dropped from that
+  row), both applied in the commit that records this note; a second nit, a short line that is
+  dl-065's own, left. No decision changes: no re-review (`engine-practice` rule 6). `apply` done.
+- 2026-12-24: step 5, the close. dl-020: no tech-spec erratum or ruling in this plan (two rules of a
+  directive, which no tech-spec describes), for the approver's ruling at this close. The register:
+  ruling D's row in Closed, dl-065 R3's row in Open, the shards' row at 2 of 10. Numbers: dl-065
+  used, none reserved. The privacy check (`repository-practice` rule 2) of this plan's commits,
+  `b97fcfa1` … the commit that records this note, lines and messages: no local or scratch path,
+  private repository, project or session. `workflow status` read against `engine-practice` rule 9:
+  plan-010's run and dl-007, its standing entries, and this plan's own run, complete, until `done`.
+  Stage-close log: gates done, the outline and dl-065's `in-discussion → ready`; open, dl-020's
+  ruling and this plan's `active → done`; `main` pushed once, after it, its ref and CI read by the
+  next plan (dl-038 C3), the third of the ten runs if `success`.
