@@ -435,3 +435,13 @@ pack.
   rules not shown before the earlier ruling confirmed (members' open threads only; an empty review
   launches nothing); dl-020, no tech-spec erratum. The merge, `--no-ff` into `main` (`ab1e9a18`).
   The push by the approver, `main`'s CI and `active → done` follow.
+- 2026-12-24: the push of `main` by the approver, `2ff53c74`, read with `git ls-remote`. Its CI, run
+  51620025260 `success`, no annotation: `validate (22.12.0, 1)` 13 min 39 s, `(22.21.0, 1)` 10 min
+  56 s, `(22.12.0, 2)` 15 min 16 s, `(22.21.0, 2)` 11 min 22 s, none over 22 minutes; the audit
+  steps `success`; the shards (`repository-practice` rule 3) 1445 s and 1565 s, 7.7% apart, the
+  fourth of the ten runs, added to the register's shards row; the four together 6446 s and 6815 s,
+  5.4% apart. Pages 51620025357 `success`.
+- 2026-12-24: the plan's end. Handoff's "done when" met: the charter `accepted` on `main`, step 2's
+  run recorded, dl-049's note, F-060 and the register's rows in place, the branch's and `main`'s CI
+  `success`. Every gate done. The ref of this plan's last push and its CI, the fifth of the ten runs
+  if `success`, are read by the next plan (dl-038 C3). `active → done`.
