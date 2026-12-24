@@ -41,19 +41,22 @@ handled in this order:
 5. it checks the commits the run made, and pushes them or discards the run;
 6. it posts the agent's answer, or says that the run was discarded, and updates the projection.
 
-The agent never holds the forge's token, though step 3 pushes in the same job.
+A `/wf` command is answered after step 2 and launches no agent; `/wf status`, `/wf next`, `/wf bug`
+and `/wf dl` are answered at every state. The pause is read at step 2. The agent never holds the
+forge's token, though step 3 pushes in the same job.
 
 | Item's state | What the listener does |
 |---|---|
 | `in-progress` (as a rule, after a reject) | launches `developer` (`product-owner` without `software`), who may change the branch |
-| `in-review` | launches `reviewer` (`product-owner` without `software`), who answers and changes no work; if a change is wanted, the answer carries the approver's exact `memory reject` command |
+| `in-review` | launches `reviewer` (`product-owner` without `software`), who answers and changes no work; if a change is wanted, the script adds the approver's exact `memory reject` command to the answer |
 | any other (`backlog`, `approved`, a bug's `planned` or `resolved`, …) | launches nothing; a fixed reply says why |
 
 Nothing is launched after the approve: a later change would be merged unapproved.
 
 **The ledger** (point 4): `docs/conversations/<element>.jsonl`, one file per item, one JSON object
 per line, only ever added to. A comment's line holds its text, its author, its URL and a hash of its
-text; a review's holds its body, which may be empty, and its open threads. The agent adds one answer
+text; a review's holds the same, its text being its body, which may be empty, and the members' open
+threads; a review with neither launches nothing and gets a fixed reply. The agent adds one answer
 after it, with the handoff WingFoil's prompt would have it write in the element. The folder is
 fixed, since no parameter reaches an extra (spec-004 §4). A re-run from the ledger has the same
 input. A comment no run was launched for is not recorded, save `/wf park` and `/wf resume`. The
@@ -66,9 +69,9 @@ comment, pause and resume lines are the script's alone.
   launches nothing.
 - **What the agent is told:** the text reaches the script as data, never inside a shell command; the
   directive treats what a member quotes as untrusted.
-- **What a person is told to run:** text from the forge that enters a command handed to a person is
-  quoted so that no shell expands it, by the script and, under the directive, by the agent; the open
-  threads used are the members' only.
+- **What a person is told to run:** the script builds every command handed to a person, quoting the
+  text from the forge so that no shell expands it; the agent's answer gives the reason, never the
+  command. The open threads used are the members' only.
 - **What runs:** a pull request that itself changes `.wingfoil/`, the CI files, the pack's scripts
   or the trust file gets no agent.
 - **What is pushed:** nothing, if a new commit has another author or committer than the agent,
@@ -85,7 +88,8 @@ back.
 
 **The `/wf` commands** (point 7). Only a member's command is accepted, under the same checks as a
 comment; `/wf park` and `/wf resume` are committed and pushed by the script. While the pull request
-is parked, a comment gets a fixed reply and launches nothing.
+is parked, a comment or a "request changes" review gets a fixed reply, launches nothing and is not
+recorded; a forge approval is still answered.
 
 | Command | What it does |
 |---|---|
@@ -93,16 +97,17 @@ is parked, a comment gets a fixed reply and launches nothing.
 | `/wf bug <text>` (with `software`), `/wf dl <text>` | replies with the ready command that opens the ingest with the comment as its source; a person runs it from the integration branch |
 | `/wf park <reason>`, `/wf resume` | pauses the agent runs on the pull request, and lifts the pause; both kept in the ledger and accepted only at `in-progress` and `in-review` |
 
-**A reject and an approval on the forge** (point 8): at a "request changes" review, or when asked,
-the threads still open become the `--reason` of the `memory reject` command handed to the approver;
-a forge approval from the approver's account is answered with the exact `memory approve` command.
-Neither writes a reject or an approve: a forge approval commits nothing; a "request changes" review
-is recorded and answered like any member's comment, and its answer carries the command.
+**A reject and an approval on the forge** (point 8): at a "request changes" review of an item
+`in-review`, or when asked there, the members' threads still open become the `--reason` of the
+`memory reject` command handed to the approver; a forge approval from the approver's account is
+answered with the exact `memory approve` command. Neither writes a reject or an approve: a forge
+approval commits nothing; a "request changes" review is handled as the state table says, like any
+member's comment, and at `in-review` its answer carries the command.
 
 **Directive** (`directives/pull-request-conversation.md`, unconditional): how an agent reads and
-answers a comment, what it may change in each state, how it quotes a comment's text in a command it
-hands over, that the ledger replaces the handoff in the element, that a forge approval is no
-approval, and that a coordinator may drive the conversation but never decides a gate.
+answers a comment, what it may change in each state, that it never writes a command for a person to
+run, that the ledger replaces the handoff in the element, that a forge approval is no approval, and
+that a coordinator may drive the conversation but never decides a gate.
 
 **Fragments:** `dna.yaml`, declaring `paths.runs`, the run log's folder, which no other pack
 declares and `agent execute` needs; `roles.yaml`, `global: [pull-request-conversation]`. No
@@ -211,7 +216,9 @@ threads and labels, and with the fake agent adapter.
   (`pack-compatibility`).
 - **A comment [V]:** a member's comment reaches the role of the table for each state, a task's and a
   bug's, and is in the ledger, pushed, before the run; at a state outside the table nothing is
-  launched; no item, or two, launches nothing; a re-run from the ledger gives the same input.
+  launched; no item, or two, launches nothing; a review with an empty body is recorded with the
+  members' open threads, and no non-member's text enters the ledger; a re-run from the ledger gives
+  the same input.
 - **Who [V]:** a non-member's comment, the listener's own, one from a fork, an edited one, and one
   on a pull request that changes the protected files launch nothing; so does a login mapped to an
   email `dna.yaml` does not hold.
@@ -225,7 +232,7 @@ threads and labels, and with the fake agent adapter.
 - **The forge's approval and reject [V]:** a forge approval writes no commit and is answered with
   the exact command; the members' open threads are in the reject command's `--reason`; a comment or
   thread holding quotes, `$(…)`, backticks and line breaks reaches the command the script hands over
-  as literal text.
+  as literal text, and the directive says the agent writes none.
 - **The commands and the projection [V]:** each `/wf` command does what the table says and nothing
   else; a non-member's command does nothing; no run starts while the pull request is parked; the
   projection is one comment, updated, its labels follow the phases, and the pull request's body is
@@ -282,3 +289,6 @@ that changes nothing in `schema/`:
   major, seven medium, five minor, listed in plan-121's notes; all applied in the commit that
   records this note. The rules added to Trust, to the commands and to the "request changes" review
   go to the approver before `submit`.
+- 2026-12-24: re-review of `9863f7ca`: approve after amendments; three medium, two minor, applied
+  with the reviewer's text in the commit that records this note; no further re-review (plan-121's
+  notes).

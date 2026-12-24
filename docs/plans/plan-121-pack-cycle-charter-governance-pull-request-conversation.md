@@ -364,3 +364,10 @@ pack.
   plan's run record) and five minor, all applied in the commit that records this note. Points 5 and
   8 gain rules, no ruling is reversed: re-review (`engine-practice` rule 6), then the additions
   shown to the approver before `submit`.
+- 2026-12-24: re-review of `9863f7ca`: approve after amendments; the fifteen findings resolved;
+  three medium (the reject command only at `in-review`; no non-member's text in a review's ledger
+  line; the script, not the agent, builds the commands handed to a person) and two minor (the `/wf`
+  commands' place and states; what the pause covers), applied with the reviewer's text in the commit
+  that records this note, so no further re-review, as the review says. `/wf bug` and the reject
+  command change author, not content. Next: the rules added since the rulings shown to the approver,
+  then `submit`.
