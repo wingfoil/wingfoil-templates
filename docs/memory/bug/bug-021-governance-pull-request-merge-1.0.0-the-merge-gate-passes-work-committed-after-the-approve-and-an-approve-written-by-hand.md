@@ -23,7 +23,7 @@ does (Reproduction).
 | a new source file, then the gate's finalize | exit 0 |
 | the gate's finalize, then a new source file | exit 0 |
 | the approve commit amended to carry a source file, then the gate's finalize | exit 0 |
-| the first of these merged, `GATE_EVENT=push` on the merge | exit 0 |
+| the first row's branch merged, `GATE_EVENT=push` on the merge | exit 0 |
 | a new source file on a second branch, the item merged and not yet done | exit 0; exit 1 only on the push of its merge |
 
 The output names the approve and the finalize only, nothing about the later commit:
@@ -60,15 +60,16 @@ its owner's (read from the forge's model, not run on one).
 ## Expected
 
 - **Work after the approve:** the gate exits 1, on a pull request and on the push of its merge, when
-  a commit the head holds, and neither the approve nor the integration branch does, changes a file,
-  before or after the gate's finalize, the item's own file included; the message names the commit. A
-  merge of the integration branch is an open question below. The records the pack's own flow writes
-  after the approve (the finalizes of `open` and `gate`, both empty commits) still pass, whether
-  `open` is recorded before the approve or after it.
+  a commit the head holds, and neither the approve nor the integration branch before the merge does,
+  changes a file, before or after the gate's finalize, the item's own file included; the message
+  names the commit. A merge of the integration branch is an open question below. The records the
+  pack's own flow writes after the approve (the finalizes of `open` and `gate`, both empty commits)
+  still pass, whether `open` is recorded before the approve or after it.
 - **An approve that carries work:** the gate exits 1 when the approve commit changes anything but
   the item's own state, as an approve amended with a source file does.
 - **A second pull request** for an item already merged is refused on the pull request, not only on
-  the push of its merge.
+  the push of its merge, when the integration branch already holds the approve it rests on. A bug
+  rejected from `resolved` after its merge, fixed and approved again still passes.
 - **An approve not written by WingFoil:** the gate exits 1 on an approve that `memory history` shows
   with no approver or no WingFoil version.
 - **What cannot be told apart is said:** an approve with the trailers copied, and work placed under
@@ -84,9 +85,10 @@ Left to the fix, for the approver's ruling:
   solved in it included (plan-121's own run did this on its bug), and whether a merge commit's own
   content is read, on the item's branch and on the integration branch (today a file added in either
   merge passes);
-- how a task at `approved` with later work gets back to a passing gate, since it has no reject there
-  (a bug at `resolved` has one): the commit removed from the branch, its revert accepted, or a new
-  state move;
+- how an item with later work gets back to a passing gate. A task at `approved` has no reject there:
+  the commit removed from the branch, its revert accepted, or a new state move. A bug at `resolved`
+  has one, but once its gate is finalized the same run does not record it again: a second run of the
+  loop does, and the plan file its start commits must not count as later work;
 - whether the approver's email is checked against `dna.yaml`;
 - how far the hand-written finalize is refused;
 - the version the fix is released as (`pack-semver`), since a stricter gate can fail a pull request
@@ -136,3 +138,10 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
   author is), five minor and one nit, all applied in the commit that records this note, the first
   major and the second pull request run again before it. Expected gains checks: re-review
   (`engine-practice` rule 6).
+- 2026-12-24: re-review of `e098472d`: approve after amendments; no blocker or major, two medium (a
+  second pull request legitimate for a bug rejected after its merge; the way back of a bug whose
+  gate is finalized), two minor and one nit, applied with the reviewer's text in the commit that
+  records this note, so no further re-review, as the review says. The earlier review's three minor
+  on this bug: work placed under a real approve by a rewrite, as a second limit; the gate's own
+  tests beside the end-to-end script; the `^1` a 2.0.0 would change. Its nit: "a real one" narrowed
+  to the one of case 1.

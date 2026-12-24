@@ -88,3 +88,7 @@ name.
   plan's two minor (the close's duties on plan-121's last CI and on the register's row; "one change
   answers both"); all applied in the commit that records this note. The bug's Expected gains checks:
   re-review next.
+- 2026-12-24: re-review of `e098472d`: approve after amendments; two medium, two minor and one nit,
+  all on the bug, applied with the reviewer's text in the commit that records this note (the bug's
+  notes); nothing on this plan; no further re-review. Next: this plan's `submit`, then the bug's,
+  then the triage.
