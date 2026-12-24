@@ -92,3 +92,26 @@ name.
   all on the bug, applied with the reviewer's text in the commit that records this note (the bug's
   notes); nothing on this plan; no further re-review. Next: this plan's `submit`, then the bug's,
   then the triage.
+- 2026-12-24: step 1 done: this plan `draft → active` (`7da10298`), the bug `draft → open`
+  (`34cf45ec`), completing `capture`. Step 2: triaged by the approver as `major` (`3d6f8fad`, `open
+  → triaged`), completing `triage`.
+- 2026-12-24: `main`'s CI on `a7763625` (plan-121's last push), run 51625949406 `success`, no
+  annotation: `validate (22.12.0, 1)` 13 min 4 s, `(22.21.0, 1)` 16 min 58 s, `(22.12.0, 2)` 11 min
+  50 s, `(22.21.0, 2)` 15 min 36 s, none over 22 minutes; the audit steps `success`; the shards
+  (`repository-practice` rule 3) 1764 s and 1610 s, 8.7% apart, the fifth of the ten runs, added to
+  the register's shards row; the five together 8210 s and 8425 s, 2.6% apart. Pages 51625949175
+  `success`.
+- 2026-12-24: step 3, the close. The register, in the commit that records this note: the merge
+  gate's row kept Open, naming the bug, its trigger the fix's plan; the row of a gated bug listed as
+  ungated, its Source extended; the shards' row at 5 of 10. `workflow list` exit 0, 11 warnings, and
+  `workflow status` exit 0 read against `engine-practice` rule 9's table after the triage:
+  plan-010's run and dl-007, its standing entries; this plan's run, complete, gone at `done`; the
+  bug listed as ungated at `triaged`, covered by the register's row above. dl-020: no tech-spec
+  built on and no erratum folded back here; spec-004 §6.4's amendment is the fix's plan's. Numbers:
+  bug-021 used, none reserved. The privacy check (`repository-practice` rule 2) of this plan's
+  commits, `c9c12e78` … the commit that records this note, lines and messages: no local or scratch
+  path, session, private repository or project. Stage-close log: gates done, the triage
+  (`3d6f8fad`); waiting, the bug's `planned` gate, owned by the fix's plan; none open. No push of
+  `main` made by this plan yet: one after `active → done`, its ref and CI read by the next plan
+  (dl-038 C3), the sixth of the ten runs if `success`. Next: the plan that fixes the merge gate of
+  `governance/pull-request-merge` and releases it.

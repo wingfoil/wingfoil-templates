@@ -145,3 +145,7 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
   on this bug: work placed under a real approve by a rewrite, as a second limit; the gate's own
   tests beside the end-to-end script; the `^1` a 2.0.0 would change. Its nit: "a real one" narrowed
   to the one of case 1.
+- 2026-12-24: triaged by the approver as `major` (`3d6f8fad`, `open → triaged`); its fix to a plan
+  of its own, before `governance/pull-request-conversation`'s first release. `workflow status` lists
+  this bug as ungated, its `planned` gate routed to the approver: covered by the register's row on
+  that case (plan-122 › close).
