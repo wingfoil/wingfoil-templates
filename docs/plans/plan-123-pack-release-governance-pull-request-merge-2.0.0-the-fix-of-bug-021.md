@@ -265,3 +265,12 @@ reads. Files staged by name.
   approved` by the approver (`ee0d8827`), bug-021 `in-review → resolved` (`1f218e2e`), both on the
   branch; merged `--no-ff` at `7e5387ed` on the approver's OK ("Fatto, fai il merge"). Owed: the
   push of `main` by the approver, its CI read, task-134's `done`; then step 4.
+- 2026-12-25: `main` pushed by the approver at `3fe2b964` ("Push fatto, avvia"), read on origin; its
+  CI, run 51853836362, `success` (task-134's notes); the shards (`repository-practice` rule 3) 1335
+  s and 1753 s, 23.8% apart, the seventh of the ten runs, added to the register's shards row; the
+  seven together 11069 s and 11879 s, 6.8% apart. Pages 51853836411 `success`. task-134 `approved →
+  done`: step 3 done.
+- 2026-12-25: step 4, begun while that CI ran, its `submit` after it: prel-014 added (`5dbc62b8`),
+  `prepare` at `f4b31ece`, reviewed, amended at `657399c7` (prel-014's notes). The two presets on
+  `main` ask for `^2` from that commit's push until the publication, a consequence of point 6: the
+  push goes to the approver only with the validation done locally.

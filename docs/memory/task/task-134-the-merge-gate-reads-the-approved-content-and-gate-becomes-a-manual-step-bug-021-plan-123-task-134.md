@@ -376,3 +376,12 @@ run's record (criterion 10).
   golden tree in publication mode and `workflow list`, each exit 0. Criteria 1 … 12 hold but for
   bug-021's `resolved`, the approver's; 13 is the delivery. SA-1 (`engine-practice` rule 8) may be
   cited: the evidence is green and the build review has no open finding.
+- 2026-12-25: delivery (criterion 13): `in-review → approved` by the approver (`ee0d8827`), bug-021
+  `in-review → resolved` (`1f218e2e`); merged `--no-ff` at `7e5387ed` on the approver's OK;
+  `check:texts`, `lint`, `check:packs`, `check:composition` and `workflow list` exit 0; pushed by
+  the approver at `3fe2b964`, read on origin with `git ls-remote`. `main`'s CI on it, run
+  51853836362, `success`: `validate (22.12.0, 1)` 11 min 32 s, `validate (22.12.0, 2)` 11 min 43 s,
+  `validate (22.21.0, 1)` 11 min 13 s, `validate (22.21.0, 2)` 18 min 1 s, each under 22 minutes;
+  the audit steps `success` on both shard-1 jobs, no annotation; Pages 51853836411 `success`. The
+  branch and its worktree removed on the approver's OK. bug-021 stays `resolved` until 2.0.0 is
+  published (plan-123 step 8).
