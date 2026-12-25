@@ -253,3 +253,43 @@ run's record (criterion 10).
 - 2026-12-25: `pending → backlog` by the approver (`a0bdc23e`), the template and case (2)'s expected
   fragment with it; bug-021 `planned → in-progress` (`963fd531`); both read on `main`. WIP read: 0
   `in-progress`, 0 `in-review`. The Design written on the branch.
+- 2026-12-25: red, the tester's (`b25bafb2`), on Node.js 22.21.0 and git 2.43.0: `npm run build`,
+  then `node --test` on each of the three files of `dist/tests/`: 129 tests, 41 failing; `npm run
+  lint` exit 0. The existing cases keep their exit codes and lines, green with the loops started on
+  the integration branch (criterion 5).
+  - `pull-request-gate.test.js`, 57 tests (25 before), 25 failing. Criterion 2: the source file
+    added before the gate's finalize and after it, the approve amended to carry a file, the approve
+    by hand without trailers and with one of the two, the second pull request. Criterion 3: the
+    conflict solved by hand and with the branch's own side, the work dropped by `-s ours` with each
+    order of the bases, the integration branch's work dropped by a merge, the approve's second line
+    and mode, the approve amended and rebased, the run log, the finalize that carries a file, the
+    later commits named, the stated limit, the file added in the merge commit (its item with a
+    finalize and with none), the conflict solved in it, `GATE_BRANCH` unset (two cases), the git
+    with no `merge-tree --write-tree`.
+  - Each case on both events stops at its pull request on 1.0.0's script; a scratch copy of the
+    compiled test that runs the push first fails in the same 25, so the push is red too.
+  - `pull-request-merge-pack.test.js`, 23 tests (20 before), 9 failing: `gate`'s action and the
+    `version` of each sub, the fragment (case (2), and case (5) on the three examples), the
+    template's first checklist line.
+  - `pull-request-merge-e2e.test.js`, 49 tests (37 before), 7 failing: on both variants the `gate`
+    step's `forge.check_gate`, the later commit reverted and the task's branch taken back; on
+    with-kanban the second run's `forge.check_gate`.
+  - New cases green on their first run (criterion 10). In the gate's file the five that pass by
+    criterion 3: 1.0.0's script reads less, so it passes them too; and the two on what the checks
+    leave behind: 1.0.0's script leaves nothing either. In the end-to-end file five of the six on
+    the bug's second run: what stops the bug before its second gate is 1.0.0's own line on the
+    finalize that does not descend from the approve, and the rest is what WingFoil 0.3.2 says of
+    the two runs.
+- 2026-12-25: the bug's two runs as the end-to-end test reads them (criterion 4), as the Design
+  says: the first run refuses the gate again (`is not on the frontier`), the second until its own
+  `open`; both then offer `merge`; with it recorded on the second alone, the first still offers it,
+  the bug `closed` included, and the second is complete; recorded on both, both are complete.
+  Another bug in review makes the second offer its `open` and refuse `workflow end`; once that bug
+  is `closed`, its steps recorded on the first run only, the second ends and the first is active.
+- 2026-12-25: for the build and the review: `<n> parents, not one` has no test, since on 0.3.2
+  `memory history` does not list a merge commit that approves, so the last state change is then the
+  submit before it. The exit 2 line is accepted with or without the merge's SHA on a push, which
+  the Design leaves open. The approve that carries a file may list the item's own file or not. The
+  template's line is read with its continuation lines joined, being over 100 characters. The
+  with-scrum example has no end-to-end variant, so criterion 6's `workflow` readings do not cover
+  it.
