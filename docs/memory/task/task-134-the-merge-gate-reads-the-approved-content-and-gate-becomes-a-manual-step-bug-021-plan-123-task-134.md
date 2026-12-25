@@ -2,7 +2,7 @@
 id: task-134-the-merge-gate-reads-the-approved-content-and-gate-becomes-a-manual-step-bug-021-plan-123-task-134
 type: task
 title: "The merge gate reads the approved content, and gate becomes a manual step (bug-021, plan-123 task-134)"
-status: in-review
+status: approved
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-merge"
 depends_on: []
