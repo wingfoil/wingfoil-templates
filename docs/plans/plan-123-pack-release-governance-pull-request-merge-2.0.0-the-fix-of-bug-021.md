@@ -258,3 +258,6 @@ reads. Files staged by name.
   raccomandi"): step 2 done, the task next.
 - 2026-12-25: step 3: task-134 added (`4923e078`), its body for an independent review before its
   `submit`.
+- 2026-12-25: task-134's body reviewed and amended (its notes); its `backlog` also rules two points
+  of the review: the pull request template among the files changed, and the expected fragment of
+  `tests/pull-request-merge-pack.test.ts`'s case (2).

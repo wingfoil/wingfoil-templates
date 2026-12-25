@@ -29,35 +29,41 @@ What exists (`main` at `4923e078`):
 - `tests/pull-request-merge-e2e.test.ts`: the whole flow on the three examples, the forge faked;
   `tests/pull-request-merge-pack.test.ts`: the pack's files, one case per sub asserting `gate`'s
   action is `agent.execute`.
-- The directive says the approve is "committed on the item's branch, or brought into it" and each
-  main "started once"; the README's step 8 names no branch to start them on.
+- The directive and the pull request template say the approve is "committed on the item's branch, or
+  brought into it" and each main "started once"; the README's step 8 names no branch to start them
+  on.
 
 ## Acceptance
 
 1. **The gate follows spec-004 §6.4**, as at `6692d9e4`, on a pull request and on a push: the
    approve's own conditions, the content rule over every merge base, the merge commit's own content,
    the message, the exit codes and git 2.38 as the oldest. It still calls only the pinned WingFoil
-   CLI, `git` and `gh`, needs no dependency, and leaves no ref, worktree or file behind in the
-   repository it checks.
+   CLI, `git` and `gh`, needs no dependency, and leaves in the repository it checks no ref or
+   worktree and no file but git's own unreferenced objects.
 2. **bug-021's cases**, each a test failing on 1.0.0's script and passing on the new one, exit 1
    with the line that names the cause:
-   - a new source file after the approve, before the gate's finalize and after it, on the pull
-     request; the first also on the push of its merge;
+   - a new source file after the approve, before the gate's finalize and after it;
    - an approve amended to carry a source file;
    - an approve written by hand, without WingFoil's trailers;
-   - a second pull request resting on an approve already merged, refused on the pull request.
-3. **The rule's clauses,** each a test:
+   - a second pull request resting on an approve already merged, refused on the pull request and on
+     the push of its merge.
+3. **The rule's clauses,** each a test. Each case of criteria 2 and 3 runs on the pull request and
+   on the push of its merge, unless it names one of the two or needs `GATE_BRANCH` unset:
    - passing: the integration branch merged in after the approve by git alone; a later commit and
      its revert; `open`'s and `gate`'s finalizes after the approve; a branch cut from another item's
-     branch, that item merged and the integration branch merged in after the approve (two merge
-     bases), on the pull request and on the push; a bug rejected after its merge, fixed and approved
-     again;
-   - failing: a conflict with the integration branch solved by hand; another item's merged work
-     dropped with `-s ours`; an approve commit that changes a second line of the item's file; a
-     rebased and an amended approve with their content unchanged, the rewrite's committer date set
-     by the test, since a rewrite within the same second leaves the two dates equal; a run log
-     committed after the approve, the message naming the file; a file added in the merge commit, on
-     the push; a finalize written by hand that carries a file;
+     branch, the integration branch merged in after the approve and only then that other item merged
+     into the integration branch (two merge bases, their number asserted); a bug rejected after its
+     merge, fixed and approved again;
+   - failing: a conflict with the integration branch solved by hand; another item's branch taken in
+     with `-s ours` and the integration branch merged in by git, that item then merged into the
+     integration branch (two merge bases, their number asserted): its dropped work fails, whichever
+     base git prints first; an approve commit that changes a second line of the item's file, or the
+     file's mode; a rebased and an amended approve with their content unchanged, the rewrite's
+     committer date set by the test, since a rewrite within the same second leaves the two dates
+     equal; a run log committed after the approve, the message naming the file; a file added in the
+     merge commit, on the push; a finalize written by hand that carries a file;
+   - the message: the files in conflict when a merge is not clean; the later commits that touch the
+     files; the merge commits when no commit does;
    - a stated limit kept as stated: several automatic merges of an integration branch that made the
      item's own change and then changed it again fail;
    - `GATE_BRANCH` unset: the head's tree against the approve's, a later file failing;
@@ -77,34 +83,44 @@ What exists (`main` at `4923e078`):
 6. **`gate`'s action** (spec-004 §6.1): `forge.check_gate` in both subs, bound `manual: true` in the
    fragment; the subs' `version` is 2, their phases' names, roles and records unchanged. The case of
    `tests/pull-request-merge-pack.test.ts` on `gate`'s action asserts the new token (ruled, plan-123
-   point 4), and one asserts its binding. On the composed examples `workflow list` gives no
-   diagnostic and `workflow next` at `gate` offers the manual token, not `agent.execute`.
-7. **The texts say what the gate does:**
+   point 4), and case (2)'s expected fragment, which case (5) reads too, becomes §6.1's amended
+   text, `forge.check_gate` included. On the composed examples `workflow list` gives no diagnostic
+   and `workflow next` at `gate` offers the manual token, not `agent.execute`.
+7. **The texts say what the gate does.** The directive, the subs' `gate` descriptions and the README
+   all say that `gate` is done and recorded with `workflow finalize` alone, and that between the
+   approve and the merge no `agent execute` is run and no note is written on the item's branch
+   (spec-004 §6.1). Then:
    - **the directive:** its `gate` section (the content approved is the content merged; the approve
-     recorded on the item's branch, never on the integration branch; no `agent execute` and no note
-     on the item's branch between the approve and the merge; the ways back) and "The mains" (a main
-     started on the integration branch, before the item's branch or merged into it; the second run
-     of the bug's loop as the one exception to "started once", and which run is then used and
-     ended);
-   - **the two subs' `gate` descriptions:** the same check, and `workflow finalize` alone as its
-     record;
+     recorded on the item's branch, never on the integration branch; the ways back) and "The mains"
+     (a main started on the integration branch, before the item's branch or merged into it; the
+     second run of the bug's loop as the one exception to "started once", its `open` recorded again
+     before its `gate`, which run is then used and ended, and what becomes of the first run, which
+     still offers `merge` for the bug);
+   - **the two subs' `gate` descriptions:** the same check;
    - **the README:** the rule; each of spec-004 §6.4's limits, those not refused with what a project
      can do about them and those refused though nobody added anything; the ways back; git 2.38;
      steps 8 and 9; the update from 1.0.0 (the pack composed again, the script copied again, what
-     happens to a pull request open at the update). No sentence of the three contradicts another or
-     spec-004.
+     happens to a pull request open at the update).
+   - **the pull request template:** its first checklist line reads "The approve is recorded on the
+     item's branch and pushed; nothing but the integration branch, merged by git alone, came after
+     it."
+
+   No sentence of the four contradicts another or spec-004.
 8. **The archived sandbox** (plan-123 point 9): the new script run read-only on a clone of
-   `wingfoil/pull-request-merge-sandbox`, on its two merges, as a pull request and as a push; the
-   commands, exit codes and lines recorded. Nothing is pushed. A failure is a finding for the
-   approver, not a reason to loosen the rule.
-9. **What does not change:** `pack.yaml`, the CHANGELOG, `catalog.yaml`, `index/`, the presets, the
-   examples' fixtures, `src/`, `schema/`, `.wingfoil/`, `.github/`, `package.json` and the
-   lockfiles; the pack's CI file and pull request template, unless a test asks for it (then said in
-   the notes). On the branch: the pack's script, directive, two subs, bindings fragment and README,
-   files under `tests/`, and this task's file.
-10. **Red first** (dl-018, dl-058): the tester's commits precede the script's and carry
-    `Role: tester`; each red run's command and failing count recorded; a case that passes on its
-    first run recorded as such, with the reason.
+   `wingfoil/pull-request-merge-sandbox`, on its two merges, as a pull request and as a push (as a
+   pull request, the head checked out and the clone's `refs/remotes/origin/main` set to the merge's
+   first parent, the state before the merge; with the ref as cloned the check fails, spec-004 §6.4's
+   stated limit); the commands, exit codes and lines recorded. Nothing is pushed. A failure is a
+   finding for the approver, not a reason to loosen the rule.
+9. **What does not change:** `pack.yaml`, the CHANGELOG, `catalog.yaml`, the generated index
+   (`CATALOG.md`, `catalog-index.json`, `llms.txt`), the presets, the examples' fixtures, `src/`,
+   `schema/`, `.wingfoil/`, `.github/`, `package.json` and the lockfiles; the pack's CI file, unless
+   a test asks for it (then said in the notes). On the branch: the pack's script, directive, two
+   subs, bindings fragment, pull request template and README, files under `tests/`, and this task's
+   file.
+10. **Red first** (dl-018, dl-058): the tester's commits precede the script's, the subs' and the
+    fragment's and carry `Role: tester`; each red run's command and failing count recorded; a case
+    that passes on its first run recorded as such, with the reason.
 11. **The checks:** `npm test` passes on Node.js 22.21.0 (CI runs it on 22.12.0 too); `npm run
     lint`, `npm run check:packs`, `npm run check:runs`, `npm run check:composition` and `npm run
     check:texts -- --base origin/main` exit 0. After the build review and its fixes, once, on the
@@ -135,3 +151,17 @@ What exists (`main` at `4923e078`):
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-25: independent review of the body (dl-017) at `46705d00`, its probes in a scratch clone:
+  approve after amendments; no blocker, one major (the pull request template still saying the
+  approve may be "brought into" the branch, and kept unchanged by criterion 9), five medium (the two
+  cases of two merge bases worded so that they had one; the push side narrower than plan-123 point
+  4; the ruled text on `workflow finalize` alone missing from two of the three texts; the sandbox
+  run as a pull request), four minor and two nits, all applied with the reviewer's text in the
+  commit that records this note. Two for the approver's word, with `pending → backlog`: the template
+  among the files changed, and the fragment's expected text in case (2). Neither changes a rule, so
+  no re-review, as the review says.
+- 2026-12-25: found by that review with a rough script, for the Design: with the loops started on
+  the integration branch, the gate's 25 cases keep their exit code and line; the first run of the
+  bug's loop refuses a second gate record, the second run wants its `open` first, and the first then
+  still offers `merge` and does not end. Not run: criterion 4's round on a task taken back to before
+  its approve.
