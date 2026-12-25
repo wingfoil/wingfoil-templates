@@ -256,3 +256,5 @@ reads. Files staged by name.
   merge charter's table still shows `gate` with `agent.execute`.
 - 2026-12-25: the approver's OK on spec-004 §6.4's and §6.1's text as at `6692d9e4` ("Come
   raccomandi"): step 2 done, the task next.
+- 2026-12-25: step 3: task-134 added (`4923e078`), its body for an independent review before its
+  `submit`.
