@@ -47,7 +47,8 @@ rulings this charter applies and the run on WingFoil 0.3.2 they rest on (dl-032 
   as it reaches review (F-039's behaviour), while the methodology's run (`work-item` under Kanban's
   `delivery`) owns the item: 0.3.2 refuses neither, and each `open`, `gate` and `merge` is credited
   to the main's run. An item rejected back from review and resubmitted keeps its open pull request;
-  an item that enters the `where` while the run is open joins it. A project starts the main once.
+  an item that enters the `where` while the run is open joins it. A project starts the main once,
+  but for the bug's second run (the directive's "The mains").
 - **What the engine does not hold** (plan-104 step 2). 0.3.2 offers `merge` after `gate` on the
   record alone, offers the methodology's `done` before the item's `merge`, and keeps an item on the
   sub's frontier after it leaves the `where` (with a rejected task back `in-progress`, `gate` was
@@ -64,9 +65,9 @@ rulings this charter applies and the run on WingFoil 0.3.2 they rest on (dl-032 
 - **The tokens** are bound by the pack's bindings fragment (dl-049 D4, spec-004 §6.1):
   `forge.open_pr` and `forge.merge_pr` to GitHub's CLI, `forge.check_gate` to nothing that runs
   (`manual: true`).
-- No workflow or directive name the pack ships equals a WingFoil 0.3.2 built-in, a `custom/` file
-  of this repository, or a name of the catalog's packs, and no `forge.`, `open_pr` or `merge_pr`
-  token is in use (plan-104 step 1).
+- No workflow or directive name the pack ships equals a WingFoil 0.3.2 built-in, a `custom/` file of
+  this repository, or a name of the catalog's packs, and no `forge.`, `open_pr` or `merge_pr` token
+  was in use before this pack (plan-104 step 1).
 
 **Directive** (`directives/pull-request-merge.md`, unconditional): an item reaches its integration
 branch only through a pull request merged with a merge commit, never squash or rebase; the pull
@@ -124,11 +125,11 @@ confirmed by the approver at plan-104's outline (ruling of 2026-12-10).
 
 **Any WingFoil project on GitHub** (dl-049 D7; another forge is another binding set, Q6 (a)): the
 pack added with `base`, with or without `software` and with any methodology; the forge's bindings
-taken from the pack's bindings fragment and adapted to the project's forge;
-the CI file and the pull request template added; the branch protection set as the README describes;
-`pull-request-loop` (and, with `software`, `pull-request-bug-loop`) started once. A project that
-keeps a workflow or directive of one of the pack's names renames it or maps it before it adopts
-(WingFoil refuses two workflows of one name). The README gives the procedure (F6.1, spec-002 §2.3).
+taken from the pack's bindings fragment and adapted to the project's forge; the CI file and the pull
+request template added; the branch protection set as the README describes; `pull-request-loop` (and,
+with `software`, `pull-request-bug-loop`) started once. A project that keeps a workflow or directive
+of one of the pack's names renames it or maps it before it adopts (WingFoil refuses two workflows of
+one name). The README gives the procedure (F6.1, spec-002 §2.3).
 
 **This repository** does not adopt it (dl-049 D10).
 
@@ -148,8 +149,8 @@ keeps a workflow or directive of one of the pack's names renames it or maps it b
 
 - `pack.yaml` format 3 (spec-004, its bindings and extras): one conditional entry `with:
   software@^1`; `formats`: `roles: 1`, `workflow: 1`, `directive: 1`, `bindings: 1`; `requires:
-  [base@^2]`, `conflicts: []`,
-  `requires_capabilities: [workflow-engine]` (element-bound includes); no `tensions`.
+  [base@^2]`, `conflicts: []`, `requires_capabilities: [workflow-engine]` (element-bound includes);
+  no `tensions`.
 - The oldest release of its matrix is WingFoil 0.3.0; the range is computed from `compat.yaml`,
   never written here.
 - **No warning.** Every composition holding the pack validates with none (`pack-compatibility`); the
@@ -207,9 +208,9 @@ under `tests/`; **[E]** an element check or a recorded run; **[A]** the approver
 
 ## Open points
 
-The `design` phase's five were answered by spec-004 (2026-12-10): the bindings fragment and the
-parameter (§6.1, §6.2), the extras (§3, §6.3), the gate's contract (§6.4), the feedback note (§10)
-and another forge as another binding set (§6.6). One stays open:
+Of the `design` phase's five, spec-004 (2026-12-10) answered four: the bindings fragment and its
+parameter (§6.1, §6.2), the kinds of the files the project adds (§4, §6.3), the feedback note (§9,
+§10) and another forge as another binding set (§6.6). One stays open:
 1. **The governance check:** dl-049 D5's move to WingFoil's governance-check verb (Q4 (b)) once a
    WingFoil release ships it (spec-004 §6.5).
 

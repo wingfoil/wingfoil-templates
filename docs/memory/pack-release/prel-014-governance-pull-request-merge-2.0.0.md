@@ -24,9 +24,10 @@ it is task-134's (merged at `7e5387ed`), on spec-004 §6.1 and §6.4 as amended 
   merge commit must hold git's own merge of its parents; git 2.38 is the oldest it runs on, an older
   one an exit 2. "A requirement made stricter": a pull request that passed can fail;
 - **major:** `gate`'s action in both subs is `forge.check_gate`, bound `manual: true` by the
-  fragment, in place of `agent.execute`; their `version` goes from 1 to 2. `workflow next` offers
-  another action at `gate`; no phase, workflow, role or record is renamed, so no key mapping is
-  needed (WingFoil dl-187);
+  fragment, in place of `agent.execute`; their `version` goes from 1 to 2. Their `gate` descriptions
+  say what the role now checks, and that no `agent execute` is run and no note written between the
+  approve and the merge. `workflow next` offers another action at `gate`; no phase, workflow, role
+  or record is renamed, so no key mapping is needed (WingFoil dl-187);
 - **major:** the directive `pull-request-merge`: the approve recorded on the item's branch only (no
   longer "or brought into it"), no `agent execute` and no note between the approve and the merge,
   the ways back, a main started on the integration branch and pushed, the bug's second run;
@@ -55,10 +56,10 @@ run at `validate`). `manual: true` is in the bindings format 1 of every release 
 is unchanged, its `WINGFOIL_VERSION: 0.3.2` inside the range. The README's "Install and update"
 keeps spec-002 §2.3's temporary mark: no release in `compat.yaml` provides `pack-install` (CB-3).
 
-**Updating from 1.0.0** (the CHANGELOG and the README say it): the pack composed again and its files
-copied, the script and the template copied again; each open pull request's branch takes the
-integration branch in, and one the new gate fails is brought back in one of the README's ways. 1.0.0
-stays tagged and listed, frozen (`pack-semver`: one living line before WingFoil 1.0).
+**Updating from 1.0.0** (the CHANGELOG and the README say it): the pack composed again as `@^2` and
+its files copied, the script and the template copied again; each open pull request's branch takes
+the integration branch in, and one the new gate fails is brought back in one of the README's ways.
+1.0.0 stays tagged and listed, frozen (`pack-semver`: one living line before WingFoil 1.0).
 
 No new live run on GitHub (plan-123 point 9): the forge's calls do not change, and task-134 ran the
 new script, read-only, on the archived sandbox's two merges, exit 0 as a pull request and as a push.
@@ -88,3 +89,10 @@ presets' `@^2`.
   "Install and update" checked against `compat.yaml` (CB-3: the temporary mark kept). In the same
   commit, plan-123 point 10: the pack's charter amended in place, and the register's rows on the
   charters' drift, on `pack-semver`'s rule and on the conversation pack's `design` (point 7).
+- 2026-12-25: independent review of `prepare` (dl-017, `f4b31ece`): approve after amendments; no
+  blocker, major or medium, four minor (the update steps not asking for `^2`; the CHANGELOG's order
+  leading to an approve that cannot be made again; the rule on the mains and the subs' descriptions
+  missing from the lists; the merge charter's Open points contradicting themselves) and four nits
+  (the charter's "once", its tokens "in use" and two uneven lines; a trigger already met in the
+  register), all applied with the reviewer's text in the commit that records this note. No rule,
+  ruling or class changes: no re-review, as the review says.
