@@ -347,3 +347,10 @@ run's record (criterion 10).
     `push: 1 first-parent commits checked`.
   With the ref as cloned, both pull requests exit 1, `the approve 1472c77` (`d831b31`) `is already
   on the integration branch: an approve merges once`: spec-004 §6.4's stated limit.
+- 2026-12-25: the signed finalize, the tester's (`a4d242d6`), asked by the re-review: the case of
+  the signed approve now signs the gate's finalize and the merge commit too, exit 0 on the pull
+  request and on the push under `log.showSignature`. On Node.js 22.21.0, `node --test
+  dist/tests/pull-request-gate.test.js`: 72 tests, 72 pass; `npm run lint` exit 0. Green on its
+  first run, the script at `3d95861f` reading it already; with `--no-show-signature` removed from
+  the `git log` that reads the trailers, in a scratch copy, this case alone fails, on the pull
+  request and on the push (exit 2, `git merge-base: fatal: Not a valid object name`).
