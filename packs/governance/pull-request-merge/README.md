@@ -75,11 +75,76 @@ pack's range (see its catalog entry):
    another forge binds the two tokens in its own project map to its forge's program and arguments,
    never by editing the pack's fragment; the CI file and its script are then the project's to
    adapt.
-8. Start `pull-request-loop` once (and, with `software`, `pull-request-bug-loop`): each takes every
-   item as it reaches review, until the project stops using the pack.
+8. Start `pull-request-loop` once (and, with `software`, `pull-request-bug-loop`) on the integration
+   branch, before the items' branches are cut from it, and push it; an item's branch cut earlier
+   merges the integration branch in. Each takes every item as it reaches review, until the project
+   stops using the pack. A main started on an item's branch after its approve fails the gate: its
+   plan is content nobody approved.
 9. A newly opened pull request fails the gate until the item's approve and the gate's finalize are
-   committed on its branch and pushed: the gate reads them at the pull request's head.
+   recorded on its branch and pushed: the gate reads them at the pull request's head. The gate is
+   recorded with `workflow finalize` alone; between the approve and the merge, run no `agent
+   execute` and write no note on the item's branch (see "What the gate checks").
 10. Record the adopted version of `governance/pull-request-merge` in the project's own Memory.
+
+### What the gate checks
+
+The content the approver approved is the content merged. The gate's script reads, at the pull
+request's head and again on the push of its merge:
+
+- **the approve:** the item's last state change is WingFoil's `approve` to its approved state,
+  recorded on the item's branch: with its approver and WingFoil version, changing the item's
+  `status` line and nothing else, neither amended nor rebased, and not already on the integration
+  branch, since an approve merges once;
+- **the content:** the head holds the approve merged by git with the integration branch, and nothing
+  else. The integration branch merged in after the approve passes when git merges it alone; so do a
+  later commit with its revert, and the finalizes, which carry no file;
+- **the finalize:** the gate's record descends from the approve;
+- **the merge,** on the push: a merge commit of two parents whose content is git's own merge of the
+  two.
+
+The script needs git 2.38 or later; GitHub's `ubuntu-latest` runner, which the CI file uses, has a
+later one. With an older git it exits 2 and says so.
+
+When the content is no longer the approved one, the check names the files and the commits, and the
+item comes back in one of these ways:
+
+- a commit that was not wanted is reverted; the approve stands;
+- a task's branch is taken back to the commit before the approve, completed, submitted if it is not
+  in review, approved again, its `gate` recorded again on the same run, and pushed by force on that
+  branch;
+- a bug's branch the same way, or the bug is rejected from `resolved`, fixed, approved again, and
+  its `gate` recorded by a second run of `pull-request-bug-loop`, as the `pull-request-merge`
+  directive says under "The mains".
+
+**What the gate does not refuse,** and what a project can do about it:
+
+- an approve written by hand with WingFoil's trailers copied, or work placed under a real approve by
+  a rewrite of the branch that also resets the approve's dates or falls within the approve's own
+  second. Nothing in the history tells it from a real approve: require signed commits on GitHub,
+  and force pushes to the items' branches only from who works on them;
+- an approver whose email `dna.yaml` does not list. The script does not compare them, since who
+  copies the trailers copies the email: read the approver in `memory history`, or require signed
+  commits;
+- a gate's finalize written by hand. It grants nothing without a valid approve, and one that carries
+  a file fails on the content.
+
+**What it refuses though nobody added anything:**
+
+- a branch that merged the integration branch in several times, each time by git alone, when a
+  single merge of its last state differs or conflicts: for example when the integration branch made
+  the item's own change and then changed it again, or renamed a file the item edits and then rewrote
+  it. The branch is taken back to before the approve, and the item approved again;
+- a pull request's check run again after its merge (a re-run, or an edit of its title or body): its
+  approve is on the integration branch by then. The check that counts after the merge is the push's.
+
+### Update from 1.0.0
+
+Compose the pack again (steps 2 and 3) and copy its script and its pull request template again (step
+4); the CI file is unchanged. The mains already started go on: the workflows' phases keep their
+names. A pull request open at the update runs the script of its own branch, so merge the integration
+branch, which holds the new script, into it. If something else was committed on it after the
+approve, a run log or a main's plan included, the new gate fails it: bring it back in one of the
+ways above.
 
 <!-- generated:begin composition -->
 ## Composition
