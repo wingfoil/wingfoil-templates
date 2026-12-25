@@ -47,8 +47,7 @@ so the text is amended first (point 2); no erratum of it waits. spec-001 and spe
 
 ## Proposed outline (ruled by the approver before `submit`)
 
-The approver's rulings of 2026-12-25 and what waits for the OK on this text are listed in "The
-approver's rulings".
+The approver's rulings of 2026-12-25 are listed in "The approver's rulings".
 
 1. **The rule.** The content of the pull request's head **must** be the approved content merged with
    the integration branch, and nothing else: the head's tree equals the approve merged, with `git
@@ -167,14 +166,17 @@ Not in this plan: the conversation pack's `design`; any other pack; the CI's sha
 
 ## The approver's rulings
 
-Given by the approver on 2026-12-25, in chat ("Come raccomandi"), on the outline shown there: points
-1 (a), (b), (c) and (f), 3, 4's ways back and 5; the specification amended before the code; the
-consequences of points 4 (the tests' preparation), 6 and 7. **Waiting for the approver's OK on this
-text:** what the review changed in or added to those rulings (point 1's reading of every merge base;
-1 (a)'s limit on several merges; 1 (g), with point 3's limit reworded for it; point 4's `gate`
-without `agent execute`, and its second run of the bug's loop as an exception to "started once"); 1
-(d) and (e), from bug-021's Expected, (e) with the approve never recorded on the integration branch;
-and points 6 (its place in `prepare`), 8, 9 and 10.
+Given by the approver on 2026-12-25, in chat, in two answers, each "Come raccomandi":
+- **on the outline shown in chat:** points 1 (a), (b), (c) and (f), 3, 4's ways back and 5; the
+  specification amended before the code; the consequences of points 4 (the tests' preparation), 6
+  and 7;
+- **on this text, after its reviews:** point 1's reading of every merge base; 1 (a)'s limit on
+  several merges; 1 (d) and (e), the approve recorded on the item's branch only; 1 (g), with point
+  3's limit reworded for it; point 4's `gate` without `agent execute` (its action a manual token)
+  and its second run of the bug's loop as an exception to "started once"; and points 6 (its place in
+  `prepare`), 8, 9 and 10, each as recommended.
+
+Still to be ruled: the text of spec-004 §6.4 and §6.1 (step 2).
 
 ## Steps
 
@@ -205,14 +207,15 @@ reads. Files staged by name.
 
 ## Handoff
 
-- **The approver:** the OK on this text and on spec-004 §6.4's and §6.1's; bug-021's `planned`,
+- **The approver:** the OK on spec-004 §6.4's and §6.1's text; bug-021's `planned`,
   `in-progress`, `resolved` and `closed`; the task's `backlog`, approval and merge OK; the
   pack-release's `released`; the publication, the tag and every push of `main`.
 - **claude:** the texts, the build, the checks and the notes. It never runs `memory approve` or
   `memory reject`, a tag, a publication or a push of `main`: it hands the approver the commands.
 - **The tester and the reviewers:** separate agent invocations; no reviewer had a part in the text
   or code reviewed.
-- **Gates:** open, all of the above; done, the outline's rulings of 2026-12-25.
+- **Gates:** open, all of the above; done, the rulings of 2026-12-25 on the outline and on this
+  text.
 - **Done when:** `governance/pull-request-merge` 2.0.0 is on origin (tag, catalog, index), each case
   of bug-021 fails the released gate or is a stated limit, bug-021 is `closed`, this plan `done`.
 
@@ -239,3 +242,5 @@ reads. Files staged by name.
   waits for the approver incomplete), two minor (how the merges over several bases are built; the
   dates in the tests of (g)), all applied with the reviewer's text in the commit that records this
   note, taking its recommendation on `gate`'s action, so no further re-review, as the review says.
+- 2026-12-25: the approver's OK on this text ("Come raccomandi"), every point that waited as
+  recommended; "The approver's rulings" rewritten for it. No rule changed, so no re-review.

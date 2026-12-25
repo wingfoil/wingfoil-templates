@@ -149,3 +149,7 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
   of its own, before `governance/pull-request-conversation`'s first release. `workflow status` lists
   this bug as ungated, its `planned` gate routed to the approver: covered by the register's row on
   that case (plan-122 › close).
+- 2026-12-25, plan-123 (the approver's rulings on its outline and text): a later commit and its
+  revert pass, the content being the approved one again. This is looser than Expected's first
+  bullet, which refuses any later commit that changes a file. The questions "Left to the fix" are
+  answered in that plan's points 1, 3, 4 and 5.
