@@ -354,3 +354,17 @@ run's record (criterion 10).
   first run, the script at `3d95861f` reading it already; with `--no-show-signature` removed from
   the `git log` that reads the trailers, in a scratch copy, this case alone fails, on the pull
   request and on the push (exit 2, `git merge-base: fatal: Not a valid object name`).
+- 2026-12-25: at `f2ec93c2`, on Node.js 22.21.0: the full suite 2108 tests, 2108 pass; `check:runs`
+  112 runs, 0 failed.
+- 2026-12-25: re-review (dl-017) of `e51a120c`, the code at `f2ec93c2`: approve after amendments; no
+  blocker, major or medium, the first review's eleven findings resolved, red first confirmed at
+  `1fff7388`. Three minor: an approve made on the integration branch cannot be made again once that
+  branch is merged in (README); `merge` cannot be recorded on the bug's first run when the bug was
+  rejected after an earlier merge (directive); the trailers' `--no-show-signature` with no test that
+  needs it. Two nits on the messages of an old git, no change asked. The texts applied at
+  `3d95861f`, the test at `a4d242d6`; neither changes a rule or the script, so no other re-review,
+  as the review says. Of its fifteen mutations five survive: the test closes one, and the review
+  finds that the other four do not matter (two parents and more, the `status:` prefix, the raw
+  call's submodules, the title's signature). The build is frozen at `a4d242d6`.
+- 2026-12-25: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
+  local path, session or private name. Next: the branch CI and dl-039's local list.
