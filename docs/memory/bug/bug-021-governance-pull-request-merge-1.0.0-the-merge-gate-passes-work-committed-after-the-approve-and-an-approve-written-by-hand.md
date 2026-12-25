@@ -2,7 +2,7 @@
 id: bug-021-governance-pull-request-merge-1.0.0-the-merge-gate-passes-work-committed-after-the-approve-and-an-approve-written-by-hand
 type: bug
 title: "governance/pull-request-merge 1.0.0: the merge gate passes work committed after the approve and an approve written by hand"
-status: triaged
+status: planned
 severity: "major"        # critical | major | minor
 pack: "pack-governance-pull-request-merge"            # the pack element id, or empty for tooling
 tags: ["pull-request","gate","ci"]
