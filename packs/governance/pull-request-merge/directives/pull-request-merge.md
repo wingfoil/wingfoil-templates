@@ -33,16 +33,17 @@ merges one.
 ## The gate
 
 - The content approved is the content merged: after the approve, only the integration branch, merged
-  by git alone, and the finalizes, which carry no file, enter the item's branch.
+  by git alone, and the finalizes, which carry no file, enter the item's branch; a later commit
+  counts for nothing once it is reverted.
 - The approve is recorded with `memory approve` on the item's branch, never on the integration
   branch, and it is neither amended nor rebased: each approve merges once, and a rewritten one needs
   a new approve.
 - At `gate`, before it records the step, the phase's role checks that the item is at its type's
   approved state (`approved` for a task, `resolved` for a bug), which is in the main's `where`, that
   its last state change is that approve, that the approve is on the item's branch, and that nothing
-  else came after it. It refuses the step when one fails, an item no longer at its approved state in
-  the `where` included (rejected back from review, or moved past it), even though the engine still
-  offers the step.
+  else came after it, but for a later commit and its revert. It refuses the step when one fails, an
+  item no longer at its approved state in the `where` included (rejected back from review, or moved
+  past it), even though the engine still offers the step.
 - `gate` is recorded with `workflow finalize` alone. Between the approve and the merge, no
   `agent execute` is run on the item's branch, since it commits a run log there, and no note is
   written there.
@@ -55,7 +56,8 @@ When the content is no longer the one approved, one of these brings the item bac
 - **a later commit not wanted:** it is reverted; the approve stands;
 - **a task that needs more work:** the task's branch is taken back to the commit before the approve,
   completed, submitted if it is not in review, approved again, and its `gate` recorded again on the
-  same run. If the branch was pushed, it is pushed again by force, on that branch only;
+  same run, after its `open` when that was recorded after the approve too (with no new pull
+  request). If the branch was pushed, it is pushed again by force, on that branch only;
 - **a bug that needs more work:** the same as a task; or the approver rejects it from `resolved`, it
   is fixed and approved again, and its `gate` is recorded by a second run (see "The mains"). A task
   cannot be rejected from `approved`;
@@ -75,13 +77,13 @@ When the content is no longer the one approved, one of these brings the item bac
 
 - `pull-request-loop` (and, with `software`, `pull-request-bug-loop`) is started once; it takes each
   item as it reaches review.
-- A main is started on the integration branch: before the item's branch is cut from it, or merged
-  into the item's branch with it. Started on the item's branch after the approve, its plan is
-  content nobody approved, and the gate fails.
+- A main is started on the integration branch, which is then pushed: before the item's branch is cut
+  from it, or merged into the item's branch with it. Started on the item's branch after the approve,
+  its plan is content nobody approved, and the gate fails.
 - The one exception to "started once" is a bug rejected from `resolved` after its `gate` was
   recorded: the first run does not take its `gate` again. Then:
-  - `pull-request-bug-loop` is started a second time on the integration branch, which is merged into
-    the bug's branch;
+  - `pull-request-bug-loop` is started a second time on the integration branch, which is pushed,
+    then merged into the bug's branch;
   - on the bug's branch, after the new approve, the bug's `open` is recorded again on the second
     run, with no new pull request, then its `gate`;
   - after the merge, `merge` is recorded on both runs, since the first still offers it for the bug;

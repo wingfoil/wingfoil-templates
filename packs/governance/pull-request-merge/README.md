@@ -110,11 +110,13 @@ item comes back in one of these ways:
 
 - a commit that was not wanted is reverted; the approve stands;
 - a task's branch is taken back to the commit before the approve, completed, submitted if it is not
-  in review, approved again, its `gate` recorded again on the same run, and pushed by force on that
-  branch;
+  in review, approved again, its `gate` recorded again on the same run, after its `open` when that
+  was recorded after the approve too (with no new pull request), and pushed by force on that branch;
 - a bug's branch the same way, or the bug is rejected from `resolved`, fixed, approved again, and
   its `gate` recorded by a second run of `pull-request-bug-loop`, as the `pull-request-merge`
-  directive says under "The mains".
+  directive says under "The mains";
+- a conflict with the integration branch solved by hand is new content: the branch is taken back to
+  before the approve, the conflict solved there, and the item approved again.
 
 **What the gate does not refuse,** and what a project can do about it:
 
@@ -143,8 +145,8 @@ Compose the pack again (steps 2 and 3) and copy its script and its pull request 
 4); the CI file is unchanged. The mains already started go on: the workflows' phases keep their
 names. A pull request open at the update runs the script of its own branch, so merge the integration
 branch, which holds the new script, into it. If something else was committed on it after the
-approve, a run log or a main's plan included, the new gate fails it: bring it back in one of the
-ways above.
+approve, a run log or a main's plan included, or if its approve was rebased, amended or recorded on
+the integration branch, the new gate fails it: bring it back in one of the ways above.
 
 <!-- generated:begin composition -->
 ## Composition
