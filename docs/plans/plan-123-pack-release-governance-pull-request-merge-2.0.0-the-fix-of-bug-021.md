@@ -166,7 +166,7 @@ Not in this plan: the conversation pack's `design`; any other pack; the CI's sha
 
 ## The approver's rulings
 
-Given by the approver on 2026-12-25, in chat, in two answers, each "Come raccomandi":
+Given by the approver on 2026-12-25, in chat, in three answers, each "Come raccomandi":
 - **on the outline shown in chat:** points 1 (a), (b), (c) and (f), 3, 4's ways back and 5; the
   specification amended before the code; the consequences of points 4 (the tests' preparation), 6
   and 7;
@@ -176,7 +176,10 @@ Given by the approver on 2026-12-25, in chat, in two answers, each "Come raccoma
   and its second run of the bug's loop as an exception to "started once"; and points 6 (its place in
   `prepare`), 8, 9 and 10, each as recommended.
 
-Still to be ruled: the text of spec-004 §6.4 and §6.1 (step 2).
+- **on spec-004 §6.4's and §6.1's text** (step 2, `6692d9e4`), "Come raccomandi": the text as
+  reviewed, the three limits said more widely than points 1 (a) and 3 included, each stated in the
+  pack's README too, and `agent execute` between the approve and the merge forbidden by the pack's
+  texts, the manual token not preventing it.
 
 ## Steps
 
@@ -207,9 +210,9 @@ reads. Files staged by name.
 
 ## Handoff
 
-- **The approver:** the OK on spec-004 §6.4's and §6.1's text; bug-021's `planned`,
-  `in-progress`, `resolved` and `closed`; the task's `backlog`, approval and merge OK; the
-  pack-release's `released`; the publication, the tag and every push of `main`.
+- **The approver:** bug-021's `in-progress`, `resolved` and `closed`; the task's `backlog`,
+  approval and merge OK; the pack-release's `released`; the publication, the tag and every push of
+  `main`.
 - **claude:** the texts, the build, the checks and the notes. It never runs `memory approve` or
   `memory reject`, a tag, a publication or a push of `main`: it hands the approver the commands.
 - **The tester and the reviewers:** separate agent invocations; no reviewer had a part in the text
@@ -251,3 +254,5 @@ reads. Files staged by name.
   own second is not seen; a merged pull request's check, run again, fails. For the task: `agent
   execute --next` launches on `gate` whatever its action, so the texts forbid it. For point 10: the
   merge charter's table still shows `gate` with `agent.execute`.
+- 2026-12-25: the approver's OK on spec-004 §6.4's and §6.1's text as at `6692d9e4` ("Come
+  raccomandi"): step 2 done, the task next.

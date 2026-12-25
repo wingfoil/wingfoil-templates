@@ -588,3 +588,5 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   message undefined when a merge is not clean), three minor (exit 2's message; a rewrite within the
   approve's own second; the check run again after the merge) and three nits, all applied with the
   reviewer's text in the commit that records this note. None changes a rule, so no re-review.
+- 2026-12-25: the approver's OK on the amended text as at `6692d9e4` (plan-123 › The approver's
+  rulings).
