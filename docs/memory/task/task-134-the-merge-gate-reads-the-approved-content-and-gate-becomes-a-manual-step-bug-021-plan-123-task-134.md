@@ -141,7 +141,92 @@ What exists (`main` at `4923e078`):
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-134-approved-content` from `main` at `963fd531`, in a worktree of its own, on Node.js
+22.21.0. The script, the subs and the fragment the tests read exist already, so no stub is
+committed (dl-058 T5): the red tests fail on 1.0.0's script and texts.
+
+**The script** (`extras/scripts/pull-request-gate.mjs`, criterion 1). `checkItem` takes one more
+argument, the integration point: `refs/remotes/origin/<GATE_BRANCH>` on a pull request, the merge's
+first parent on a push, nothing when `GATE_BRANCH` is unset. The new checks run when the item's last
+state change is the approve to its approved state; otherwise the existing lines already say what is
+wrong and the new ones would only repeat it.
+- *The approve:* `memory history`'s `approver` and `wingfoil` both set; `git rev-list --parents` one
+  parent; `git diff-tree -r --raw -z` one entry, `M`, the path `memory history` gives, the two modes
+  equal; the two blobs read as bytes, the same number of lines, one line different, a `status:` of
+  the frontmatter; `%at` equal to `%ct`; not an ancestor of the integration point.
+- *The content:* `git merge-base --all <head> <point>`; each base the approve does not contain
+  merged in turn by `git merge-tree --write-tree --name-only -z`, each result a commit of both
+  parents by `git commit-tree`, its identity and dates set in the call's environment; the expected
+  tree compared with the head's by `git diff-tree -r --name-only --no-renames -z`.
+- *The merge commit:* `git merge-tree --write-tree` of its two parents against its own tree, read
+  whether or not the item's checks pass.
+- *The commits named:* those of `git rev-list <approve>..<head> --not <point>` whose
+  `git diff-tree` against their first parent holds one of the files; when none does, that range's
+  merge commits; when there is none of those either, nothing.
+- *git:* `merge-tree` exiting neither 0 nor 1 is an environment error, exit 2.
+
+**The messages,** each after `pull-request-gate: ` and, on a push, `<merge sha7>: `; files and
+commits joined by `, `; the existing lines unchanged:
+- `<id>: the approve <sha7> is not WingFoil's: no approver in memory history`, or `no WingFoil
+  version in memory history`, or `no approver and no WingFoil version in memory history`;
+- `<id>: the approve <sha7> has <n> parents, not one`;
+- `<id>: the approve <sha7> changes <files>, not <item's path> alone`;
+- `<id>: the approve <sha7> changes the mode of <item's path>`;
+- `<id>: the approve <sha7> changes more than the status line of <item's path>`;
+- `<id>: the approve <sha7> was rewritten, its author and committer dates differ: a new approve is
+  needed`;
+- `<id>: the approve <sha7> is already on the integration branch: an approve merges once`;
+- `<id>: the content is not the one approved at <sha7>: <files> differ`;
+- `<id>: the integration branch does not merge by itself into the approve <sha7>: <files> in
+  conflict`;
+- each of the last two ends, when commits are found, with `; changed by <commits>` or, when no
+  commit changes the files, `; no commit changes them, see the merges <commits>`;
+- on a push, `<merge sha7>: the merge commit's content is not git's own merge of its parents:
+  <files> differ`, or `<merge sha7>: git does not merge its parents by itself: <files> in conflict`;
+- exit 2: `git merge-tree: <git's message>; git 2.38 or later is needed`.
+
+**`gate`'s action** (criterion 6): `forge.check_gate` in both subs, `version: 2`; `forge.check_gate:
+{ manual: true }` in the fragment. Probed on 0.3.2 in a scratch project: `workflow list` gives no
+diagnostic and `workflow next` at `gate` shows `forge.check_gate [manual]`.
+
+**The bug's second run** (criterion 4), probed on 0.3.2 in a scratch project, 2026-12-25:
+- after the reject, the fix and the new approve, the first run refuses the gate (`is not on the
+  frontier`); a second run started on the integration branch and merged into the bug's branch
+  refuses it too until its own `open` is recorded, then takes it;
+- after the merge, with `merge` recorded on the second run alone, the first still offers `merge` for
+  the bug, `closed` included; with `merge` recorded on both, both are complete;
+- each run takes every bug in review: the second offers `open` for another bug, and `workflow end`
+  refuses, until that bug is `closed`; then it ends, and the first is the active one.
+
+So the directive says: `merge` recorded on both runs; the other bugs recorded on the first run only;
+the second ended as soon as it is complete; the first stays the project's one main.
+
+**The texts** (criterion 7): the directive, the two subs' `gate` descriptions, the README, the
+template, after the script is green, each limit in spec-004 §6.4's order.
+
+**The red steps,** the tester's; the files stay the three that exist, so that no test file moves
+between the CI's shards:
+1. `tests/pull-request-gate.test.ts`, `test(packs): … red (task-134)`:
+   - *the preparation* (criterion 5): both loops started once in the first commits of the
+     integration branch, before the label `base`; `finalizeGate` takes the run started there and
+     starts none. The 25 cases keep their code and line, green before and after;
+   - *a helper* that runs a pull request's check with `GATE_BRANCH` set: it writes
+     `refs/remotes/origin/trunk` at a given commit and removes it after, since the finding 1 cases
+     need it missing;
+   - *criteria 2 and 3's cases,* in two `describe` blocks named after them, each on a branch of its
+     own, on the pull request and on the push of its merge as those criteria say. The cases of two
+     merge bases assert `git merge-base --all`'s count, and the failing one runs with both orders of
+     its bases' dates; the faked `git` delegates every command but `merge-tree` to the real one.
+     After each block the fixture repository holds no more refs, worktrees or files than before.
+2. `tests/pull-request-merge-pack.test.ts`, the same subject: `gate`'s action, the subs' `version`,
+   the expected fragment, and the template's first checklist line as criterion 7 writes it.
+3. `tests/pull-request-merge-e2e.test.ts`, the same subject: criterion 4's three ways back, each
+   driven to the gate's exit 0, the state before it failing with its line; the bug's with the two
+   runs as above, `workflow end` on the second included; and `workflow next` at `gate` giving
+   `forge.check_gate`, bound `manual`.
+
+Passing cases are green on 1.0.0's script too, which reads less: the tester names them in the red
+run's record (criterion 10).
 
 ## Execution Notes
 
@@ -165,3 +250,6 @@ What exists (`main` at `4923e078`):
   bug's loop refuses a second gate record, the second run wants its `open` first, and the first then
   still offers `merge` and does not end. Not run: criterion 4's round on a task taken back to before
   its approve.
+- 2026-12-25: `pending → backlog` by the approver (`a0bdc23e`), the template and case (2)'s expected
+  fragment with it; bug-021 `planned → in-progress` (`963fd531`); both read on `main`. WIP read: 0
+  `in-progress`, 0 `in-review`. The Design written on the branch.
