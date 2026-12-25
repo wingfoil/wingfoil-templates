@@ -293,3 +293,29 @@ run's record (criterion 10).
   template's line is read with its continuation lines joined, being over 100 characters. The
   with-scrum example has no end-to-end variant, so criterion 6's `workflow` readings do not cover
   it.
+- 2026-12-25: red 2, the tester's (`1fff7388`), the build review's findings on the script at
+  `e5f8b451`, on Node.js 22.21.0 and git 2.43.0: `npm run build`, then `node --test
+  dist/tests/pull-request-gate.test.js`: 72 tests (57 before), 7 failing; `npm run lint` exit 0.
+  The file's time alone on the machine: 46 s before, 54 s after.
+  - Failing: a submodule that `.gitmodules` says to ignore, moved after the approve, moved in the
+    merge commit and carried by the approve; the git with no `merge-tree --write-tree` with no
+    merge base left to merge, and with `GATE_BRANCH` unset; a signed approve where `git log` shows
+    signatures (the script says it was rewritten); a file name with control characters, whose second
+    line has no prefix. Where a case runs on both events, a scratch copy of the compiled test that
+    runs the push alone or first fails too.
+  - Already green, for the mutations that survived: an approve that also changes a line after
+    `status`, or removes the file's last line (two cases, the file then ending with a newline or
+    with none, since each shape catches a script the other may not); two merge bases that share a
+    commit the approve does not hold; the integration branch merged in with no git identity; an
+    approve that is a root commit, on the pull request only, since git does not merge its history
+    into another.
+  - Already green, not for a mutation: the same submodule unchanged, the control; and the check that
+    nothing is left behind.
+  - The signature is a header written in the commit object and the gpg a script of the test, so no
+    external program is needed; the test asserts that `git log` prints it.
+  - Each green case for a mutation fails on a throwaway script of the tester's, never committed,
+    with its rule broken: the lines after `status` not read; the count of lines not compared; the
+    intermediate commit with one parent; no identity of its own; the parents not counted.
+- 2026-12-25: correction (`repository-practice` rule 6) of the tester's note above, "`<n> parents,
+  not one` has no test": a root approve is listed by `memory history` and now has one; an approve
+  with two parents or more still has none, for the reason given there.
