@@ -827,21 +827,29 @@ function buildGitlinkCases(): void {
   sha.set('push/lib-merge', head());
 }
 
-/** The approve with a signature's header, its dates kept, and a gpg that says it is good. */
-function buildSigned(): void {
-  const text = repo.git(['cat-file', 'commit', commit('work-approve')]);
-  const signed = text.replace(/^committer .*$/m, (line) => [line,
+/** A commit written again with a signature's header, all else kept; its label is `label`. */
+function sign(label: string, from: string): void {
+  const signed = repo.git(['cat-file', 'commit', from]).replace(/^committer .*$/m, (line) => [line,
     'gpgsig -----BEGIN PGP SIGNATURE-----', ' ', ' AAAA', ' -----END PGP SIGNATURE-----']
     .join('\n'));
-  sha.set('signed', repo.git(['hash-object', '-t', 'commit', '-w', '--stdin'],
+  sha.set(label, repo.git(['hash-object', '-t', 'commit', '-w', '--stdin'],
     Buffer.from(signed, 'utf8')).trim());
+}
+
+/** The approve, the gate's finalize and the merge commit signed; a gpg that says each is good. */
+function buildSigned(): void {
   const gpg = join(scratch, 'gpg');
   writeFileSync(gpg, '#!/bin/sh\necho "[GNUPG:] GOODSIG 0 signer"\necho "Good signature" >&2\n',
     { mode: 0o755 });
   writeFileSync(SHOWS_SIGNATURES, `[log]\n\tshowSignature = true\n[gpg]\n\tprogram = ${gpg}\n`);
+  sign('signed', commit('work-approve'));
   branch('signed', commit('signed'));
   finalizeAgain('signed-finalize');
+  sign('signed-finalize', head());
+  repo.git(['update-ref', 'HEAD', commit('signed-finalize')]);
   bring('base', 'signed');
+  sign('push/signed', head());
+  repo.git(['update-ref', 'HEAD', commit('push/signed')]);
 }
 
 /** The cases of the build review's findings. */
@@ -1283,11 +1291,13 @@ describe('the merge gate\'s script on a fixture repository (task-125, criterion 
           GATE_BODY: BODY, ...variables }), line);
       });
 
-      it('a signed approve passes where git log shows signatures', () => {
+      it('a signed approve, finalize and merge pass where git log shows signatures', () => {
         const shows = { GIT_CONFIG_GLOBAL: SHOWS_SIGNATURES };
-        const read = spawnSync('git', ['log', '-1', '--format=%H', commit('signed')],
-          { cwd: repo.dir, env: { ...repo.env, ...shows }, encoding: 'utf8' });
-        assert.notEqual(read.stdout.trim(), commit('signed'), 'git log prints the signature too');
+        for (const label of ['signed', 'signed-finalize', 'push/signed']) {
+          const read = spawnSync('git', ['log', '-1', '--format=%H', commit(label)],
+            { cwd: repo.dir, env: { ...repo.env, ...shows }, encoding: 'utf8' });
+          assert.notEqual(read.stdout.trim(), commit(label), `git log prints ${label}'s signature`);
+        }
         passes(pullAt('signed', shows), approvedLine(`task:${TASK}`, 'signed',
           'signed-finalize'));
         passes(pushAt('signed', 'base', shows), 'push: 1 first-parent commits checked');
