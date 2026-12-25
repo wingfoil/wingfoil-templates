@@ -319,3 +319,31 @@ run's record (criterion 10).
 - 2026-12-25: correction (`repository-practice` rule 6) of the tester's note above, "`<n> parents,
   not one` has no test": a root approve is listed by `memory history` and now has one; an approve
   with two parents or more still has none, for the reason given there.
+- 2026-12-25: green 1: the script at `fd54fcb1`, the subs and the fragment at `59f88f7c`, the texts
+  at `e5f8b451`, no red test changed. On Node.js 22.21.0 at `e5f8b451`: the three files 129 tests,
+  129 pass; the full suite 2093 tests, 2093 pass; `lint`, `check:packs`, `check:runs` (112 runs, 0
+  failed), `check:composition`, `check:texts -- --base origin/main` and `npm run index -- --check`
+  exit 0. `workflow list` on the three composed examples: no diagnostic. A run of the bug's loop
+  started on 1.0.0 and open at `gate` goes on after the update: the gate exits 0.
+- 2026-12-25: independent build review (dl-017) of `e5f8b451`, its probes in a clone: approve after
+  amendments; no blocker, one major (a submodule's commit changed after the approve passes when the
+  approved `.gitmodules` says `ignore = all`), three medium (the gate step's texts refused a commit
+  and its revert; the integration branch not said to be pushed after a main's start; `open` lost
+  with the branch taken back), five minor (an older git not always exit 2; five parts of the script
+  with no test that needs them; a signed approve under `log.showSignature`; the README's update and
+  its ways back incomplete) and two nits (a newline in a file's name; these notes). Red first
+  confirmed at `b25bafb2`. All applied: the tests first (`1fff7388`), the script at `bf0a75f3`, the
+  texts at `f2ec93c2`. A re-review follows, since the script's behaviour changes.
+- 2026-12-25: green 2, at `f2ec93c2`: the three files 144 tests, 144 pass, no red test changed.
+- 2026-12-25: criterion 8, the script of `bf0a75f3` on a clone of
+  `wingfoil/pull-request-merge-sandbox`, read-only, nothing pushed. For each of its two merges,
+  `1c5f1e7` (task-001) and `47c763d` (task-002), `M`: as a pull request, `git switch --detach M^2`,
+  `refs/remotes/origin/main` set to `M^1`, `GATE_EVENT=pull_request GATE_TITLE=<M's title>
+  GATE_BODY= GATE_BRANCH=main node pull-request-gate.mjs`; as a push, `git switch --detach M`,
+  `GATE_EVENT=push GATE_BEFORE=M^1 GATE_AFTER=M GATE_BRANCH=main`. All four exit 0:
+  - `task:task-001-a-note-on-the-coastline-layer approved at 1472c77, its gate finalized at
+    bbfc620`; `push: 1 first-parent commits checked`;
+  - `task:task-002-a-note-on-the-rivers-layer approved at d831b31, its gate finalized at ff25d44`;
+    `push: 1 first-parent commits checked`.
+  With the ref as cloned, both pull requests exit 1, `the approve 1472c77` (`d831b31`) `is already
+  on the integration branch: an approve merges once`: spec-004 §6.4's stated limit.
