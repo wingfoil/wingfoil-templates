@@ -21,8 +21,7 @@ The pack is published (1.0.0, prel-013) and its charter `active`. The model is p
 `pack-release` plan, as plan-090 did.
 
 **`main`'s last push** (`repository-practice` rule 3): `09b87a94` (plan-122's close), read with `git
-ls-remote` on 2026-12-25; its CI, run 51743060865, in progress at this writing, is recorded in the
-Execution Notes before this plan's `submit`.
+ls-remote` on 2026-12-25; its CI, run 51743060865, `success` (Execution Notes).
 
 **The tech-specs this plan builds on** (dl-020): spec-004, whose §6.4 the script conforms to today,
 so the text is amended first (point 2); no erratum of it waits. spec-001 and spec-002 are unchanged.
@@ -48,8 +47,8 @@ so the text is amended first (point 2); no erratum of it waits. spec-001 and spe
 
 ## Proposed outline (ruled by the approver before `submit`)
 
-Points 1 … 5 and 7 are the approver's rulings of 2026-12-25; points 1 (g), 6 and 8 … 10, and what
-point 4 says of `agent execute`, are for the OK on this text.
+The approver's rulings of 2026-12-25 and what waits for the OK on this text are listed in "The
+approver's rulings".
 
 1. **The rule.** The content of the pull request's head **must** be the approved content merged with
    the integration branch, and nothing else: the head's tree equals the approve merged, with `git
@@ -86,11 +85,13 @@ point 4 says of `agent execute`, are for the OK on this text.
      them.
    - With `GATE_BRANCH` unset there is no base: the head's tree equals the approve's, and (e) is not
      read. The CI file always sets it.
-2. **spec-004 §6.4** is amended first, on `main`, with an Execution Note, after an independent
-   review: point 1's rule, its limits (point 3) and git 2.38 as the oldest the script runs on (an
-   older git, or any `merge-tree` exit other than 0 and 1, is the script's exit 2, naming the
-   version needed; exit 1 is a merge that is not clean, a failed check). The approver's OK on the
-   text is recorded before the task is added.
+2. **spec-004 §6.4 and §6.1** are amended first, on `main`, with an Execution Note, after an
+   independent review: point 1's rule (the merge bases taken in the order git prints them; each
+   intermediate merge an unreferenced commit of both parents, written with an identity the script
+   sets itself), its limits (point 3) and git 2.38 as the oldest the script runs on (an older git,
+   or any `merge-tree` exit other than 0 and 1, is the script's exit 2, naming the version needed;
+   exit 1 is a merge that is not clean, a failed check). The approver's OK on the text is recorded
+   before the task is added.
 3. **Not refused, and said** in spec-004 and in the README, with what a project can do about it: an
    approve with the trailers copied and work placed under a real approve by a rewrite of the branch
    that also resets the approve's dates (nothing in the history tells them apart; signed commits
@@ -104,7 +105,9 @@ point 4 says of `agent execute`, are for the OK on this text.
      push, and in the end-to-end script the ways back with a new approve; two merge bases: another
      item's merged branch taken in with `-s ours` fails, and a branch cut from another item's, the
      integration branch merged in after the approve, passes on the pull request and on the push; a
-     run log committed after the approve fails, the message naming the file;
+     run log committed after the approve fails, the message naming the file; a rebased and an
+     amended approve fail, the rewrite's committer date set by the test, since one made within the
+     same second leaves the dates equal;
    - **the change of a test's preparation:** `finalizeGate` starts the loop on the integration
      branch, before the item's branch, as the README will ask (its step 8 names no branch today);
      every case keeps its expected result, or its change goes to the approver (dl-019);
@@ -116,10 +119,15 @@ point 4 says of `agent execute`, are for the OK on this text.
      1.0.0). The CI file changes only if a test asks for it.
    - **`gate` run through `agent execute`:** that command commits the item's run log (`paths.runs`)
      on the item's branch after the approve, and WingFoil's prompt asks for a handoff in the
-     element: both are later content, which the rule refuses. The directive, the subs' `gate`
-     descriptions and the README say that `gate` is done and recorded with `workflow finalize`
-     alone, with no `agent execute` and no note on the item's branch between the approve and the
-     merge. *Alternative:* the rule exempts the lines added to the item's own run log.
+     element: both are later content, which the rule refuses. *Recommended:* in both subs `gate`'s
+     action becomes `forge.check_gate`, a token the pack binds `manual: true` (spec-004 §3.1; §6.1
+     amended with §6.4 in point 2), so that `workflow next` no longer offers `agent execute` there;
+     the phase's name and record stay. The directive, the subs' `gate` descriptions and the README
+     say that `gate` is done and recorded with `workflow finalize` alone, with no `agent execute`
+     and no note on the item's branch between the approve and the merge.
+     `tests/pull-request-merge-pack.test.ts`'s case on `gate`'s action changes with it (dl-019).
+     *Alternatives:* the action kept and only the texts changed, `workflow next` then offering a
+     command the directive forbids; or the rule exempting the lines added to the item's own run log.
    - **The ways back** the directive and the README give: the later commit reverted, its work going
      to an item of its own; or the item's branch taken back to before the approve, completed, and
      approved again; for a bug, also its reject from `resolved`, then a second run of the loop
@@ -160,10 +168,13 @@ Not in this plan: the conversation pack's `design`; any other pack; the CI's sha
 ## The approver's rulings
 
 Given by the approver on 2026-12-25, in chat ("Come raccomandi"), on the outline shown there: points
-1 (a), (b), (c) and (f), 3, 4's ways back and 5, as written above; the specification amended before
-the code; the consequences of points 4 (the tests' preparation), 6 and 7. Points 1 (g), 4's `gate`
-without `agent execute`, 6 (its place in `prepare`), 8, 9 and 10 wait for the approver's OK on this
-text.
+1 (a), (b), (c) and (f), 3, 4's ways back and 5; the specification amended before the code; the
+consequences of points 4 (the tests' preparation), 6 and 7. **Waiting for the approver's OK on this
+text:** what the review changed in or added to those rulings (point 1's reading of every merge base;
+1 (a)'s limit on several merges; 1 (g), with point 3's limit reworded for it; point 4's `gate`
+without `agent execute`, and its second run of the bug's loop as an exception to "started once"); 1
+(d) and (e), from bug-021's Expected, (e) with the approve never recorded on the integration branch;
+and points 6 (its place in `prepare`), 8, 9 and 10.
 
 ## Steps
 
@@ -173,8 +184,8 @@ reads. Files staged by name.
 
 1. **This plan:** its body, its independent review (dl-017 R1), the approver's OK and bug-021's
    `planned`; `submit` (`draft → active`).
-2. **spec-004 §6.4** (claude as architect): amended, reviewed, re-reviewed if a rule changes
-   (`engine-practice` rule 6), the approver's OK recorded.
+2. **spec-004 §6.4 and §6.1** (claude as architect): amended, reviewed, re-reviewed if a rule
+   changes (`engine-practice` rule 6), the approver's OK recorded.
 3. **The task** (`kanban-delivery`): added, its body reviewed, `submit`, `backlog` by the approver;
    its Design; red by the tester; build; the build review; the branch CI and dl-039's local list on
    the frozen commit; `in-review`; the approver's approval and merge OK; merged `--no-ff`, `main`
@@ -194,9 +205,9 @@ reads. Files staged by name.
 
 ## Handoff
 
-- **The approver:** the OK on this text and on spec-004 §6.4's; bug-021's `planned`, `in-progress`,
-  `resolved` and `closed`; the task's `backlog`, approval and merge OK; the pack-release's
-  `released`; the publication, the tag and every push of `main`.
+- **The approver:** the OK on this text and on spec-004 §6.4's and §6.1's; bug-021's `planned`,
+  `in-progress`, `resolved` and `closed`; the task's `backlog`, approval and merge OK; the
+  pack-release's `released`; the publication, the tag and every push of `main`.
 - **claude:** the texts, the build, the checks and the notes. It never runs `memory approve` or
   `memory reject`, a tag, a publication or a push of `main`: it hands the approver the commands.
 - **The tester and the reviewers:** separate agent invocations; no reviewer had a part in the text
@@ -217,3 +228,14 @@ reads. Files staged by name.
   OK on spec-004's text). All applied in the commit that records this note, the dates of the
   approves and the run log's commit checked again before it. The three major change a rule:
   re-review next (`engine-practice` rule 6).
+- 2026-12-25: `main`'s CI on `09b87a94` (plan-122's last push), run 51743060865 `success`, no
+  annotation: `validate (22.12.0, 1)` 11 min 4 s, `(22.21.0, 1)` 14 min 56 s, `(22.12.0, 2)` 11 min
+  29 s, `(22.21.0, 2)` 17 min 30 s, none over 22 minutes; the audit steps `success`; the shards
+  (`repository-practice` rule 3) 1524 s and 1701 s, 10.4% apart, the sixth of the ten runs, added to
+  the register's shards row; the six together 9734 s and 10126 s, 3.9% apart. Pages 51743061043
+  `success`.
+- 2026-12-25: re-review of `81895bf7`: approve after amendments; the eight findings resolved; no
+  blocker or major, two medium (`gate`'s action still offering `agent execute`; the list of what
+  waits for the approver incomplete), two minor (how the merges over several bases are built; the
+  dates in the tests of (g)), all applied with the reviewer's text in the commit that records this
+  note, taking its recommendation on `gate`'s action, so no further re-review, as the review says.
