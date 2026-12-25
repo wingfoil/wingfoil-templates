@@ -244,3 +244,10 @@ reads. Files staged by name.
   note, taking its recommendation on `gate`'s action, so no further re-review, as the review says.
 - 2026-12-25: the approver's OK on this text ("Come raccomandi"), every point that waited as
   recommended; "The approver's rulings" rewritten for it. No rule changed, so no re-review.
+- 2026-12-25: bug-021 `planned` by the approver (`295c7d1f`); this plan `active` (`5c06d7ff`). Step
+  2: spec-004 §6.4 and §6.1 amended (`76b4b457`) and reviewed (spec-004's notes). Three limits said
+  more widely than points 1 (a) and 3, for the approver's OK on the text: repeated automatic merges
+  can fail for other causes, a rename then a rewrite for one; a rewrite made within the approve's
+  own second is not seen; a merged pull request's check, run again, fails. For the task: `agent
+  execute --next` launches on `gate` whatever its action, so the texts forbid it. For point 10: the
+  merge charter's table still shows `gate` with `agent.execute`.
