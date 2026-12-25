@@ -86,7 +86,8 @@ When the content is no longer the one approved, one of these brings the item bac
     then merged into the bug's branch;
   - on the bug's branch, after the new approve, the bug's `open` is recorded again on the second
     run, with no new pull request, then its `gate`;
-  - after the merge, `merge` is recorded on both runs, since the first still offers it for the bug;
+  - after the merge, `merge` is recorded on the second run, and on the first too when it still
+    offers it for the bug (it does not when the bug was rejected after an earlier merge);
   - every other bug is recorded on the first run only. The second run offers them too, and ends only
     when it is complete, that is when none of them is in review or `resolved`; it is then ended with
     `workflow end`, and the first stays the project's main.

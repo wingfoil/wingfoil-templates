@@ -146,7 +146,9 @@ Compose the pack again (steps 2 and 3) and copy its script and its pull request 
 names. A pull request open at the update runs the script of its own branch, so merge the integration
 branch, which holds the new script, into it. If something else was committed on it after the
 approve, a run log or a main's plan included, or if its approve was rebased, amended or recorded on
-the integration branch, the new gate fails it: bring it back in one of the ways above.
+the integration branch, the new gate fails it: bring it back in one of the ways above. An approve
+recorded on the integration branch is made again on the item's branch before the integration branch
+is merged in, since after that merge the item is already approved.
 
 <!-- generated:begin composition -->
 ## Composition
