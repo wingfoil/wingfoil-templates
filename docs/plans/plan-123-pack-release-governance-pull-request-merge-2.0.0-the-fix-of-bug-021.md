@@ -3,33 +3,178 @@ id: plan-123-pack-release-governance-pull-request-merge-2.0.0-the-fix-of-bug-021
 type: plan
 title: "pack-release: governance/pull-request-merge 2.0.0, the fix of bug-021"
 status: draft
-workflow: ""
-phase: ""
+workflow: "pack-release"
+phase: "release"
 tags: ["packs","governance","forge","W17"]
 ---
 
 ## Context
 
-<!-- Why this phase runs now, its preconditions, and what it produces. Keep it coherent with the
-     workflow definition's phases, roles and produces. A plan that opens a wave names the
-     tech-specs its work builds on and their errata not yet folded back; the wave starts after
-     their amendment, or after the approver rules it may start without (dl-020). -->
+bug-021 (`major`, `triaged` at `3d6f8fad`): the merge gate of `governance/pull-request-merge` 1.0.0
+exits 0 on work committed after the approve, on an approve commit that carries work, on a second
+pull request resting on an approve already merged, and on an approve written by hand. This plan
+fixes it and publishes the fixed version, before `governance/pull-request-conversation`'s first
+release (that charter's exit criterion). Asked by the approver on 2026-12-25, after plan-122.
+
+The pack is published (1.0.0, prel-013) and its charter `active`. The model is plan-049 (`base`
+2.0.0, the fixes of bug-005 and bug-006), which held the fixing tasks and the release in one
+`pack-release` plan, as plan-090 did.
+
+**`main`'s last push** (`repository-practice` rule 3): `09b87a94` (plan-122's close), read with `git
+ls-remote` on 2026-12-25; its CI, run 51743060865, in progress at this writing, is recorded in the
+Execution Notes before this plan's `submit`.
+
+**The tech-specs this plan builds on** (dl-020): spec-004, whose §6.4 the script conforms to today,
+so the text is amended first (point 2); no erratum of it waits. spec-001 and spec-002 are unchanged.
+
+**The probes** (2026-12-25, scratch clones, git 2.43.0, WingFoil 0.3.2, nothing pushed):
+- **The content rule** (point 1), run with `git merge-tree --write-tree` on the three merged pull
+  requests of plan-121's scratch project: the two whose branch holds the approved content pass, one
+  of them with the integration branch merged in after the approve; the third, where a conflict was
+  solved by hand after the approve, fails. The three merge commits hold nothing of their own.
+- **Merges made by GitHub:** the two pull requests of `wingfoil/pull-request-merge-sandbox`
+  (plan-110's live run, archived), read from a clone: both pass, their merge commits' trees equal to
+  git's own merge, each approve commit changing one line of the item's file.
+- **What an approve writes:** WingFoil 0.3.2 commits the item's `status` and nothing else (its
+  transition check, "A state-transition commit records the status change and nothing else").
+- **The ways back:** with the branch taken back to the commit before the approve, `workflow status`
+  offers `gate` again on the same run; with a second run of the bug's loop started on the
+  integration branch and merged into the bug's branch, it offers the second run's `open` first. The
+  plan file that start commits comes in with the merge, so the content rule needs no exception for
+  it. A whole round with a new approve was not run: point 4's tests cover it.
+- **The gate's own tests** start the loop on the item's branch after the approve
+  (`tests/pull-request-gate.test.ts`, `finalizeGate`): the plan file it commits is later work, which
+  the new rule refuses.
+
+## Proposed outline (ruled by the approver before `submit`)
+
+Points 1 … 5 and 7 are the approver's rulings of 2026-12-25; points 6 and 8 … 10 are for the OK on
+this text.
+
+1. **The rule.** The content of the pull request's head **must** be the approved content merged with
+   the integration branch, and nothing else: the head's tree equals `git merge-tree --write-tree
+   <approve> <base>`, where `<base>` is the merge base of the head and the integration branch (on a
+   push, of the merge's second and first parents). A merge that does not come out clean fails.
+   - (a) **The integration branch merged in after the approve** passes when git merges it by itself;
+     a conflict solved by hand needs a new approve.
+   - (b) **A merge commit's own content** is read on both sides: on the item's branch by the rule
+     above; on the integration branch, the merge commit's tree equals git's own merge of its two
+     parents.
+   - (c) **A later commit and its revert** pass, the content being the approved one again. This is
+     looser than bug-021's Expected, whose first bullet refuses any later commit that changes a
+     file: a note there records the ruling.
+   - (d) **The approve commit** has one parent and changes one line, the `status` of the item's own
+     file.
+   - (e) **The approve is new:** it is not already on the integration branch. A bug rejected after
+     its merge, fixed and approved again passes on its new approve.
+   - (f) **Written by WingFoil:** `memory history` shows the approve with an approver and a WingFoil
+     version.
+   - The message names the approve and the files that differ, with the later commits that touch
+     them.
+   - With `GATE_BRANCH` unset there is no base: the head's tree equals the approve's, and (e) is not
+     read. The CI file always sets it.
+2. **spec-004 §6.4** is amended first, on `main`, with an Execution Note, after an independent
+   review: point 1's rule, its limits (point 3) and git 2.38 as the oldest the script runs on. The
+   approver sees the text before the task starts.
+3. **Not refused, and said** in spec-004 and in the README, with what a project can do about it: an
+   approve with the trailers copied and work placed under a real approve by a rewrite of the branch
+   (nothing in the history tells them apart; signed commits required by the forge are the stronger
+   proof, not required by the pack); the approver's email not checked against `dna.yaml`, since who
+   copies the trailers copies the email; a gate's finalize written by hand, which grants nothing
+   without a valid approve, and which fails if it carries a file.
+4. **One pack task** (`kanban-delivery`, `pack: pack-governance-pull-request-merge`), the tester
+   first (dl-058):
+   - **red:** a test per case of bug-021 and per clause of point 1, on the pull request and on the
+     push, and in the end-to-end script the ways back with a new approve;
+   - **the change of a test's preparation:** `finalizeGate` starts the loop on the integration
+     branch, before the item's branch, as the README asks; every case keeps its expected result, or
+     its change goes to the approver (dl-019);
+   - **green:** `pull-request-gate.mjs`; the directive's `gate` section and the two subs' `gate`
+     descriptions; the README (the rule, the limits, the ways back, the update from 1.0.0).
+     The CI file changes only if a test asks for it.
+   - **The ways back** the directive and the README give: the later commit reverted, its work going
+     to an item of its own; or the item's branch taken back to before the approve, completed, and
+     approved again; for a bug, also its reject from `resolved`, then a second run of the loop
+     started on the integration branch.
+5. **The version: 2.0.0,** class `major`: "a requirement made stricter" (`pack-semver`). A pull
+   request that passes today can fail. No feature is added.
+6. **The cascade of the major,** in `prepare`'s commit with the version (plan-049 ruling 3), not in
+   the task: `governance/pull-request-merge@^1` becomes `@^2` in the two presets, in the three
+   README examples and in the charter of `governance/pull-request-conversation` (`requires` and
+   Compatibility, an Execution Note recording it), which answers that charter's Open point 6: 1.0.0
+   is excluded.
+7. **A constraint for the conversation pack's `design`,** recorded in the register's row: after the
+   approve its listener commits nothing to the item's branch, its ledger and run log included, or
+   the gate fails.
+8. **One plan, not two.** The outline shown in chat had the release in a plan of its own.
+   *Recommended:* this one plan holds the fix and the release, as plan-049 and plan-090 did: a pack
+   task has no other workflow to run under (`tooling-change` takes only tasks with no pack, and
+   `pack-cycle` › `author` precedes the first release). The gates stay the same. *Alternative:* a
+   second `pack-release` plan for the release, this one closed at the task's merge.
+9. **No new live run on GitHub.** *Recommended:* the forge's calls do not change, and the fixed
+   script is run, read-only, on a clone of the archived sandbox's two merges, recorded in the task.
+   *Alternative:* a new sandbox run, with the approver's setup as in plan-110.
+10. **Two register rows due at this release.**
+    - *The charter's text drift* (`governance/pull-request-merge`'s part): its stale body amended in
+      place in `prepare`'s commit, with a note; the row keeps the other packs' parts.
+    - *The `pack-semver` rule for fixes:* recommended, no rule now: point 5's clause decides this
+      release. The row stays Open, its trigger moved to the next retrospective.
+
+**bug-021 through its gates** (`memory.yaml`): `triaged → planned` by the approver before this
+plan's `submit`; `planned → in-progress` by the approver when the task starts; `in-progress →
+in-review` by claude's `submit` with the task's; `in-review → resolved` by the approver with the
+task's approval; `resolved → closed` by the approver once 2.0.0 is published. `workflow status`
+lists it as ungated meanwhile: the register's row on that case covers it.
+
+Not in this plan: the conversation pack's `design`; any other pack; the CI's shards.
+
+## The approver's rulings
+
+Given by the approver on 2026-12-25, in chat ("Come raccomandi"), on the outline shown there: points
+1 (a), (b), (c) and (f), 3, 4's ways back and 5, as written above; the specification amended before
+the code; the consequences of points 4 (the tests' preparation), 6 and 7. Points 6 (its place in
+`prepare`), 8, 9 and 10 wait for the approver's OK on this text.
 
 ## Steps
 
-<!-- The ordered steps, with the role of each and the artifact it produces. -->
+On `main`, but for the task's branch. Before every commit, `repository-practice` rules 2 and 5;
+after every commit under `.wingfoil/`, `docs/memory/` or `docs/plans/`, `engine-practice` rule 9's
+reads. Files staged by name.
+
+1. **This plan:** its body, its independent review (dl-017 R1), the approver's OK and bug-021's
+   `planned`; `submit` (`draft → active`).
+2. **spec-004 §6.4** (claude as architect): amended, reviewed, shown to the approver.
+3. **The task** (`kanban-delivery`): added, its body reviewed, `submit`, `backlog` by the approver;
+   its Design; red by the tester; build; the build review; the branch CI and dl-039's local list on
+   the frozen commit; `in-review`; the approver's approval and merge OK; merged `--no-ff`, `main`
+   pushed by the approver, its CI read; `done`.
+4. **`prepare`** (claude as tech-lead): the pack-release added; the version, the CHANGELOG entry,
+   the range computed from `compat.yaml` (expected `>=0.3.0 <=0.3.2`), the README's "Install and
+   update" (CB-3), points 6's and 10's texts, the index regenerated; `submit` (`draft →
+   validating`).
+5. **`validate`:** the matrix, `check:runs` and the adoption run on 0.3.0 and 0.3.2;
+   `check:release` from the submitted head, its report read into the Validation; the independent
+   review; `submit` (`validating → releasing`).
+6. **`approve-publication`:** by the approver, who pushes the approval commit; its CI read.
+7. **`publish`:** by the approver, `publish:pack --report`, then the atomic push of the tag and the
+   catalog's commit; claude reads the report against the dry run and records the Publication; CB-6.
+8. **Close:** bug-021 `→ closed` by the approver; the register's rows; the privacy check; dl-020;
+   the close review; this plan `active → done`.
 
 ## Handoff
 
-<!-- What needs the approver and what the agent does alone; checkpoints and completion criteria.
-     Every element the plan creates, and the plan itself, gets an independent review before the
-     approver's gate (dl-017), and its record (dl-017 R3): the verdict, the count per severity, the
-     fixing commit, what was applied, or not and why. -->
+- **The approver:** the OK on this text; bug-021's `planned`, `in-progress`, `resolved` and
+  `closed`; the task's `backlog`, approval and merge OK; the pack-release's `released`; the
+  publication, the tag and every push of `main`.
+- **claude:** the texts, the build, the checks and the notes. It never runs `memory approve` or
+  `memory reject`, a tag, a publication or a push of `main`: it hands the approver the commands.
+- **The tester and the reviewers:** separate agent invocations; no reviewer had a part in the text
+  or code reviewed.
+- **Gates:** open, all of the above; done, the outline's rulings of 2026-12-25.
+- **Done when:** `governance/pull-request-merge` 2.0.0 is on origin (tag, catalog, index), each case
+  of bug-021 fails the released gate or is a stated limit, bug-021 is `closed`, this plan `done`.
 
 ## Execution Notes
 
-<!-- Filled while the plan runs: deviations, blockers, decisions taken, WingFoil friction
-     (also recorded in docs/wingfoil-feedback/). At wave close: per tech-spec, the errata and
-     rulings recorded in the wave, and the element the approver names to fold them back, or the
-     ruling that none is needed (dl-020).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+<!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-25: added (`00e7573d`); `workflow` and `phase` set by hand (`engine-practice` rule 1).
