@@ -102,10 +102,15 @@ function parentsOf(commit, cwd) {
   return git(['rev-list', '--parents', '-n', '1', commit, '--'], cwd).trim().split(' ').slice(1);
 }
 
-/** The files two trees or commits differ in. */
+/** The files two trees or commits differ in, a submodule's commit included whatever it ignores. */
 function differing(from, to, cwd) {
-  return git(['diff-tree', '-r', '--name-only', '--no-renames', '-z', from, to, '--'], cwd)
-    .split('\0').filter((path) => path !== '');
+  return git(['diff-tree', '-r', '--name-only', '--no-renames', '--ignore-submodules=none', '-z',
+    from, to, '--'], cwd).split('\0').filter((path) => path !== '');
+}
+
+/** Files as a message names them, on one line whatever their names hold. */
+function shown(files) {
+  return files.map((file) => file.replace(/\p{Cc}/gu, '?')).join(', ');
 }
 
 /** Git's own merge of two commits: its tree, and the files in conflict when it is not clean. */
@@ -169,7 +174,8 @@ function history(ref, cwd) {
 
 /** The commits of a range, newest first, each with its WingFoil-Phase and -Element trailers. */
 function commits(range, cwd) {
-  const out = git(['log', '--format=%H%x1f%(trailers:only,unfold)%x1e', ...range, '--'], cwd);
+  const out = git(['log', '--no-show-signature', '--format=%H%x1f%(trailers:only,unfold)%x1e',
+    ...range, '--'], cwd);
   const found = [];
   for (const record of out.split('\x1e')) {
     const [sha, trailers] = record.trim().split('\x1f');
@@ -227,10 +233,10 @@ function isStatus(lines, index) {
 function approveChange(sha, parent, path, cwd) {
   const files = differing(parent, sha, cwd);
   if (files.length !== 1 || files[0] !== path) {
-    return `changes ${files.length === 0 ? 'no file' : files.join(', ')}, not ${path} alone`;
+    return `changes ${files.length === 0 ? 'no file' : shown(files)}, not ${path} alone`;
   }
-  const [header] = git(['diff-tree', '-r', '--raw', '--no-renames', '--no-abbrev', '-z', parent,
-    sha, '--'], cwd).split('\0');
+  const [header] = git(['diff-tree', '-r', '--raw', '--no-renames', '--ignore-submodules=none',
+    '--no-abbrev', '-z', parent, sha, '--'], cwd).split('\0');
   const [from, to, before, after, status] = header.slice(1).split(' ');
   if (status !== 'M' && status !== 'T') return `changes more than the status line of ${path}`;
   if (from !== to) return `changes the mode of ${path}`;
@@ -262,8 +268,8 @@ function checkApprove(entry, path, point, cwd, failItem) {
     const change = approveChange(sha, parents[0], path, cwd);
     if (change !== undefined) failItem(`${approve} ${change}`);
   }
-  const [written, committed] = git(['log', '-1', '--format=%at %ct', sha, '--'], cwd).trim()
-    .split(' ');
+  const [written, committed] = git(['log', '-1', '--no-show-signature', '--format=%at %ct', sha,
+    '--'], cwd).trim().split(' ');
   if (written !== committed) {
     failItem(`${approve} was rewritten, its author and committer dates differ: a new approve is `
       + 'needed');
@@ -304,7 +310,7 @@ function checkContent(sha, point, cwd, failItem) {
       const { tree, conflicts } = mergeOf(expected, base, cwd);
       if (conflicts !== undefined) {
         failItem(`the integration branch does not merge by itself into the approve ${short(sha)}: `
-          + `${conflicts.join(', ')} in conflict${explain(sha, point, conflicts, cwd)}`);
+          + `${shown(conflicts)} in conflict${explain(sha, point, conflicts, cwd)}`);
         return;
       }
       expected = git(['commit-tree', tree, '-p', expected, '-p', base, '-m', 'expected'], cwd,
@@ -313,7 +319,7 @@ function checkContent(sha, point, cwd, failItem) {
   }
   const files = differing(expected, 'HEAD', cwd);
   if (files.length > 0) {
-    failItem(`the content is not the one approved at ${short(sha)}: ${files.join(', ')} differ`
+    failItem(`the content is not the one approved at ${short(sha)}: ${shown(files)} differ`
       + explain(sha, point, files, cwd));
   }
 }
@@ -394,14 +400,14 @@ function pullRequest() {
 function checkMergeContent(sha, first, second) {
   const { tree, conflicts } = mergeOf(first, second, '.');
   if (conflicts !== undefined) {
-    fail(`${short(sha)}: git does not merge its parents by itself: ${conflicts.join(', ')} in `
+    fail(`${short(sha)}: git does not merge its parents by itself: ${shown(conflicts)} in `
       + 'conflict');
     return;
   }
   const files = differing(tree, sha, '.');
   if (files.length > 0) {
     fail(`${short(sha)}: the merge commit's content is not git's own merge of its parents: `
-      + `${files.join(', ')} differ`);
+      + `${shown(files)} differ`);
   }
 }
 
@@ -423,7 +429,8 @@ function checkMerge(sha, first, second) {
   const type = element.startsWith('bug:') ? 'bug' : element.startsWith('task:') ? 'task'
     : typeOf(id);
   // The pull request's title, where the forge writes it: the paragraphs after the subject.
-  const paragraphs = git(['log', '-1', '--format=%B', sha]).trim().split(/\n[ \t]*\n/);
+  const paragraphs = git(['log', '-1', '--no-show-signature', '--format=%B', sha]).trim()
+    .split(/\n[ \t]*\n/);
   const named = itemIn(paragraphs.slice(1).join('\n'));
   if (named !== undefined && !sameItem(named, id)) {
     fail(`${prefix}the message names ${named}, the gate's finalize ${id}`);
@@ -482,6 +489,8 @@ function push() {
 
 function main() {
   const event = required('GATE_EVENT');
+  // A git older than 2.38 stops here, whether or not the checks below need a merge.
+  mergeOf('HEAD', 'HEAD', '.');
   let success;
   if (event === 'pull_request') success = pullRequest();
   else if (event === 'push') success = push();
