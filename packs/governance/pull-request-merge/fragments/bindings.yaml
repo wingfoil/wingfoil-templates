@@ -1,6 +1,7 @@
 format: 1
 # spec-004 §6.1: the two forge tokens bound to GitHub's CLI. Before its v1.0 WingFoil runs neither
-# vector: the phase's role runs the command and records the step with `workflow finalize`.
+# vector: the phase's role runs the command and records the step with `workflow finalize`. The gate
+# is a check the phase's role does by hand: nothing runs, and the finalize alone records it.
 actions:
   forge.open_pr:
     run: [gh, pr, create, --base, "{to}", --head, "{from}", --title, "{title}",
@@ -9,3 +10,5 @@ actions:
   forge.merge_pr:
     run: [gh, pr, merge, "{pr}", --merge]
     args: { pr: "^[0-9]+$" }
+  forge.check_gate:
+    manual: true

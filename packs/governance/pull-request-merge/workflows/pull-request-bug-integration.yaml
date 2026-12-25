@@ -4,7 +4,7 @@ name: pull-request-bug-integration
 kind: sub
 element: bug
 description: "Open one bug's pull request, check it, and merge it"
-version: 1
+version: 2
 phases:
   - name: open
     description: >-
@@ -15,13 +15,17 @@ phases:
       - "forge.open_pr(to: {{integration_branch}})"
   - name: gate
     description: >-
-      Before it records the step, the developer checks that the bug is at `resolved` in the main's
-      `where` and that the bug's branch carries the approve commit to `resolved`, and refuses the
-      step otherwise; then it records `workflow finalize` on the bug's branch and pushes it. The CI
-      then checks the approve, the finalize, and that the finalize descends from the approve.
+      Before it records the step, the developer checks that the bug is at `resolved`, in the main's
+      `where`, that the approve to `resolved` is recorded on the bug's branch, and that nothing came
+      after it there but the finalizes, the integration branch, merged by git alone, and a later
+      commit with its revert; it refuses the step otherwise. Then it records the step with `workflow
+      finalize` alone and pushes the branch: between the approve and the merge no `agent execute` is
+      run and no note is written on the bug's branch, since either commits content the approver did
+      not approve. The CI then checks the approve, that the content is the one approved, and the
+      finalize.
     role: developer
     actions:
-      - agent.execute
+      - forge.check_gate
   - name: merge
     description: >-
       The developer merges the pull request with a merge commit, never a squash or a rebase; the

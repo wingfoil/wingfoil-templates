@@ -4,7 +4,7 @@ name: pull-request-integration
 kind: sub
 element: task
 description: "Open one task's pull request, check it, and merge it"
-version: 1
+version: 2
 phases:
   - name: open
     description: >-
@@ -15,14 +15,17 @@ phases:
       - "forge.open_pr(to: {{integration_branch}})"
   - name: gate
     description: >-
-      Before it records the step, the product-owner checks that the task is at `approved` in the
-      main's `where` and that the task's branch carries the approve commit to `approved`, and
-      refuses the step otherwise; then it records `workflow finalize` on the task's branch and
-      pushes it. The CI then checks the approve, the finalize, and that the finalize descends from
-      the approve.
+      Before it records the step, the product-owner checks that the task is at `approved`, in the
+      main's `where`, that the approve to `approved` is recorded on the task's branch, and that
+      nothing came after it there but the finalizes, the integration branch, merged by git alone,
+      and a later commit with its revert; it refuses the step otherwise. Then it records the step
+      with `workflow finalize` alone and pushes the branch: between the approve and the merge no
+      `agent execute` is run and no note is written on the task's branch, since either commits
+      content the approver did not approve. The CI then checks the approve, that the content is the
+      one approved, and the finalize.
     role: product-owner
     actions:
-      - agent.execute
+      - forge.check_gate
   - name: merge
     description: >-
       The product-owner merges the pull request with a merge commit, never a squash or a rebase; the

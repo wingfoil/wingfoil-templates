@@ -2,7 +2,8 @@
 // files and on the composed output of its README examples: the workflow tokens as written, the
 // bindings fragment equal to spec-004 §6.1, each extra named in the README with its target, the
 // composed roles and bindings of each example, the CI file and the pull request template
-// (criterion 5).
+// (criterion 5). task-134 (bug-021): gate's action is forge.check_gate, bound manual, the subs'
+// version is 2, and the template's first line says what may follow the approve.
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,6 +36,7 @@ const BINDINGS = {
       run: ['gh', 'pr', 'merge', '{pr}', '--merge'],
       args: { pr: '^[0-9]+$' },
     },
+    'forge.check_gate': { manual: true },
   },
 };
 
@@ -128,10 +130,15 @@ describe('governance/pull-request-merge on its files and README examples (task-1
           for (const each of phases) assert.equal(each.role, role, `${each.name}'s role`);
         });
 
-      it(`${sub}: gate runs agent.execute and asks no approval`, () => {
+      it(`${sub}: gate's action is forge.check_gate, and it asks no approval`, () => {
         const gate = phase(phasesOf(packYaml(`workflows/${sub}.yaml`)), 'gate');
-        assert.deepEqual(gate.actions, ['agent.execute']);
+        assert.deepEqual(gate.actions, ['forge.check_gate']);
         assert.ok(!Object.hasOwn(gate, 'approval'), 'no approval: on gate');
+      });
+
+      it(`${sub}: its version is 2 (task-134, criterion 6)`, () => {
+        const data = packYaml(`workflows/${sub}.yaml`);
+        assert.equal(isRecord(data) ? data['version'] : undefined, 2);
       });
     }
 
@@ -172,7 +179,7 @@ describe('governance/pull-request-merge on its files and README examples (task-1
           `global: ${JSON.stringify(global)}`);
       });
 
-      it('(5) the composed bindings.yaml binds both tokens by §6.1\'s run vectors', () => {
+      it('(5) the composed bindings.yaml binds the three tokens as §6.1 does', () => {
         const actions = compose(id).bindings?.['actions'];
         assert.ok(isRecord(actions), 'the composed bindings have actions');
         for (const [token, binding] of Object.entries(BINDINGS.actions)) {
@@ -280,6 +287,14 @@ describe('governance/pull-request-merge on its files and README examples (task-1
       for (const word of [/approve/i, /finalize/i, /title/i, /merge commit/i]) {
         assert.ok(checklist.some((line) => word.test(line)), `a checklist line on ${word}`);
       }
+    });
+
+    it('the template\'s first checklist line says what may follow the approve (task-134)', () => {
+      const template = readFileSync(join(PACK_DIR, 'extras', 'github',
+        'pull_request_template.md'), 'utf8');
+      const [first] = listItems(template).filter((item) => item.startsWith('- [ ] '));
+      assert.equal(first, '- [ ] The approve is recorded on the item\'s branch and pushed; nothing '
+        + 'but the integration branch, merged by git alone, came after it.');
     });
   });
 });

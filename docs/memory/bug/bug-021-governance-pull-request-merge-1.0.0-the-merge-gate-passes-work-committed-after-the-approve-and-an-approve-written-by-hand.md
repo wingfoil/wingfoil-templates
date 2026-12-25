@@ -2,7 +2,7 @@
 id: bug-021-governance-pull-request-merge-1.0.0-the-merge-gate-passes-work-committed-after-the-approve-and-an-approve-written-by-hand
 type: bug
 title: "governance/pull-request-merge 1.0.0: the merge gate passes work committed after the approve and an approve written by hand"
-status: in-progress
+status: resolved
 severity: "major"        # critical | major | minor
 pack: "pack-governance-pull-request-merge"            # the pack element id, or empty for tooling
 tags: ["pull-request","gate","ci"]
@@ -153,3 +153,12 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
   revert pass, the content being the approved one again. This is looser than Expected's first
   bullet, which refuses any later commit that changes a file. The questions "Left to the fix" are
   answered in that plan's points 1, 3, 4 and 5.
+- 2026-12-25: `planned → in-progress` by the approver (`963fd531`); fixed by task-134 (plan-123):
+  the script at `fd54fcb1` and `bf0a75f3`, its texts and the sub's action beside it. The cases of
+  Reproduction are tests, each failing on 1.0.0's script and exiting 1 on the new one; the three
+  ways back end in exit 0. Released as `governance/pull-request-merge` 2.0.0 by plan-123's next
+  steps; `resolved → closed` follows the release.
+- 2026-12-25: correction (`repository-practice` rule 6) of the note above, "The cases of
+  Reproduction are tests, each …": one is not. In case 3, the approve written by hand with
+  WingFoil's trailers copied still passes: spec-004 §6.4's first stated limit, in the pack's README
+  with what a project can do about it.

@@ -8,6 +8,9 @@
 // with `git merge --no-ff`, so that WingFoil's readings after the forge's merge are compared with
 // a local merge's. Each main is started once on the integration branch before any item's branch
 // forks from it; the items are taken one after the other, so that their ids do not collide.
+// task-134 (bug-021, criterion 4): the three ways back to a passing gate, each on an item of the
+// flow: a later commit reverted, a task's branch taken back to before its approve, and a bug
+// rejected after its gate, whose gate a second run of its main records.
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -97,6 +100,18 @@ interface Entry {
   to: string;
 }
 
+/** A step as `workflow next` and `workflow status` give it, the fields the cases read. */
+interface Step {
+  key: string;
+  actions: { token: string; binding: { kind: string } }[];
+}
+
+/** The open runs as `workflow status` gives them: the active one, each one's steps on offer. */
+interface Runs {
+  active: string | null;
+  open: Map<string, { complete: boolean; offers: string[] }>;
+}
+
 /** What one item's flow leaves for the cases to read. */
 interface Item {
   id: string;
@@ -108,6 +123,10 @@ interface Item {
   open?: Command;
   /** `workflow next`'s key before the open. */
   nextKey?: string | undefined;
+  /** The step `workflow next` gives once the open is recorded. */
+  gateStep?: Step | null;
+  /** The commit that adds work after the approve. */
+  later?: string;
   approve?: string;
   gateFinalize?: string;
   /** The integration branch's tips before and after the forge's merge. */
@@ -133,6 +152,10 @@ const exampleOf = (id: string): Example => {
   const path = `examples/pull-request-merge/${id}/example.yaml`;
   return loadYamlFile(join(FIXTURES, path), path).data as Example;
 };
+
+/** A step's key for an item. */
+const stepOf = (item: Item, step: 'open' | 'gate' | 'merge'): string =>
+  `${item.kind.sub}.${step}@${item.kind.type}:${item.id}`;
 
 const lines = (text: string): string[] => text.split('\n').filter((line) => line !== '');
 
@@ -201,6 +224,13 @@ class Project {
     return this.wingfoil(this.repo.dir, ...args);
   }
 
+  /** A WingFoil command that may refuse: its exit code and its lines on stderr. */
+  attempt(...args: string[]): Gate {
+    const result = spawnSync(process.execPath, [CLI, ...args], { cwd: this.repo.dir,
+      env: this.repo.env, encoding: 'utf8' });
+    return { code: result.status, stdout: lines(result.stdout), stderr: lines(result.stderr) };
+  }
+
   /** The approver's command, then the agent's identity back; the commit it writes. */
   byApprover(...args: string[]): string {
     this.as(this.approver);
@@ -212,8 +242,9 @@ class Project {
     return this.head();
   }
 
+  /** A branch pushed to origin; a leading `+` lets the push rewrite it. */
   push(branch: string): void {
-    this.git('push', '--quiet', 'origin', `${branch}:${branch}`);
+    this.git('push', '--quiet', 'origin', `${branch}:${branch.replace(/^\+/, '')}`);
   }
 
   fetch(): void {
@@ -327,10 +358,38 @@ class Project {
     return found;
   }
 
-  finalize(kind: Kind, step: 'open' | 'gate' | 'merge', item: Item): string {
-    this.wf('workflow', 'finalize', this.instance(kind), '--step',
-      `${kind.sub}.${step}@${kind.type}:${item.id}`);
+  finalize(kind: Kind, step: 'open' | 'gate' | 'merge', item: Item,
+    run = this.instance(kind)): string {
+    this.wf('workflow', 'finalize', run, '--step', stepOf(item, step));
     return this.head();
+  }
+
+  /** The first step a run offers at HEAD. */
+  nextStep(run: string): Step | null {
+    return (JSON.parse(this.wf('workflow', 'next', run, '--format', 'json')) as
+      { next: Step | null }).next;
+  }
+
+  /** The open runs at HEAD. */
+  runs(): Runs {
+    const status = JSON.parse(this.wf('workflow', 'status', '--format', 'json')) as
+      { active: string | null;
+        open: { instance: { id: string }; complete: boolean; frontier: Step[] }[] };
+    return { active: status.active, open: new Map(status.open.map((each) => [each.instance.id,
+      { complete: each.complete, offers: each.frontier.map((step) => step.key) }])) };
+  }
+
+  /** A source file written and committed on the current branch. */
+  work(path: string, message: string): string {
+    this.repo.write(path, `${message}\n`);
+    return this.repo.commitAll(message);
+  }
+
+  /** The integration branch checked out at origin's tip. */
+  onIntegration(): void {
+    this.fetch();
+    this.git('switch', '--quiet', this.integration);
+    this.git('merge', '--quiet', '--ff-only', `origin/${this.integration}`);
   }
 
   /** An item added on its branch from the integration branch and driven to in-review. */
@@ -401,8 +460,33 @@ class Project {
     };
   }
 
-  /** The forge's merge, its push checked, the readings compared with a local --no-ff merge. */
-  merge(item: Item): void {
+  /** Work committed after the approve and the gate's finalize, pushed, the check run. */
+  addLater(item: Item, label: string): void {
+    item.later = this.work('src/later.txt', `${item.id}: work after its approve`);
+    this.push(item.branch);
+    item.gates.set(`${label}later`, this.pullCheck(item.branch, item));
+  }
+
+  /** The first way back: the later commit reverted. */
+  revertLater(item: Item): void {
+    this.git('revert', '--no-edit', item.later ?? '');
+    this.push(item.branch);
+    item.gates.set('reverted', this.pullCheck(item.branch, item));
+  }
+
+  /**
+   * The second way back: the task's branch taken back to the commit before its approve, where the
+   * task is in review and needs no new submit, and its work completed; the approve and the gate's
+   * finalize follow, on the same run.
+   */
+  takeBack(item: Item): void {
+    this.git('switch', '--quiet', '--force-create', item.branch, `${item.approve ?? ''}^`);
+    this.work('src/completed.txt', `${item.id}: its work completed`);
+    this.push(`+${item.branch}`);
+  }
+
+  /** The forge's merge and its push's check. */
+  forgeMerge(item: Item): void {
     this.fetch();
     item.before = this.originTip();
     item.head = this.at(this.origin, 'rev-parse', `refs/heads/${item.branch}`).trim();
@@ -413,6 +497,12 @@ class Project {
     item.parents = this.git('rev-list', '--parents', '-n', '1', item.after).trim().split(' ')
       .slice(1);
     item.gates.set('push-merge', this.pushCheck(item.before, item.after));
+  }
+
+  /** The forge's merge, the readings compared with a local --no-ff merge. */
+  merge(item: Item): void {
+    this.forgeMerge(item);
+    assert.ok(item.before !== undefined && item.after !== undefined, 'the item was merged');
     // The same branch merged locally with no fast-forward in the second clone.
     this.at(this.second, 'fetch', '--quiet', 'origin');
     this.at(this.second, 'checkout', '--quiet', '-B', this.integration, item.before);
@@ -498,6 +588,11 @@ function lastChange(id: string, change: RegExp | string, state: string): RegExp 
 const noFinalize = (item: Item): string =>
   `${item.id}: no commit records ${item.kind.sub}.gate completed for ${item.kind.type}:${item.id}`;
 
+/** The line on work added after an approve, the file `addLater` writes and its commit named. */
+const laterLine = (item: Item, approve: string | undefined): string => `${item.id}: the content is `
+  + `not the one approved at ${short(approve)}: src/later.txt differ; changed by `
+  + short(item.later);
+
 const approvedLine = (item: Item): string => `${item.kind.type}:${item.id} approved at `
   + `${short(item.approve)}, its gate finalized at ${short(item.gateFinalize)}`;
 
@@ -509,6 +604,92 @@ function assertHistory(item: Item): void {
     assert.ok(entries.length > 0, `${clone} merge: memory history has entries`);
   }
   assert.deepEqual(item.forge?.history, item.local?.history, 'memory history');
+}
+
+/** The bug whose gate a second run records (criterion 4): what the two runs say on the way. */
+class SecondRun {
+  readonly first: string;
+  second = '';
+  firstApprove: string | undefined;
+  firstFinalize: string | undefined;
+  /** The gate's record refused by the first run, then by the second before its own open. */
+  firstRefusal: Gate | undefined;
+  secondRefusal: Gate | undefined;
+  gateStep: Step | null = null;
+  /** `workflow end` on the second run with another bug in review, then with that bug closed. */
+  endRefusal: Gate | undefined;
+  end: Gate | undefined;
+  readonly readings = new Map<string, Runs>();
+
+  constructor(readonly project: Project, readonly bug: Item) {
+    this.first = project.instance(BUG);
+  }
+
+  read(label: string): void {
+    this.readings.set(label, this.project.runs());
+  }
+
+  /** A run as read at a moment of the flow. */
+  at(label: string, run: string): { complete: boolean; offers: string[] } {
+    const found = this.readings.get(label)?.open.get(run);
+    assert.ok(found !== undefined, `${label}: ${run} is open`);
+    return found;
+  }
+
+  private gateOn(run: string): Gate {
+    return this.project.attempt('workflow', 'finalize', run, '--step', stepOf(this.bug, 'gate'));
+  }
+
+  /** The bug approved and gated, rejected, fixed, approved again and gated by a second run. */
+  gate(): void {
+    const { project, bug } = this;
+    project.approveAndGate(bug, 'first-');
+    this.firstApprove = bug.approve;
+    this.firstFinalize = bug.gateFinalize;
+    project.byApprover('memory', 'reject', bug.id);
+    project.push(bug.branch);
+    bug.gates.set('rejected', project.pullCheck(bug.branch, bug));
+    project.work('src/fix.txt', `${bug.id}: its second fix`);
+    project.wf('memory', 'submit', bug.id);
+    bug.approve = project.byApprover('memory', 'approve', bug.id);
+    project.push(bug.branch);
+    bug.gates.set('approved-again', project.pullCheck(bug.branch, bug));
+    this.firstRefusal = this.gateOn(this.first);
+    // The second run, started on the integration branch and merged into the bug's branch.
+    project.onIntegration();
+    this.second = (JSON.parse(project.wf('workflow', 'start', BUG.loop, '--format', 'json')) as
+      { instance: { id: string } }).instance.id;
+    project.push(project.integration);
+    project.git('switch', '--quiet', bug.branch);
+    project.git('merge', '--quiet', '--no-ff', '--no-edit', project.integration);
+    this.secondRefusal = this.gateOn(this.second);
+    this.read('before the second open');
+    project.finalize(BUG, 'open', bug, this.second);
+    this.gateStep = project.nextStep(this.second);
+    bug.gateFinalize = project.finalize(BUG, 'gate', bug, this.second);
+    project.push(bug.branch);
+    bug.gates.set('final', project.pullCheck(bug.branch, bug));
+    this.read('gated');
+  }
+
+  /** The bug merged; `merge` recorded on the second run, the bug closed, then on the first. */
+  merge(): void {
+    const { project, bug } = this;
+    project.forgeMerge(bug);
+    project.onIntegration();
+    project.finalize(BUG, 'merge', bug, this.second);
+    this.read('merge on the second');
+    project.byApprover('memory', 'approve', bug.id);
+    this.read('closed');
+    project.finalize(BUG, 'merge', bug, this.first);
+    this.read('merge on both');
+    project.push(project.integration);
+  }
+
+  /** `workflow end` on the second run at HEAD. */
+  tryEnd(): Gate {
+    return this.project.attempt('workflow', 'end', this.second);
+  }
 }
 
 const VARIANTS = [
@@ -525,6 +706,10 @@ for (const variant of VARIANTS) {
       return built;
     };
     const refusals = new Map<string, { run: Command; written: boolean; argv: string[] }>();
+    let secondRun: SecondRun | undefined;
+    let diagnostics: unknown;
+    /** The third task as its first approve and gate left it. */
+    let firstRound: Item | undefined;
     const item = (label: string): Item => {
       const found = project().items.get(label);
       assert.ok(found !== undefined, `the item ${label} was driven`);
@@ -535,10 +720,13 @@ for (const variant of VARIANTS) {
       built = new Project(variant.id, variant.domain);
       project().build();
       const integration = project().integration;
+      diagnostics = (JSON.parse(project().wf('workflow', 'list', '--format', 'json')) as
+        { diagnostics: unknown }).diagnostics;
 
       // The first task: the gate, the merge, the comparison, done after merge.
       const first = project().toReview(TASK, 'First item', 'first');
       project().open(first);
+      first.gateStep = project().nextStep(project().instance(TASK));
       first.gates.set('review', project().pullCheck(first.branch, first));
       project().approveAndGate(first, '');
       // A task moved to done before its merge, on a branch of its own: never pushed.
@@ -557,6 +745,9 @@ for (const variant of VARIANTS) {
       second.gates.set('rejected', project().pullCheck(second.branch, second));
       project().wf('memory', 'submit', second.id);
       project().approveAndGate(second, '');
+      // The first way back: work after the approve, then its revert.
+      project().addLater(second, '');
+      project().revertLater(second);
       for (const method of ['--squash', '--rebase']) {
         const pull = project().forge.readPull(second.number);
         const tip = project().originTip();
@@ -569,8 +760,18 @@ for (const variant of VARIANTS) {
       project().records(second);
 
       if (project().software) {
-        // A bug the same way, taken by pull-request-bug-loop.
+        // The third way back: a bug rejected after its gate, gated again by a second run.
+        const again = project().toReview(BUG, 'Another bug', 'again');
+        project().open(again);
+        secondRun = new SecondRun(project(), again);
+        secondRun.gate();
+        secondRun.merge();
+
+        // A bug the same way, taken by pull-request-bug-loop, its steps recorded on the first run
+        // while the second is still open.
         const bug = project().toReview(BUG, 'A bug', 'bug');
+        secondRun.read('another bug in review');
+        secondRun.endRefusal = secondRun.tryEnd();
         project().open(bug);
         bug.gates.set('review', project().pullCheck(bug.branch, bug));
         project().approveAndGate(bug, '');
@@ -580,11 +781,20 @@ for (const variant of VARIANTS) {
         project().git('switch', '--quiet', integration);
         project().merge(bug);
         project().records(bug);
+        secondRun.read('the other bug closed');
+        secondRun.end = secondRun.tryEnd();
+        secondRun.read('ended');
+        project().push(integration);
       }
 
       // The third task: a one-parent commit standing for its squash.
       const third = project().toReview(TASK, 'Third item', 'third');
       project().open(third);
+      // The second way back, before it: work after the approve, the branch taken back.
+      project().approveAndGate(third, 'first-');
+      project().addLater(third, 'first-');
+      firstRound = { ...third };
+      project().takeBack(third);
       project().approveAndGate(third, '');
       project().git('switch', '--quiet', integration);
       project().git('merge', '--quiet', '--ff-only', `origin/${integration}`);
@@ -629,6 +839,31 @@ for (const variant of VARIANTS) {
       const first = item('first');
       assert.equal(first.nextKey, `${TASK.sub}.open@task:${first.id}`,
         'workflow next gives the open of the task in review');
+    });
+
+    it('workflow list gives no diagnostic; next at gate gives forge.check_gate, manual', () => {
+      assert.deepEqual(diagnostics, [], 'workflow list\'s diagnostics');
+      const { gateStep } = item('first');
+      assert.equal(gateStep?.key, stepOf(item('first'), 'gate'), 'the step after open');
+      assert.deepEqual(gateStep?.actions.map((each) => [each.token, each.binding.kind]),
+        [['forge.check_gate', 'manual']], 'gate\'s action and its binding');
+    });
+
+    it('a way back: work after the approve fails, and passes once reverted', () => {
+      const second = item('second');
+      fails(result(second, 'later'), [laterLine(second, second.approve)], 'work added');
+      passes(result(second, 'reverted'), approvedLine(second), 'the work reverted');
+    });
+
+    it('a way back: a task\'s branch taken back, approved and gated again passes', () => {
+      const third = item('third');
+      fails(result(third, 'first-later'), [laterLine(third, firstRound?.approve)], 'work added');
+      assert.notEqual(third.approve, firstRound?.approve, 'a new approve');
+      assert.notEqual(third.gateFinalize, firstRound?.gateFinalize, 'a new gate\'s finalize');
+      assert.equal(project().isAncestor(firstRound?.approve ?? '', third.approve ?? ''), false,
+        'the first approve is not on the branch any more');
+      fails(result(third, 'approved'), [noFinalize(third)], 'approved again, no finalize');
+      passes(result(third, 'final'), approvedLine(third), 'approved and gated again');
     });
 
     it('the gate: fails before the approve and before the finalize, each line on stderr', () => {
@@ -745,6 +980,76 @@ for (const variant of VARIANTS) {
     });
 
     if (variant.id === 'with-kanban') {
+      describe('with software, a way back: a bug rejected after its gate (task-134)', () => {
+        const flow = (): SecondRun => {
+          assert.ok(secondRun !== undefined, 'the second run was driven');
+          return secondRun;
+        };
+
+        it('rejected, then approved again, the first gate\'s finalize does not stand', () => {
+          const bug = item('again');
+          fails(result(bug, 'rejected'), [
+            lastChange(bug.id, 'reject resolved → in-progress', 'resolved')], 'rejected');
+          fails(result(bug, 'approved-again'), [`${bug.id}: the gate's finalize `
+            + `${short(flow().firstFinalize)} does not descend from the approve `
+            + short(bug.approve)], 'fixed and approved again');
+          assert.notEqual(bug.approve, flow().firstApprove, 'a new approve');
+        });
+
+        it('the first run refuses the gate again, the second until its own open', () => {
+          for (const refusal of [flow().firstRefusal, flow().secondRefusal]) {
+            assert.equal(refusal?.code, 1, 'workflow finalize exits 1');
+            assert.ok(refusal.stderr.some((line) => line.includes('is not on the frontier')),
+              JSON.stringify(refusal.stderr));
+          }
+          assert.deepEqual(flow().at('before the second open', flow().second).offers,
+            [stepOf(item('again'), 'open')], 'the second run offers the bug\'s open');
+        });
+
+        it('the second run at gate gives forge.check_gate, manual', () => {
+          const step = flow().gateStep;
+          assert.equal(step?.key, stepOf(item('again'), 'gate'), 'the step after its open');
+          assert.deepEqual(step?.actions.map((each) => [each.token, each.binding.kind]),
+            [['forge.check_gate', 'manual']], 'gate\'s action and its binding');
+        });
+
+        it('gated by the second run it passes, and so does the push of its merge', () => {
+          const bug = item('again');
+          passes(result(bug, 'final'), approvedLine(bug), 'gated by the second run');
+          passes(result(bug, 'push-merge'), 'push: 1 first-parent commits checked',
+            'the bug\'s merge push');
+        });
+
+        it('both runs offer merge until each has it recorded, the bug closed included', () => {
+          const { first, second } = flow();
+          const merge = [stepOf(item('again'), 'merge')];
+          for (const run of [first, second]) {
+            assert.deepEqual(flow().at('gated', run), { complete: false, offers: merge }, run);
+          }
+          for (const label of ['merge on the second', 'closed']) {
+            assert.deepEqual(flow().at(label, first), { complete: false, offers: merge }, label);
+            assert.deepEqual(flow().at(label, second), { complete: true, offers: [] }, label);
+          }
+          for (const run of [first, second]) {
+            assert.deepEqual(flow().at('merge on both', run), { complete: true, offers: [] }, run);
+          }
+        });
+
+        it('the second run takes another bug in review, and ends once it is closed', () => {
+          const { first, second } = flow();
+          assert.deepEqual(flow().at('another bug in review', second),
+            { complete: false, offers: [stepOf(item('bug'), 'open')] }, 'the other bug\'s open');
+          assert.equal(flow().endRefusal?.code, 1, 'workflow end exits 1');
+          assert.ok(flow().endRefusal?.stderr.some((line) => line.includes('is not complete')),
+            JSON.stringify(flow().endRefusal?.stderr));
+          assert.equal(flow().at('the other bug closed', second).complete, true, 'complete again');
+          assert.equal(flow().end?.code, 0, `workflow end exits 0: ${flow().end?.stderr.join()}`);
+          const ended = flow().readings.get('ended');
+          assert.ok(ended?.open.has(second) === false, 'the second run is no longer open');
+          assert.equal(ended?.active, first, 'the first run is the active one');
+        });
+      });
+
       describe('with software: a bug the same way', () => {
         it('pull-request-bug-loop takes the bug at review, the forge on its binding', () => {
           const bug = item('bug');
