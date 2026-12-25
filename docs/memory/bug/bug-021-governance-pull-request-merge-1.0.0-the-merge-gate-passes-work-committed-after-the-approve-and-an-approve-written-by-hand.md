@@ -158,3 +158,7 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
   Reproduction are tests, each failing on 1.0.0's script and exiting 1 on the new one; the three
   ways back end in exit 0. Released as `governance/pull-request-merge` 2.0.0 by plan-123's next
   steps; `resolved → closed` follows the release.
+- 2026-12-25: correction (`repository-practice` rule 6) of the note above, "The cases of
+  Reproduction are tests, each …": one is not. In case 3, the approve written by hand with
+  WingFoil's trailers copied still passes: spec-004 §6.4's first stated limit, in the pack's README
+  with what a project can do about it.
