@@ -199,7 +199,8 @@ note (§9).
 
 ### 6.1 Its bindings
 
-The pack's fragment binds its two forge tokens to GitHub's CLI (dl-049 D7):
+The pack's fragment binds its two forge tokens to GitHub's CLI (dl-049 D7), and its `gate` step's
+token to nothing that runs:
 
 ```yaml
 format: 1
@@ -211,8 +212,14 @@ actions:
   forge.merge_pr:
     run: [gh, pr, merge, "{pr}", --merge]
     args: { pr: "^[0-9]+$" }
+  forge.check_gate:
+    manual: true
 ```
 
+- `forge.check_gate` is the action of `gate` in both subs, `manual: true` (§3.1): the phase's role
+  does the step and records it with `workflow finalize` alone. The built-in `agent.execute` **must
+  not** stand there: `wingfoil agent execute` commits the item's run log on the item's branch after
+  the approve, later content that §6.4 refuses.
 - `--body-file` names the pull request template the project copies (§6.3): outside a terminal `gh
   pr create` needs a body (`--body`, `--body-file` or `--fill`), so a vector without one would fail
   when an engine runs it.
@@ -224,8 +231,8 @@ actions:
   and are shown as written until WingFoil's token family fills them (§10, S4-O1). The charter's
   token `forge.open_pr(from: item-branch, to: integration-branch)` is amended by `author`
   accordingly.
-- WingFoil runs neither vector before its v1.0 (dl-049 Q7): the phase's role runs the command and
-  records the step with `workflow finalize`, as plan-104 step 2 did.
+- WingFoil runs neither forge vector before its v1.0 (dl-049 Q7): the phase's role runs the command
+  and records the step with `workflow finalize`, as plan-104 step 2 did.
 
 ### 6.2 Its parameter
 
@@ -262,6 +269,30 @@ The CI file runs on every pull request into the integration branch and on every 
   changes the item's state **must** be the `approve` to the type's approved state (`approved` for a
   task, `resolved` for a bug), and the item **must** be at that state, which is in the main's
   `where` (plan-104 step 2's ruling).
+- **The approve is WingFoil's, and new.** The approve commit **must**:
+  - show, in `memory history`, an approver and a WingFoil version;
+  - have one parent and change one file, the item's own, in one line, its `status`;
+  - have equal author and committer dates, as WingFoil writes them: a rebase or an amend changes the
+    second, so a rewritten approve needs a new approve;
+  - not be already on the integration branch: not an ancestor of `refs/remotes/origin/<GATE_BRANCH>`
+    on a pull request, nor of the merge's first parent on a push. So the approve is recorded on the
+    item's branch, and each approve merges once.
+- **The content is the approved one.** The head's tree **must** equal the approve merged with the
+  integration branch, and nothing else:
+  - the integration branch is read at the merge bases of the head and
+    `refs/remotes/origin/<GATE_BRANCH>` (on a push, of the merge's second and first parents), all of
+    them (`git merge-base --all`), in the order git prints them;
+  - starting from the approve commit, each base it does not already contain is merged in turn with
+    `git merge-tree --write-tree`, each result written as a commit of both parents (`git
+    commit-tree`) that no ref names, with an identity the script sets itself; with no base left to
+    merge, the expected tree is the approve's own;
+  - a merge that is not clean fails, as does a tree that differs. The message names the approve, the
+    files that differ and the commits after the approve that touch them.
+  - So the integration branch merged in after the approve passes when git merges it by itself, and a
+    conflict solved by hand needs a new approve; a later commit and its revert pass; the finalizes,
+    empty commits, pass.
+  - With `GATE_BRANCH` unset there is no base: the expected tree is the approve's, and whether the
+    approve is new is not read. The pack's CI file always sets it.
 - **The finalize:** `git log` at the head **must** hold a commit that descends from the approve
   commit (`git merge-base --is-ancestor`) and whose trailers read `WingFoil-Phase:
   pull-request-integration.gate completed` (`pull-request-bug-integration` for a bug) and
@@ -277,8 +308,28 @@ The CI file runs on every pull request into the integration branch and on every 
   a rebase of a pull request fails visibly. The README's branch protection allows only merge
   commits for pull requests, and says how the records after `merge` (its finalize, the item's
   `done` or `closed`) reach the branch.
+- **The merge commit's own content:** on the same push, the tree of a two-parent merge commit
+  **must** equal git's own merge of its first and second parents (`git merge-tree --write-tree`): a
+  file added in the merge, or a conflict solved in it, fails.
 - The script calls only the pinned WingFoil CLI, `git` and, for the merge method, the forge's CLI;
-  it exits non-zero with a message naming what is missing.
+  it exits non-zero with a message naming what is missing: 1 for a failed check, 2 for a fault of
+  its environment. It needs git 2.38 or later: on an older git, or when `git merge-tree` exits
+  neither 0 nor 1 (1 is a merge that is not clean, a failed check), it exits 2, naming the version
+  needed.
+- **What the gate does not refuse,** stated in the pack's README with what a project can do about
+  it:
+  - an approve written by hand with WingFoil's trailers copied, and work placed under a real approve
+    by a rewrite of the branch that also resets the approve's dates: nothing in the history tells
+    them from a real approve. Signed commits required by the forge are the stronger proof, which the
+    pack does not require;
+  - an approver's email that `dna.yaml` does not list: the script does not compare them, since who
+    copies the trailers copies the email;
+  - a gate's finalize written by hand: it grants nothing without a valid approve, and one that
+    carries a file fails on the content.
+- **What it refuses though nobody added anything:** the merge bases are read once, at the end, so a
+  branch that merged the integration branch in several times can fail, every merge automatic, when
+  the integration branch made the item's own change and then changed it again. The README gives the
+  way back: the branch taken back to before the approve, and a new approve.
 
 ### 6.5 The governance check
 
@@ -511,3 +562,9 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   lists a format-3 version, with spec-001 §5 and §11, and `catalog.yaml` and its fixture
   `tests/fixtures/catalog/catalog.yaml` at `format: 3`. §8.1 quotes the amendment to spec-001 as it
   was made, unchanged. The rest of the body stays as approved.
+- 2026-12-25, plan-123 (step 2): §6.4 and §6.1 amended for bug-021, before the script that
+  implements them (the approver's rulings of 2026-12-25 on that plan's points 1 … 4). §6.4 gains the
+  approve's own conditions, the content rule, the merge commit's content, git 2.38 as the oldest and
+  what the gate does not refuse; §6.1 the manual token `forge.check_gate`, in place of
+  `agent.execute` at `gate`. Implemented by `governance/pull-request-merge` 2.0.0: 1.0.0's script
+  and subs follow the text before this note. The rest of the body stays as approved.
