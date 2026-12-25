@@ -261,3 +261,7 @@ reads. Files staged by name.
 - 2026-12-25: task-134's body reviewed and amended (its notes); its `backlog` also rules two points
   of the review: the pull request template among the files changed, and the expected fragment of
   `tests/pull-request-merge-pack.test.ts`'s case (2).
+- 2026-12-25: step 3: task-134 built, reviewed twice and checked (its notes); `in-review →
+  approved` by the approver (`ee0d8827`), bug-021 `in-review → resolved` (`1f218e2e`), both on the
+  branch; merged `--no-ff` at `7e5387ed` on the approver's OK ("Fatto, fai il merge"). Owed: the
+  push of `main` by the approver, its CI read, task-134's `done`; then step 4.
