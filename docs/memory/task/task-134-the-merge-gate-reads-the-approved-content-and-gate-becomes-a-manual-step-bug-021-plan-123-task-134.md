@@ -368,3 +368,11 @@ run's record (criterion 10).
   call's submodules, the title's signature). The build is frozen at `a4d242d6`.
 - 2026-12-25: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
   local path, session or private name. Next: the branch CI and dl-039's local list.
+- 2026-12-25: criterion 11, on `971efb90` (documentation only since the frozen `a4d242d6`). The
+  branch CI, run 51843649506, `success`: `validate (22.12.0, 1)` 14 min 5 s, `validate (22.12.0, 2)`
+  14 min 15 s, `validate (22.21.0, 1)` 10 min 57 s, `validate (22.21.0, 2)` 14 min 19 s, each under
+  22 minutes, no annotation on any job. dl-039's local list on Node.js 22.21.0, from the clean
+  worktree after `npm ci` and `npm run build`: `validate:publication` (42 runs, 0 failed), the
+  golden tree in publication mode and `workflow list`, each exit 0. Criteria 1 … 12 hold but for
+  bug-021's `resolved`, the approver's; 13 is the delivery. SA-1 (`engine-practice` rule 8) may be
+  cited: the evidence is green and the build review has no open finding.
