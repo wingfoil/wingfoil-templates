@@ -783,7 +783,7 @@
       "packs": [
         "software@^1",
         "methodology/kanban@^1",
-        "governance/pull-request-merge@^1"
+        "governance/pull-request-merge@^2"
       ],
       "url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/presets/kanban-pull-request.yaml"
     },
@@ -794,7 +794,7 @@
       "profile": "Code reviewer",
       "packs": [
         "base@^2",
-        "governance/pull-request-merge@^1"
+        "governance/pull-request-merge@^2"
       ],
       "url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/main/presets/pull-request.yaml"
     }

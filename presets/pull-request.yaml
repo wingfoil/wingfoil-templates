@@ -5,5 +5,5 @@ description: "Each task merged through a pull request into the integration branc
 profile: "Code reviewer"
 packs:
   - base@^2
-  - governance/pull-request-merge@^1
+  - governance/pull-request-merge@^2
 parameters: {}

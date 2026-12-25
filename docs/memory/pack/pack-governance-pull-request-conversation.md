@@ -7,7 +7,7 @@ axis: "governance"
 name: "pull-request-conversation"
 slot: ""
 pack_path: "packs/governance/pull-request-conversation"
-requires: ["base@^2", "governance/pull-request-merge@^1"]
+requires: ["base@^2", "governance/pull-request-merge@^2"]
 conflicts: []
 ---
 
@@ -195,7 +195,7 @@ since GitHub's default one does not and the merge gate would not run on the agen
 ## Compatibility
 
 - `pack.yaml` format 3, since it ships extras; `formats`: `dna: 1`, `roles: 1`, `directive: 1`;
-  `requires: [base@^2, governance/pull-request-merge@^1]` (the schema asks every pack for its `base`
+  `requires: [base@^2, governance/pull-request-merge@^2]` (the schema asks every pack for its `base`
   entry), `conflicts: []`, `requires_capabilities: [workflow-engine]`; no conditional entry: what
   needs `software` is the script's and the directive's to say.
 - The WingFoil range is computed from `compat.yaml`, never written here. plan-121's draft, validated
@@ -278,8 +278,8 @@ that changes nothing in `schema/`:
 4. **The projection's content** and how the labels follow the composed item loop's phases.
 5. **To probe before the design** (dl-062 K6): the trust file, the projection and the commands,
    which plan-121's run did not exercise.
-6. **The merge pack's range:** whether `requires` should exclude its 1.0.0 once the fixed version is
-   out, which the approver rules.
+6. **The merge pack's range:** answered: `requires` excludes its 1.0.0 (`@^2`), ruled by the
+   approver on 2026-12-25 (plan-123 point 6).
 
 ## Execution Notes
 
@@ -292,3 +292,8 @@ that changes nothing in `schema/`:
 - 2026-12-24: re-review of `9863f7ca`: approve after amendments; three medium, two minor, applied
   with the reviewer's text in the commit that records this note; no further re-review (plan-121's
   notes).
+- 2026-12-25, plan-123 (`governance/pull-request-merge` 2.0.0, `prepare`): `requires` and
+  Compatibility move to `governance/pull-request-merge@^2`, and Open point 6 is answered, by the
+  approver's ruling of 2026-12-25 (plan-123 point 6). A constraint for `design` (point 7): after the
+  approve the listener commits nothing to the item's branch, its ledger and run log included, or the
+  merge gate fails; `agent execute` at `gate` would commit a run log there too.

@@ -7,7 +7,7 @@ description: >-
 packs:
   - software@^1
   - methodology/kanban@^1
-  - governance/pull-request-merge@^1
+  - governance/pull-request-merge@^2
 parameters:
   project_name: "Kittiwake Rides"
   approver_name: "Kittiwake Lead"

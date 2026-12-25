@@ -8,7 +8,7 @@ description: >-
   request: opened once the item is in review, checked against the approver's approval and the
   gate's record, and merged with a merge commit, so that the history after the merge is the one a
   local merge with no fast-forward would leave.
-version: 1.0.0
+version: 2.0.0
 formats:
   roles: 1
   workflow: 1
