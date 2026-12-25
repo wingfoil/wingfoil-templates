@@ -766,6 +766,146 @@ function buildMergeCases(): void {
     '  fi', 'done', `exec "${realGit()}" "$@"`, ''].join('\n'), { mode: 0o755 });
 }
 
+/** A gitlink and the commit it names, before and after it moves: no submodule is checked out. */
+const LIB = 'lib';
+const LIB_BEFORE = '1'.repeat(40);
+const LIB_AFTER = '2'.repeat(40);
+/** Git configurations of the script's caller: signatures shown, and no identity. */
+const SHOWS_SIGNATURES = join(scratch, 'signatures.gitconfig');
+const NO_IDENTITY = join(scratch, 'no-identity.gitconfig');
+/** A file name with control characters, and as the messages show it. */
+const ODD_NAME = 'src/two\nlines\u001b.txt';
+const ODD_SHOWN = 'src/two?lines?.txt';
+
+function gitlinkOf(at: string): string {
+  return repo.git(['rev-parse', `${at}:${LIB}`]).trim();
+}
+
+/** The approve amended, within its own second, by a change of the item's file. */
+function approveWith(name: string, edit: (text: string) => string): void {
+  branch(name, 'work-approved');
+  const text = repo.git(['show', `HEAD:${TASK_FILE}`]);
+  assert.notEqual(edit(text), text, `${name} changes the item's file`);
+  repo.write(TASK_FILE, edit(text));
+  repo.git(['add', TASK_FILE]);
+  amend(name, 0);
+  finalizeAgain(`${name}-finalize`);
+  bring('base', name);
+}
+
+/** A submodule whose changes `.gitmodules` tells git to ignore, in the approved content. */
+function buildGitlinkCases(): void {
+  branch('lib-review', 'work-review');
+  repo.write('.gitmodules', `[submodule "${LIB}"]\n\tpath = ${LIB}\n\turl = ./${LIB}\n`
+    + '\tignore = all\n');
+  repo.git(['add', '.gitmodules']);
+  repo.addGitlink(LIB, LIB_BEFORE);
+  mkdirSync(join(repo.dir, LIB));
+  repo.commitIndex(`${TASK}: its submodule`);
+  branch('lib-approved', 'lib-review');
+  sha.set('lib-approve', byApprover('memory', 'approve', TASK));
+  branch('lib-final', 'lib-approved');
+  finalizeAgain('lib-finalize');
+  bring('base', 'lib-approve');
+
+  branch('lib-moved', 'lib-final');
+  repo.addGitlink(LIB, LIB_AFTER);
+  repo.gitAt(tick(), ['commit', '--quiet', '-m', 'the submodule moved']);
+  sha.set('lib-moved', head());
+  bring('base', 'lib-approve');
+
+  branch('lib-carried', 'lib-approved');
+  repo.addGitlink(LIB, LIB_AFTER);
+  amend('lib-carried', 0);
+  finalizeAgain('lib-carried-finalize');
+  bring('base', 'lib-carried');
+
+  branch('push/lib-merge', commit('base'));
+  repo.gitAt(tick(), ['merge', '--quiet', '--no-ff', '--no-commit', 'lib-final']);
+  repo.addGitlink(LIB, LIB_AFTER);
+  repo.gitAt(tick(), ['commit', '--quiet', '-m', 'the merge that moves the submodule']);
+  sha.set('push/lib-merge', head());
+}
+
+/** The approve with a signature's header, its dates kept, and a gpg that says it is good. */
+function buildSigned(): void {
+  const text = repo.git(['cat-file', 'commit', commit('work-approve')]);
+  const signed = text.replace(/^committer .*$/m, (line) => [line,
+    'gpgsig -----BEGIN PGP SIGNATURE-----', ' ', ' AAAA', ' -----END PGP SIGNATURE-----']
+    .join('\n'));
+  sha.set('signed', repo.git(['hash-object', '-t', 'commit', '-w', '--stdin'],
+    Buffer.from(signed, 'utf8')).trim());
+  const gpg = join(scratch, 'gpg');
+  writeFileSync(gpg, '#!/bin/sh\necho "[GNUPG:] GOODSIG 0 signer"\necho "Good signature" >&2\n',
+    { mode: 0o755 });
+  writeFileSync(SHOWS_SIGNATURES, `[log]\n\tshowSignature = true\n[gpg]\n\tprogram = ${gpg}\n`);
+  branch('signed', commit('signed'));
+  finalizeAgain('signed-finalize');
+  bring('base', 'signed');
+}
+
+/** The cases of the build review's findings. */
+function buildReviewCases(): void {
+  buildGitlinkCases();
+  buildSigned();
+
+  branch('odd-name', 'work-final');
+  change('odd-name', ODD_NAME);
+  bring('base', 'work-approve');
+
+  approveWith('after-status', (text) => text.replace('n/a — fixture', 'n/a — another'));
+  // The last line removed, the file then ending with a newline or with none, so that what is left
+  // is the start of the old text for a script that reads lines either way.
+  const last = (text: string): number => text.lastIndexOf('\n', text.length - 2);
+  approveWith('last-line', (text) => text.slice(0, last(text) + 1));
+  approveWith('last-line-bare', (text) => text.slice(0, last(text)));
+
+  // Two merge bases that both hold `trunk-next`, which the approve does not: another item's branch
+  // cut from it, and the integration branch, which changes the same line of the same file again.
+  branch('shared-item', commit('trunk-next'));
+  change('shared-item', 'src/other.txt');
+  branch('shared-trunk', commit('trunk-next'));
+  change('shared-trunk', FARES, fares('one', 'two, trunk\'s again'));
+  branch('shared', 'work-approved');
+  mergeIn('shared-merge-item', 'shared-item');
+  mergeIn('shared-merge-trunk', 'shared-trunk');
+  finalizeAgain('shared-finalize');
+  repo.git(['switch', '--quiet', 'shared-trunk']);
+  mergeIn('shared-point', 'shared-item');
+  repo.git(['switch', '--quiet', 'shared']);
+  bring('shared-point', 'work-approve');
+
+  writeFileSync(NO_IDENTITY, '[user]\n\tuseConfigOnly = true\n');
+
+  // An approve with no parent: WingFoil's message and content on a history of its own, which git
+  // merges into no other, so that it has no push.
+  const approve = commit('work-approve');
+  const message = repo.git(['log', '-1', '--format=%B', approve]);
+  as(APPROVER);
+  try {
+    sha.set('root', repo.gitAt(Number(repo.git(['log', '-1', '--format=%at', approve])),
+      ['commit-tree', `${approve}^{tree}`, '-m', message]).trim());
+  } finally {
+    as(AGENT);
+  }
+  branch('root', commit('root'));
+  finalizeAgain('root-finalize');
+  cases.set('root', { branch: 'root', point: 'base', approve: 'root', id: TASK });
+}
+
+/** What the script prints for an approve commit that changes a file beside the item's. */
+function carriesLine(prefix: string, approve: string, file: string): RegExp {
+  return new RegExp(`^${PREFIX}${prefix}${TASK}: the approve ${short(approve)} changes `
+    + `(.+, )?${escaped(file)}(, .+)?, not ${escaped(TASK_FILE)} alone$`);
+}
+
+/** A PATH whose git is older than 2.38, and the line that says so. */
+function oldGit(): { variables: Record<string, string>; line: RegExp } {
+  return { variables: { PATH: [OLD_GIT, BIN, dirname(process.execPath)].join(delimiter) },
+    line: new RegExp(`^${PREFIX}([0-9a-f]{7}: )?git merge-tree: ${escaped(OLD_GIT_USAGE)}; `
+      + 'git 2\\.38 or later is needed$') };
+}
+
 describe('the merge gate\'s script on a fixture repository (task-125, criterion 10)', () => {
   before(build);
 
@@ -933,9 +1073,8 @@ describe('the merge gate\'s script on a fixture repository (task-125, criterion 
       });
 
       it('an approve amended to carry a source file fails, its dates kept equal', () => {
-        onBoth('approve-carries', (result, prefix) => fails(result, new RegExp(`^${PREFIX}`
-          + `${prefix}${TASK}: the approve ${short('approve-carries')} changes `
-          + `(.+, )?src/added\\.txt(, .+)?, not ${escaped(TASK_FILE)} alone$`)));
+        onBoth('approve-carries', (result, prefix) => fails(result,
+          carriesLine(prefix, 'approve-carries', 'src/added.txt')));
       });
 
       it('an approve written by hand, without WingFoil\'s trailers, fails', () => {
@@ -1091,11 +1230,111 @@ describe('the merge gate\'s script on a fixture repository (task-125, criterion 
       });
 
       it('a git with no merge-tree --write-tree exits 2, its message and the version named', () => {
-        const old = { PATH: [OLD_GIT, BIN, dirname(process.execPath)].join(delimiter) };
-        const line = new RegExp(`^${PREFIX}([0-9a-f]{7}: )?git merge-tree: `
-          + `${escaped(OLD_GIT_USAGE)}; git 2\\.38 or later is needed$`);
-        refuses(pullAt('trunk-merged', old), line);
-        refuses(pushAt('trunk-merged', 'trunk-later', old), line);
+        const { variables, line } = oldGit();
+        refuses(pullAt('trunk-merged', variables), line);
+        refuses(pushAt('trunk-merged', 'trunk-later', variables), line);
+      });
+
+      it('the checks left no ref, worktree or file', () => {
+        assert.deepEqual(kept(), atStart);
+      });
+    });
+
+    describe('the build review\'s findings', () => {
+      let atStart: Record<string, string> = {};
+
+      before(() => {
+        buildReviewCases();
+        atStart = kept();
+      });
+
+      it('a submodule .gitmodules says to ignore, unchanged since the approve, passes', () => {
+        assert.equal(gitlinkOf('lib-final'), gitlinkOf(commit('lib-approve')));
+        passesOnBoth('lib-final', 'lib-finalize');
+      });
+
+      it('that submodule moved after the approve fails', () => {
+        assert.notEqual(gitlinkOf('lib-moved'), gitlinkOf(commit('lib-approve')), 'it moved');
+        contentFailsOnBoth('lib-moved', { says: 'differ', files: [LIB],
+          changedBy: ['lib-moved'] });
+      });
+
+      it('that submodule moved in the merge commit fails on the push', () => {
+        assert.notEqual(gitlinkOf('push/lib-merge'), gitlinkOf('lib-final'), 'it moved');
+        fails(pushAt('lib-merge', 'base'), `${short('push/lib-merge')}: the merge commit's `
+          + `content is not git's own merge of its parents: ${LIB} differ`);
+      });
+
+      it('an approve that carries that submodule moved fails', () => {
+        assert.notEqual(gitlinkOf(commit('lib-carried')), gitlinkOf(`${commit('lib-carried')}^`),
+          'it moved');
+        onBoth('lib-carried', (result, prefix) => fails(result,
+          carriesLine(prefix, 'lib-carried', LIB)));
+      });
+
+      it('a git with no merge-tree --write-tree exits 2 with no merge base left to merge', () => {
+        const { variables, line } = oldGit();
+        refuses(pullAt('work-final', variables), line);
+      });
+
+      it('a git with no merge-tree --write-tree exits 2 with GATE_BRANCH unset', () => {
+        const { variables, line } = oldGit();
+        refuses(gate('work-final', { GATE_EVENT: 'pull_request', GATE_TITLE: `${TASK}: an item`,
+          GATE_BODY: BODY, ...variables }), line);
+      });
+
+      it('a signed approve passes where git log shows signatures', () => {
+        const shows = { GIT_CONFIG_GLOBAL: SHOWS_SIGNATURES };
+        const read = spawnSync('git', ['log', '-1', '--format=%H', commit('signed')],
+          { cwd: repo.dir, env: { ...repo.env, ...shows }, encoding: 'utf8' });
+        assert.notEqual(read.stdout.trim(), commit('signed'), 'git log prints the signature too');
+        passes(pullAt('signed', shows), approvedLine(`task:${TASK}`, 'signed',
+          'signed-finalize'));
+        passes(pushAt('signed', 'base', shows), 'push: 1 first-parent commits checked');
+      });
+
+      it('a file name\'s control characters are shown as ?, each line with its prefix', () => {
+        onBoth('odd-name', (result, prefix) => {
+          assert.ok(result.stderr.every((line) => line.startsWith(PREFIX)),
+            JSON.stringify(result.stderr));
+          failsOnContent(result, prefix, 'odd-name', { says: 'differ', files: [ODD_SHOWN],
+            changedBy: ['odd-name'] });
+        });
+      });
+
+      for (const [name, what] of [['after-status', 'changes a line after it'],
+        ['last-line', 'removes its last line'],
+        ['last-line-bare', 'removes its last line and the newline before it']] as const) {
+        it(`an approve that changes the item's status and also ${what} fails`, () => {
+          failsOnBoth(name, `${TASK}: the approve ${short(name)} changes more than the status `
+            + `line of ${TASK_FILE}`);
+        });
+      }
+
+      it('two merge bases that share a commit the approve does not hold pass', () => {
+        assert.deepEqual(mergeBases('shared').sort(),
+          [commit('shared-item'), commit('shared-trunk')].sort(), 'two merge bases');
+        passesOnBoth('shared', 'shared-finalize');
+      });
+
+      it('the integration branch merged in passes with no git identity to use', () => {
+        const none = { GIT_CONFIG_GLOBAL: NO_IDENTITY, EMAIL: '' };
+        for (const key of ['user.name', 'user.email']) repo.git(['config', '--unset', key]);
+        try {
+          const identity = spawnSync('git', ['var', 'GIT_COMMITTER_IDENT'],
+            { cwd: repo.dir, env: { ...repo.env, ...none } });
+          assert.notEqual(identity.status, 0, 'git has no identity');
+          passes(pullAt('trunk-merged', none), approvedLine(`task:${TASK}`, 'work-approve',
+            'trunk-merged-finalize'));
+          passes(pushAt('trunk-merged', 'trunk-later', none),
+            'push: 1 first-parent commits checked');
+        } finally {
+          as(AGENT);
+        }
+      });
+
+      it('an approve that is a root commit fails', () => {
+        fails(pullAt('root'), `${TASK}: the approve ${short('root')} has 0 parents, not one`);
       });
 
       it('the checks left no ref, worktree or file', () => {
