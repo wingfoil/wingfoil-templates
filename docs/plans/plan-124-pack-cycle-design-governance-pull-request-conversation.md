@@ -57,22 +57,25 @@ F-058 and F-060; W-24.
 
 Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as recommended (below).
 
-1. **The secrets are read from the default branch only** (Open point 3). *Recommended:* two workflow
-   files. The first, on `pull_request_review`, has no secret, no write permission and no code of the
-   repository: it only ends. The second, the listener, starts on `issue_comment` and on the first's
-   completion (`workflow_run`), both from the default branch. The secrets are in two GitHub
-   environments, one for the forge's token and one for the agent's credential, each limited by
-   "Selected branches" to the default branch by name, and are kept nowhere else (no repository or
+1. **The secrets are read from the default branch only** (Open point 3; **changes the charter**,
+   whose listener is one workflow on both events). *Recommended:* two workflows, the second in two
+   files (the listener, and the one it calls for the three jobs of point 2, which names the
+   environments). The first, on `pull_request_review`, has no secret, no write permission and no
+   code of the repository: it only ends. The second, the listener, starts on `issue_comment` and on
+   the first's completion (`workflow_run`), both from the default branch. The secrets are in two
+   GitHub environments, one for the forge's token and one for the agent's credential, each limited
+   by "Selected branches" to the default branch by name, and are kept nowhere else (no repository or
    organization secret): a workflow changed on another branch cannot read them.
    - The first workflow's run name carries the pull request's number and the review's id, as a hint
      only: whoever pushes a branch can forge it, and `workflow_run`'s own `pull_requests` may name
      another pull request or none. The listener checks both are numbers, reads the review from the
      forge, and goes on only if it belongs to that pull request, is a "request changes" or an
      approval still standing, and was not handled before. A review answered with a fixed reply is
-     marked by that reply, so that a replayed run does not answer it twice.
-   - *Said as limits:* on GitHub's free plan a private repository has no environment: whoever can
-     push a branch there can read the secrets, and the README says so. Whoever can change the
-     default branch can change the listener.
+     marked by that reply, so that a replayed run does not answer it twice. The mark counts only in
+     a comment of the listener's own account.
+   - *Said as limits:* on GitHub's free plan a private repository has no environment: the secrets
+     could only be the repository's, which whoever can push a branch can read, so the README says
+     not to use the listener there. Whoever can change the default branch can change the listener.
    - *Alternative:* one file on both events, as the charter has it: whoever pushes a branch can
      change the job that holds the token.
 2. **Three jobs, not one** (Open point 3; **changes the charter**, whose Ships has the first push
@@ -81,18 +84,19 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
      pushed; the `/wf` commands and the fixed replies;
    - `run`, with the agent's credential and no forge token, its own read-only permission aside, and
      none kept in the git configuration: `agent execute`; its commits leave it as data;
-   - `publish`, with the forge's token, whatever `run`'s outcome: the push check, the push, the
-     answer, the projection.
+   - `publish`, with the forge's token, whenever `receive` launched a run and whatever its outcome:
+     the push check, the push, the answer, the projection.
 
    Each job's permissions are written in the file, none by default: `run` has `contents: read`
-   alone. Each job is a machine of its own on GitHub's hosted runners, the only ones the pack
-   supports: on a self-hosted one the separation does not hold, and the README says so. `receive`
-   and `publish` run the script of the default branch, never the pull request's; in them the pull
-   request's tree is only data for git and the pinned WingFoil CLI: the CLI is installed outside it,
-   nothing in it is installed or run, and no cache is used. `publish` treats what `run` hands over
-   as untrusted: it takes the commit, the comment and the item from `receive`'s outputs, never from
-   an artifact, which `run` could replace. It posts the agent's answer marked as the agent's text,
-   apart from the commands the script builds; the README says that only the latter are to be run.
+   alone, and the filter of point 4 that and `pull-requests: read`. Each job is a machine of its own
+   on GitHub's hosted runners, the only ones the pack supports: on a self-hosted one the separation
+   does not hold, and the README says so. `receive` and `publish` run the script of the default
+   branch, never the pull request's; in them the pull request's tree is only data for git and the
+   pinned WingFoil CLI: the CLI is installed outside it, nothing in it is installed or run, and no
+   cache is used. `publish` treats what `run` hands over as untrusted: it takes the commit, the
+   comment and the item from `receive`'s outputs, never from an artifact, which `run` could replace.
+   It posts the agent's answer marked as the agent's text, apart from the commands the script
+   builds; the README says that only the latter are to be run.
    - *Said as limits:* `run` executes the branch's code beside the agent's credential, so whoever
      can push a branch, and the agent itself when a text it reads misleads it, can reach that
      credential and send it out, the posted answer included. The README asks for a credential of its
@@ -102,19 +106,24 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
 3. **The trust file** (Open point 1; **refines the charter**, whose file maps a login to an email).
    *Recommended:* `.github/wingfoil-members.json`, read from the integration branch: for each member
    the login, GitHub's numeric account id and the `team.members` email. The id decides, since a
-   login can be changed and then taken by another account; the login is for the reader, and one that
-   no longer matches the id is refused with a reply that says so. The approver's account is the one
-   whose email holds the approver role in `dna.yaml`. JSON, so that the script needs no library.
-   *Alternative:* the login alone.
+   login can be changed and then taken by another account; the filter of point 4 reads the id alone.
+   The login is for the reader: a member's id whose login has changed gets a reply that says so and
+   launches nothing; a member's old login under another id is not a member's, and is dropped. The
+   approver's account is the one whose email holds the approver role in `dna.yaml`. JSON, so that
+   the script needs no library. *Alternative:* the login alone.
 4. **No member's comment lost** (Open point 1; **refines the charter**: the queue, the ledger's line
    and the re-run). *Recommended:*
    - a first job, outside any group and with no secret, drops what is not a member's (the trust
      file), the listener's own comments, what asks for nothing, and what is on a fork's or a closed
-     pull request, or on one that names no item or two; then one concurrency group per pull request
-     holds the three jobs of point 2 together, shared by every event, with `queue: max` and no run
-     cancelled. So a non-member cannot fill the queue. The limits stated: the run past the hundred
-     waiting is cancelled, GitHub does not guarantee the order, and GitHub Enterprise Server, where
-     `queue` is not documented, is not covered;
+     pull request, or on one that names no item or two; it lets the merge gate's completion through
+     for the projection alone, its pull request found from the run's branch and commit and checked
+     on the forge, unless that commit is the listener's own, whose projection is already written;
+     then one concurrency group per pull request holds the three jobs of point 2 together, shared by
+     every event, with `queue: max` and no run cancelled. So a non-member cannot fill the queue.
+     What a non-member can still do is start filter jobs, which use the project's runners, as with
+     any workflow on comments. The limits stated: the run past the hundred waiting is cancelled,
+     GitHub does not guarantee the order, and GitHub Enterprise Server, where `queue` is not
+     documented, is not covered;
    - a comment's text is the one in the event, as written when it was created, never read again from
      the forge; a review's text can only be read from the forge, so a review edited since it was
      submitted launches nothing and gets a fixed reply;
@@ -122,14 +131,16 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
      `resume`), the forge's id of the comment or review, the author's login, id and email, the URL,
      the time, the text and its hash, and for an answer the id it answers; spec-005 fixes the keys
      and the hash;
-   - the ledger's push refused because the branch moved: the script reads the state and the trust
-     again on the new head and tries again, at most three times, then replies that nothing was run;
-     no agent runs on a comment that is not in the ledger on the forge;
+   - the ledger's push refused because the branch moved: the script makes every check of `receive`
+     again on the new head (who, the item, its state, the pause, what the pull request changes) and
+     tries again, at most three times, then replies that nothing was run; no agent runs on a comment
+     that is not in the ledger on the forge;
    - the agent fails, times out or writes no answer: the comment stays in the ledger, a fixed reply
      says so, and no run is tried again by itself; the member comments again;
-   - a comment already in the ledger never launches a second run: `receive` refuses it, and `run`
-     refuses any attempt after the first (`github.run_attempt`), since GitHub can re-run it without
-     `receive`. The charter's "re-run from the ledger" is a launch by hand in a clone, for a check.
+   - a run of the listener started again does nothing: every job, the filter included, stops at any
+     attempt after the first (`github.run_attempt`), since GitHub can start one without the others;
+     the member comments again. `receive` also refuses a comment already in the ledger. The
+     charter's "re-run from the ledger" is a launch by hand in a clone, for a check.
 
    *Alternative:* no queue, each run handling every unanswered comment it finds on the forge: it
    works where `queue` does not exist, but has no order of its own and needs a mark on each comment
@@ -137,7 +148,9 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
 5. **The mention and the commands** (Open point 1). *Recommended:* `@` and the login of the
    listener's own account, as a whole word, outside quoted lines and code; the account is a machine
    user, since an app's account is not mentioned like a user. A `/wf` command only at the start of
-   the comment, one per comment; a comment that starts with one is only a command. The account's
+   the comment, one per comment; a comment that starts with one is only a command. A mention is
+   heard in a comment of the pull request's conversation only: one in an inline comment or in a
+   review that neither approves nor requests changes is not, and the README says so. The account's
    login, the integration branch and the WingFoil version are values the project sets at the top of
    the listener's file, as the merge gate's file does: the pack gains **no parameter**, since none
    reaches an extra. *Alternative:* a fixed word of the pack's.
@@ -176,10 +189,11 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
      get the environment's secret; a review on a pull request with a conflict, one into a branch
      that is not the default, one from a fork; the first workflow's run name read by the second,
      then forged and replayed; an edited comment and an edited review; one group held over three
-     jobs (a reusable workflow's caller), the order and the count of its queue; "Re-run failed
-     jobs"; that a push with the project's token starts the CI, and what one with GitHub's default
-     token does (the documentation says a run that waits for a person's approval). It is not the
-     charter's live run, which stays the first release's.
+     jobs (a reusable workflow's caller), the environments' secrets reaching them, and a missing one
+     failing the run, the order and the count of its queue; "Re-run failed jobs"; that a push with
+     the project's token starts the CI, and what one with GitHub's default token does (the
+     documentation says a run that waits for a person's approval). It is not the charter's live run,
+     which stays the first release's.
 
    *Alternative:* the documentation alone, and GitHub's behaviour met at the first release.
 9. **The push check** (Open point 2). *Recommended:* spec-005 writes the charter's list ("What is
@@ -187,7 +201,8 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
    between the head `receive` pushed and the head `run` hands over. A person's commit made during
    the run is only a moved branch: the run is discarded, never merged with it. `receive` and
    `publish` push only if the branch is still at the commit they read (`git push
-   --force-with-lease=<branch>:<commit>`), so a branch taken back meanwhile counts as moved too.
+   --force-with-lease=<branch>:<commit>`), and only commits that descend from it, so a branch taken
+   back meanwhile counts as moved too.
 10. **The element and what it amends.** `spec-005`, proposed title "The pull request conversation:
     the listener, the ledger and the push check". Once approved, in this plan: the charter amended
     in place (points 1 … 7 and 9: Ships, Trust, the projection, Parameters, Adoption, Acceptance,
@@ -199,8 +214,8 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
 
 ## The approver's rulings
 
-Given on 2026-12-26, in chat, on points 1 … 8 as shown there: "Come raccomandi", the live probe in
-a throwaway repository included. Points 9 … 11, and what this text adds to the others, go to the
+Given on 2026-12-26, in chat, on points 1 … 8 as shown there: "Come raccomandi", the live probe in a
+throwaway repository included. Points 9 … 11, and what this text adds to the others, go to the
 approver with it.
 
 ## Steps
@@ -223,8 +238,8 @@ On `main` until `submit`, then on the branch; one commit per step that writes. B
    6); `memory submit` (`draft → pending`).
 5. **The approver's gate** (`pending → approved`, or back to `draft`), with the command handed over
    in full.
-6. **The amendments** of point 10, by hand with an Execution Note on each, reviewed (dl-017); the
-   approver's OK on their text, recorded here before the close.
+6. **The amendments** of point 10 and dl-049's note, by hand with an Execution Note on each,
+   reviewed (dl-017); the approver's OK on their text, recorded here before the close.
 7. **Close:** the branch's CI on the frozen commit; the register's rows; the privacy check; dl-020;
    the close review; on the approver's OK the `--no-ff` merge; the push by the approver, `main`'s CI
    read; the branch removed on the approver's OK; the throwaway repository archived or deleted by
@@ -241,10 +256,11 @@ of `schema/`; another forge.
   finding that changes a point; spec-005's approval; the OK on the amendments; the merge OK, the
   push of `main`, dl-020's ruling.
 - **The reviewers:** separate agent invocations with no part in the text reviewed.
-- **Gates:** done, the outline's points 1 … 8; open, this text, spec-005's approval, the merge.
+- **Gates:** done, the outline's points 1 … 8; open, this text, spec-005's approval, the OK on the
+  amendments, the merge.
 - **Done when:** spec-005 `approved` on `main`, the probes recorded, the charter and spec-004 §5
-  amended, the design's row closed and `author`'s added, the CI of the branch and of `main`
-  `success`.
+  amended with the approver's OK, dl-049's note written, the design's row closed and `author`'s
+  added, the CI of the branch and of `main` `success`.
 
 ## Execution Notes
 
@@ -260,3 +276,8 @@ of `schema/`; another forge.
   amendments' list and the approver's OK), five minor and two nits, all applied with the reviewer's
   text in the commit that records this note. Points 1, 2, 4, 6, 7 and 9 change: re-review
   (`engine-practice` rule 6).
+- 2026-12-26: re-review of `d0149028`: approve after amendments; the 23 findings resolved; no
+  blocker or major, four medium (the filter dropping the merge gate's update; a workflow started
+  again contradicting itself; the listener's second file and its secrets; the retry's checks), seven
+  minor and two nits, applied with the reviewer's text in the commit that records this note, so no
+  further re-review, as the review says. Next: the approver's OK on this text.
