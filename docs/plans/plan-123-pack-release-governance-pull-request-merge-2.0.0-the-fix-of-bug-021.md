@@ -289,11 +289,18 @@ reads. Files staged by name.
   register's shards row moves to Closed by this note's commit. Every job under 22 minutes (the
   longest of the two runs 18 min 40 s).
 - 2026-12-26, step 8, the close:
-  - **bug-021:** its cases fail the released gate, but for the approve written by hand with the
-    trailers copied, a stated limit (point 3); `resolved → closed` by the approver.
+  - **bug-021:** its cases fail the released gate, but for two stated limits (point 3): the approve
+    written by hand with the trailers copied, and the gate's finalize written by hand, which grants
+    nothing without a valid approve. `resolved → closed` by the approver.
   - **The register:** the merge gate's row (bug-021) and the shards' row closed by this note's
-    commit. Point 10's rows were settled in `prepare`'s commit; the row on ungated bugs covers
-    bug-021 until it is `closed`; the conversation pack's `design` row stays Open, due next.
+    commit. Point 10's rows were settled in `prepare`'s commit; the row on ungated bugs, its Source
+    extended with this plan, covers bug-021 until it is `closed`; the row on the vision's F4.13
+    gains the sequencer's F4.12, still at 1.0.0; the conversation pack's `design` row stays Open,
+    due next. No retrospective is owed: `pack-release` has none, and the pack's own is plan-114's.
+  - **The engine's reads** (`engine-practice` rule 9), at this note: `workflow list` exit 0;
+    `workflow status` lists this plan's run and plan-010's, dl-007 ungated, each on the table, and
+    bug-021 ungated at `resolved`, covered by the register's row; 11 diagnostics, as the table
+    counts.
   - **The account per tech-spec (dl-020):** spec-004 §6.4 and §6.1 amended in place at step 2
     (`76b4b457`, `6692d9e4`), before the code; no erratum of a tech-spec recorded since, in task-134
     or in prel-014; spec-001 and spec-002 untouched. *Recommended:* nothing to fold back; the
@@ -303,5 +310,13 @@ reads. Files staged by name.
   - **Numbers:** task-134 and prel-014 used; none reserved.
   - **Privacy:** every commit of this plan checked before it was made: no local or scratch path, no
     private project, no session.
-  - **Next:** the `design` plan of `governance/pull-request-conversation`, whose exit criterion on
-    bug-021's fix is met. This close's CI is read by that plan.
+  - **Next:** bug-021's `closed` and the ruling on dl-020, both the approver's; then this plan
+    `active → done` and one push of `main` by the approver. The next plan is the `design` of
+    `governance/pull-request-conversation`, whose exit criterion on bug-021's fix is met; it reads
+    this close's CI, the shards' eleventh run, judged with the nine before it.
+- 2026-12-26: independent review of the close (dl-017, `0038b35e`): approve after amendments; no
+  blocker, major or medium, four minor (the ungated bugs' row not citing this plan; the engine's
+  reads not recorded; the sequencer's F4.12; the finalize written by hand left out of bug-021's
+  account) and three nits (the approval push's reading on origin; the last steps; the eleventh run),
+  all applied in the commit that records this note. The publication, the ten runs' figures and the
+  digest were recomputed and hold. No decision or rule changes: no re-review, as the review says.

@@ -325,8 +325,9 @@ Also, at `validate` (plan-123 step 5):
 - Approval: `releasing → released` by the approver (`21524b83`), on SA-2 (`engine-practice` rule 8):
   `check:release` passing on `be747e8d`, the `validate` review approving with its amendments
   applied, `main`'s CI green on `af076bab` (run 51969606083), which differs from `be747e8d` in this
-  file alone, as the approval's reason says. `main`'s CI on the approval's commit, run 51979937201:
-  `success`, longest job 17 min 24 s, no annotation; Pages, run 51979937139, `success`.
+  file alone, as the approval's reason says. The approval's commit pushed by the approver, read on
+  origin with `git ls-remote`; `main`'s CI on it, run 51979937201: `success`, longest job 17 min 24
+  s, no annotation; Pages, run 51979937139, `success`.
 - Tag: `governance/pull-request-merge@2.0.0` (annotated, object `8b2dbe29`), at
   `21524b8396d031074eccdb5a3ff29b86dd377638` (the approval's commit). Annotation: the tag's name,
   then the CHANGELOG entry's first line `- 2.0.0 (major): the merge gate passes only the content the
