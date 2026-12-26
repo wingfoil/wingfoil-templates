@@ -73,8 +73,236 @@ presets' `@^2`.
 
 ## Validation
 
-<!-- The compatibility matrix: every WingFoil version tested, every preset composed, the
-     determinism double-run, with the commands and their exit codes. -->
+- Commit: `be747e8d0ccc3b85cf84fb5584488ad408788548`
+- Command: `npm run validate:publication -- --evidence`
+- Mode: publication
+- Exit code: 0
+- WingFoil releases: 0.3.0, 0.3.2
+- Compositions: presets/classic-kanban.yaml, presets/classic-scrum.yaml,
+  presets/kanban-pull-request.yaml, presets/pull-request.yaml,
+  tests/fixtures/examples/base/core-records/example.yaml,
+  tests/fixtures/examples/base/release-folders-lean/example.yaml,
+  tests/fixtures/examples/base/release-folders/example.yaml,
+  tests/fixtures/examples/feedback/added-outcome/example.yaml,
+  tests/fixtures/examples/feedback/defaults/example.yaml,
+  tests/fixtures/examples/feedback/with-software/example.yaml,
+  tests/fixtures/examples/kanban/defaults/example.yaml,
+  tests/fixtures/examples/kanban/team-limits/example.yaml,
+  tests/fixtures/examples/pull-request-merge/base-only/example.yaml,
+  tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml,
+  tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml,
+  tests/fixtures/examples/scrum/defaults/example.yaml,
+  tests/fixtures/examples/scrum/release-folders-lean/example.yaml,
+  tests/fixtures/examples/software/defaults/example.yaml,
+  tests/fixtures/examples/software/release-folders-lean/example.yaml,
+  tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml,
+  tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml
+
+Report:
+
+```text
+schemas: checked 13 files, 0 problems
+lint: checked 119 files, 0 problems
+index: checked 10 files, 0 not up to date
+composition presets/classic-kanban.yaml: composed twice, 36 files, byte-identical
+composition presets/classic-scrum.yaml: composed twice, 37 files, byte-identical
+composition presets/kanban-pull-request.yaml: composed twice, 42 files, byte-identical
+composition presets/pull-request.yaml: composed twice, 20 files, byte-identical
+composition tests/fixtures/examples/base/core-records/example.yaml: composed twice, 16 files, byte-identical
+composition tests/fixtures/examples/base/release-folders-lean/example.yaml: composed twice, 16 files, byte-identical
+composition tests/fixtures/examples/base/release-folders/example.yaml: composed twice, 16 files, byte-identical
+composition tests/fixtures/examples/feedback/added-outcome/example.yaml: composed twice, 44 files, byte-identical
+composition tests/fixtures/examples/feedback/defaults/example.yaml: composed twice, 21 files, byte-identical
+composition tests/fixtures/examples/feedback/with-software/example.yaml: composed twice, 45 files, byte-identical
+composition tests/fixtures/examples/kanban/defaults/example.yaml: composed twice, 36 files, byte-identical
+composition tests/fixtures/examples/kanban/team-limits/example.yaml: composed twice, 36 files, byte-identical
+composition tests/fixtures/examples/pull-request-merge/base-only/example.yaml: composed twice, 20 files, byte-identical
+composition tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml: composed twice, 42 files, byte-identical
+composition tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml: composed twice, 43 files, byte-identical
+composition tests/fixtures/examples/scrum/defaults/example.yaml: composed twice, 37 files, byte-identical
+composition tests/fixtures/examples/scrum/release-folders-lean/example.yaml: composed twice, 37 files, byte-identical
+composition tests/fixtures/examples/software/defaults/example.yaml: composed twice, 37 files, byte-identical
+composition tests/fixtures/examples/software/release-folders-lean/example.yaml: composed twice, 37 files, byte-identical
+composition tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml: composed twice, 23 files, byte-identical
+composition tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml: composed twice, 46 files, byte-identical
+compositions: 21
+matrix presets/classic-kanban.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix presets/classic-kanban.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix presets/classic-kanban.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix presets/classic-kanban.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix presets/classic-kanban.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix presets/classic-kanban.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix presets/classic-scrum.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix presets/classic-scrum.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix presets/classic-scrum.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix presets/classic-scrum.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix presets/classic-scrum.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix presets/classic-scrum.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix presets/kanban-pull-request.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix presets/kanban-pull-request.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix presets/kanban-pull-request.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix presets/kanban-pull-request.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix presets/kanban-pull-request.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix presets/kanban-pull-request.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix presets/pull-request.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix presets/pull-request.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix presets/pull-request.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix presets/pull-request.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix presets/pull-request.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix presets/pull-request.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix presets/pull-request.yaml[+software]: skipped, no methodology
+matrix tests/fixtures/examples/base/core-records/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/base/core-records/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/base/core-records/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/base/core-records/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/base/core-records/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/base/core-records/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders-lean/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders-lean/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/base/release-folders-lean/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders-lean/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders-lean/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/base/release-folders-lean/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/base/release-folders/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/base/release-folders/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/base/release-folders/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/feedback/added-outcome/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/feedback/added-outcome/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/feedback/added-outcome/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/feedback/added-outcome/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/feedback/added-outcome/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/feedback/added-outcome/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/feedback/defaults/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/feedback/defaults/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/feedback/defaults/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/feedback/defaults/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/feedback/defaults/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/feedback/defaults/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/feedback/defaults/example.yaml[+software]: skipped, no methodology
+matrix tests/fixtures/examples/feedback/with-software/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/feedback/with-software/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/feedback/with-software/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/feedback/with-software/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/feedback/with-software/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/feedback/with-software/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/kanban/defaults/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/kanban/defaults/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/kanban/defaults/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/kanban/defaults/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/kanban/defaults/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/kanban/defaults/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/kanban/team-limits/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/kanban/team-limits/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/kanban/team-limits/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/kanban/team-limits/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/kanban/team-limits/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/kanban/team-limits/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/base-only/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/base-only/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/base-only/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/base-only/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/base-only/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/base-only/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/base-only/example.yaml[+software]: skipped, no methodology
+matrix tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-kanban/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/pull-request-merge/with-scrum/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/scrum/defaults/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/scrum/defaults/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/scrum/defaults/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/scrum/defaults/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/scrum/defaults/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/scrum/defaults/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/scrum/release-folders-lean/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/scrum/release-folders-lean/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/scrum/release-folders-lean/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/scrum/release-folders-lean/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/scrum/release-folders-lean/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/scrum/release-folders-lean/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/software/defaults/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/software/defaults/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/software/defaults/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/software/defaults/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/software/defaults/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/software/defaults/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/software/release-folders-lean/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/software/release-folders-lean/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/software/release-folders-lean/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/software/release-folders-lean/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/software/release-folders-lean/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/software/release-folders-lean/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/defaults/example.yaml[+software]: skipped, no methodology
+matrix tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml wingfoil@0.3.0 workflow list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml wingfoil@0.3.0 dna show: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml wingfoil@0.3.0 directives list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml wingfoil@0.3.2 workflow list: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml wingfoil@0.3.2 dna show: pass (publication)
+matrix tests/fixtures/examples/wingfoil-dogfood/with-software/example.yaml wingfoil@0.3.2 directives list: pass (publication)
+matrix: publication, 42 runs, 0 failed, tolerance applied: none
+```
+
+The evidence above is leg 1's (Node.js 22.21.0) of the `check:release` run below.
+
+Also, at `validate` (plan-123 step 5):
+- `npm run check:release -- --pack governance/pull-request-merge --report <a file outside the
+  repository> --node <Node.js 22.21.0's bin> --node <Node.js 22.12.0's bin> --tree <a clone>` from
+  the submitted head `be747e8d` (this element's `draft → validating`), on a clean clone of local
+  `main` at that head, the WingFoil matrix cache copied in: exit 0 at the first run, the report's
+  last line `check:release: pass`. Each command exit 0 on both legs: `npm ci`, `npm run build`, `npm
+  test` 2108 of 2108, `lint`, `check:pins`, `check:schemas` (13 files), `check:packs` (119 files, 0
+  problems; the CHANGELOG check and the README rules among them, CB-1's evidence), `index --
+  --check` (10 files, 0 not up to date), `validate` (42 runs, 0 failed), the golden step (26 runs, 0
+  failed, the 0.2.2 tolerance of its own, dl-009), the five overlays (`software-exit`, `scrum-exit`,
+  `kanban-exit` 50 runs each, `feedback-exit` 58, `bindings-exit` 44, each 0 failed, tolerance
+  none), `workflow list` (15 workflows), `check:runs` (112 runs, 0 failed), `npm audit --omit=dev`
+  and `npm audit` in the four matrix folders `src/matrix/wingfoil-*/` (0 vulnerabilities); `git
+  status --short` 0 lines after each leg.
+- The matrix (CB-2): the compositions above that hold `governance/pull-request-merge`, each asking
+  for `^2`: the presets `pull-request` and `kanban-pull-request` and the examples `base-only`,
+  `with-kanban` and `with-scrum`, each composed twice, byte-identical (20, 42, 20, 42 and 43 files),
+  and run on 0.3.0 and 0.3.2, the oldest and newest releases of the range: 10 of the 42 runs (30 of
+  the 126 command checks), each `pass`, no warning. `pull-request` and `base-only` with
+  `[+software]` skipped, "no methodology", as for every composition with no methodology.
+- `check:runs` on 0.3.0 and 0.3.2 (dl-032 E3, `pack-compatibility`): the pack's scenario
+  `tests/fixtures/runs/pull-request-merge.yaml`, 10 runs, each `pass` on both legs:
+  `tasks-base-only` on `base-only`, `tasks-with-kanban` and `bugs-with-kanban` on `with-kanban`,
+  `tasks-with-scrum` and `bugs-with-scrum` on `with-scrum`, each on both releases.
+- The adoption runs (dl-032 E3; the README carries install steps):
+  `tests/fixtures/runs/adoption-pull-request-merge.yaml`, 4 runs, each `pass` on both legs, once per
+  `init` template (`adopt:Scrum`, `adopt:Kanban`) on 0.3.0 and 0.3.2, on `with-kanban`.
+- The dry run, in `check:release`'s own clean clone of `be747e8d` on Node.js 22.21.0: `npm run
+  publish:pack -- --pack governance/pull-request-merge --dry-run` exit 0; the tag
+  `governance/pull-request-merge@2.0.0` at `be747e8d` and the catalog commit it would make
+  `c1a15120` (the report); from the same run's streamed output, the range `>=0.3.0 <=0.3.2`, as
+  Changes computed, and the digest
+  `sha256:07e4239e9445c1aca85c15cdbfce82b344fada1cccdf020b19510fa3e384dd0a`: the comparison base for
+  `publish`. The catalog commit is a new one at each run; only the digest and the range are
+  compared.
+- The live run: none new (plan-123 point 9, Changes above).
+- CB-3: the README's "Install and update" against `compat.yaml`, as Changes says: the temporary mark
+  kept, no release provides `pack-install`.
+- `main`'s CI on this head: not run yet, `main` not pushed since `3fe2b964`; it is read at
+  `approve-publication`, on the commit the approver pushes (plan-123 step 6).
+- The privacy check of this element and of the pack's files: no local path, no private repository,
+  no private project, no session, no person's name.
 
 ## Publication
 
