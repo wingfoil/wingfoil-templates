@@ -2,7 +2,7 @@
 id: plan-123-pack-release-governance-pull-request-merge-2.0.0-the-fix-of-bug-021
 type: plan
 title: "pack-release: governance/pull-request-merge 2.0.0, the fix of bug-021"
-status: active
+status: done
 workflow: "pack-release"
 phase: "release"
 tags: ["packs","governance","forge","W17"]
