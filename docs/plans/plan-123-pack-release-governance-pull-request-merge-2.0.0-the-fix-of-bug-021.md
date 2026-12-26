@@ -274,3 +274,8 @@ reads. Files staged by name.
   `prepare` at `f4b31ece`, reviewed, amended at `657399c7` (prel-014's notes). The two presets on
   `main` ask for `^2` from that commit's push until the publication, a consequence of point 6: the
   push goes to the approver only with the validation done locally.
+- 2026-12-26: step 5 done: `check:release` passes from `be747e8d`, the `validate` review's findings
+  applied (`fc9a6abe`), prel-014 `validating → releasing` (`af076bab`). `main` pushed by the
+  approver at `af076bab` ("Push fatto"), its CI, run 51969606083, `success` (prel-014's notes); the
+  shards (`repository-practice` rule 3) 1603 s and 1557 s, 2.9% apart, the eighth of the ten runs,
+  added to the register's shards row; the eight together 12672 s and 13436 s, 5.7% apart.

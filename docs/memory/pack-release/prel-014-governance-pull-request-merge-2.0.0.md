@@ -344,3 +344,10 @@ Also, at `validate` (plan-123 step 5):
   run's evidence, the dry run's matrix), all applied with the reviewer's text in the commit that
   records this note. Every number matches the report and the log, and the digest was recomputed. No
   rule or result changes: no re-review, as the review says.
+- 2026-12-26: `main` pushed by the approver at `af076bab` (this element's `validating →
+  releasing`), read on origin with `git ls-remote`. Its CI, run 51969606083, `success`: `validate
+  (22.12.0, 1)` 13 min 50 s, `(22.12.0, 2)` 14 min 40 s, `(22.21.0, 1)` 13 min 28 s, `(22.21.0, 2)`
+  11 min 50 s, each under 22 minutes, the audit steps `success` on both shard-1 jobs, no annotation;
+  Pages, run 51969606176, `success`. This answers the Validation's line on `main`'s CI: it is green
+  on `af076bab`, which differs from the validated `be747e8d` in this file alone (`git diff --stat`);
+  whether SA-2's "frozen commit" covers it is the approver's reading, at `approve-publication`.
