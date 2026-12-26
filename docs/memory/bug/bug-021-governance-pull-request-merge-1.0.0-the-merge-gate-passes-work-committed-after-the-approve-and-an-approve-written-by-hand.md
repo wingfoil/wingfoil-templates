@@ -162,3 +162,6 @@ GATE_EVENT=pull_request GATE_BRANCH=main GATE_TITLE="<task id>" GATE_BODY="" \
   Reproduction are tests, each …": one is not. In case 3, the approve written by hand with
   WingFoil's trailers copied still passes: spec-004 §6.4's first stated limit, in the pack's README
   with what a project can do about it.
+- 2026-12-26: the fix is released: `governance/pull-request-merge` 2.0.0, its tag at `21524b83`,
+  live in the catalog (prel-014 › Publication). 1.0.0 stays tagged with the defect, and the
+  CHANGELOG and the README say how to update. `resolved → closed` is the approver's.

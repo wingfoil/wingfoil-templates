@@ -320,7 +320,44 @@ Also, at `validate` (plan-123 step 5):
 
 ## Publication
 
-<!-- The tag (<catalog pack id>@<version>, dl-004), the commit, the catalog.yaml digest. -->
+- Date: 2026-12-26. Line: current. Run by the approver, from the commands claude handed over; claude
+  read the report and the results.
+- Approval: `releasing → released` by the approver (`21524b83`), on SA-2 (`engine-practice` rule 8):
+  `check:release` passing on `be747e8d`, the `validate` review approving with its amendments
+  applied, `main`'s CI green on `af076bab` (run 51969606083), which differs from `be747e8d` in this
+  file alone, as the approval's reason says. `main`'s CI on the approval's commit, run 51979937201:
+  `success`, longest job 17 min 24 s, no annotation; Pages, run 51979937139, `success`.
+- Tag: `governance/pull-request-merge@2.0.0` (annotated, object `8b2dbe29`), at
+  `21524b8396d031074eccdb5a3ff29b86dd377638` (the approval's commit). Annotation: the tag's name,
+  then the CHANGELOG entry's first line `- 2.0.0 (major): the merge gate passes only the content the
+  approver approved (bug-021).`
+- Catalog commit: `78879531a39891b8548b1541c679bf162c4d4c29` (2.0.0 beside 1.0.0 in `catalog.yaml`,
+  +17 lines; `catalog-index.json` and `CATALOG.md` regenerated), by `npm run publish:pack -- --pack
+  governance/pull-request-merge --report <path outside the repository>` at `21524b83`.
+- The report (dl-044 P1), read by claude before the push: the publication matrix 42 runs, 0 failed,
+  tolerance none; 21 compositions, each composed twice, byte-identical; the digest and the range
+  equal to the Validation's dry run (the catalog commit a new one, as every run's); the digest
+  recomputed from the tag with `npm run digest`, equal.
+- Digest: `sha256:07e4239e9445c1aca85c15cdbfce82b344fada1cccdf020b19510fa3e384dd0a`.
+- WingFoil range: `>=0.3.0 <=0.3.2`.
+- Pushed together: `git push --atomic origin governance/pull-request-merge@2.0.0 main`; `git
+  ls-remote` on origin: the tag `8b2dbe29`, peeled to `21524b83`, `main` at `78879531`.
+- CI on the tag, run 52010923163 (the step "Validate for publication" `success` on the `(…, 1)`
+  jobs): `success`, longest job 10 min 58 s. CI on `main` at `78879531`, run 52010923097: `success`,
+  longest job 18 min 40 s, the step on the texts this push adds to `main` `success` on the `(…, 1)`
+  jobs. Pages, run 52010923083: `success`. No annotation on any.
+- CB-6, live (spec-002 §6), anonymous, following `llms.txt`'s steps, each answer 200:
+  - `llms.txt` on the search page and raw at `main`;
+  - `catalog-index.json` raw at `main` and on the search page, both at `"format": 3`:
+    `governance/pull-request-merge` `status: active`, `latest: 2.0.0`, versions `1.0.0` and `2.0.0`,
+    each `>=0.3.0 <=0.3.2`, `pack_format: 3`, its URLs at its own tag;
+  - 2.0.0's `readme_url` ([README.md at the tag][tag-readme]), byte-identical to the tag's file, and
+    its `manifest_url` ([pack.yaml at the tag][tag-manifest]), `format: 3`, `version: 2.0.0`;
+  - the presets `pull-request` and `kanban-pull-request` at `main`, asking for `@^2`: the time in
+    which they asked for an unpublished version is over.
+
+[tag-readme]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@2.0.0/packs/governance/pull-request-merge/README.md
+[tag-manifest]: https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@2.0.0/packs/governance/pull-request-merge/pack.yaml
 
 ## Execution Notes
 

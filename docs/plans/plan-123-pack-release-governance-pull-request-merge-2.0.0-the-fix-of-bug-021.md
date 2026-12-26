@@ -279,3 +279,29 @@ reads. Files staged by name.
   approver at `af076bab` ("Push fatto"), its CI, run 51969606083, `success` (prel-014's notes); the
   shards (`repository-practice` rule 3) 1603 s and 1557 s, 2.9% apart, the eighth of the ten runs,
   added to the register's shards row; the eight together 12672 s and 13436 s, 5.7% apart.
+- 2026-12-26: steps 6 and 7 done: prel-014 approved (`21524b83`), the CI green on it; the approver's
+  `publish:pack` (catalog commit `78879531`) and `git push --atomic` of the tag
+  `governance/pull-request-merge@2.0.0` and `main`; the report equal to the dry run in digest and
+  range; the CI `success` on the tag, on `main` and on Pages; CB-6 live (prel-014 › Publication).
+- 2026-12-26: the shards (`repository-practice` rule 3): `21524b83`, run 51979937201, 1718 s and
+  1407 s, 18.1% apart, the ninth run; `78879531`, run 52010923097, 1884 s and 1967 s, 4.2%, the
+  tenth. The ten together, the first judged: 16274 s and 16810 s, 3.2% apart, within 20%: the
+  register's shards row moves to Closed by this note's commit. Every job under 22 minutes (the
+  longest of the two runs 18 min 40 s).
+- 2026-12-26, step 8, the close:
+  - **bug-021:** its cases fail the released gate, but for the approve written by hand with the
+    trailers copied, a stated limit (point 3); `resolved → closed` by the approver.
+  - **The register:** the merge gate's row (bug-021) and the shards' row closed by this note's
+    commit. Point 10's rows were settled in `prepare`'s commit; the row on ungated bugs covers
+    bug-021 until it is `closed`; the conversation pack's `design` row stays Open, due next.
+  - **The account per tech-spec (dl-020):** spec-004 §6.4 and §6.1 amended in place at step 2
+    (`76b4b457`, `6692d9e4`), before the code; no erratum of a tech-spec recorded since, in task-134
+    or in prel-014; spec-001 and spec-002 untouched. *Recommended:* nothing to fold back; the
+    approver's ruling recorded before `active → done`.
+  - **Not proven, and said:** the new refusals on GitHub itself (point 9), and a real git older than
+    2.38.
+  - **Numbers:** task-134 and prel-014 used; none reserved.
+  - **Privacy:** every commit of this plan checked before it was made: no local or scratch path, no
+    private project, no session.
+  - **Next:** the `design` plan of `governance/pull-request-conversation`, whose exit criterion on
+    bug-021's fix is met. This close's CI is read by that plan.
