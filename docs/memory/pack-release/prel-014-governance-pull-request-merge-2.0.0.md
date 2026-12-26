@@ -280,7 +280,9 @@ Also, at `validate` (plan-123 step 5):
   `with-kanban` and `with-scrum`, each composed twice, byte-identical (20, 42, 20, 42 and 43 files),
   and run on 0.3.0 and 0.3.2, the oldest and newest releases of the range: 10 of the 42 runs (30 of
   the 126 command checks), each `pass`, no warning. `pull-request` and `base-only` with
-  `[+software]` skipped, "no methodology", as for every composition with no methodology.
+  `[+software]` skipped, "no methodology", as for every composition with no methodology. The
+  conditional part (`software@^1`, the bug's loop and its sub) is composed by `kanban-pull-request`,
+  `with-kanban` and `with-scrum`, and left out by `pull-request` and `base-only`.
 - `check:runs` on 0.3.0 and 0.3.2 (dl-032 E3, `pack-compatibility`): the pack's scenario
   `tests/fixtures/runs/pull-request-merge.yaml`, 10 runs, each `pass` on both legs:
   `tasks-base-only` on `base-only`, `tasks-with-kanban` and `bugs-with-kanban` on `with-kanban`,
@@ -289,18 +291,30 @@ Also, at `validate` (plan-123 step 5):
   `tests/fixtures/runs/adoption-pull-request-merge.yaml`, 4 runs, each `pass` on both legs, once per
   `init` template (`adopt:Scrum`, `adopt:Kanban`) on 0.3.0 and 0.3.2, on `with-kanban`.
 - The dry run, in `check:release`'s own clean clone of `be747e8d` on Node.js 22.21.0: `npm run
-  publish:pack -- --pack governance/pull-request-merge --dry-run` exit 0; the tag
+  publish:pack -- --pack governance/pull-request-merge --dry-run` exit 0;
+  its publication matrix 42 runs, 0 failed, tolerance none; the tag
   `governance/pull-request-merge@2.0.0` at `be747e8d` and the catalog commit it would make
   `c1a15120` (the report); from the same run's streamed output, the range `>=0.3.0 <=0.3.2`, as
   Changes computed, and the digest
   `sha256:07e4239e9445c1aca85c15cdbfce82b344fada1cccdf020b19510fa3e384dd0a`: the comparison base for
   `publish`. The catalog commit is a new one at each run; only the digest and the range are
   compared.
-- The live run: none new (plan-123 point 9, Changes above).
+- bug-021's fix (the charter's Offline end-to-end and "rules the engine does not hold" criteria), in
+  `npm test` on both legs: `tests/pull-request-gate.test.ts` (72 tests, bug-021's cases and each
+  clause of spec-004 §6.4 among them), `tests/pull-request-merge-e2e.test.ts` (49, the ways back
+  among them), `tests/pull-request-merge-pack.test.ts` (23) and the fake forge's contract test, each
+  `pass`; red first on 1.0.0's script and texts, in task-134's notes. Catalog: `classic-scrum` and
+  `classic-kanban` unchanged since 1.0.0's tag.
+- The live run: none new (plan-123 point 9, Changes above): the charter's Live run [E] stays
+  task-130's, on 1.0.0; the new script ran read-only on that sandbox's two merges (task-134,
+  criterion 8), exit 0. 2.0.0's new refusals have not been seen on GitHub itself.
 - CB-3: the README's "Install and update" against `compat.yaml`, as Changes says: the temporary mark
   kept, no release provides `pack-install`.
-- `main`'s CI on this head: not run yet, `main` not pushed since `3fe2b964`; it is read at
-  `approve-publication`, on the commit the approver pushes (plan-123 step 6).
+- `main`'s CI on `be747e8d`: not run, `main` not pushed since `3fe2b964` (its CI, run 51853836362,
+  `success`, on the task's merge, before `version: 2.0.0` and the cascade). SA-2 (`engine-practice`
+  rule 8) asks for it green on the frozen commit, so it cannot be cited as things stand: either
+  `main` is pushed and its CI read before the approval, or the approver rules the approval case by
+  case. The CI on the approval's commit is read before the publication's commands in both cases.
 - The privacy check of this element and of the pack's files: no local path, no private repository,
   no private project, no session, no person's name.
 
@@ -324,3 +338,9 @@ Also, at `validate` (plan-123 step 5):
   (the charter's "once", its tokens "in use" and two uneven lines; a trigger already met in the
   register), all applied with the reviewer's text in the commit that records this note. No rule,
   ruling or class changes: no re-review, as the review says.
+- 2026-12-26: independent review of `validate` (dl-017, `0d6c5fee`): approve after amendments; no
+  blocker or major, one medium (`main`'s CI not run on this version, so SA-2 not citable, not said),
+  two minor (the conditional part's two sides; the evidence of bug-021's fix) and two nits (the live
+  run's evidence, the dry run's matrix), all applied with the reviewer's text in the commit that
+  records this note. Every number matches the report and the log, and the digest was recomputed. No
+  rule or result changes: no re-review, as the review says.
