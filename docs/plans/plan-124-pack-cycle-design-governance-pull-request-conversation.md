@@ -281,3 +281,9 @@ of `schema/`; another forge.
   again contradicting itself; the listener's second file and its secrets; the retry's checks), seven
   minor and two nits, applied with the reviewer's text in the commit that records this note, so no
   further re-review, as the review says. Next: the approver's OK on this text.
+- 2026-12-26: `main`'s CI on `8f0cf92e` (plan-123's close, the ref read with `git ls-remote`), run
+  52016036680, `success`, no annotation: `validate (22.12.0, 1)` 16 min 57 s, `(22.12.0, 2)` 18 min
+  40 s, `(22.21.0, 1)` 13 min 47 s, `(22.21.0, 2)` 15 min 8 s, each under 22 minutes; the audit
+  steps `success`; Pages 52016036746 `success`. The shards (`repository-practice` rule 3) 1808 s and
+  1992 s, 9.2% apart; judged with the nine runs before it, 16069 s and 17000 s, 5.5% apart, within
+  20%.
