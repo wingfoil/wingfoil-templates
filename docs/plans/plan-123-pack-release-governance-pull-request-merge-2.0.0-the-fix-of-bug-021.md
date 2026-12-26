@@ -320,3 +320,7 @@ reads. Files staged by name.
   account) and three nits (the approval push's reading on origin; the last steps; the eleventh run),
   all applied in the commit that records this note. The publication, the ten runs' figures and the
   digest were recomputed and hold. No decision or rule changes: no re-review, as the review says.
+- 2026-12-26: bug-021 `resolved → closed` by the approver (`3b2336cd`). The approver's ruling on the
+  close ("Fatto, confermo"): dl-020, nothing to fold back, spec-004 amended at step 2, spec-001 and
+  spec-002 untouched. The Handoff's "Done when" met; `active → done` by the commit after this
+  note's, then one push of `main` by the approver, its ref and CI read by the next plan.
