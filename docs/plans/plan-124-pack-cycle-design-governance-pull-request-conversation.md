@@ -5,6 +5,7 @@ title: "pack-cycle design: governance/pull-request-conversation"
 status: draft
 workflow: "pack-cycle"
 phase: "design"
+tags: ["packs","pull-requests","governance","spec","W17"]
 ---
 
 ## Context
