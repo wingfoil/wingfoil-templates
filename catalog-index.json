@@ -286,7 +286,7 @@
       "status": "active",
       "axis": "governance",
       "slot": null,
-      "latest": "1.0.0",
+      "latest": "2.0.0",
       "versions": [
         {
           "version": "1.0.0",
@@ -313,6 +313,32 @@
           "pack_format": 3,
           "readme_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@1.0.0/packs/governance/pull-request-merge/README.md",
           "manifest_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@1.0.0/packs/governance/pull-request-merge/pack.yaml"
+        },
+        {
+          "version": "2.0.0",
+          "tag": "governance/pull-request-merge@2.0.0",
+          "wingfoil": ">=0.3.0 <=0.3.2",
+          "formats": {
+            "bindings": 1,
+            "directive": 1,
+            "roles": 1,
+            "workflow": 1
+          },
+          "requires_capabilities": [
+            "workflow-engine"
+          ],
+          "requires": [
+            "base@^2"
+          ],
+          "conflicts": [],
+          "conditional": [
+            {
+              "with": "software@^1"
+            }
+          ],
+          "pack_format": 3,
+          "readme_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@2.0.0/packs/governance/pull-request-merge/README.md",
+          "manifest_url": "https://raw.githubusercontent.com/wingfoil/wingfoil-templates/refs/tags/governance/pull-request-merge@2.0.0/packs/governance/pull-request-merge/pack.yaml"
         }
       ],
       "title": "Pull request merge",

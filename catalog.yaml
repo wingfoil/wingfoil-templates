@@ -259,6 +259,23 @@ packs:
         conditional:
           - with: software@^1
         pack_format: 3
+      - version: 2.0.0
+        commit: 21524b8396d031074eccdb5a3ff29b86dd377638
+        digest: sha256:07e4239e9445c1aca85c15cdbfce82b344fada1cccdf020b19510fa3e384dd0a
+        formats:
+          roles: 1
+          workflow: 1
+          directive: 1
+          bindings: 1
+        requires_capabilities:
+          - workflow-engine
+        requires:
+          - base@^2
+        conflicts: []
+        wingfoil: ">=0.3.0 <=0.3.2"
+        conditional:
+          - with: software@^1
+        pack_format: 3
 transitions: []
 presets:
   - { id: classic-kanban, path: presets/classic-kanban.yaml }
