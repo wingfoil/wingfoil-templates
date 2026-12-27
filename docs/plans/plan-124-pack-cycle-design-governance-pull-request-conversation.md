@@ -416,3 +416,8 @@ of `schema/`; another forge.
   §6.2 now uses, tried on the probe repository: a genuine review's commit is the head or behind it,
   the forged run's and the fork's diverge. Next: the approver reads what spec-005 decides beyond the
   rulings, before the submit.
+- 2026-12-27, step 4: the approver confirmed what spec-005 decides beyond the rulings, shown as a
+  list before the submit. The largest: only an organization's repository; no command and no approval
+  answered on a pull request that changes a protected file; an approval counts only on the content
+  it was given on; the agent changes no element's frontmatter and adds, removes or renames none;
+  `/wf bug` and `/wf dl` give the ready `memory add`.
