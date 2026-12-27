@@ -316,7 +316,7 @@ of `schema/`; another forge.
   life cycle) both runs' steps show, two labels.
 - 2026-12-27: step 2, offline, the runs: three clones of one bare origin, `receive`, `run`,
   `publish`, the agent's commits handed over as a git bundle and read with `fetch.fsckObjects`; 43
-  cases of the push check, six with a run of the fake agent through `agent execute` at `in-review`,
+  cases of the push check, nine with a run of the fake agent through `agent execute` at `in-review`,
   `in-progress`, on a bug and on `base` alone among them. Pushed: the answer, the answer with work
   at `in-progress`, another element's text at `in-progress`. Refused: each case of the charter's
   list, and a link, a submodule, a commit undone by the next, a rewritten branch, no commit at all.
@@ -340,3 +340,10 @@ of `schema/`; another forge.
   error passed the check: a run whose exit is not 0 is pushed only if the approver rules so;
   proposed, it is discarded. (7) `memory history` and `dna show` need a checked-out tree, `workflow
   status` does not: `receive` checks the branch out, as data.
+- 2026-12-27: step 2, on GitHub, prepared: the throwaway repository's files (the first workflow, the
+  listener, the file it calls, a stand-in for the merge gate), written and parsed, not pushed. Read
+  in GitHub's documentation meanwhile: a job that calls another file may carry `concurrency`; the
+  caller must pass the environment's secret on, by name or with `secrets: inherit`, or the called
+  job reads it empty with no error; both are in the probe. The hundred-run limit of the queue is not
+  tried: it stays the documentation's word. Next: the approver's word on the offline findings, and
+  the repository, its environments, the token and the account.
