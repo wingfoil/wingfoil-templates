@@ -30,6 +30,9 @@ The first pack, `base`, is published only after WingFoil v0.3 is released.
   configurable value lists, upstream channels and conditional directives.
 - [spec-004](docs/memory/tech-spec/spec-004-pack-bindings-and-the-files-a-project-adds.md): pack
   bindings and the files a project adds.
+- [spec-005]: the pull request conversation: the listener, the ledger and the push check.
+
+[spec-005]: docs/memory/tech-spec/spec-005-the-pull-request-conversation-the-listener-the-ledger-and-the-push-check.md
 
 ## Working in this repository
 

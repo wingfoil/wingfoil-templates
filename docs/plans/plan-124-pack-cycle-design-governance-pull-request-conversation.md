@@ -434,3 +434,21 @@ of `schema/`; another forge.
   The approver's OK on the amended text is owed.
 - 2026-12-27, step 6: the approver's OK on the amended charter, spec-004 §5 and dl-049's note, as at
   `cc048e19`. Step 7, the close, starts: the branch pushed for its CI.
+- 2026-12-27, step 7 (close). The register (`repository-practice` rule 4), in the commit that
+  records this note: the `design` row moved to Closed, settled by spec-005 (plan-124); the `author`
+  row added (point 11); a row added for a feedback note to WingFoil on two behaviours the reviews
+  met (operations and approvals read from the commit message alone; a symbolic link in `.wingfoil/`
+  followed). The root README's list of specifications gains spec-005. `workflow list` exit 0 with
+  the table's 11 warnings; `workflow status` against rule 9's table: plan-010's run and dl-007 only.
+  `git diff main --stat` names spec-005, spec-004, the charter, dl-049, `engine-practice` (its
+  version line only, 1.3.8 → 1.3.10, the transient entry added and removed), the root README, the
+  register and this plan. The privacy check (`repository-practice` rule 2) of the branch's diff and
+  messages against `main`: no local or temporary path, no session or transcript, no private or
+  coordinating project.
+  - **Stage-close log** (`engine-practice` rule 3): phase `design`; its `produces`, spec-005 under
+    `docs/memory/tech-spec/`, `approved` (`d77be0cc`); gates done: the outline, this plan's text,
+    the rulings on the two probes' findings, the decisions beyond the rulings, spec-005's approval,
+    the OK on the amendments (all by 2026-12-27); open: the merge OK, the push of `main` by the
+    approver, dl-020's ruling, the end of the probe's repository and token.
+  - The close review, the branch CI on the frozen commit, the merge and `main`'s CI follow, each
+    recorded when done.
