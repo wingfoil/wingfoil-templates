@@ -425,3 +425,6 @@ of `schema/`; another forge.
   `engine-practice` rule 9: plan-010's run, dl-007 and, new, spec-005 as ungated, routed to the
   approver: the expected entry (W-17), added as transient in this commit (`engine-practice` 1.3.9).
   Step 5, the approver's gate, is open.
+- 2026-12-27, step 5: the approver approved spec-005 (`d77be0cc`, pending → approved); its transient
+  entry removed in this commit (`engine-practice` 1.3.10). `workflow status` names plan-010's run
+  and dl-007 only. Step 6 starts: the amendments of spec-005 §12.
