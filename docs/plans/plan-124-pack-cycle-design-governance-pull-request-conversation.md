@@ -410,3 +410,9 @@ of `schema/`; another forge.
   `file://`; `download-artifact` writes by default into the workspace; GitHub's fine-grained tokens
   do not work for a collaborator who is not a member. Read in WingFoil 0.3.2's code, not run here:
   it takes operations and approvals from the commit message.
+- 2026-12-27, step 4: the two re-reviews at `dc103211`, both "approve after amendments", no further
+  one needed with their texts, all applied. Security: 1 major (a commit's `encoding` header), 1
+  medium, 3 minor, 1 nit. Coherence: 6 medium, 9 minor. The forge's comparison of two commits, which
+  §6.2 now uses, tried on the probe repository: a genuine review's commit is the head or behind it,
+  the forged run's and the fork's diverge. Next: the approver reads what spec-005 decides beyond the
+  rulings, before the submit.
