@@ -2,13 +2,409 @@
 type: tech-spec
 format: 1
 title: "The pull request conversation: the listener, the ledger and the push check"
-contributor: ""        # optional — who originated this contribution, if not the git author; credited for AI-generated work derived from it
-credit: ""             # optional — free-text credit note
-reported_by: []        # optional — list of the feedback ids or feedback note paths this element answers, as provenance only; restate each in this element, never copy it
+contributor: ""
+credit: ""
+reported_by: []
 id: spec-005-the-pull-request-conversation-the-listener-the-ledger-and-the-push-check
 status: draft
+tags: ["packs","pull-requests","governance","security"]
 ---
 
-## Context
+## 1. Purpose and scope
 
-<!-- Why this tech-spec exists. -->
+This specification is the `design` phase of `governance/pull-request-conversation` (`pack-cycle`,
+plan-124). It answers the Open points 1 … 5 of the charter
+`pack-governance-pull-request-conversation` and fixes:
+- the files the pack ships for a project to copy, and what starts them (§3);
+- the jobs, their permissions and the secrets each one reaches (§4);
+- the trust file (§5), what is heard and what is answered (§6);
+- the ledger (§7), the agent's run (§8), the push check (§9) and the projection (§10);
+- what the design does not protect (§11), the amendments (§12) and the checks (§13).
+
+plan-124 holds the approver's rulings applied here and the probes they rest on (its step 2), offline
+on WingFoil 0.3.2 and on GitHub. The charter's purpose, its state table, its `/wf` commands, its
+directive and its fragments stand; where the two differ, this specification holds, and §12 lists the
+charter's amendments. Every file under `schema/` is unchanged.
+
+The key words **must**, **must not**, **should** and **may** are normative.
+
+## 2. Terms
+
+- **Member:** a person the trust file names (§5) and `dna.yaml` holds.
+- **The listener's account:** the machine user whose token the listener uses, and whom a mention
+  names.
+- **The item:** the task or bug the pull request names, read as the merge gate reads it (spec-004
+  §6.4): from the title, then from the `Implements:` line.
+- **The integration branch:** the merge pack's `integration_branch`. **The default branch:** the
+  repository's own, from which GitHub reads the listener. They may differ.
+- **The approved state:** `approved` for a task, `resolved` for a bug.
+- **Dropped:** nothing is launched, written or answered. **A fixed reply:** a comment the script
+  writes, launching nothing.
+
+## 3. The files
+
+| Extra | Target | What it is |
+|---|---|---|
+| `github/workflows/pull-request-conversation-review.yml` | `.github/workflows/`, same name | the first workflow |
+| `github/workflows/pull-request-conversation.yml` | the same | the listener |
+| `github/workflows/pull-request-conversation-run.yml` | the same | the file the listener calls, with the three jobs |
+| `github/wingfoil-members.json` | `.github/wingfoil-members.json` | the trust file, for the project to fill |
+| `scripts/pull-request-conversation.mjs` | `scripts/pull-request-conversation.mjs` | the script; Node.js, no dependency |
+
+The files are on the default branch, where GitHub reads the listener; the trust file is read from
+the integration branch.
+
+### 3.1 The first workflow
+
+- It starts on `pull_request_review` (`submitted`), has `permissions: {}`, no secret, no checkout
+  and one job that only ends.
+- Its run name is `review pr=<number> id=<review id>`. GitHub runs it from the pull request's own
+  content, so a branch can change it, its run name included: the listener takes both numbers as a
+  hint (§6.2).
+
+### 3.2 The listener
+
+- It starts on `issue_comment` (`created`) and on `workflow_run` (`completed`) of the first workflow
+  and of the merge gate's, `pull-request-gate`. GitHub runs both from the default branch.
+- `permissions: {}` at the top; each job states its own.
+- **Values the project sets,** in the `env:` at the top: the listener's login, the integration
+  branch, the WingFoil version, and the name of the environment variable the agent reads its
+  credential from. The `filter` job hands them on as outputs, since a calling job cannot read `env`.
+  The pack has no parameter: none reaches an extra (spec-004 §4).
+- **Its jobs:** `filter` (§6.1), then `handle`, which calls the third file and holds, as its own,
+  `concurrency: { group: pull-request-conversation-<number>, queue: max, cancel-in-progress: false
+  }`. So the three jobs of one run end before the next run's first starts.
+- `handle` **must** pass each environment's secret by name: a secret not passed on reaches the
+  called job empty, with no error of GitHub's.
+
+### 3.3 The attempt
+
+Every job, `filter` included, **must** stop when `github.run_attempt` is not 1: GitHub can start
+`run` or `publish` again with the first attempt's outputs, without `receive`. The member comments
+again.
+
+## 4. The jobs and the secrets
+
+| Job | Environment, and its secret | `permissions` | What it does |
+|---|---|---|---|
+| `filter` | none | `contents: read`, `pull-requests: read` | drops what is not to be handled (§6.1) |
+| `receive` | `wingfoil-forge`: `WINGFOIL_FORGE_TOKEN` | `contents: read` | checks, records, answers what needs no agent (§6.2 … §7) |
+| `run` | `wingfoil-agent`: `WINGFOIL_AGENT_CREDENTIAL` | `contents: read` | runs the agent (§8) |
+| `publish` | `wingfoil-forge`: `WINGFOIL_FORGE_TOKEN` | `contents: read` | checks and pushes the run's commits, posts the answer (§9) |
+
+- **The environments** are each limited to the default branch, by name, under "Selected branches".
+  The secrets **must not** be kept anywhere else (no repository or organization secret). A job of
+  another branch, or of a pull request, that names an environment is refused by GitHub.
+- **A missing secret** ends its job with an error that names it, before anything else.
+- **The forge's token** belongs to the listener's account and is limited to the repository, with
+  write access to contents, pull requests and issues. It **must not** have GitHub's permission to
+  change workflows, which the listener never needs. Its pushes start the CI; one with GitHub's
+  default token would leave the merge gate waiting for a person's approval. The account **must not**
+  be able to push to the integration branch past its protection.
+- **Machines:** GitHub's hosted runners alone, each job on its own. No cache is used in any job.
+- `receive` and `publish` run the script of the default branch. The pull request's tree is data for
+  git and for the pinned WingFoil CLI, which is installed outside it; nothing in the tree is
+  installed or run, and the script never writes through it (§7.3).
+- `receive` runs `run` and `publish` only when it launches an agent. `publish` then runs whatever
+  `run`'s outcome.
+- `publish` takes the commit `receive` pushed, the comment, the item, its state and the role from
+  `receive`'s outputs, never from what `run` hands over.
+- **Untrusted text** (a title, a body, a comment, a branch's name) reaches a step through `env:`,
+  never inside a `run:` text.
+- The script **must** stop on a shallow clone (`git rev-parse --is-shallow-repository`): WingFoil
+  gives a wrong step there, with no warning. Each checkout fetches the full history.
+
+## 5. The trust file
+
+```json
+{ "format": 1,
+  "members": [ { "login": "octocat", "id": 583231, "email": "member@example.com" } ] }
+```
+
+- `id` is GitHub's numeric account id and decides who a member is; `email` is a `team.members` email
+  of `dna.yaml`; `login` is for the reader.
+- `filter` reads the id alone. An id not in the file is dropped, GitHub's own `MEMBER` or
+  `COLLABORATOR` mark notwithstanding.
+- `receive` then compares, without regard to case, the login with the event's: a difference gets a
+  fixed reply. An email `dna.yaml` does not hold, read on the integration branch, gets another.
+- **The approver's account** is the member's whose `team.members` entry holds the role `approver`.
+- A file that is not valid JSON, has another `format`, lacks a key, or names an id twice is a fault:
+  the job fails, and nothing is launched.
+
+## 6. What is heard
+
+### 6.1 The filter
+
+It reads the event, the pull request from the forge and the trust file, holds no secret, and drops:
+- a comment that is not on a pull request;
+- the listener's account's own comments and reviews, and anyone's the trust file does not name;
+- a comment that asks nothing (§6.3);
+- a pull request that is closed, whose head is in another repository, or that names no item, or two.
+
+Whether a pull request is a fork's **must** be read from the pull request itself: for a review on
+one, `workflow_run` names the base repository as the head's.
+
+The completion of `pull-request-gate` passes for the projection alone (§10): its pull request is the
+open one of this repository whose head is the run's commit, as the forge lists it. It is dropped
+when there is none, and when the listener's account made that commit, whose projection is written
+already.
+
+### 6.2 A review
+
+The listener reads the two numbers of the run name; each **must** be digits alone. It then reads the
+review from the forge under that pull request, and goes on only if the forge has it there, its
+author is a member, and its state is "changes requested" or "approved" and still stands (neither
+dismissed nor followed by a later one of the same kind by the same member). Any other review is
+dropped: an inline comment and a review that only comments are not heard.
+
+A review already in the ledger, or already answered (§6.6), is dropped: the first workflow started
+again starts the listener again, as a first attempt.
+
+### 6.3 A comment
+
+- **A command** is a comment whose first characters are `/wf`, followed by a space or its end: `/wf
+  <verb> [<text>]`, one per comment, the text being all that follows. A comment that starts so is
+  only a command; an unknown verb gets a fixed reply that lists the known ones.
+- **A mention** is `@` and the listener's login, without regard to case, as a whole word: not part
+  of a longer login, an email or a path; not in a quoted line, a code block, a code span or an HTML
+  comment.
+- Any other comment asks nothing.
+
+### 6.4 What `receive` checks
+
+In this order, the first that fails deciding; each gets the fixed reply of its reason, but a repeat,
+which is dropped:
+1. the comment or review was not handled before: not in the ledger, not marked;
+2. it was not edited: the forge's `lastEditedAt` is empty. The event is no proof: a comment edited
+   within about a second of its creation reaches the workflow already edited. The text used is the
+   event's for a comment, the forge's for a review;
+3. the login and the email (§5);
+4. the item exists at the pull request's head; its state is the one its last change of state gives
+   there (`wingfoil memory history`);
+5. the pull request changes none of the **protected files**: `.wingfoil/`, `.github/`,
+   `scripts/pull-request-gate.mjs` and `scripts/pull-request-conversation.mjs`, compared from its
+   merge base with the integration branch;
+6. a command is answered (§6.5), and an approval (§6.5); the checks below are for what may launch an
+   agent;
+7. the pull request is not parked (§7.2);
+8. the item's state launches a role: `in-progress`, `developer`; `in-review`, `reviewer`;
+   `product-owner` for both where `dna.yaml` has no such role. Any other state launches nothing.
+
+### 6.5 The commands, a reject and an approval
+
+| Asked | Answer |
+|---|---|
+| `/wf status` | the projection's content (§10), as a reply |
+| `/wf next` | the item's own steps, from the same reading. Never `workflow next` alone, which answers for the active run, whatever its item |
+| `/wf bug <text>`, where `dna.yaml` or the Memory types know `bug`; `/wf dl <text>` | the ready `wingfoil memory add --type <type> --title=<text>`, to run from the integration branch, and the comment's link to cite as its source |
+| `/wf park <reason>`, `/wf resume` | a line in the ledger (§7.2), at `in-progress` and `in-review` alone |
+| a member's "changes requested" at `in-review` | the agent's run and, with its answer, the ready `wingfoil memory reject <id> --reason=<threads>` |
+| the approver's account's approval at `in-review` | the ready `wingfoil memory approve <id>` with its `--reason`, and that it is run in a clone of the item's branch; nothing is committed |
+
+- An approval by another member, or at another state, is dropped.
+- **The threads** are the open ones a member started: each with its file, its line, its first
+  comment's text and its link. One edited by someone other than its author is left out, and named by
+  its link.
+- The script builds every command. A text from the forge enters it as one POSIX single-quoted
+  argument, attached to its option with `=`; each `'` is written `'\''`, a line break becomes a
+  space, and control and format characters (Unicode `Cc`, `Cf`) are removed. The command is posted
+  in a code block whose fence is longer than any run of backticks in it.
+
+### 6.6 What the listener posts
+
+- The first line of each comment is a mark the script writes, `<!-- wingfoil-conversation: <kind>
+  <kind of source>:<id> -->`. A mark counts only on the first line of a comment of the listener's
+  own account, so that text the agent or a member wrote cannot carry one.
+- The agent's answer is under a heading that names it as the agent's text; the script's commands
+  come before it, under their own. The README says to run only the latter.
+- An answer longer than the forge allows is cut, with a link to the ledger's line.
+- A comment that waits, or that a full queue lost, gets no reply; the README says so.
+
+## 7. The ledger
+
+### 7.1 Its lines
+
+`docs/conversations/<item id>.jsonl` on the item's branch: UTF-8, one JSON object per line, only
+ever added to.
+
+| `kind` | Keys beside `format` (1) and `kind` |
+|---|---|
+| `comment` | `id`, `author`, `url`, `time`, `text`, `sha256` |
+| `review` | the same, and `threads`: each `id`, `author`, `url`, `path`, `line`, `text`, `sha256` |
+| `pause` | as `comment`; `text` is the reason |
+| `resume` | as `comment`; `text` is empty |
+| `answer` | `answers`, `text` |
+
+- `id` is the forge's numeric id; `author` is `{ login, id, email }`; `time` is the forge's creation
+  time, in UTC; `sha256` is the hexadecimal hash of `text` in UTF-8.
+- `answers` is `comment:<id>` or `review:<id>`, since the two are numbered apart.
+- A review with neither text nor open threads launches nothing, gets a fixed reply and is not
+  recorded.
+- The script writes every kind but `answer`, which is the agent's, one per run.
+- A later version of the pack that changes the lines raises `format` and still reads format 1.
+- The author's email is in the line, and so in the repository's history, as an approval's already
+  is; the README says so.
+
+### 7.2 The pause
+
+The pull request is parked when the last `pause` or `resume` line of its ledger is a `pause`. The
+pause holds after a reject. It takes its turn in the queue and cancels no run. While it holds, a
+mention or a "changes requested" gets a fixed reply and is not recorded; the commands and the
+approver's approval are answered.
+
+### 7.3 Writing a line
+
+- The script writes the line as git objects (a blob, a tree, a commit), never through the work tree:
+  a branch can make the ledger a symbolic link, and a write through it, in the job that holds the
+  token, lands outside the repository.
+- It refuses, with a fixed reply, a ledger that is not a plain file or a folder of its path that is
+  not a plain folder, and one with a line that is not of §7.1.
+- The commit's author and committer are the agent's name and email of `dna.yaml` (§8), and its
+  message is `conversation: <kind> on <item id>`.
+- It is pushed with `git push --force-with-lease=refs/heads/<branch>:<commit read>`, and **must**
+  descend from that commit.
+- **When the push is refused,** `receive` reads the branch again and makes every check of §6.4 again
+  on the new head, three tries in all; then a fixed reply says that nothing was run. No agent runs
+  on a line that is not on the forge.
+
+## 8. The run
+
+- `run` checks out the commit `receive` pushed, with no credential kept (`persist-credentials:
+  false`), installs the pinned WingFoil CLI and, in one step marked for the project, the agent's own
+  program. The credential is given to the step that launches the agent alone, under the variable the
+  project names.
+- It launches `wingfoil agent execute --element <type>:<id> --role <role>`. The agent is the first
+  of `team.agents` that has an `email` and an `adapter` and executes the role; git's identity is its
+  name and email. Its adapter must need no terminal.
+- The agent reads the ledger's last line that is a `comment` or a `review`, does what the state
+  allows, adds its `answer` line, and commits, as the directive says.
+- The job hands its commits over as a git bundle from the pushed commit to its `HEAD`, the only
+  thing `publish` reads of it.
+- **Its outcome** is the job's result, which GitHub gives, not a file. When the agent ends with an
+  error, exceeds the job's time limit, or commits nothing, `publish` pushes nothing, whatever the
+  bundle holds, and a fixed reply says so with the run's link. The comment stays in the ledger; no
+  run is tried again by itself.
+
+## 9. The push check
+
+`publish` fetches the bundle's `HEAD` into a clone where no agent ran, with git's object checks on
+(`fetch.fsckObjects`) and no tag, and reads every commit from the one `receive` pushed, `B`, to the
+one handed over, `H`: each commit on its own, so that a change undone by a later one is refused too.
+The state is the one `receive` read, and the lease of rule 14 makes it still true.
+
+| # | Rule | Why |
+|---|---|---|
+| 1 | `run` succeeded and handed over at least one commit | an agent that failed did not finish its work |
+| 2 | `H` descends from `B` | history already on the forge is not rewritten |
+| 3 | each commit has one parent | a merge brings in content no rule reads |
+| 4 | each commit's author and committer email are the agent's | WingFoil takes an approval's author from git's identity |
+| 5 | no commit message has a `WingFoil-Phase`, `WingFoil-Instance` or `WingFoil-Element` trailer | a finalize records a step no agent of this pack may record |
+| 6 | each file added or changed is a plain file (mode `100644` or `100755`) | a link or a submodule points outside what is read |
+| 7 | no protected file (§6.4) is touched | they decide what runs, and who is trusted |
+| 8 | the item's own element is not touched | it may be under approval; the handoff goes in the ledger |
+| 9 | no Memory element is added or removed, and none changes state. An element is a Markdown file whose frontmatter has `type` and `status`, before or after the commit | a state moves only by a person's command, or a step's |
+| 10 | at `in-review`, only the item's ledger and its run log are touched | the work under review does not change |
+| 11 | the item's ledger is only added to: one line in the whole run, an `answer` of §7.1 to the comment or review the run was launched for, its text not empty | the script alone writes for a member |
+| 12 | no other item's ledger or run log is touched | one pull request carries one item |
+| 13 | the item's run log is only added to, by at most one record, and `wingfoil agent list --past` reads it at `H` | one line WingFoil cannot read stops every later run on the item |
+| 14 | the branch is still at `B` when `H` is pushed: `git push --force-with-lease=refs/heads/<branch>:<B>` | a person's commit made meanwhile wins; the run is never merged with it |
+
+- One failed rule discards the whole run: nothing of it is pushed, and a fixed reply names each
+  failed rule and its commit, and says that the comment stays recorded.
+- A person's commit during the run, or a branch taken back, is only a moved branch: rule 14.
+- At `in-progress` the agent may change any other file, the text of another element included.
+
+## 10. The projection
+
+One comment of the listener's account, found by its mark (§6.6) and updated in place, or written
+when there is none. It is never read back.
+
+- **It says:** the commit it was read at; the item and its state; for each open run of a workflow
+  that has a step on the item, that step and its role; who owes an approval, by name, never by
+  email; whether an agent's run is under way, with its link and its start; whether the pull request
+  is parked, and why. It ends with the time of the reading.
+- **It is read** from `wingfoil workflow status --format json` at the pull request's head, checked
+  out in full: the item's steps are the entries of each run's `frontier` whose scope names the item.
+  An approval owed is in `pendingApprovals` when the methodology's run carries it, else in `ungated`
+  with `ungatedRoutedTo`: both are read, for the item alone.
+- **At the approved state** it says that the merge pack's `gate` and `merge` come next, and that no
+  approval is owed before the merge, even though a bug at `resolved` is among the `ungated`.
+- When no open run has a step on the item, it says so, and that a run started on the integration
+  branch shows once that branch is merged into the item's.
+- **The labels** are `wf:<phase>`, one for each distinct phase of those steps. The listener creates
+  the ones it needs and removes the `wf:` labels that no longer hold; it touches no other label.
+- **When:** by `receive`, at its start of a run and at the end of whatever launches none; by
+  `publish`, at its end; and by `receive` at the completion of the merge gate, which then launches
+  nothing, commits nothing and replies nothing. A cancelled run leaves "under way" until the next
+  event; its link tells.
+- A methodology's step that nobody recorded still shows, as WingFoil gives it: the comment reports
+  WingFoil's reading and corrects nothing.
+
+## 11. What it does not protect
+
+Stated in the pack's README, each with what a project can do:
+- **The agent's credential:** `run` executes the branch's code beside it. Whoever can push a branch,
+  or an agent misled by a text it reads, can send it out, the posted answer included. The project
+  uses a credential of its own for this, with a spending limit, that it can revoke.
+- **A private repository on GitHub's free plan** has no environments: the secrets could only be the
+  repository's, which whoever can push a branch can read. The listener is not to be used there.
+- **A self-hosted runner** is not a clean machine for each job: the separation of §4 does not hold
+  on it. **GitHub Enterprise Server** does not document `queue`: it is not covered.
+- **The default branch:** whoever can change it can change the listener.
+- **The queue:** GitHub does not keep the comments' order, and cancels a run past the hundred
+  waiting. Anyone who can comment can start `filter`, which uses the project's runners.
+- **A pull request with a conflict:** a review on it starts no workflow, and the merge gate does not
+  run. A comment is heard; the conflict is solved first.
+- **The approver's push:** if the listener pushed meanwhile, the approver's push is refused, and an
+  approve merged or rebased by hand is refused by the gate (spec-004 §6.4). So: `/wf park` first;
+  wait until the projection shows the pull request parked and no run under way; take the branch in;
+  approve and push. An approve whose push is refused is dropped from the clone and given again on
+  the new head.
+- **After the approve** the listener commits nothing to the item's branch, its ledger included, or
+  the gate would fail.
+
+## 12. Amendments
+
+Once this specification is `approved`, in plan-124's step 6, each with an Execution Note:
+- **the charter:** Ships (the listener's files and three jobs; the ledger's kinds and how it is
+  written; the push in another job than the agent's), Trust (the numeric id, the edited comment, the
+  rules of §9), the projection (its content and when it is updated), the `/wf` commands (`/wf
+  next`), Parameters (none), Adoption (the environments, the machine account, the token), Acceptance
+  (the cases of §13), and the Open points 1 … 5 answered here;
+- **spec-004 §5:** "a CI workflow on `issue_comment` and `pull_request_review`" becomes the
+  workflows of §3, with a reference to this specification;
+- **dl-049:** a note that names the change; its Decision stands, D3 naming the events and neither
+  the files nor the jobs.
+
+## 13. Checks
+
+For the `author` phase, beside the charter's Acceptance. Offline, against the fake forge and the
+fake agent:
+- each check of §6.4 and each drop of §6.1, a fork's review whose event names the base repository
+  and a forged run name included;
+- the mention's and the commands' forms (§6.3), and the quoting (§6.5) run through a shell;
+- each rule of §9 failing alone, and a change undone by the next commit;
+- the ledger, or its folder, as a link; its push refused once, and three times (§7.3);
+- the pause, its reason and its end; the agent failing after it answered;
+- the projection at each state, a task's and a bug's, with one and two open runs, with none, and on
+  a shallow clone;
+- a mark in the agent's answer and in a member's comment, which counts for nothing;
+- a second attempt of each job, which does nothing;
+- the workflow files read as data: their events, permissions, environments, the group and its queue,
+  each secret passed on, no forge text in a `run:`.
+
+Live, at the first release, as the charter says: the environments' refusal, the queue and one
+conversation from the comment to the merge.
+
+## 14. Open points
+
+| # | Point | Owner |
+|---|---|---|
+| S5-O1 | An input of `agent execute` for the request, which would replace the directive's instruction to read the ledger. | WingFoil, through F-060 |
+| S5-O2 | The `handles` field, which would replace the trust file's login and email; the numeric id is to be asked for with it. | WingFoil, through F-058 |
+| S5-O3 | The hundred-run limit of the queue is GitHub's word, not tried (plan-124 step 2). | the first live run that meets it |
+
+## Execution Notes
+
+- 2026-12-27: written under plan-124 step 3 from its outline, the approver's rulings and its step 2
+  probes.
