@@ -2,7 +2,7 @@
 id: plan-124-pack-cycle-design-governance-pull-request-conversation
 type: plan
 title: "pack-cycle design: governance/pull-request-conversation"
-status: draft
+status: active
 workflow: "pack-cycle"
 phase: "design"
 tags: ["packs","pull-requests","governance","spec","W17"]
