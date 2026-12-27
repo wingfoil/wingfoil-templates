@@ -421,3 +421,7 @@ of `schema/`; another forge.
   answered on a pull request that changes a protected file; an approval counts only on the content
   it was given on; the agent changes no element's frontmatter and adds, removes or renames none;
   `/wf bug` and `/wf dl` give the ready `memory add`.
+- 2026-12-27, step 4: spec-005 submitted (`8a78205b`, draft → pending). `workflow status` against
+  `engine-practice` rule 9: plan-010's run, dl-007 and, new, spec-005 as ungated, routed to the
+  approver: the expected entry (W-17), added as transient in this commit (`engine-practice` 1.3.9).
+  Step 5, the approver's gate, is open.
