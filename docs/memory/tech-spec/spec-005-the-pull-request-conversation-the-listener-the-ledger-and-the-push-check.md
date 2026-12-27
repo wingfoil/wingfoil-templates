@@ -6,7 +6,7 @@ contributor: ""
 credit: ""
 reported_by: []
 id: spec-005-the-pull-request-conversation-the-listener-the-ledger-and-the-push-check
-status: pending
+status: approved
 tags: ["packs","pull-requests","governance","security"]
 ---
 
