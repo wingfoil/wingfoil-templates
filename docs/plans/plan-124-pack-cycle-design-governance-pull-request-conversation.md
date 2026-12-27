@@ -428,3 +428,7 @@ of `schema/`; another forge.
 - 2026-12-27, step 5: the approver approved spec-005 (`d77be0cc`, pending → approved); its transient
   entry removed in this commit (`engine-practice` 1.3.10). `workflow status` names plan-010's run
   and dl-007 only. Step 6 starts: the amendments of spec-005 §12.
+- 2026-12-27, step 6: the charter, spec-004 §5 and dl-049 amended (`9244e659`) as spec-005 §12
+  lists; independent review (dl-017): approve after amendments, no blocker, 1 major, 3 medium, 6
+  minor, 1 nit, all in the charter and all applied with the reviewer's text; no re-review needed.
+  The approver's OK on the amended text is owed.

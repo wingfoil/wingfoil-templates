@@ -30,10 +30,11 @@ WingFoil 0.3.2 they rest on (dl-032 E2). Where the design departs from dl-049 D3
 
 **The listener and its script** (extras, spec-004 §4 and §5; plan-121 points 2, 3 and 5; spec-005 §3
 and §4): three GitHub workflow files, not an always-on service, the trust file and the script they
-run. The listener starts on a new comment and, through a first workflow with no permission and no
-secret, on a review; each starts from the default branch. One job filters without a secret; then
-three jobs, each on its own machine, record, run the agent and push. A member's comment that
-mentions the agent, or a member's "request changes" review, is handled in this order:
+run. The listener starts on a new comment, on a review through a first workflow, and when the merge
+gate's check completes. GitHub runs it from the default branch; the first workflow, which it runs
+from the pull request's own content, has no permission and no secret. One job filters without a
+secret; then three jobs, each on its own machine, record, run the agent and push. A member's comment
+that mentions the agent, or a member's "request changes" review, is handled in this order:
 1. the script checks who wrote it and what the pull request changes (Trust below);
 2. it finds the item, named by the title and the `Implements:` line as the merge gate reads them
    (spec-004 §6.4), and its state at the pull request's head; no item, or two, launches nothing, and
@@ -44,13 +45,14 @@ mentions the agent, or a member's "request changes" review, is handled in this o
 6. it posts the agent's answer, or says that the run was discarded, and updates the projection.
 
 A `/wf` command is answered after step 2 and launches no agent; `/wf status`, `/wf next`, `/wf bug`
-and `/wf dl` are answered at every state. The pause is read at step 2. The agent never holds the
-forge's token: it runs in a job that does not have it.
+and `/wf dl` are answered at every state, unless the pull request changes a protected file (Trust
+below). The pause is read at step 2. The agent never holds the forge's token: it runs in a job that
+does not have it.
 
 | Item's state | What the listener does |
 |---|---|
 | `in-progress` (as a rule, after a reject) | launches `developer` (`product-owner` without `software`), who may change the branch |
-| `in-review` | launches `reviewer` (`product-owner` without `software`), who answers and changes no work; the script adds the approver's exact `memory reject` command when a member asked for changes or a member's thread is open |
+| `in-review` | launches `reviewer` (`product-owner` without `software`), who answers and changes no work; the script adds the approver's exact `memory reject` command at a member's "request changes" review, or when a member's thread is open |
 | any other (`backlog`, `approved`, a bug's `planned` or `resolved`, …) | launches nothing; a fixed reply says why |
 
 Nothing is launched after the approve: a later change would be merged unapproved.
@@ -110,20 +112,23 @@ recorded; a forge approval is still answered.
 | `/wf park <reason>`, `/wf resume` | pauses the agent runs on the pull request, and lifts the pause; both kept in the ledger and accepted only at `in-progress` and `in-review` |
 
 **A reject and an approval on the forge** (point 8; spec-005 §6.5): at a "request changes" review of
-an item `in-review`, or a mention there while a member's thread is open, the review's text and the
-members' threads still open become the `--reason` of the `memory reject` command handed to the
-approver, whatever the outcome of the agent's run; a thread someone other than its author edited is
-left out and named by its link. A forge approval from the approver's account is answered with the
-exact `memory approve` command, if nothing but the ledger and the run log changed since the commit
-it was given on; else a new review is asked for. Another member's approval is dropped. Neither
-writes a reject or an approve: a forge approval commits nothing; a "request changes" review is
-handled as the state table says, like any member's comment.
+an item `in-review`, or a mention there while a member's thread is open, the review's text, if any,
+and the members' threads still open become the `--reason` of the `memory reject` command handed to
+the approver, whatever the outcome of the agent's run; a thread someone other than its author edited
+is left out and named by its link. At `in-review`, a forge approval from the approver's account is
+answered with the exact `memory approve` command, if nothing but the ledger and the run log changed
+since the commit it was given on; else a new review is asked for; at another state a fixed reply
+says why. Another member's approval is dropped. Neither writes a reject or an approve: a forge
+approval commits nothing; a "request changes" review is handled as the state table says, like any
+member's comment.
 
 **Directive** (`directives/pull-request-conversation.md`, unconditional): how an agent reads and
 answers a comment, what it may change in each state, that it never writes a command for a person to
 run, that the ledger replaces the handoff in the element, that a forge approval is no approval, that
 a coordinator may drive the conversation but never decides a gate, and the approver's procedure:
-`/wf park`, wait for the run under way, then approve and push (spec-005 §11).
+`/wf park`, wait until the projection shows the pull request parked and no run under way, take the
+branch in, approve and push; an approve whose push is refused is dropped and given again on the new
+head, never merged or rebased (spec-005 §11).
 
 **Fragments:** `dna.yaml`, declaring `paths.runs`, the run log's folder, which no other pack
 declares and `agent execute` needs; `roles.yaml`, `global: [pull-request-conversation]`. No
@@ -137,8 +142,9 @@ completes no phase and moves no state. A pack binds only the tokens its own work
 supplies (Adoption) and tells it that a recorded comment stays in the repository's history, which on
 a public repository anyone can read.
 
-**Parameters:** none (spec-005 §3.2): what a project sets is at the top of the listener's file,
-since no parameter reaches an extra.
+**Parameters:** none (spec-005 §3.2): the values a project sets are at the top of the listener's
+file, and the agent's program and its time limit are marked in the file it calls, since no parameter
+reaches an extra.
 
 ## Departures from dl-049 D3
 
@@ -194,12 +200,14 @@ composition; the listener's files, its script and the trust file added, the trus
 repository of a personal account is out: a token cannot be limited to it for an account that is only
 its collaborator; so is a private one on GitHub's free plan, which has no environments. GitHub runs
 the listener from the repository's default branch, so it must be there, whatever the integration
-branch is; both branches must be protected. The project supplies what the pack cannot ship, each in
-the README's procedure (point 9): the agent's `email` and `adapter` in `dna.yaml`; an adapter that
-needs no terminal; a machine account, a member of the organization, and its token, limited to the
-repository and unable to change workflows, whose pushes start the CI, since GitHub's default one
-does not and the merge gate would not run on the agent's commits; the agent's credential; and two
-environments limited to the default branch, one for each secret.
+branch is; both branches must be protected, and the machine account may not push past that. Only
+GitHub's hosted runners are covered, not self-hosted ones, nor GitHub Enterprise Server. The project
+supplies what the pack cannot ship, each in the README's procedure (point 9): the agent's `email`
+and `adapter` in `dna.yaml`; an adapter that needs no terminal; a machine account, a member of the
+organization, and its token, limited to the repository and unable to change workflows, whose pushes
+start the CI, since a push with GitHub's default one leaves the merge gate waiting for a person's
+approval; the agent's credential; and two environments limited to the default branch, one for each
+secret.
 
 **This repository** does not adopt it (dl-049 D10).
 
@@ -245,14 +253,14 @@ threads and labels, and with the fake agent adapter.
 - **Who [V]:** a non-member's comment, the listener's own, one from a fork, an edited one, and one
   on a pull request that changes the protected files launch nothing; so does a login mapped to an
   email `dna.yaml` does not hold.
-- **The design's cases [V]:** each check listed in spec-005 §13.
+- **The design's cases [V]:** each offline check listed in spec-005 §13.
 - **The runs [V]:** two comments at once give two runs in sequence, neither lost; a discarded run
   leaves its comment in the ledger and says so; the agent's process has no forge token in its
   environment or its git configuration.
 - **What is not pushed [V]:** another file at `in-review`; a state change; a Memory element added or
   removed; a finalize; a merge commit; an approve under the approver's email; a change of the item's
-  own element or of the protected files; an edited ledger line; a comment, pause or resume line
-  written by the agent, or a second answer; anything when the branch has moved.
+  own element or of the protected files; an edited ledger line; a comment, review, pause or resume
+  line written by the agent, or a second answer; anything when the branch has moved.
 - **The forge's approval and reject [V]:** a forge approval writes no commit and is answered with
   the exact command; the members' open threads are in the reject command's `--reason`; a comment or
   thread holding quotes, `$(…)`, backticks and line breaks reaches the command the script hands over
@@ -271,7 +279,8 @@ threads and labels, and with the fake agent adapter.
 - **Adoption run [V]:** once per `init` template if the README carries install steps (dl-032 E3),
   prepared by `author`, run at `first-release`.
 - **Live run [E]:** a manual run in a public sandbox repository, recorded at the first release
-  (`pack-release-cycle`), never in CI.
+  (`pack-release-cycle`), never in CI: the environments' refusal, the queue and one conversation
+  from the comment to the merge (spec-005 §13).
 - **Support claims [A]:** the catalog says "supported" only for what these checks cover.
 - **Examples and preset [V]:** two examples as fixtures under
   `tests/fixtures/examples/pull-request-conversation/`, one without `software`, one with `software`
@@ -316,6 +325,10 @@ Points 1 … 5 were for the `design` phase; spec-005 answers them:
   merge gate fails; `agent execute` at `gate` would commit a run log there too.
 - 2026-12-27, plan-124 step 6: amended as spec-005 §12 lists, once spec-005 was `approved`: Ships
   (the files and jobs, the ledger, Trust, the projection, the commands, the reject and the approval,
-  the directive, Parameters), Adaptations, Commitments to adopters, Adoption, Acceptance and the
-  Open points 1 … 5, now answered. The purpose, the state table's roles and the departures from
-  dl-049 D3 stand.
+  the `in-review` row's command, the directive, Parameters), Adaptations, Commitments to adopters,
+  Adoption, Acceptance and the Open points 1 … 5, now answered. The purpose, the state table's roles
+  and the departures from dl-049 D3 stand.
+- 2026-12-27: independent review of `9244e659` (dl-017): approve after amendments; no blocker, one
+  major (which workflow GitHub runs from the default branch), three medium, six minor, one nit, all
+  applied with the reviewer's text; they bring the text in line with spec-005 and add no rule, so no
+  re-review.
