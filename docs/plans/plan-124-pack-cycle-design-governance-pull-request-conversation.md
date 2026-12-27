@@ -228,6 +228,11 @@ answered. (4) `/wf next` answers from the item's own steps. (5) The script stops
 (6) For an item at its approved state and not merged, the projection says that the merge comes next,
 not another approval.
 
+Given on 2026-12-27, in chat, on the GitHub probe's findings: "Come raccomandi". A comment edited
+before the listener reads it launches nothing and gets a fixed reply, whoever edited it; this
+replaces, in point 4, a comment counting always as first written. The README says that a review on a
+pull request with a conflict starts nothing.
+
 ## Steps
 
 On `main` until `submit`, then on the branch; one commit per step that writes. Before every commit,
@@ -391,3 +396,10 @@ of `schema/`; another forge.
   start one (tried). An edited review shows `lastEditedAt` too.
 - 2026-12-27: step 2, on GitHub, not done yet: a comment by a non-member and a review on a fork's
   pull request, which need a second account. Not tried: the queue's limit of a hundred.
+- 2026-12-27: step 2, on GitHub, the last cases, with the approver's own account as the second one,
+  which the trust file does not name: its comment is dropped by the filter, though GitHub marks it
+  `MEMBER`; no job with an environment starts. On its pull request from a fork the gate's completion
+  and a review reach the listener with `main`'s file and an empty `pull_requests`, the run's branch
+  is the fork's `main`, and for the review `head_repository` names the base repository, not the
+  fork: whether a pull request is a fork's is read from the pull request alone. Step 2 is done; the
+  repository and the token stay until the close, for a check the reviews may ask.
