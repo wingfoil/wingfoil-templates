@@ -220,6 +220,14 @@ throwaway repository included.
 Given on 2026-12-27, in chat, on this text, with what it adds to points 1 … 8 and points 9 … 11
 listed there: "Come raccomandi".
 
+Given on 2026-12-27, in chat, on step 2's offline findings, as six rules shown there: approved
+("approva le regole"). (1) The ledger's line is written as git objects, and a ledger or a folder of
+its path that is a link is refused. (2) The run log gains at most one record, which WingFoil can
+read, and no record is edited. (3) A run whose agent ends with an error is discarded, whatever it
+answered. (4) `/wf next` answers from the item's own steps. (5) The script stops on a shallow clone.
+(6) For an item at its approved state and not merged, the projection says that the merge comes next,
+not another approval.
+
 ## Steps
 
 On `main` until `submit`, then on the branch; one commit per step that writes. Before every commit,
@@ -347,3 +355,39 @@ of `schema/`; another forge.
   job reads it empty with no error; both are in the probe. The hundred-run limit of the queue is not
   tried: it stays the documentation's word. Next: the approver's word on the offline findings, and
   the repository, its environments, the token and the account.
+- 2026-12-27: step 2, on GitHub, the setup, by the approver:
+  `wingfoil/pull-request-conversation-probe`, public; its environments `probe-forge` and
+  `probe-agent`, each limited to `main`, each with a dummy secret; the machine account
+  `wingfoil-dev` with write access and a fine-grained token limited to the repository, expiring on
+  2027-01-03, read from a file and never printed. The workflows pushed to `main` by the approver;
+  branches, pull requests, reviews and comments by claude through that account. The token's first
+  writes were refused, the organization's approval of it missing; nothing had been written.
+- 2026-12-27: step 2, on GitHub, as the documentation says. `issue_comment` and `workflow_run` run
+  `main`'s file, for a pull request that changes the workflows and for one into another branch too;
+  `pull_request_review` runs the pull request's file, at `refs/pull/<number>/merge`. A changed
+  review workflow and a new workflow on the branch, both naming an environment, are refused ("is not
+  allowed to deploy to probe-agent due to environment protection rules"), and the secret read
+  without the environment is empty. The two files work: the called jobs receive the environments'
+  secret when the caller passes it by name, and an empty one, with no error of GitHub's, when it
+  does not; the check for a missing secret ends the run. A push with the machine account's token
+  starts the gate; one with the default token leaves it at `action_required`.
+- 2026-12-27: step 2, on GitHub, the queue: six comments on one pull request in ten seconds, one of
+  a minute's work: all six ran, one at a time, each run's three jobs together before the next one's
+  first, none cancelled. The order was that in which the filters ended, not the comments': the
+  second comment ran last. Other pull requests' runs went on beside them.
+- 2026-12-27: step 2, on GitHub, the run name: a branch's review workflow wrote another pull
+  request's number and a false id, and the listener read them; `workflow_run`'s own `pull_requests`
+  named the right one in the eight runs read. A review's run started again starts the listener
+  again, with the same name and the listener's attempt 1: only the ledger, or the mark in the reply,
+  tells it apart. "Re-run failed jobs" ran `run` and `publish` again without `receive`, whose
+  outputs were the first attempt's, `github.run_attempt` 2 in both.
+- 2026-12-27: step 2, on GitHub, two findings, to the approver before step 3. (1) Point 4 rests on
+  the event's text being the one first written: a comment edited a second after it was created
+  reached the workflow already edited, twice out of two; edited 27 seconds after, the event kept the
+  first text. The event alone does not show it; the forge's `lastEditedAt` does, with the editor.
+  Proposed: a comment edited before `receive` reads it launches nothing and gets a fixed reply, as
+  an edited review does. (2) A review on a pull request with a merge conflict starts no workflow at
+  all, so nobody can answer it: the README says to solve the conflict, or to comment, which does
+  start one (tried). An edited review shows `lastEditedAt` too.
+- 2026-12-27: step 2, on GitHub, not done yet: a comment by a non-member and a review on a fork's
+  pull request, which need a second account. Not tried: the queue's limit of a hundred.
