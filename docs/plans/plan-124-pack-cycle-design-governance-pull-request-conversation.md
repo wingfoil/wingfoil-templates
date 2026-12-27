@@ -291,3 +291,52 @@ of `schema/`; another forge.
   20%.
 - 2026-12-27: the approver's OK on this text (The approver's rulings); step 1 closes with the
   `submit`.
+- 2026-12-27: step 1 closed: `submit` (`draft → active`, `dd306b43`); `workflow status` read against
+  `engine-practice` rule 9: nothing new. The branch cut from `main` there.
+- 2026-12-27: step 2, offline, the setup: WingFoil 0.3.2
+  (`6de2e13c004bbf419acfa7dc4d98d5a7468cd693`), Node.js 22.21.0; plan-121's draft pack rebuilt with
+  `requires` at `@^2` and a draft listener script, in scratch, never committed; two projects
+  composed (`software`, `methodology/kanban`, the merge pack and the draft, integration branch
+  `trunk`, `wip_in_review` 2; `base`, the merge pack and the draft, `main`), `workflow list` exit 0,
+  no warning. No `memory approve` or `memory reject` was run: the states only an approval gives
+  (`backlog`, a bug's `in-progress`, `approved`, `resolved`) were written by hand in the fixtures'
+  commits, so this shows what is read at a state, not the way to it, which plan-121 ran.
+- 2026-12-27: step 2, offline, who and what: 37 cases, 37 as expected. The trust file: a member by
+  id (the login's case ignored), a stranger, a changed login (a reply), a member's old login under
+  another id (dropped), an email `dna.yaml` lacks (a reply), the listener itself (dropped), a file
+  that is not JSON (a fault). The mention: heard in a sentence and between signs, not in a quote,
+  code, an HTML comment, a longer login or an email. `/wf`: only at the first character, an unknown
+  verb told apart. A hostile text (quotes, `$(…)`, backticks, line breaks, control and bidirectional
+  characters, a leading `--`) reaches a command as one literal argument, and `memory add
+  --title=<it>` run in a shell executes none of it.
+- 2026-12-27: step 2, offline, the projection, read from `workflow status --format json` for a task
+  and a bug at each state, with and without `software`. The item's steps are the frontier entries
+  whose scope names it; `backlog` and `in-progress` give none when only the merge pack's loop is
+  open. With a second loop open over `work-item` (a main of the fixture's own, in place of the whole
+  life cycle) both runs' steps show, two labels.
+- 2026-12-27: step 2, offline, the runs: three clones of one bare origin, `receive`, `run`,
+  `publish`, the agent's commits handed over as a git bundle and read with `fetch.fsckObjects`; 43
+  cases of the push check, six with a run of the fake agent through `agent execute` at `in-review`,
+  `in-progress`, on a bug and on `base` alone among them. Pushed: the answer, the answer with work
+  at `in-progress`, another element's text at `in-progress`. Refused: each case of the charter's
+  list, and a link, a submodule, a commit undone by the next, a rewritten branch, no commit at all.
+  A person's push during the run: `--force-with-lease` refuses the listener's. The approver's side:
+  a push refused, the commit dropped, the branch taken in. The pause: read from the ledger, last
+  line of its kind wins. Two first results were slips of the driving script (a case's name matched
+  another's; a folder missing) and were run again.
+- 2026-12-27: step 2, offline, findings, to the approver before step 3 (points 4, 6 and 9 gain
+  rules, none is reversed). (1) A branch whose ledger is a symbolic link made `receive`, which holds
+  the forge's token, write outside its clone: the ledger's line is written as git objects, never
+  through the work tree, and a ledger or a folder of its path that is not a plain one gets a
+  refusal; tried, nothing is written outside. (2) The run log passed unread: a line that is not a
+  run record was pushed, and `agent list` then fails on that element: the check refuses an edited
+  record, more than one new record, and a run log WingFoil cannot read; tried. (3) `workflow next`
+  prints the active run's step, "complete" for an item of another run: `/wf next` answers from the
+  item's own steps. (4) In a shallow clone `workflow status` gives a wrong step with no warning
+  (`open` for `gate`): the script stops on a shallow clone. (5) An approval owed is in
+  `pendingApprovals` when the methodology's run carries it and in `ungated` when none does, and a
+  bug at `resolved`, before its merge, is listed there too: the projection reads both, and at the
+  approved state says that the merge comes next. (6) An agent that answers and then exits with an
+  error passed the check: a run whose exit is not 0 is pushed only if the approver rules so;
+  proposed, it is discarded. (7) `memory history` and `dna show` need a checked-out tree, `workflow
+  status` does not: `receive` checks the branch out, as data.
