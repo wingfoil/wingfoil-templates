@@ -403,3 +403,10 @@ of `schema/`; another forge.
   is the fork's `main`, and for the review `head_repository` names the base repository, not the
   fork: whether a pull request is a fork's is read from the pull request alone. Step 2 is done; the
   repository and the token stay until the close, for a check the reviews may ask.
+- 2026-12-27, step 4: two independent reviews of spec-005 at `6e60c155`, both "approve after
+  amendments", no blocker. Coherence: 4 major, 10 medium, 7 minor, 3 nits. Security: 8 major, 9
+  medium, 7 minor, 2 nits. Applied to spec-005, two of them in another form (its Execution Notes).
+  Checked again here: git 2.43 lets a malformed tree through from a bundle and refuses it over
+  `file://`; `download-artifact` writes by default into the workspace; GitHub's fine-grained tokens
+  do not work for a collaborator who is not a member. Read in WingFoil 0.3.2's code, not run here:
+  it takes operations and approvals from the commit message.
