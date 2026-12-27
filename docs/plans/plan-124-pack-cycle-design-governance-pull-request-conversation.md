@@ -432,3 +432,5 @@ of `schema/`; another forge.
   lists; independent review (dl-017): approve after amendments, no blocker, 1 major, 3 medium, 6
   minor, 1 nit, all in the charter and all applied with the reviewer's text; no re-review needed.
   The approver's OK on the amended text is owed.
+- 2026-12-27, step 6: the approver's OK on the amended charter, spec-004 §5 and dl-049's note, as at
+  `cc048e19`. Step 7, the close, starts: the branch pushed for its CI.
