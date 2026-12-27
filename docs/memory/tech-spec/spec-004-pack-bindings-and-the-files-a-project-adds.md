@@ -180,7 +180,8 @@ A pack **may** ship an `extras/` directory: files that the project adds by hand,
 
 dl-049 D3 needs three things the format does not have. This specification fixes their kind only;
 their content is the conversation pack's charter (dl-049 D8):
-- **The listener**, a CI workflow on `issue_comment` and `pull_request_review`: an extra (§4).
+- **The listener**, CI workflows that start on a new comment and on a review, whose files, events
+  and jobs spec-005 §3 and §4 fix: an extra (§4).
 - **The forge adapter manifests** (`.wingfoil/forges/…`, "on the model of the agent adapters", one
   file per adapter): a **provisional asset kind**, `forges/<name>.yaml` in the pack, copied whole
   (spec-001 §7.6), one owner per file. Its name, its folder and its format are WingFoil's to fix
@@ -590,3 +591,6 @@ Owed, in the row of the `tooling-change` plan before the pack's `author` (plan-1
   reviewer's text in the commit that records this note. None changes a rule, so no re-review.
 - 2026-12-25: the approver's OK on the amended text as at `6692d9e4` (plan-123 › The approver's
   rulings).
+- 2026-12-27, plan-124 step 6: §5, the listener's line refers to spec-005 (§12 there), its events
+  being those of dl-049 D3 and a review reaching it through a first workflow. No rule of this
+  specification changes.

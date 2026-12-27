@@ -286,3 +286,8 @@ The points below are **proposed**; they become rulings when the approver approve
   non-member's comment, the projection's place, `/wf bug` and `/wf dl`), each with its reason in its
   section "Departures from dl-049 D3"; the approver ruled them at plan-121's outline, and the
   acceptance of the charter settles them. This element's Decision is unchanged.
+- 2026-12-27, plan-124: spec-005 (`approved`) designs D3's listener as three workflow files: a
+  review reaches it through a first workflow without permissions or secrets, since GitHub runs a
+  review's workflow from the pull request's own content, and the agent runs in another job than the
+  one that holds the forge's token. The pack is for an organization's repository (its Adoption). D3
+  names the events and neither the files nor the jobs: this element's Decision is unchanged.

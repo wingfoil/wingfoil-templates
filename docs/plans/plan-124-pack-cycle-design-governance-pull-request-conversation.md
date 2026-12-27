@@ -220,6 +220,19 @@ throwaway repository included.
 Given on 2026-12-27, in chat, on this text, with what it adds to points 1 … 8 and points 9 … 11
 listed there: "Come raccomandi".
 
+Given on 2026-12-27, in chat, on step 2's offline findings, as six rules shown there: approved
+("approva le regole"). (1) The ledger's line is written as git objects, and a ledger or a folder of
+its path that is a link is refused. (2) The run log gains at most one record, which WingFoil can
+read, and no record is edited. (3) A run whose agent ends with an error is discarded, whatever it
+answered. (4) `/wf next` answers from the item's own steps. (5) The script stops on a shallow clone.
+(6) For an item at its approved state and not merged, the projection says that the merge comes next,
+not another approval.
+
+Given on 2026-12-27, in chat, on the GitHub probe's findings: "Come raccomandi". A comment edited
+before the listener reads it launches nothing and gets a fixed reply, whoever edited it; this
+replaces, in point 4, a comment counting always as first written. The README says that a review on a
+pull request with a conflict starts nothing.
+
 ## Steps
 
 On `main` until `submit`, then on the branch; one commit per step that writes. Before every commit,
@@ -291,3 +304,160 @@ of `schema/`; another forge.
   20%.
 - 2026-12-27: the approver's OK on this text (The approver's rulings); step 1 closes with the
   `submit`.
+- 2026-12-27: step 1 closed: `submit` (`draft → active`, `dd306b43`); `workflow status` read against
+  `engine-practice` rule 9: nothing new. The branch cut from `main` there.
+- 2026-12-27: step 2, offline, the setup: WingFoil 0.3.2
+  (`6de2e13c004bbf419acfa7dc4d98d5a7468cd693`), Node.js 22.21.0; plan-121's draft pack rebuilt with
+  `requires` at `@^2` and a draft listener script, in scratch, never committed; two projects
+  composed (`software`, `methodology/kanban`, the merge pack and the draft, integration branch
+  `trunk`, `wip_in_review` 2; `base`, the merge pack and the draft, `main`), `workflow list` exit 0,
+  no warning. No `memory approve` or `memory reject` was run: the states only an approval gives
+  (`backlog`, a bug's `in-progress`, `approved`, `resolved`) were written by hand in the fixtures'
+  commits, so this shows what is read at a state, not the way to it, which plan-121 ran.
+- 2026-12-27: step 2, offline, who and what: 37 cases, 37 as expected. The trust file: a member by
+  id (the login's case ignored), a stranger, a changed login (a reply), a member's old login under
+  another id (dropped), an email `dna.yaml` lacks (a reply), the listener itself (dropped), a file
+  that is not JSON (a fault). The mention: heard in a sentence and between signs, not in a quote,
+  code, an HTML comment, a longer login or an email. `/wf`: only at the first character, an unknown
+  verb told apart. A hostile text (quotes, `$(…)`, backticks, line breaks, control and bidirectional
+  characters, a leading `--`) reaches a command as one literal argument, and `memory add
+  --title=<it>` run in a shell executes none of it.
+- 2026-12-27: step 2, offline, the projection, read from `workflow status --format json` for a task
+  and a bug at each state, with and without `software`. The item's steps are the frontier entries
+  whose scope names it; `backlog` and `in-progress` give none when only the merge pack's loop is
+  open. With a second loop open over `work-item` (a main of the fixture's own, in place of the whole
+  life cycle) both runs' steps show, two labels.
+- 2026-12-27: step 2, offline, the runs: three clones of one bare origin, `receive`, `run`,
+  `publish`, the agent's commits handed over as a git bundle and read with `fetch.fsckObjects`; 43
+  cases of the push check, nine with a run of the fake agent through `agent execute` at `in-review`,
+  `in-progress`, on a bug and on `base` alone among them. Pushed: the answer, the answer with work
+  at `in-progress`, another element's text at `in-progress`. Refused: each case of the charter's
+  list, and a link, a submodule, a commit undone by the next, a rewritten branch, no commit at all.
+  A person's push during the run: `--force-with-lease` refuses the listener's. The approver's side:
+  a push refused, the commit dropped, the branch taken in. The pause: read from the ledger, last
+  line of its kind wins. Two first results were slips of the driving script (a case's name matched
+  another's; a folder missing) and were run again.
+- 2026-12-27: step 2, offline, findings, to the approver before step 3 (points 4, 6 and 9 gain
+  rules, none is reversed). (1) A branch whose ledger is a symbolic link made `receive`, which holds
+  the forge's token, write outside its clone: the ledger's line is written as git objects, never
+  through the work tree, and a ledger or a folder of its path that is not a plain one gets a
+  refusal; tried, nothing is written outside. (2) The run log passed unread: a line that is not a
+  run record was pushed, and `agent list` then fails on that element: the check refuses an edited
+  record, more than one new record, and a run log WingFoil cannot read; tried. (3) `workflow next`
+  prints the active run's step, "complete" for an item of another run: `/wf next` answers from the
+  item's own steps. (4) In a shallow clone `workflow status` gives a wrong step with no warning
+  (`open` for `gate`): the script stops on a shallow clone. (5) An approval owed is in
+  `pendingApprovals` when the methodology's run carries it and in `ungated` when none does, and a
+  bug at `resolved`, before its merge, is listed there too: the projection reads both, and at the
+  approved state says that the merge comes next. (6) An agent that answers and then exits with an
+  error passed the check: a run whose exit is not 0 is pushed only if the approver rules so;
+  proposed, it is discarded. (7) `memory history` and `dna show` need a checked-out tree, `workflow
+  status` does not: `receive` checks the branch out, as data.
+- 2026-12-27: step 2, on GitHub, prepared: the throwaway repository's files (the first workflow, the
+  listener, the file it calls, a stand-in for the merge gate), written and parsed, not pushed. Read
+  in GitHub's documentation meanwhile: a job that calls another file may carry `concurrency`; the
+  caller must pass the environment's secret on, by name or with `secrets: inherit`, or the called
+  job reads it empty with no error; both are in the probe. The hundred-run limit of the queue is not
+  tried: it stays the documentation's word. Next: the approver's word on the offline findings, and
+  the repository, its environments, the token and the account.
+- 2026-12-27: step 2, on GitHub, the setup, by the approver:
+  `wingfoil/pull-request-conversation-probe`, public; its environments `probe-forge` and
+  `probe-agent`, each limited to `main`, each with a dummy secret; the machine account
+  `wingfoil-dev` with write access and a fine-grained token limited to the repository, expiring on
+  2027-01-03, read from a file and never printed. The workflows pushed to `main` by the approver;
+  branches, pull requests, reviews and comments by claude through that account. The token's first
+  writes were refused, the organization's approval of it missing; nothing had been written.
+- 2026-12-27: step 2, on GitHub, as the documentation says. `issue_comment` and `workflow_run` run
+  `main`'s file, for a pull request that changes the workflows and for one into another branch too;
+  `pull_request_review` runs the pull request's file, at `refs/pull/<number>/merge`. A changed
+  review workflow and a new workflow on the branch, both naming an environment, are refused ("is not
+  allowed to deploy to probe-agent due to environment protection rules"), and the secret read
+  without the environment is empty. The two files work: the called jobs receive the environments'
+  secret when the caller passes it by name, and an empty one, with no error of GitHub's, when it
+  does not; the check for a missing secret ends the run. A push with the machine account's token
+  starts the gate; one with the default token leaves it at `action_required`.
+- 2026-12-27: step 2, on GitHub, the queue: six comments on one pull request in ten seconds, one of
+  a minute's work: all six ran, one at a time, each run's three jobs together before the next one's
+  first, none cancelled. The order was that in which the filters ended, not the comments': the
+  second comment ran last. Other pull requests' runs went on beside them.
+- 2026-12-27: step 2, on GitHub, the run name: a branch's review workflow wrote another pull
+  request's number and a false id, and the listener read them; `workflow_run`'s own `pull_requests`
+  named the right one in the eight runs read. A review's run started again starts the listener
+  again, with the same name and the listener's attempt 1: only the ledger, or the mark in the reply,
+  tells it apart. "Re-run failed jobs" ran `run` and `publish` again without `receive`, whose
+  outputs were the first attempt's, `github.run_attempt` 2 in both.
+- 2026-12-27: step 2, on GitHub, two findings, to the approver before step 3. (1) Point 4 rests on
+  the event's text being the one first written: a comment edited a second after it was created
+  reached the workflow already edited, twice out of two; edited 27 seconds after, the event kept the
+  first text. The event alone does not show it; the forge's `lastEditedAt` does, with the editor.
+  Proposed: a comment edited before `receive` reads it launches nothing and gets a fixed reply, as
+  an edited review does. (2) A review on a pull request with a merge conflict starts no workflow at
+  all, so nobody can answer it: the README says to solve the conflict, or to comment, which does
+  start one (tried). An edited review shows `lastEditedAt` too.
+- 2026-12-27: step 2, on GitHub, not done yet: a comment by a non-member and a review on a fork's
+  pull request, which need a second account. Not tried: the queue's limit of a hundred.
+- 2026-12-27: step 2, on GitHub, the last cases, with the approver's own account as the second one,
+  which the trust file does not name: its comment is dropped by the filter, though GitHub marks it
+  `MEMBER`; no job with an environment starts. On its pull request from a fork the gate's completion
+  and a review reach the listener with `main`'s file and an empty `pull_requests`, the run's branch
+  is the fork's `main`, and for the review `head_repository` names the base repository, not the
+  fork: whether a pull request is a fork's is read from the pull request alone. Step 2 is done; the
+  repository and the token stay until the close, for a check the reviews may ask.
+- 2026-12-27, step 4: two independent reviews of spec-005 at `6e60c155`, both "approve after
+  amendments", no blocker. Coherence: 4 major, 10 medium, 7 minor, 3 nits. Security: 8 major, 9
+  medium, 7 minor, 2 nits. Applied to spec-005, two of them in another form (its Execution Notes).
+  Checked again here: git 2.43 lets a malformed tree through from a bundle and refuses it over
+  `file://`; `download-artifact` writes by default into the workspace; GitHub's fine-grained tokens
+  do not work for a collaborator who is not a member. Read in WingFoil 0.3.2's code, not run here:
+  it takes operations and approvals from the commit message.
+- 2026-12-27, step 4: the two re-reviews at `dc103211`, both "approve after amendments", no further
+  one needed with their texts, all applied. Security: 1 major (a commit's `encoding` header), 1
+  medium, 3 minor, 1 nit. Coherence: 6 medium, 9 minor. The forge's comparison of two commits, which
+  §6.2 now uses, tried on the probe repository: a genuine review's commit is the head or behind it,
+  the forged run's and the fork's diverge. Next: the approver reads what spec-005 decides beyond the
+  rulings, before the submit.
+- 2026-12-27, step 4: the approver confirmed what spec-005 decides beyond the rulings, shown as a
+  list before the submit. The largest: only an organization's repository; no command and no approval
+  answered on a pull request that changes a protected file; an approval counts only on the content
+  it was given on; the agent changes no element's frontmatter and adds, removes or renames none;
+  `/wf bug` and `/wf dl` give the ready `memory add`.
+- 2026-12-27, step 4: spec-005 submitted (`8a78205b`, draft → pending). `workflow status` against
+  `engine-practice` rule 9: plan-010's run, dl-007 and, new, spec-005 as ungated, routed to the
+  approver: the expected entry (W-17), added as transient in this commit (`engine-practice` 1.3.9).
+  Step 5, the approver's gate, is open.
+- 2026-12-27, step 5: the approver approved spec-005 (`d77be0cc`, pending → approved); its transient
+  entry removed in this commit (`engine-practice` 1.3.10). `workflow status` names plan-010's run
+  and dl-007 only. Step 6 starts: the amendments of spec-005 §12.
+- 2026-12-27, step 6: the charter, spec-004 §5 and dl-049 amended (`9244e659`) as spec-005 §12
+  lists; independent review (dl-017): approve after amendments, no blocker, 1 major, 3 medium, 6
+  minor, 1 nit, all in the charter and all applied with the reviewer's text; no re-review needed.
+  The approver's OK on the amended text is owed.
+- 2026-12-27, step 6: the approver's OK on the amended charter, spec-004 §5 and dl-049's note, as at
+  `cc048e19`. Step 7, the close, starts: the branch pushed for its CI.
+- 2026-12-27, step 7 (close). The register (`repository-practice` rule 4), in the commit that
+  records this note: the `design` row moved to Closed, settled by spec-005 (plan-124); the `author`
+  row added (point 11); a row added for a feedback note to WingFoil: the numeric account id beside
+  `handles` (S5-O2), and two behaviours the reviews met (operations and approvals read from the
+  commit message alone; a symbolic link in `.wingfoil/` followed). The root README's list of
+  specifications gains spec-005. `workflow list` exit 0 with the table's 11 warnings; `workflow
+  status` against rule 9's table: plan-010's run and dl-007 only. `git diff main --stat` names
+  spec-005, spec-004, the charter, dl-049, `engine-practice` (its version line only, 1.3.8 → 1.3.10,
+  the transient entry added and removed), the root README, the register and this plan. The privacy
+  check (`repository-practice` rule 2) of the branch's diff and messages against `main`: no local or
+  temporary path, no session or transcript, no private or coordinating project.
+  - **Stage-close log** (`engine-practice` rule 3): phase `design`; its `produces`, spec-005 under
+    `docs/memory/tech-spec/`, `approved` (`d77be0cc`); gates done: the outline, this plan's text,
+    the rulings on the two probes' findings, the decisions beyond the rulings, spec-005's approval,
+    the OK on the amendments (all by 2026-12-27); open: the merge OK, the push of `main` by the
+    approver, dl-020's ruling, the end of the probe's repository and token.
+  - Close review (dl-017) of `06b54542`: approve after amendments; no blocker or major, one medium
+    (S5-O2 had no row), two minor, one nit, all applied; no re-review. It ran both behaviours on
+    0.3.2, in scratch repositories: a hand-written commit that adds one body line shows as an
+    approve with its approver, the state unchanged; a link at `.wingfoil/memory.yaml` is followed
+    and its lines printed.
+  - The branch CI on the frozen commit (the last one after the close review's amendments, not
+    `be069a01`), the merge and `main`'s CI follow, each recorded when done.
+- 2026-12-27: the branch CI on the frozen commit `48e43b41` (dl-039 R3): run 52165232561 `success`,
+  `validate (22.12.0, 1)` 839 s, `(22.21.0, 1)` 1024 s, `(22.12.0, 2)` 876 s, `(22.21.0, 2)` 975 s,
+  none over 25 minutes, no job carrying any annotation. The commit after it changes only this plan's
+  notes (docs only, no rerun). The merge OK is asked next.
