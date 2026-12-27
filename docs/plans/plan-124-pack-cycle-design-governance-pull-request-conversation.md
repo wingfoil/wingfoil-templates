@@ -457,3 +457,7 @@ of `schema/`; another forge.
     and its lines printed.
   - The branch CI on the frozen commit (the last one after the close review's amendments, not
     `be069a01`), the merge and `main`'s CI follow, each recorded when done.
+- 2026-12-27: the branch CI on the frozen commit `48e43b41` (dl-039 R3): run 52165232561 `success`,
+  `validate (22.12.0, 1)` 839 s, `(22.21.0, 1)` 1024 s, `(22.12.0, 2)` 876 s, `(22.21.0, 2)` 975 s,
+  none over 25 minutes, no job carrying any annotation. The commit after it changes only this plan's
+  notes (docs only, no rerun). The merge OK is asked next.
