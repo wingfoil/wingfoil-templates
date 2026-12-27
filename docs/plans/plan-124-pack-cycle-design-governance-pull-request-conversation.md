@@ -215,8 +215,10 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-26 and taken as rec
 ## The approver's rulings
 
 Given on 2026-12-26, in chat, on points 1 … 8 as shown there: "Come raccomandi", the live probe in a
-throwaway repository included. Points 9 … 11, and what this text adds to the others, go to the
-approver with it.
+throwaway repository included.
+
+Given on 2026-12-27, in chat, on this text, with what it adds to points 1 … 8 and points 9 … 11
+listed there: "Come raccomandi".
 
 ## Steps
 
@@ -256,8 +258,8 @@ of `schema/`; another forge.
   finding that changes a point; spec-005's approval; the OK on the amendments; the merge OK, the
   push of `main`, dl-020's ruling.
 - **The reviewers:** separate agent invocations with no part in the text reviewed.
-- **Gates:** done, the outline's points 1 … 8; open, this text, spec-005's approval, the OK on the
-  amendments, the merge.
+- **Gates:** done, the outline's points 1 … 8 and this text; open, spec-005's approval, the OK on
+  the amendments, the merge.
 - **Done when:** spec-005 `approved` on `main`, the probes recorded, the charter and spec-004 §5
   amended with the approver's OK, dl-049's note written, the design's row closed and `author`'s
   added, the CI of the branch and of `main` `success`.
@@ -287,3 +289,5 @@ of `schema/`; another forge.
   steps `success`; Pages 52016036746 `success`. The shards (`repository-practice` rule 3) 1808 s and
   1992 s, 9.2% apart; judged with the nine runs before it, 16069 s and 17000 s, 5.5% apart, within
   20%.
+- 2026-12-27: the approver's OK on this text (The approver's rulings); step 1 closes with the
+  `submit`.
