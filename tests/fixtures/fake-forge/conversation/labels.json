@@ -2,7 +2,7 @@
   {
     "id": 1101,
     "node_id": "MDEwexample1102",
-    "url": "https://api.github.example/repos/example-owner/example-repo/labels/example",
+    "url": "https://api.github.example/repos/example-owner/example-repo/labels/example-label-7",
     "name": "example-label-7",
     "color": "c0c0c0",
     "default": false,
@@ -13,7 +13,7 @@
   {
     "id": 1103,
     "node_id": "MDEwexample1104",
-    "url": "https://api.github.example/repos/example-owner/example-repo/labels/example",
+    "url": "https://api.github.example/repos/example-owner/example-repo/labels/example-label-8",
     "name": "example-label-8",
     "color": "c0c0c0",
     "default": false,

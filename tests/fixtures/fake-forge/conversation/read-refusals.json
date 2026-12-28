@@ -39,6 +39,31 @@
     "stderr": "gh: Expected NAME, actual: (none) (\"\") at [1, 4]\n",
     "exit": 1
   },
+  "graphql unknown argument": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"comments\",\"foo\"],\"extensions\":{\"code\":\"argumentNotAccepted\",\"name\":\"comments\",\"typeName\":\"Field\",\"argumentName\":\"foo\"},\"locations\":[{\"line\":1,\"column\":86}],\"message\":\"Field 'comments' doesn't accept argument 'foo'\"}]}",
+    "stderr": "gh: Field 'comments' doesn't accept argument 'foo'\n",
+    "exit": 1
+  },
+  "graphql variable not declared": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"number\"],\"extensions\":{\"code\":\"variableNotDefined\",\"variableName\":\"n\"},\"locations\":[{\"line\":1,\"column\":62}],\"message\":\"Variable $n is used by anonymous query but not declared\"}]}",
+    "stderr": "gh: Variable $n is used by anonymous query but not declared\n",
+    "exit": 1
+  },
+  "graphql variable not used": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\"],\"extensions\":{\"code\":\"variableNotUsed\",\"variableName\":\"n\"},\"locations\":[{\"line\":1,\"column\":1}],\"message\":\"Variable $n is declared by anonymous query but not used\"}]}",
+    "stderr": "gh: Variable $n is declared by anonymous query but not used\n",
+    "exit": 1
+  },
+  "graphql no selection": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\"],\"extensions\":{\"code\":\"selectionMismatch\",\"nodeName\":\"field 'pullRequest'\",\"typeName\":\"PullRequest\"},\"locations\":[{\"line\":1,\"column\":43}],\"message\":\"Field must have selections (field 'pullRequest' returns PullRequest but has no selections. Did you mean 'pullRequest { ... }'?)\"}]}",
+    "stderr": "gh: Field must have selections (field 'pullRequest' returns PullRequest but has no selections. Did you mean 'pullRequest { ... }'?)\n",
+    "exit": 1
+  },
+  "pr view token refused": {
+    "stdout": "",
+    "stderr": "HTTP 401: Bad credentials (https://api.github.example/graphql)\nTry authenticating with:  gh auth login\n",
+    "exit": 1
+  },
   "rest unknown pull request": {
     "stdout": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.example/rest/pulls/pulls#get-a-pull-request\",\"status\":\"404\"}",
     "stderr": "gh: Not Found (HTTP 404)\n",

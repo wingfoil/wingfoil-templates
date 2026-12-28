@@ -2,8 +2,8 @@
   "url": "https://api.github.example/repos/example-owner/example-repo/compare/main...8d0bd3ad9bee606a60b34957760e77a1f162d3e4",
   "html_url": "https://github.example/example-owner/example-repo/compare/main...8d0bd3ad9bee606a60b34957760e77a1f162d3e4",
   "permalink_url": "https://github.example/example-owner/example-repo/compare/example-owner:7209682...example-owner:8d0bd3a",
-  "diff_url": "https://github.example/example-owner/example-repo/compare/main...example-branch-9",
-  "patch_url": "https://github.example/example-owner/example-repo/compare/main...example-branch-10",
+  "diff_url": "https://github.example/example-owner/example-repo/compare/main...8d0bd3ad9bee606a60b34957760e77a1f162d3e4.diff",
+  "patch_url": "https://github.example/example-owner/example-repo/compare/main...8d0bd3ad9bee606a60b34957760e77a1f162d3e4.patch",
   "base_commit": {
     "sha": "72096822e27d92c683a1be04b06c4344d6875eaf",
     "node_id": "C_example1097",

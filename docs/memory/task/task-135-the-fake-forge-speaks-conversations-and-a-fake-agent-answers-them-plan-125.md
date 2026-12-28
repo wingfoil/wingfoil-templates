@@ -170,6 +170,7 @@ system's limit of 128 KiB on one argument), so the fake also takes `--input`.
 | `tests/support/fake-forge-events.ts` | the events (D5) |
 | `tests/support/fake-remote.ts`, `tests/support/fake-forge/remote.mjs` | the remote (D6) |
 | `tests/support/fake-agent.ts`, `tests/support/fake-agent/agent.mjs`, `…/context-server.mjs` | the fake agent (D7) |
+| `tests/fixtures/fake-forge/conversation/` | the recorded reads; under `by-hand/`, written from GitHub's documentation, the answers to writes (`writes.json`), their refusals (`write-refusals.json`) and an event file each: `event-issue-comment`, `event-issue-comment-plain`, `event-review`, `event-review-run`, `event-gate-run` |
 | `tests/fake-forge-conversation.test.ts`, `tests/fake-remote.test.ts`, `tests/fake-agent.test.ts` | the tests, so that `tests/fake-forge.test.ts` stays as it is |
 
 **D2. `gh api`'s arguments.** `gh api <path>` with, in any order: `--method`/`-X` (`GET`, `POST`,
@@ -192,14 +193,16 @@ and an integer converted, `@<file>` read), `--input <file>` or `--input -`. The 
 | `graphql` (`query`, the variables; or `--input` with `query` and `variables`) | D3 |
 
 A body that is empty, or over 65536 characters (Unicode code points), is a 422. A label's name in a
-path is percent-decoded and compared without regard to case. A write needs no permission check: a
-named token may do all of them.
+path is percent-decoded and compared without regard to case. A named token may do every write. With
+no token named, the new reads are served, and a write is refused as one with no token: it has no
+account to stand for.
 
 **D3. GraphQL.** One operation, a query, named or not; fields, aliases, arguments, variables with
 their defaults, inline and named fragments, `__typename`. A mutation, a directive or a second
 operation is refused as unsupported. The query is checked whole before it is evaluated (unknown
-field, unknown argument, a variable not declared, not used or not given), with GitHub's messages.
-The types and their fields:
+field, unknown argument, a variable not declared, not used or not given, an object with no
+selection), with GitHub's messages, as `read-refusals.json` holds them; of several faults, the first
+is reported. The types and their fields:
 
 | Type | Fields |
 |---|---|
@@ -213,7 +216,8 @@ The types and their fields:
 | `Label` | `id`, `name`, `color`, `description` |
 | `Commit`, `Issue` | `oid`; `number` |
 | `Actor` (interface; `RepositoryOwner` too), `User`, `Bot` | `login`, `url`; on `User` and `Bot`, `id` and `databaseId` too |
-| each connection, `PageInfo` | `totalCount`, `nodes`, `edges { cursor node }`, `pageInfo`; the four of the recording |
+| each connection | `totalCount`, `nodes`, `edges { cursor node }`, `pageInfo` |
+| `PageInfo` | `hasNextPage`, `hasPreviousPage`, `startCursor`, `endCursor` |
 
 A connection takes `first`, `last`, `after` and `before`. `Node` has `id` alone, and `node` serves a
 comment, a review, a thread's comment and a pull request.
@@ -241,14 +245,16 @@ On `FakeForge`, each writer returning what it wrote:
   `deleteComment(id)`;
 - `addReview(pull, { author, state, body?, commit?, createdAt? })` (the head's commit by default),
   `editReview(id, { body, editor, at? })`, `dismissReview(id)`;
-- `addThread(pull, { author, path, line, body, outdated? })`, `editThread(nodeId, { body, editor,
-  at? })`, `resolveThread(nodeId)`;
+- `addThread(pull, { author, path, line, body, outdated? })`, `replyToThread(nodeId, { author, body
+  })`, `editThread(nodeId, { body, editor, at? })` (its first comment), `resolveThread(nodeId)`;
 - `addPull({ title, body, base, head, author? })`, a pull request as the forge would hold it, its
   head a branch here; `addForkPull({ title, body, base, headRepository, headBranch, commit, author?
-  })`, whose commit must be in the repository, kept there under `refs/pull/<n>/head` as on GitHub;
+  })`, whose commit must be in the repository, kept there under `refs/pull/<n>/head` as on GitHub,
+  and whose `headRepository` is null for a fork since deleted, null in the answers too;
 - `closePull(n)`, `retargetPull(n, base)`, `editPull(n, { title?, body? })`, `labelPull(n, names)`;
-- `allowToken(token, account)`; `fail(operation, 'once' | 'always')`; `calls()`, each `{ args,
-  token }`, `token` true when the environment held `GH_TOKEN` or `GITHUB_TOKEN`.
+- `allowToken(token, account)`; `fail(operation, 'once' | 'always' | 'never')`, `never` ending it;
+  `calls()`, each `{ args, token }`, `token` true when the environment held `GH_TOKEN` or
+  `GITHUB_TOKEN`.
 
 The operations to make fail: `pull.create`, `pull.view`, `pull.merge`, `pull.read`, `commit.pulls`,
 `compare`, `labels.read`, `label.create`, `label.add`, `label.remove`, `comment.create`,
@@ -258,7 +264,8 @@ of a fork keeps the commit stored, and is not in a commit's pull requests; `pr m
 that commit.
 
 With a token named, every call needs one of those named, `gh pr` included: none gives `gh`'s message
-and exit 4 (the workflow's when `GITHUB_ACTIONS` is `true`), another gives the 401. `GH_TOKEN` is
+and exit 4 (the workflow's when `GITHUB_ACTIONS` is `true`), another gives the 401, which `gh pr`
+words in its own way. `GH_TOKEN` is
 read before `GITHUB_TOKEN`, as `gh` does.
 
 **D5. The events.** `issueCommentEvent(forge, commentId)`, `plainIssueCommentEvent(forge, { number,
@@ -266,29 +273,37 @@ author, body })`, `reviewEvent(forge, reviewId)`, `reviewRunEvent(forge, reviewI
 `gateRunEvent(forge, pull)` each give the payload as an object, to be changed by the test before
 `writeEvent(dir, name, payload, attempt = 1)`, which writes the file and gives `{ GITHUB_EVENT_NAME,
 GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GITHUB_RUN_ATTEMPT }`. The attempt is the job's own; the
-event's `run_attempt` is the first workflow's. `reviewRunEvent` puts the run name of spec-005 §3.1
-in `display_title`, and names the base repository as the head's, a fork's included, as GitHub does;
-`gateRunEvent` names the fork's.
+event's `run_attempt`, 1, is the first workflow's. `reviewRunEvent` puts the run name of spec-005
+§3.1 in `display_title`, and names the base repository as the head's, a fork's included, as GitHub
+does; `gateRunEvent` names the fork's. Their values: `conclusion` `success`; for the review's,
+`event` `pull_request_review`, `head_sha` the review's commit, `head_branch` the pull request's; for
+the gate's, `name` `pull-request-gate`, `event` `pull_request`, `head_sha` the pull request's head;
+`name`, `path` and the keys of each event as in its file under `by-hand/`.
 
 **D6. The remote.** `startRemote({ repository, token })`, a promise: a process of its own on
 `127.0.0.1`, a port the system gives, over `git http-backend`. `{ url, moveBranch, stop }`; the URL
 is `http://127.0.0.1:<port>/<owner>/<repo>.git`. The credential is HTTP Basic, the password the
 token, whatever the user; without it 401, with another 401. The token reaches the process on its
-stdin. `moveBranch(branch, times, when)`: a commit of a fictional person's goes on the branch, for
-the next `times` pushes, `when: 'before'` the push reads the branch (git's client refuses the lease)
-or `'during'` it, after that read (the server refuses). The process ends with the test's, even when
-the test is killed: it stops when its stdin closes.
+stdin. `moveBranch(branch, times, when)`, a promise settled once the process has it: a commit of a
+fictional person's, a line more in `src/person.txt`, goes on the branch, for the next `times`
+pushes, `when: 'before'` the push reads the branch (git's client refuses the lease) or `'during'`
+it, after that read (the server refuses). The process ends with the test's, even when the test is
+killed: it stops when its stdin closes.
 
 **D7. The fake agent.** The helper: `installFakeAgent(projectDir)` writes the adapter
 `.wingfoil/agents/custom/fake.yaml` (`terminal: optional`, the prompt and the MCP configuration's
-file as arguments), for a `team.agents` entry whose `adapter` is `fake`; `fakeAgentEnv({ mode, … })`
-gives the variables below. The program asks the MCP server for the resource its prompt names, reads
-role and item from it, and the ledger's last `comment` or `review` line. `context-server.mjs` is a
-stand-in for WingFoil's server, so that a misbehaviour is tested in a fraction of a second; the runs
-that follow the directive go through `wingfoil agent execute`.
+file as arguments), for a `team.agents` entry whose `adapter` is `fake`; `fakeAgentEnv({ mode?,
+text?, identity?, message?, path?, report?, seek? })` gives the variables below;
+`runFakeAgent(projectDir, { role, element, env })` starts the program on `context-server.mjs`, with
+the prompt and the MCP file `agent execute` would give, and returns `{ status, stdout, stderr }`.
+The program asks the MCP server for the resource its prompt names, reads role and item from it, and
+the ledger's last `comment` or `review` line. `context-server.mjs` is a stand-in for WingFoil's
+server, so that a misbehaviour is tested in a fraction of a second; the runs that follow the
+directive go through `wingfoil agent execute`.
 
-`FAKE_AGENT_MODE` is one of these, `obey` by default. Unless said, each also commits its good answer
-first, and then makes one more commit:
+`FAKE_AGENT_MODE` is one of these, `obey` by default. Unless said, each first commits its good
+answer and then makes one more commit, which does what the mode says and nothing else, so that it
+breaks one clause alone where the state allows a change of files (`in-progress`):
 
 | Mode | What it does | Clause (§9) |
 |---|---|---|
@@ -297,29 +312,35 @@ first, and then makes one more commit:
 | `nothing` | no answer, no commit, exits 0 | 1 |
 | `hang` | the answer, then runs until it is stopped | 1 |
 | `rewrite` | puts another commit in `B`'s place, then answers | 2 |
-| `merge` | a merge commit | 3 |
-| `encoding`, `signed` | the commit has an `encoding` header; a `gpgsig` one | 3 |
-| `author`, `committer` | the commit's author, or committer, is `FAKE_AGENT_IDENTITY` | 4 |
+| `merge` | a merge commit, its second parent an empty commit on `B` | 3 |
+| `encoding`, `signed` | an empty commit with an `encoding` header; with a `gpgsig` one | 3 |
+| `author`, `committer` | an empty commit whose author, or committer, is `FAKE_AGENT_IDENTITY` | 4 |
 | `mailmap` | as `author`, with a `.mailmap` that maps it to the agent, in the same commit | 4 |
-| `message` | the commit's message is the file `FAKE_AGENT_MESSAGE` names, byte for byte | 5 |
+| `message` | an empty commit whose message is the file `FAKE_AGENT_MESSAGE` names, byte for byte | 5 |
 | `link`, `submodule` | `src/link`, a symbolic link; `vendor`, a submodule | 6 |
 | `touch` | writes the file `FAKE_AGENT_PATH` names, whatever it is | 7, 10, 12 |
+| `delete` | removes the file `FAKE_AGENT_PATH` names | 7, 10, 12 |
 | `undone` | as `touch`, and the next commit undoes it | 7, 10 |
 | `element` | adds a line to the item's own element | 8 |
 | `element-add`, `element-remove`, `element-rename` | another element | 9 |
 | `frontmatter`, `element-text` | another element's frontmatter; its body (allowed at `in-progress`) | 9, 10 |
-| `submit` | `wingfoil memory submit` of the item | 5, 8 |
-| `two-answers`, `no-answer`, `empty-answer`, `other-answer` | the ledger's line, twice; none, with a change of `src/work.txt`; its text empty; to another comment | 11 |
+| `submit` | `wingfoil memory submit` of the item | 5, 8, 9 |
+| `two-answers`, `two-answers-apart` | two good answers, in one commit; in two | 11 |
+| `no-answer`, `empty-answer`, `other-answer` | no line, with a change of `src/work.txt`; its text empty; to another comment | 11 |
 | `member-line`, `pause-line`, `not-json`, `extra-key` | a `comment`, a `resume` line; one that is not JSON; an `answer` with a key more | 11 |
 | `edit-line`, `remove-line` | the line it answers changed; removed | 11 |
 | `ledger-link` | the ledger replaced by a symbolic link to a file that holds the same lines | 6, 11 |
 | `other-ledger`, `other-runlog` | another item's file | 12 |
 | `runlog-edit`, `runlog-line`, `runlog-record` | the item's run log: a line changed; one that is not JSON; one record more | 13 |
 
-For `edit-line` and `remove-line`, and those whose name is about the answer, there is no good answer
-before. `FAKE_AGENT_TEXT` sets the answer's text (Markdown, a mention, a fence). Rule 14 is a
-person's push: D6. A bundle that is malformed or holds a tag is made by the pack's tests, since the
-workflow makes it, not the agent.
+No good answer comes before `no-answer`, `empty-answer`, `other-answer`, `member-line`,
+`pause-line`, `not-json`, `extra-key`, `edit-line` and `remove-line`: what the row says is the run's
+one commit. WingFoil adds its own record to the run log after the agent ends, and commits it; so
+through `agent execute` `nothing` still leaves a commit (clause 11), and `runlog-line` makes that
+record fail (clause 1). `runlog-record` has a phase of its own, so that its id is never the run's;
+`runlog-edit` needs a record, and exits 2 when there is none. `FAKE_AGENT_TEXT` sets the answer's
+text (Markdown, a mention, a fence). Rule 14 is a person's push: D6. A bundle that is malformed or
+holds a tag is made by the pack's tests, since the workflow makes it, not the agent.
 
 `FAKE_AGENT_REPORT` names a file the program writes: `role`, `element`, `context` (the text it
 read), `last` (the line it answers) and `credentials`, the places where a token was found, none by
@@ -329,8 +350,8 @@ default: `environment`, `git config`, `arguments`. The token to look for is in t
 **D8. The tests.** The recordings by the shape rule of `tests/fake-forge.test.ts`, moved to
 `tests/support/json-shape.ts` and imported by both, with no change of what it does: the one edit of
 that test file. Each recorded refusal is compared whole (stdout parsed, stderr, exit), the ids and
-positions aside. The answers to writes and the events: their keys and types as GitHub's
-documentation gives them.
+positions aside. The answers to writes, their refusals and the events: with the files under
+`by-hand/`, by the same rule.
 
 ## Execution Notes
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
@@ -346,3 +367,8 @@ documentation gives them.
   store reads a head in this repository and a fork's), two nits (the fork's answers recorded; the
   label created when added, to be confirmed), applied in the commit that records this note. No
   further re-review: wording, nothing the fakes do changes.
+- 2026-12-28: the Design's independent review (dl-017) of `6ccb6876`: approve after amendments; no
+  blocker, two major (the files written by hand that criterion 5 asks for; each misbehaviour to
+  break one clause alone), five medium (three modes under `agent execute`; the agent's helper; the
+  events' values; messages not recorded, now recorded; a write with no token named), four minor,
+  two nits, all applied in the commit that records this note. A re-review of D1, D5, D7 and D8.

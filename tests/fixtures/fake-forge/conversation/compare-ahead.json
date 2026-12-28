@@ -2,8 +2,8 @@
   "url": "https://api.github.example/repos/example-owner/example-repo/compare/aab77a716e055e277ef20edd282eda6bde9509fe...72096822e27d92c683a1be04b06c4344d6875eaf",
   "html_url": "https://github.example/example-owner/example-repo/compare/aab77a716e055e277ef20edd282eda6bde9509fe...72096822e27d92c683a1be04b06c4344d6875eaf",
   "permalink_url": "https://github.example/example-owner/example-repo/compare/example-owner:aab77a7...example-owner:7209682",
-  "diff_url": "https://github.example/example-owner/example-repo/compare/aab77a716e055e277ef20edd282eda6bde9509fe...example-branch-5",
-  "patch_url": "https://github.example/example-owner/example-repo/compare/aab77a716e055e277ef20edd282eda6bde9509fe...example-branch-6",
+  "diff_url": "https://github.example/example-owner/example-repo/compare/aab77a716e055e277ef20edd282eda6bde9509fe...72096822e27d92c683a1be04b06c4344d6875eaf.diff",
+  "patch_url": "https://github.example/example-owner/example-repo/compare/aab77a716e055e277ef20edd282eda6bde9509fe...72096822e27d92c683a1be04b06c4344d6875eaf.patch",
   "base_commit": {
     "sha": "aab77a716e055e277ef20edd282eda6bde9509fe",
     "node_id": "C_example1092",

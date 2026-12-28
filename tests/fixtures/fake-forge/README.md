@@ -66,8 +66,9 @@ on GitHub (task-135, plan-125 point 4), under `conversation/`:
 | `fork-commit-pulls.json` | `gh api repos/<owner>/<repo>/commits/<sha>/pulls` of the head of that open pull request: none |
 | `compare-ahead.json`, `compare-behind.json`, `compare-identical.json` | `gh api repos/<owner>/<repo>/compare/<sha>...<sha>` |
 | `compare-diverged-fork.json` | the same call, from `main` to the head of the fork's open pull request |
+| `comment.json` | `gh api repos/<owner>/<repo>/issues/comments/<id>` |
 | `labels.json`, `label.json`, `pull-labels.json` | `gh api repos/<owner>/<repo>/labels?per_page=2`, `…/labels/<name>`, `…/issues/<n>/labels` |
-| `read-refusals.json` | the standard output, standard error and exit code of refused reads: an unknown pull request, node, repository, commit and label, a field a type does not have, a list with no `first` or `last` and one asked for more than 100, a variable not given, a query cut short, a token refused, and no token at all, outside a workflow and in one |
+| `read-refusals.json` | the standard output, standard error and exit code of refused reads: an unknown pull request, node, repository, commit and label, a field a type does not have, a list with no `first` or `last` and one asked for more than 100, an argument a field does not take, an object with no selection, a variable not given, not declared or not used, a query cut short, a token refused by `gh api` and by `gh pr view`, and no token at all, outside a workflow and in one |
 
 Every identity was replaced as in the first section: the same strings, and also file names, patches,
 signatures, colours and cursors. Each count that is not 0 is 1, save those of the comparisons and
@@ -77,6 +78,17 @@ and codes are kept, and the refusals' messages save the names, ids and hosts in 
 re-indented, two spaces, their keys in GitHub's order; `read-refusals.json` holds each stream as
 `gh` printed it. The repository recorded is named in no file.
 
-The answers to writes, their refusals and the files of the events are not recorded: the fake builds
-them from GitHub's documentation, until the first release of
-`governance/pull-request-conversation` records them.
+### Written by hand
+
+Under `conversation/by-hand/`, from GitHub's documentation, no write made on GitHub, to be replaced
+by what the first release of `governance/pull-request-conversation` records:
+
+| File | From |
+|---|---|
+| `writes.json` | the answer to a comment created and updated (`comment.json`'s object), a label created, added to a pull request and removed from it: the REST pages "Issue comments" and "Labels" |
+| `write-refusals.json` | the refusals of those writes, and a server error, as `gh` prints them: the same pages |
+| `event-issue-comment.json`, `event-issue-comment-plain.json` | the `issue_comment` event, `created`, on a pull request and on a plain issue: the page "Webhook events and payloads" |
+| `event-review.json` | the `pull_request_review` event, `submitted`: the same page |
+| `event-review-run.json`, `event-gate-run.json` | the `workflow_run` event, `completed`, of the review's first workflow and of the merge gate's: the same page |
+
+An event's file holds the keys the listener may read, not all of GitHub's.
