@@ -239,3 +239,10 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   minor: it said that 0.3.2 lets `handles` pass with no diagnostic, and a run shows the warning
   "unknown field(s) ignored: team.members[0].handles", as plan-121 had found; F-061 quotes it. No
   re-review, by the reviewer's own word: wording, no decision changed.
+- 2026-12-28: step 2 closed. Step 3: task-135 added (`707b0338`), its body reviewed and re-reviewed
+  (its Execution Notes), submitted (`draft → pending`, `3d3e0792`). `workflow status` against
+  `engine-practice` rule 9's table: plan-010's run and dl-007, and task-135 ungated, a transient
+  entry for this plan's tasks (1.3.11), removed at the close.
+- **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
+  (2026-12-28); waiting, task-135 `pending → backlog`; open, task-135 `in-review → approved` and its
+  merge, then the same three for the pack's and the evidence's tasks.
