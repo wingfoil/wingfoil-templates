@@ -436,3 +436,18 @@ shape rule, with the files under `by-hand/`.
   `closePull` took a deleted branch for present when another was under its name. Left as it is: a
   call killed while it removes a dead lock leaves the guard, and the next calls fail after 30 s,
   naming the lock.
+- 2026-12-28: dl-039's checks on the frozen commit `4547041a` (criterion 8). The branch CI, run
+  52381438869, `success`: `validate (22.21.0, 2)` 13 min 35 s, `validate (22.21.0, 1)` 12 min 58 s,
+  `validate (22.12.0, 1)` 12 min 54 s, `validate (22.12.0, 2)` 11 min 56 s, every job under 22
+  minutes; the shards' step times 1519 s and 1493 s, 1.7% apart. From a clean worktree on Node.js
+  22.21.0 after `npm ci` and `npm run build`: `validate:publication` (42 runs, 0 failed, `tolerance
+  applied: none`), the golden tree in publication mode (26 runs, 0 failed) and `workflow list`,
+  each exit 0. `npm test` ran as the CI's two shards, not again here. Scope (criterion 7): the
+  branch's diff from `main` holds only files of `tests/` and this one; no count a tooling test takes
+  moved. The privacy check of the diff (`repository-practice` rule 2, criterion 10): no local path,
+  no session or personal text, no token, no address but reserved ones (`.example`, `.invalid`,
+  `example.com`); the recordings' scrub checked against every original login, name, id, SHA, branch
+  and file.
+- 2026-12-28: what is owed, its row added at plan-125's close (criterion 5): the answers to writes,
+  their refusals and the event files written by hand, to be replaced at `first-release`'s live run,
+  which also confirms the label limits' messages and the review event's null body.
