@@ -158,7 +158,7 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as rec
    | The design's cases [V] | a table in the pack task: each item of spec-005 §13 and the test that holds it | the pack; the evidence for those that need the whole flow |
    | The runs [V] | the queue read as data in the workflow file, two comments in sequence, the token's absence | the pack, the evidence |
    | The merge gate [V] | the end-to-end script | the evidence |
-   | Fake forge [V] | its contract test; provisional for the writes until the live run | the fake forge |
+   | Fake forge [V] | its contract test; provisional for the writes until the live run | the fake forge; the pack, for a call it changes |
    | Runs, Adoption run [V] | the two scenarios under `tests/fixtures/runs/` | the evidence |
    | Live run [E], Catalog [V] | `first-release` | — |
    | Support claims [A] | the README's claims read at each review and at the approve | the pack, the evidence |
@@ -219,3 +219,5 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   (the counts of the existing tests; the WingFoil CLI installed by the jobs; the Exit criterion's
   row), all applied in the commit that records this note. They refine points 1, 2, 4 and 6 and
   reverse none: a re-review of the amended parts (`engine-practice` rule 6).
+- 2026-12-28: re-review of `74a7c6cb`: approve; no blocker, major, medium or minor, one nit (the
+  fake forge's row in point 9), applied in the commit that records this note. No further re-review.
