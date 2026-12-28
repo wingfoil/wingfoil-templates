@@ -232,3 +232,10 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   (`6de2e13c004bbf419acfa7dc4d98d5a7468cd693`) in a scratch project from `init --template Kanban`:
   `dna show`, `memory history` and `directives list` follow it, the last two printing the lines they
   cannot parse; `workflow list` and `workflow status` do not follow it. The register's row closed.
+- 2026-12-28: independent review (dl-017) of `fe0163a3`: approve after amendments; no blocker or
+  major, one medium (F-062 names the command's own output fields and the condition on the
+  `Approver:` line), three minor (F-062's "never compared"; F-063's `workflow` commands; F-061's
+  `handles`), two nits; applied in the commit that records this note, but for one part of the third
+  minor: it said that 0.3.2 lets `handles` pass with no diagnostic, and a run shows the warning
+  "unknown field(s) ignored: team.members[0].handles", as plan-121 had found; F-061 quotes it. No
+  re-review, by the reviewer's own word: wording, no decision changed.

@@ -35,13 +35,16 @@ expected (2:7)
 -----------^
 ```
 
+(The error's first line is wrapped here; WingFoil prints it on one line.)
+
 `wingfoil directives list` does the same with `.wingfoil/roles.yaml` linked. With
 `.wingfoil/dna.yaml` linked to a valid file outside the repository, `wingfoil dna show` exits 0 and
 prints that file's content, with no warning.
 
 `wingfoil workflow list` and `wingfoil workflow status`, which read the committed files from git,
-do not follow the link: they take the link's own text and refuse it (`E_VALIDATION … expected
-object, received string`).
+do not follow the link: with `memory.yaml` or `dna.yaml` linked they take the link's own text and
+refuse it (`E_VALIDATION … expected object, received string`). With `dna.yaml` linked to a file that
+does not parse, `wingfoil dna show` names the error's line number and prints no line of the file.
 
 So whoever can change a branch chooses a file of the machine where WingFoil is run on it, and the
 error, often kept in a public CI log, shows lines of that file. The two groups of commands also read
