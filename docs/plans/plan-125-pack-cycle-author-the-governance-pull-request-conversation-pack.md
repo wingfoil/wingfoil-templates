@@ -2,7 +2,7 @@
 id: plan-125-pack-cycle-author-the-governance-pull-request-conversation-pack
 type: plan
 title: "pack-cycle author: the governance/pull-request-conversation pack"
-status: draft
+status: active
 workflow: "pack-cycle"
 phase: "author"
 tags: ["packs","pull-requests","governance","W17"]
