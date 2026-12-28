@@ -86,7 +86,7 @@ by what the first release of `governance/pull-request-conversation` records:
 | File | From |
 |---|---|
 | `writes.json` | the answer to a comment created and updated (`comment.json`'s object), a label created, added to a pull request and removed from it: the REST pages "Issue comments" and "Labels" |
-| `write-refusals.json` | the refusals of those writes, and a server error, as `gh` prints them: the same pages |
+| `write-refusals.json` | the refusals of those writes, and a server error, as `gh` prints them: the same pages; `comment too long` from public reports of that error. To be confirmed at the live run: `comment empty`, and what GitHub counts for the limit of 65536 |
 | `event-issue-comment.json`, `event-issue-comment-plain.json` | the `issue_comment` event, `created`, on a pull request and on a plain issue: the page "Webhook events and payloads" |
 | `event-review.json` | the `pull_request_review` event, `submitted`: the same page |
 | `event-review-run.json`, `event-gate-run.json` | the `workflow_run` event, `completed`, of the review's first workflow and of the merge gate's: the same page |

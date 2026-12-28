@@ -5,7 +5,7 @@
     "exit": 1
   },
   "comment too long": {
-    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"IssueComment\",\"code\":\"custom\",\"field\":\"body\",\"message\":\"body is too long (maximum is 65536 characters)\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/comments#create-an-issue-comment\",\"status\":\"422\"}",
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"IssueComment\",\"code\":\"unprocessable\",\"field\":\"data\",\"message\":\"Body is too long (maximum is 65536 characters)\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/comments#create-an-issue-comment\",\"status\":\"422\"}",
     "stderr": "gh: Validation Failed (HTTP 422)\n",
     "exit": 1
   },

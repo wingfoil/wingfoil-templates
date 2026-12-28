@@ -276,9 +276,10 @@ GITHUB_EVENT_PATH, GITHUB_REPOSITORY, GITHUB_RUN_ATTEMPT }`. The attempt is the 
 event's `run_attempt`, 1, is the first workflow's. `reviewRunEvent` puts the run name of spec-005
 §3.1 in `display_title`, and names the base repository as the head's, a fork's included, as GitHub
 does; `gateRunEvent` names the fork's. Their values: `conclusion` `success`; for the review's,
-`event` `pull_request_review`, `head_sha` the review's commit, `head_branch` the pull request's; for
-the gate's, `name` `pull-request-gate`, `event` `pull_request`, `head_sha` the pull request's head;
-`name`, `path` and the keys of each event as in its file under `by-hand/`.
+`event` `pull_request_review`, `head_sha` the pull request's head when the event is built, which may
+be later than the review's commit, `head_branch` the pull request's; for the gate's, `name`
+`pull-request-gate`, `event` `pull_request`, `head_sha` the pull request's head; `name`, `path` and
+the keys of each event as in its file under `by-hand/`.
 
 **D6. The remote.** `startRemote({ repository, token })`, a promise: a process of its own on
 `127.0.0.1`, a port the system gives, over `git http-backend`. `{ url, moveBranch, stop }`; the URL
@@ -294,12 +295,13 @@ killed: it stops when its stdin closes.
 `.wingfoil/agents/custom/fake.yaml` (`terminal: optional`, the prompt and the MCP configuration's
 file as arguments), for a `team.agents` entry whose `adapter` is `fake`; `fakeAgentEnv({ mode?,
 text?, identity?, message?, path?, report?, seek? })` gives the variables below;
-`runFakeAgent(projectDir, { role, element, env })` starts the program on `context-server.mjs`, with
-the prompt and the MCP file `agent execute` would give, and returns `{ status, stdout, stderr }`.
-The program asks the MCP server for the resource its prompt names, reads role and item from it, and
-the ledger's last `comment` or `review` line. `context-server.mjs` is a stand-in for WingFoil's
-server, so that a misbehaviour is tested in a fraction of a second; the runs that follow the
-directive go through `wingfoil agent execute`.
+`runFakeAgent(projectDir, { role, element, env, timeout? })` starts the program on
+`context-server.mjs`, with the prompt and the MCP file `agent execute` would give, stops it after
+`timeout` milliseconds (`status` then null), and returns `{ status, stdout, stderr }`. The program
+asks the MCP server for the resource its prompt names, reads role and item from it, and the ledger's
+last `comment` or `review` line. `context-server.mjs` is a stand-in for WingFoil's server, so that a
+misbehaviour is tested in a fraction of a second; the runs that follow the directive go through
+`wingfoil agent execute`.
 
 `FAKE_AGENT_MODE` is one of these, `obey` by default. Unless said, each first commits its good
 answer and then makes one more commit, which does what the mode says and nothing else, so that it
@@ -333,14 +335,15 @@ breaks one clause alone where the state allows a change of files (`in-progress`)
 | `other-ledger`, `other-runlog` | another item's file | 12 |
 | `runlog-edit`, `runlog-line`, `runlog-record` | the item's run log: a line changed; one that is not JSON; one record more | 13 |
 
-No good answer comes before `no-answer`, `empty-answer`, `other-answer`, `member-line`,
-`pause-line`, `not-json`, `extra-key`, `edit-line` and `remove-line`: what the row says is the run's
-one commit. WingFoil adds its own record to the run log after the agent ends, and commits it; so
-through `agent execute` `nothing` still leaves a commit (clause 11), and `runlog-line` makes that
-record fail (clause 1). `runlog-record` has a phase of its own, so that its id is never the run's;
-`runlog-edit` needs a record, and exits 2 when there is none. `FAKE_AGENT_TEXT` sets the answer's
-text (Markdown, a mention, a fence). Rule 14 is a person's push: D6. A bundle that is malformed or
-holds a tag is made by the pack's tests, since the workflow makes it, not the agent.
+No good answer comes before `two-answers`, `no-answer`, `empty-answer`, `other-answer`,
+`member-line`, `pause-line`, `not-json`, `extra-key`, `edit-line` and `remove-line`: what the row
+says is the run's one commit. WingFoil adds its own record to the run log after the agent ends, and
+commits it; so through `agent execute` `nothing` still leaves a commit (clause 11), and
+`runlog-line` makes that record fail (clause 1). `runlog-record` has a phase of its own, so that its
+id is never the run's, and breaks clause 13 only through `agent execute`, whose record is the
+second; `runlog-edit` needs a record, and exits 2 when there is none. `FAKE_AGENT_TEXT` sets the
+answer's text (Markdown, a mention, a fence). Rule 14 is a person's push: D6. A bundle that is
+malformed or holds a tag is made by the pack's tests, since the workflow makes it, not the agent.
 
 `FAKE_AGENT_REPORT` names a file the program writes: `role`, `element`, `context` (the text it
 read), `last` (the line it answers) and `credentials`, the places where a token was found, none by
@@ -350,8 +353,8 @@ default: `environment`, `git config`, `arguments`. The token to look for is in t
 **D8. The tests.** The recordings by the shape rule of `tests/fake-forge.test.ts`, moved to
 `tests/support/json-shape.ts` and imported by both, with no change of what it does: the one edit of
 that test file. Each recorded refusal is compared whole (stdout parsed, stderr, exit), the ids and
-positions aside. The answers to writes, their refusals and the events: with the files under
-`by-hand/`, by the same rule.
+positions aside, and so are the refusals of writes. The answers to writes and the events: by the
+shape rule, with the files under `by-hand/`.
 
 ## Execution Notes
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
@@ -372,3 +375,7 @@ positions aside. The answers to writes, their refusals and the events: with the 
   break one clause alone), five medium (three modes under `agent execute`; the agent's helper; the
   events' values; messages not recorded, now recorded; a write with no token named), four minor,
   two nits, all applied in the commit that records this note. A re-review of D1, D5, D7 and D8.
+- 2026-12-28: re-review of `7308daf8`: approve after amendments; no blocker or major, two medium
+  (`head_sha` of the review's run is the pull request's head, not the review's commit; the refusal
+  of a long comment as GitHub's users report it), four minor, one nit, all applied in the commit
+  that records this note. No further re-review, by the reviewer's own word.

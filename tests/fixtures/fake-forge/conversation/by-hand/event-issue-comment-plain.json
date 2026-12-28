@@ -5,7 +5,7 @@
     "repository_url": "https://api.github.example/repos/example-owner/example-repo",
     "html_url": "https://github.example/example-owner/example-repo/issues/7",
     "id": 1001,
-    "node_id": "PR_example1001",
+    "node_id": "I_example1001",
     "number": 7,
     "title": "An example title.",
     "user": {
