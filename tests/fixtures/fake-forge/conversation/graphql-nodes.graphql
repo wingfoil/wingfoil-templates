@@ -1,0 +1,1 @@
+query($a:ID!,$b:ID!){comment:node(id:$a){__typename id ...on IssueComment{databaseId body lastEditedAt editor{__typename login} author{__typename login ... on User{databaseId} ...on Bot{databaseId}} issue{number} pullRequest{number}}} review:node(id:$b){__typename id ...on PullRequestReview{databaseId body state lastEditedAt author{login} commit{oid} pullRequest{number}}}}

@@ -1,0 +1,43 @@
+{
+  "data": {
+    "comment": {
+      "__typename": "IssueComment",
+      "id": "IC_example1008",
+      "databaseId": 3000000009,
+      "body": "An example body.",
+      "lastEditedAt": "2026-01-15T10:00:00Z",
+      "editor": {
+        "__typename": "Bot",
+        "login": "example-bot-2"
+      },
+      "author": {
+        "__typename": "Bot",
+        "login": "example-bot-2",
+        "databaseId": 1011
+      },
+      "issue": {
+        "number": 7
+      },
+      "pullRequest": {
+        "number": 7
+      }
+    },
+    "review": {
+      "__typename": "PullRequestReview",
+      "id": "PRR_example1038",
+      "databaseId": 3000000039,
+      "body": "An example body.",
+      "state": "CHANGES_REQUESTED",
+      "lastEditedAt": "2026-01-15T10:00:00Z",
+      "author": {
+        "login": "example-user-6"
+      },
+      "commit": {
+        "oid": "e165ebe67de376d53f605a133b8ce1d1ff83f0a7"
+      },
+      "pullRequest": {
+        "number": 7
+      }
+    }
+  }
+}

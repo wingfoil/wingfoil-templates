@@ -1,0 +1,11 @@
+{
+  "id": 1075,
+  "node_id": "MDEwexample1004",
+  "url": "https://api.github.example/repos/example-owner/example-repo/labels/example-label-1",
+  "name": "example-label-1",
+  "color": "c0c0c0",
+  "default": true,
+  "description": "An example description.",
+  "archived_at": null,
+  "archived_by": null
+}

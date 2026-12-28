@@ -50,3 +50,33 @@ titles, bodies, branch names and counts, and, as in the earlier recording, the r
 `language` and `pull_request_creation_policy`; the pull request's number is 7 throughout. The
 JSON files are re-indented, two spaces, their keys in GitHub's order. The sandbox is named in no
 file.
+
+## The conversation's reads
+
+Recorded with `gh` 2.45.0 on 2026-12-28 from an existing public repository, read only, with no write
+on GitHub (task-135, plan-125 point 4), under `conversation/`:
+
+| File | Command |
+|---|---|
+| `graphql-pull-reviewed.json` | `gh api graphql` with the query `graphql-pull.graphql`, on a merged pull request: a comment edited and one never edited, a review of each state but `PENDING`, a thread resolved and outdated |
+| `graphql-pull-fork.json` | the same query on a merged pull request of a fork, with an open thread |
+| `graphql-nodes.json` | `gh api graphql` with the query `graphql-nodes.graphql`: a comment and a review, each by its node id |
+| `graphql-last-page.json` | a query of the last two comments of a pull request that has more |
+| `rest-pull-merged.json`, `rest-pull-fork-open.json` | `gh api repos/<owner>/<repo>/pulls/<n>`, of a merged pull request and of a fork's open one |
+| `fork-commit-pulls.json` | `gh api repos/<owner>/<repo>/commits/<sha>/pulls` of the head of that open pull request: none |
+| `compare-ahead.json`, `compare-behind.json`, `compare-identical.json` | `gh api repos/<owner>/<repo>/compare/<sha>...<sha>` |
+| `compare-diverged-fork.json` | the same call, from `main` to the head of the fork's open pull request |
+| `labels.json`, `label.json`, `pull-labels.json` | `gh api repos/<owner>/<repo>/labels?per_page=2`, `…/labels/<name>`, `…/issues/<n>/labels` |
+| `read-refusals.json` | the standard output, standard error and exit code of refused reads: an unknown pull request, node, repository, commit and label, a field a type does not have, a list with no `first` or `last` and one asked for more than 100, a variable not given, a query cut short, a token refused, and no token at all, outside a workflow and in one |
+
+Every identity was replaced as in the first section: the same strings, and also file names, patches,
+signatures, colours and cursors. Each count that is not 0 is 1, save those of the comparisons and
+`totalCount`; a line number is 12; the numbers of the pull requests are 7, 8 and 9. The values of
+`__typename`, `status`, `mergeable_state`, `reason`, `default_branch` and of GitHub's error types
+and codes are kept, and the refusals' messages save the names, ids and hosts in them. The files are
+re-indented, two spaces, their keys in GitHub's order; `read-refusals.json` holds each stream as
+`gh` printed it. The repository recorded is named in no file.
+
+The answers to writes, their refusals and the files of the events are not recorded: the fake builds
+them from GitHub's documentation, until the first release of
+`governance/pull-request-conversation` records them.

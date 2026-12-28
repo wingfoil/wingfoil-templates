@@ -1,0 +1,26 @@
+{
+  "data": {
+    "repository": {
+      "pullRequest": {
+        "comments": {
+          "pageInfo": {
+            "hasPreviousPage": true,
+            "hasNextPage": false,
+            "startCursor": "Y3Vyc29yOmV4YW1wbGU=",
+            "endCursor": "Y3Vyc29yOmV4YW1wbGU="
+          },
+          "nodes": [
+            {
+              "databaseId": 3000000019,
+              "fullDatabaseId": "3000000019"
+            },
+            {
+              "databaseId": 3000000023,
+              "fullDatabaseId": "3000000023"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,425 @@
+{
+  "data": {
+    "repository": {
+      "pullRequest": {
+        "id": "PR_example1001",
+        "number": 7,
+        "title": "An example title.",
+        "body": "An example body.",
+        "state": "MERGED",
+        "url": "https://github.example/example-owner/example-repo/pull/7",
+        "createdAt": "2026-01-15T10:00:00Z",
+        "isCrossRepository": false,
+        "baseRefName": "main",
+        "headRefName": "example-branch-1",
+        "headRefOid": "5294ecc17ef74b8f13af7622bfa848eec1c6149b",
+        "headRepository": {
+          "nameWithOwner": "example-owner/example-repo"
+        },
+        "author": {
+          "__typename": "User",
+          "login": "example-user-1",
+          "url": "https://github.example/example-user-1",
+          "id": "MDEwexample1002",
+          "databaseId": 1003
+        },
+        "labels": {
+          "totalCount": 4,
+          "pageInfo": {
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "startCursor": "Y3Vyc29yOmV4YW1wbGU=",
+            "endCursor": "Y3Vyc29yOmV4YW1wbGU="
+          },
+          "nodes": [
+            {
+              "id": "MDEwexample1004",
+              "name": "example-label-1",
+              "color": "c0c0c0",
+              "description": "An example description."
+            },
+            {
+              "id": "MDEwexample1005",
+              "name": "example-label-2",
+              "color": "c0c0c0",
+              "description": "An example description."
+            },
+            {
+              "id": "MDEwexample1006",
+              "name": "example-label-3",
+              "color": "c0c0c0",
+              "description": "An example description."
+            },
+            {
+              "id": "MDEwexample1007",
+              "name": "example-label-4",
+              "color": "c0c0c0",
+              "description": "An example description."
+            }
+          ]
+        },
+        "comments": {
+          "totalCount": 5,
+          "pageInfo": {
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "startCursor": "Y3Vyc29yOmV4YW1wbGU=",
+            "endCursor": "Y3Vyc29yOmV4YW1wbGU="
+          },
+          "nodes": [
+            {
+              "id": "IC_example1008",
+              "databaseId": 3000000009,
+              "fullDatabaseId": "3000000009",
+              "url": "https://github.example/example-owner/example-repo/pull/7#issuecomment-3000000009",
+              "body": "An example body.",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": "2026-01-15T10:00:00Z",
+              "isMinimized": false,
+              "author": {
+                "__typename": "Bot",
+                "login": "example-bot-2",
+                "url": "https://github.example/apps/example-bot-2",
+                "id": "MDEwexample1010",
+                "databaseId": 1011
+              },
+              "editor": {
+                "__typename": "Bot",
+                "login": "example-bot-2",
+                "url": "https://github.example/apps/example-bot-2",
+                "id": "MDEwexample1010",
+                "databaseId": 1011
+              }
+            },
+            {
+              "id": "IC_example1012",
+              "databaseId": 3000000013,
+              "fullDatabaseId": "3000000013",
+              "url": "https://github.example/example-owner/example-repo/pull/7#issuecomment-3000000013",
+              "body": "An example body.",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "isMinimized": false,
+              "author": {
+                "__typename": "User",
+                "login": "example-user-1",
+                "url": "https://github.example/example-user-1",
+                "id": "MDEwexample1002",
+                "databaseId": 1003
+              },
+              "editor": null
+            },
+            {
+              "id": "IC_example1014",
+              "databaseId": 3000000015,
+              "fullDatabaseId": "3000000015",
+              "url": "https://github.example/example-owner/example-repo/pull/7#issuecomment-3000000015",
+              "body": "An example body.",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "isMinimized": false,
+              "author": {
+                "__typename": "User",
+                "login": "example-user-3",
+                "url": "https://github.example/example-user-3",
+                "id": "U_example1016",
+                "databaseId": 1017
+              },
+              "editor": null
+            },
+            {
+              "id": "IC_example1018",
+              "databaseId": 3000000019,
+              "fullDatabaseId": "3000000019",
+              "url": "https://github.example/example-owner/example-repo/pull/7#issuecomment-3000000019",
+              "body": "An example body.",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "isMinimized": false,
+              "author": {
+                "__typename": "User",
+                "login": "example-user-4",
+                "url": "https://github.example/example-user-4",
+                "id": "MDEwexample1020",
+                "databaseId": 1021
+              },
+              "editor": null
+            },
+            {
+              "id": "IC_example1022",
+              "databaseId": 3000000023,
+              "fullDatabaseId": "3000000023",
+              "url": "https://github.example/example-owner/example-repo/pull/7#issuecomment-3000000023",
+              "body": "An example body.",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "isMinimized": false,
+              "author": {
+                "__typename": "User",
+                "login": "example-user-1",
+                "url": "https://github.example/example-user-1",
+                "id": "MDEwexample1002",
+                "databaseId": 1003
+              },
+              "editor": null
+            }
+          ]
+        },
+        "reviews": {
+          "totalCount": 8,
+          "pageInfo": {
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "startCursor": "Y3Vyc29yOmV4YW1wbGU=",
+            "endCursor": "Y3Vyc29yOmV4YW1wbGU="
+          },
+          "nodes": [
+            {
+              "id": "PRR_example1024",
+              "databaseId": 3000000025,
+              "fullDatabaseId": "3000000025",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000025",
+              "body": "An example body.",
+              "state": "COMMENTED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "commit": {
+                "oid": "42b42d0314e8bcb34765f74d2ab34d8b9b090297"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-5",
+                "url": "https://github.example/example-user-5",
+                "id": "MDEwexample1026",
+                "databaseId": 1027
+              },
+              "editor": null
+            },
+            {
+              "id": "PRR_example1028",
+              "databaseId": 3000000029,
+              "fullDatabaseId": "3000000029",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000029",
+              "body": "",
+              "state": "COMMENTED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "commit": {
+                "oid": "42b42d0314e8bcb34765f74d2ab34d8b9b090297"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-5",
+                "url": "https://github.example/example-user-5",
+                "id": "MDEwexample1026",
+                "databaseId": 1027
+              },
+              "editor": null
+            },
+            {
+              "id": "PRR_example1030",
+              "databaseId": 3000000031,
+              "fullDatabaseId": "3000000031",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000031",
+              "body": "An example body.",
+              "state": "DISMISSED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "commit": {
+                "oid": "ee87e72bd5e74cd2512f0db0ab8ce19a35bb55c0"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-5",
+                "url": "https://github.example/example-user-5",
+                "id": "MDEwexample1026",
+                "databaseId": 1027
+              },
+              "editor": null
+            },
+            {
+              "id": "PRR_example1032",
+              "databaseId": 3000000033,
+              "fullDatabaseId": "3000000033",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000033",
+              "body": "An example body.",
+              "state": "COMMENTED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "commit": {
+                "oid": "ee87e72bd5e74cd2512f0db0ab8ce19a35bb55c0"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-4",
+                "url": "https://github.example/example-user-4",
+                "id": "MDEwexample1020",
+                "databaseId": 1021
+              },
+              "editor": null
+            },
+            {
+              "id": "PRR_example1034",
+              "databaseId": 3000000035,
+              "fullDatabaseId": "3000000035",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000035",
+              "body": "",
+              "state": "DISMISSED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "commit": {
+                "oid": "e165ebe67de376d53f605a133b8ce1d1ff83f0a7"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-5",
+                "url": "https://github.example/example-user-5",
+                "id": "MDEwexample1026",
+                "databaseId": 1027
+              },
+              "editor": null
+            },
+            {
+              "id": "PRR_example1036",
+              "databaseId": 3000000037,
+              "fullDatabaseId": "3000000037",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000037",
+              "body": "An example body.",
+              "state": "DISMISSED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "commit": {
+                "oid": "e165ebe67de376d53f605a133b8ce1d1ff83f0a7"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-4",
+                "url": "https://github.example/example-user-4",
+                "id": "MDEwexample1020",
+                "databaseId": 1021
+              },
+              "editor": null
+            },
+            {
+              "id": "PRR_example1038",
+              "databaseId": 3000000039,
+              "fullDatabaseId": "3000000039",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000039",
+              "body": "An example body.",
+              "state": "CHANGES_REQUESTED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": "2026-01-15T10:00:00Z",
+              "commit": {
+                "oid": "e165ebe67de376d53f605a133b8ce1d1ff83f0a7"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-6",
+                "url": "https://github.example/example-user-6",
+                "id": "U_example1040",
+                "databaseId": 1041
+              },
+              "editor": {
+                "__typename": "User",
+                "login": "example-user-6",
+                "url": "https://github.example/example-user-6",
+                "id": "U_example1040",
+                "databaseId": 1041
+              }
+            },
+            {
+              "id": "PRR_example1042",
+              "databaseId": 3000000043,
+              "fullDatabaseId": "3000000043",
+              "url": "https://github.example/example-owner/example-repo/pull/7#pullrequestreview-3000000043",
+              "body": "An example body.",
+              "state": "APPROVED",
+              "createdAt": "2026-01-15T10:00:00Z",
+              "updatedAt": "2026-01-15T10:00:00Z",
+              "submittedAt": "2026-01-15T10:00:00Z",
+              "lastEditedAt": null,
+              "commit": {
+                "oid": "5294ecc17ef74b8f13af7622bfa848eec1c6149b"
+              },
+              "author": {
+                "__typename": "User",
+                "login": "example-user-4",
+                "url": "https://github.example/example-user-4",
+                "id": "MDEwexample1020",
+                "databaseId": 1021
+              },
+              "editor": null
+            }
+          ]
+        },
+        "reviewThreads": {
+          "totalCount": 1,
+          "pageInfo": {
+            "hasNextPage": false,
+            "hasPreviousPage": false,
+            "startCursor": "Y3Vyc29yOmV4YW1wbGU=",
+            "endCursor": "Y3Vyc29yOmV4YW1wbGU="
+          },
+          "nodes": [
+            {
+              "id": "PRRT_example1044",
+              "isResolved": true,
+              "isOutdated": true,
+              "path": "src/example-1.txt",
+              "line": null,
+              "originalLine": 12,
+              "comments": {
+                "totalCount": 1,
+                "pageInfo": {
+                  "hasNextPage": false,
+                  "hasPreviousPage": false,
+                  "startCursor": "Y3Vyc29yOmV4YW1wbGU=",
+                  "endCursor": "Y3Vyc29yOmV4YW1wbGU="
+                },
+                "nodes": [
+                  {
+                    "id": "PRRC_example1045",
+                    "databaseId": 3000000046,
+                    "fullDatabaseId": "3000000046",
+                    "url": "https://github.example/example-owner/example-repo/pull/7#discussion_r3000000046",
+                    "body": "An example body.",
+                    "createdAt": "2026-01-15T10:00:00Z",
+                    "updatedAt": "2026-01-15T10:00:00Z",
+                    "lastEditedAt": null,
+                    "author": {
+                      "__typename": "User",
+                      "login": "example-user-5",
+                      "url": "https://github.example/example-user-5",
+                      "id": "MDEwexample1026",
+                      "databaseId": 1027
+                    },
+                    "editor": null
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
