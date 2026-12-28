@@ -7,7 +7,7 @@ wingfoil_version: 0.3.2
 answered_by: []
 ---
 
-New note (plan-125), adding to F-058 item 4, which asks for a `handles` field on a `team.members`
+New note (plan-125). It adds to F-058 item 4, which asks for a `handles` field on a `team.members`
 entry of `dna.yaml` holding the login alone (`handles: { github: <login> }`). From the design of a
 pack whose listener acts on a member's comment on a pull request (spec-005 §5).
 
