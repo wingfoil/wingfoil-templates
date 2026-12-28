@@ -567,7 +567,8 @@ function check(query, given) {
   for (const [name, { at }] of query.fragments) {
     if (!spread.has(name)) {
       throw new Fault(`Fragment ${name} was defined, but not used`, at, {
-        path: [`fragment ${name}`], extensions: { code: 'useAndDefineFragment', fragmentName: name } });
+        path: [`fragment ${name}`],
+        extensions: { code: 'useAndDefineFragment', fragmentName: name } });
     }
   }
   checkKeys(query.selections, 'Query');

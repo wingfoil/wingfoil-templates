@@ -430,3 +430,9 @@ shape rule, with the files under `by-hand/`.
   all applied in the commit that records this note, with their tests in the next. No further
   re-review, by the reviewer's own word. The CI of `0c400743`, 52367516883: `success`, the longest
   job 13 min 24 s.
+- 2026-12-28: the re-review's behaviours tested by the tester (`b7cffa01`): seven tests more, 15
+  mutations tried and caught, one of them after a run that missed it (eight calls racing for a dead
+  lock). One test failed on a fault of the code, corrected in the commit that records this note:
+  `closePull` took a deleted branch for present when another was under its name. Left as it is: a
+  call killed while it removes a dead lock leaves the guard, and the next calls fail after 30 s,
+  naming the lock.

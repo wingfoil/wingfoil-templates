@@ -297,7 +297,8 @@ export class FakeForge {
       const closed: FakePull = { ...stored, state: 'CLOSED' };
       // Its branch or its base deleted: closed by that, on what it had.
       const gone = (branch: string): boolean =>
-        this.git('for-each-ref', `refs/heads/${branch}`) === '';
+        !this.git('for-each-ref', '--format=%(refname)', `refs/heads/${branch}`).split('\n')
+          .includes(`refs/heads/${branch}`);
       if (gone(stored.baseRefName)
         || (stored.headRepository === undefined && gone(stored.headRefName))) return closed;
       const head = this.head(stored);

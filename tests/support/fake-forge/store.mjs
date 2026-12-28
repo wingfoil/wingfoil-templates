@@ -195,7 +195,10 @@ function made(make) {
   }
 }
 
-/** Remove the lock of a call that was killed: its process is gone. One waiting call at a time. */
+/**
+ * Remove the lock of a call that was killed: its process is gone. One waiting call at a time; one
+ * killed right here leaves its guard, and the calls after it say which lock they waited for.
+ */
 function dropDead(path) {
   const guard = `${path}.dead`;
   if (!made(() => mkdirSync(guard))) return;
