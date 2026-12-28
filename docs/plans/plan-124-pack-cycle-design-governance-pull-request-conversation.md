@@ -461,3 +461,13 @@ of `schema/`; another forge.
   `validate (22.12.0, 1)` 839 s, `(22.21.0, 1)` 1024 s, `(22.12.0, 2)` 876 s, `(22.21.0, 2)` 975 s,
   none over 25 minutes, no job carrying any annotation. The commit after it changes only this plan's
   notes (docs only, no rerun). The merge OK is asked next.
+- 2026-12-27: the merge, on the approver's OK: `--no-ff` into `main` (`facfb24d`), `check:texts`,
+  `workflow list`, `lint` and `check:composition` exit 0 after it, `workflow status` listing
+  plan-010's run and dl-007 alone; pushed by the approver, `git ls-remote` equal to `HEAD`. `main`'s
+  CI on `facfb24d`: run 52169335922 `success`, `validate (22.12.0, 1)` 664 s, `(22.21.0, 1)` 803 s,
+  `(22.12.0, 2)` 861 s, `(22.21.0, 2)` 889 s, none over 25 minutes, no job carrying any annotation;
+  Pages run 52169335899 `success`. The shards (`repository-practice` rule 3): 1431 s and 1717 s,
+  16.7% apart; judged with the nine runs before it, 16270 s and 17211 s, 5.5% apart, within 20%.
+- 2026-12-27: dl-020, the approver's ruling: nothing more to fold back; the charter, spec-004 §5 and
+  dl-049's note were amended at step 6, and the note to WingFoil is in the register. The branch and
+  its worktree removed on the approver's OK, locally and on GitHub.
