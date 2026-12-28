@@ -471,3 +471,9 @@ of `schema/`; another forge.
 - 2026-12-27: dl-020, the approver's ruling: nothing more to fold back; the charter, spec-004 §5 and
   dl-049's note were amended at step 6, and the note to WingFoil is in the register. The branch and
   its worktree removed on the approver's OK, locally and on GitHub.
+- 2026-12-28: the end of the probe (step 7: the token revoked, the throwaway repository archived,
+  its fork deleted) is not done; on the approver's ruling the plan closes without it, and a row of
+  the register holds it, owner the approver, before the pack's `author` plan starts. Handoff's "done
+  when" met: spec-005 `approved` on `main`, the probes recorded, the charter and spec-004 §5 amended
+  with the approver's OK, dl-049's note written, the register's rows moved and added, the CI of the
+  branch and of `main` `success`. This plan `active → done`.
