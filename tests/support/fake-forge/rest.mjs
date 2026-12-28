@@ -283,7 +283,8 @@ export function restPullAlone(pull, fullName, baseSha, labels, comments, stat) {
     mergeable_state: open ? 'clean' : 'unknown',
     merged_by: merged ? restUser(owner) : null,
     comments,
-    review_comments: (pull.threads ?? []).flatMap((thread) => thread.comments).length,
+    review_comments: (pull.threads ?? []).flatMap((thread) => thread.comments)
+      .filter((comment) => !comment.deleted).length,
     maintainer_can_modify: false,
     commits: pull.commits.length,
     ...stat,

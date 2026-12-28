@@ -20,7 +20,7 @@ import { callApi, readInputs } from './api.mjs';
 import { MERGE_DATE, restPull } from './rest.mjs';
 import {
   brought, commitOf, commitStore, failWhenAsked, git, gitRun, headOf, isFork, labels, lock, logCall,
-  refreshed, Refusal, repository, required, signedIn, stage, storedPulls, tip, unlock, unstage,
+  refreshed, Refusal, repository, required, signedIn, stage, tip, unlock, unstage,
   unsupported,
 } from './store.mjs';
 
@@ -80,7 +80,7 @@ function create(args) {
     throw new Refusal('pull request create failed: GraphQL: Head ref must be a branch '
       + '(createPullRequest)');
   }
-  const pulls = storedPulls();
+  const pulls = refreshed();
   // One open pull request per head whatever its base: stricter than GitHub, as criterion 1 asks.
   const open = pulls.find((pull) => pull.state === 'OPEN' && pull.headRefName === head
     && !isFork(pull));

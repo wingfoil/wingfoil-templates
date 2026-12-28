@@ -419,3 +419,7 @@ shape rule, with the files under `by-hand/`.
   applied but one: a pull request's empty body stays an empty text in REST, as GitHub's list gave
   it on an old one. The label limits' messages and the event's null body are by hand, to be
   confirmed at the live run.
+- 2026-12-28: the review's behaviours tested by the tester (`0d69bc47`): 187 tests in the three
+  files, 133 before; 77 mutations of the code tried, 77 caught. Two of the new tests failed on two
+  more faults of the code, corrected in the commit that records this note: `review_comments` counted
+  a deleted comment, and `gh pr create` was refused by a pull request whose base was deleted.
