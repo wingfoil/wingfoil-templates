@@ -226,3 +226,9 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   fake forge's row in point 9), applied in the commit that records this note. No further re-review.
 - 2026-12-28: the approver's OK on this text (The approver's rulings); step 1 closes with the
   `submit`. The register's row on the end of plan-124's probe moved to Closed.
+- 2026-12-28: step 1 closed (`50770c5f`, `draft → active`). Step 2: F-061 (the numeric account id),
+  F-062 (`memory history` and the commit message) and F-063 (the symbolic link) written, with W-25
+  and W-26, F-062's evidence as point 1 says. The link was run again on 0.3.2
+  (`6de2e13c004bbf419acfa7dc4d98d5a7468cd693`) in a scratch project from `init --template Kanban`:
+  `dna show`, `memory history` and `directives list` follow it, the last two printing the lines they
+  cannot parse; `workflow list` and `workflow status` do not follow it. The register's row closed.

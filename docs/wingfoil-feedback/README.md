@@ -110,6 +110,9 @@ full element ids. Read beyond `COLLABORATION.md`'s table (plan-091 point 6):
 | [F-058](F-058-schema-3529bc0148ff.md) | The pack schemas changed (sha256:3529bc0148ff) | request | open | |
 | [F-059](F-059-a-run-binding-s-args-patterns-are-neither-required-per-placeholder-nor-applied.md) | A run binding's args patterns are neither required per placeholder nor applied | defect | open | |
 | [F-060](F-060-agent-execute-takes-no-text-so-a-request-to-the-agent-has-no-way-in.md) | agent execute takes no text, so a request to the agent has no way in | request | open | |
+| [F-061](F-061-a-member-s-handles-entry-needs-the-forge-s-numeric-account-id-beside-the-login.md) | A member's handles entry needs the forge's numeric account id beside the login | request | open | |
+| [F-062](F-062-memory-history-reads-an-operation-and-its-approver-from-the-commit-message-alone.md) | memory history reads an operation and its approver from the commit message alone | defect | open | |
+| [F-063](F-063-a-symbolic-link-in-wingfoil-is-followed-and-a-line-that-does-not-parse-is-printed.md) | A symbolic link in .wingfoil/ is followed, and a line that does not parse is printed | defect | open | |
 
 ## Context
 
