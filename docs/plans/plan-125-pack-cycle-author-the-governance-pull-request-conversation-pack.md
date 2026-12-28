@@ -171,6 +171,9 @@ Given on 2026-12-28, in chat, on points 1 … 8 as shown there: "Come raccomandi
 - the read of an existing public repository for the recorded answers is authorized (point 4);
 - the probe's token is confirmed revoked, and its fork stays archived (point 8).
 
+Given on 2026-12-28, in chat, on this text, with the review's refinements of points 1, 2, 4 and 6
+and the table of point 9 shown there: "Come raccomandi".
+
 ## Steps
 
 Before every commit, `repository-practice` rules 2 and 5; after every commit under `.wingfoil/`,
@@ -198,7 +201,7 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   dl-017).
 - **The approver:** this text; each task's `pending → backlog` and `in-review → approved`; each
   merge's OK; the pushes of `main`; any finding of point 7; dl-020 at the close.
-- **Gates:** done, the outline's points 1 … 8; open, this text, each task's two approvals, each
+- **Gates:** done, the outline's points 1 … 8 and this text; open, each task's two approvals, each
   merge.
 - **Done when:** the three notes are in the inbox, the three tasks `done` and merged with `main`'s
   CI `success`, the charter's Execution Note written, this plan `done`.
@@ -221,3 +224,5 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   reverse none: a re-review of the amended parts (`engine-practice` rule 6).
 - 2026-12-28: re-review of `74a7c6cb`: approve; no blocker, major, medium or minor, one nit (the
   fake forge's row in point 9), applied in the commit that records this note. No further re-review.
+- 2026-12-28: the approver's OK on this text (The approver's rulings); step 1 closes with the
+  `submit`. The register's row on the end of plan-124's probe moved to Closed.
