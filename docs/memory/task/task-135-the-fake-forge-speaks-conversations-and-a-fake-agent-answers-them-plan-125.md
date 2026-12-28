@@ -167,7 +167,7 @@ system's limit of 128 KiB on one argument), so the fake also takes `--input`.
 | `tests/support/fake-forge/store.mjs` | the store and git, read and written by the three above |
 | `tests/support/fake-forge/rest.mjs` | the REST objects, those of comments, labels and comparisons added |
 | `tests/support/fake-forge.ts` | the helper: D4's writers, tokens, failures, log |
-| `tests/support/fake-forge-events.ts` | the events (D5) |
+| `tests/support/fake-forge-events.ts`, `tests/support/fake-forge/events.mjs` | the events (D5): the second builds a payload with the objects of `rest.mjs` |
 | `tests/support/fake-remote.ts`, `tests/support/fake-forge/remote.mjs` | the remote (D6) |
 | `tests/support/fake-agent.ts`, `tests/support/fake-agent/agent.mjs`, `…/context-server.mjs` | the fake agent (D7) |
 | `tests/fixtures/fake-forge/conversation/` | the recorded reads; under `by-hand/`, written from GitHub's documentation, the answers to writes (`writes.json`), their refusals (`write-refusals.json`) and an event file each: `event-issue-comment`, `event-issue-comment-plain`, `event-review`, `event-review-run`, `event-gate-run` |
@@ -399,3 +399,9 @@ shape rule, with the files under `by-hand/`.
     before a misbehaviour may hold the line of `src/work.txt`; `last` may be the line or its
     object; `vendor` comes with no `.gitmodules`. The agent's email is on `example.com`: WingFoil
     refuses one on `.example`.
+- 2026-12-28: the build. The first run of the tests on the code found two faults of the code, both
+  corrected: a long input read from stdin with `readFileSync` failed with `EAGAIN` on a pipe still
+  being written, and `element` added two lines. Then 133 of 133 pass, and the 36 of
+  `tests/fake-forge.test.ts`: about 14 s, 2 s and 21 s for the three new files, run together. Beside
+  D1, `tests/support/fake-forge/events.mjs`: a payload holds the same REST objects as the API's
+  answers, which only a module can share.
