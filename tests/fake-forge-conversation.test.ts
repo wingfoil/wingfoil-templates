@@ -5,12 +5,13 @@
 // gains are declared here, from the task's Design (D3 to D5).
 import { strict as assert } from 'node:assert';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync,
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync,
   writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { FakeForge, MERGE_DATE } from './support/fake-forge';
 import type { FakePull } from './support/fake-forge';
@@ -1134,6 +1135,17 @@ describe('the fake forge\'s conversation: GraphQL', () => {
         databaseId: plain.id, author: { login: MEMBER.login, __typename: 'User' } }] } } } });
   });
 
+  it('one key, the same arguments in another order: no conflict', () => {
+    const { world, reviewed, plain, edited } = shared();
+    assert.deepEqual(world.pull(reviewed, 'comments(first:9,after:null){nodes{databaseId}} '
+      + 'comments(after:null,first:9){totalCount}'),
+    { comments: { totalCount: 2, nodes: [{ databaseId: plain.id }, { databaseId: edited.id }] } });
+    const other = world.graphqlRun(`{${REPO}{pullRequest(number:${reviewed}){`
+      + 'comments(first:9,after:null){totalCount} comments(after:null,first:8){totalCount}}}}');
+    assert.equal(other.status, 1);
+    assert.match(other.stderr, /Field 'comments' has an argument conflict/, 'another value is one');
+  });
+
   it('the pages: more than a hundred comments, forward and backward', () => withWorld((world) => {
     const number = world.open();
     const ids = Array.from({ length: 205 }, (_, index) =>
@@ -1381,6 +1393,34 @@ describe('the fake forge\'s conversation: what people do on it', () => {
     assert.deepEqual([found(first), found(head), found(later)], [[number], [number], []]);
   }));
 
+  it('closed by hand once its branch or its base is deleted: on what it had', () => withWorld(
+    (world) => {
+      for (const [gone, branch] of [['feature/one', 'feature/one'], ['release', 'feature/two']]) {
+        assert.ok(gone !== undefined && branch !== undefined);
+        if (gone === 'release') world.branch('release', { 'src/release.txt': 'release\n' });
+        const number = world.open(branch);
+        if (gone === 'release') world.talk.retargetPull(number, 'release');
+        const stored = world.forge.readPull(number);
+        world.originGit('update-ref', '-d', `refs/heads/${gone}`);
+        // No call reads the pull request between the two.
+        assert.deepEqual(world.talk.closePull(number), { ...stored, state: 'CLOSED' }, gone);
+        assert.deepEqual([stored.headRefOid, stored.commits.length], [
+          world.repo.git(['rev-parse', branch]).trim(), 1], gone);
+        assert.deepEqual(world.pull(number, 'state headRefOid'),
+          { state: 'CLOSED', headRefOid: stored.headRefOid }, gone);
+      }
+    }));
+
+  it('the same, where a branch under the deleted one\'s name is there', () => withWorld((world) => {
+    world.branch('release', { 'src/release.txt': 'release\n' });
+    const number = world.open();
+    world.talk.retargetPull(number, 'release');
+    const stored = world.forge.readPull(number);
+    world.originGit('update-ref', '-d', 'refs/heads/release');
+    world.originGit('update-ref', 'refs/heads/release/next', 'refs/heads/main');
+    assert.deepEqual(world.talk.closePull(number), { ...stored, state: 'CLOSED' });
+  }));
+
   it('its branch deleted, or its base: closed, on the head it had', () => withWorld((world) => {
     const read = (number: number): Json[] => {
       const pull = world.pull(number, 'state headRefOid');
@@ -1571,26 +1611,90 @@ describe('the fake forge\'s conversation: a comparison\'s limits', () => {
 });
 
 describe('the fake forge\'s conversation: calls at the same time', () => {
-  const lock = (world: World): boolean => existsSync(join(world.forge.control, 'lock'));
+  /** Whether anything of the calls' lock is there. */
+  const lock = (world: World): boolean =>
+    readdirSync(world.forge.control).some((name) => name.startsWith('lock'));
+  /** The lock as a call holds it: a file with its process id. */
+  const holding = (world: World, pid: number): string => {
+    const path = join(world.forge.control, 'lock');
+    writeFileSync(path, String(pid));
+    return path;
+  };
+  /** The id of a process that has ended: a call killed while it held the lock. */
+  const dead = (): number => spawnSync(process.execPath, ['--version']).pid;
+  /** Eight comments created at once: all stored, each with its own number, no lock left. */
+  const createEight = async (world: World): Promise<void> => {
+    const number = world.open();
+    world.talk.allowToken('the-listener-token', LISTENER);
+    world.token = 'the-listener-token';
+    const bodies = Array.from({ length: 8 }, (_, index) => `Reply ${index}.`);
+    const runs = await Promise.all(bodies.map((body) =>
+      world.start('api', `${API}/issues/${number}/comments`, '-f', `body=${body}`)));
+    const ids = runs.map((run) => {
+      assert.equal(run.status, 0, run.stderr);
+      return at(JSON.parse(run.stdout) as Json, 'id');
+    });
+    const expected = bodies.map((_, index) => FIRST_ID + index);
+    assert.deepEqual([...ids].sort(), expected);
+    const stored = world.forge.readPull(number).comments ?? [];
+    assert.deepEqual(stored.map(({ body }) => body).sort(), bodies);
+    assert.deepEqual(stored.map(({ id }) => id), expected);
+    assert.equal(world.talk.calls().length, 8);
+    assert.equal(lock(world), false);
+  };
 
   it('eight comments created at once: all stored, each with its own number', async () => {
     const world = new World();
     try {
+      await createEight(world);
+    } finally {
+      world.dispose();
+    }
+  });
+
+  it('a call killed while it held the lock: the next is served at once', () => withWorld(
+    (world) => {
       const number = world.open();
-      world.talk.allowToken('the-listener-token', LISTENER);
-      world.token = 'the-listener-token';
-      const bodies = Array.from({ length: 8 }, (_, index) => `Reply ${index}.`);
-      const runs = await Promise.all(bodies.map((body) =>
-        world.start('api', `${API}/issues/${number}/comments`, '-f', `body=${body}`)));
-      const ids = runs.map((run) => {
-        assert.equal(run.status, 0, run.stderr);
-        return at(JSON.parse(run.stdout) as Json, 'id');
+      holding(world, dead());
+      const from = Date.now();
+      assert.equal(at(world.api(`${API}/pulls/${number}`), 'number'), number);
+      assert.ok(Date.now() - from < 15_000, 'well under the wait for a call that runs');
+      assert.equal(lock(world), false);
+    }));
+
+  it('a killed call\'s lock, eight calls at once: all served, none lost', async () => {
+    const world = new World();
+    try {
+      holding(world, dead());
+      const from = Date.now();
+      await createEight(world);
+      assert.ok(Date.now() - from < 25_000, 'none waited for the killed one');
+    } finally {
+      world.dispose();
+    }
+  });
+
+  it('a lock whose holder runs is waited for, never taken over', async () => {
+    const world = new World();
+    try {
+      const number = world.open();
+      // This process stands for the call that holds it.
+      const path = holding(world, process.pid);
+      let ended = false;
+      const waiting = world.start('api', `${API}/pulls/${number}`).then((run) => {
+        ended = true;
+        return run;
       });
-      assert.deepEqual([...ids].sort(), bodies.map((_, index) => FIRST_ID + index));
-      const stored = world.forge.readPull(number).comments ?? [];
-      assert.deepEqual(stored.map(({ body }) => body).sort(), bodies);
-      assert.deepEqual(stored.map(({ id }) => id), bodies.map((_, index) => FIRST_ID + index));
-      assert.equal(world.talk.calls().length, 8);
+      for (let tries = 0; world.talk.calls().length === 0 && tries < 200; tries += 1) {
+        await delay(50);
+      }
+      assert.equal(world.talk.calls().length, 1, 'the call has begun');
+      await delay(700);
+      assert.equal(ended, false, 'it waits');
+      assert.equal(readFileSync(path, 'utf8'), String(process.pid), 'the lock is its holder\'s');
+      rmSync(path);
+      const run = await waiting;
+      assert.equal(run.status, 0, run.stderr);
       assert.equal(lock(world), false);
     } finally {
       world.dispose();
@@ -1942,6 +2046,21 @@ describe('the fake forge\'s events', () => {
     }
     assert.equal(at(cases[0]?.payload ?? null, 'workflow_run.display_title'),
       `review pr=${number} id=${review.id}`);
+  }));
+
+  it('the two runs on a closed pull request: the head it kept', () => withWorld((world) => {
+    const { reviewRunEvent, gateRunEvent } = events();
+    const number = world.open();
+    const head = world.tip('feature/one');
+    const review = world.talk.addReview(number, { author: OTHER, state: 'APPROVED' });
+    world.talk.closePull(number);
+    const read = (): Json[] => [reviewRunEvent(world.forge, review.id),
+      gateRunEvent(world.forge, number)].map((payload) => at(payload, 'workflow_run.head_sha'));
+    world.push('feature/one', { 'src/more.txt': 'more\n' });
+    assert.notEqual(world.tip('feature/one'), head);
+    assert.deepEqual(read(), [head, head], 'the branch pushed after');
+    world.originGit('update-ref', '-d', 'refs/heads/feature/one');
+    assert.deepEqual(read(), [head, head], 'the branch deleted');
   }));
 
   it('a fork\'s: the review\'s run names this repository, the gate\'s the fork', () => withWorld(
