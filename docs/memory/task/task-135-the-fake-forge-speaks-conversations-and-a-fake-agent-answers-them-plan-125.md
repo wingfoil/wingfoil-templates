@@ -61,12 +61,14 @@ What exists (`main` at `fe0163a3`):
      - a review followed by a later one of the same author keeps its state, a dismissed one reads
        `DISMISSED`;
      - a label name matches without regard to case; removing one the pull request does not have is a
-       404, adding one the repository does not have creates it;
+       404, adding one the repository does not have creates it (to be confirmed in GitHub's
+       documentation, or at the live run);
      - an unknown number, id or commit gives GitHub's 404 on a REST call and its `NOT_FOUND` error,
        with `data` and exit 1, on a GraphQL one.
    - **The store** gains, per pull request, its comments, reviews, threads, labels and author, and
-     the repository its head is in (its head commit then its own, never read from a branch of the
-     same name here), each absent in a file written before this task and then read as empty. The
+     the repository its head is in, each absent in a file written before this task and then read as
+     empty, the head's repository as this one. A head in this repository follows its branch, as
+     today; a fork's is the commit stored, never read from a branch of the same name here. The
      helper exports typed writers for what people do on the forge: a comment written, edited (its
      editor named) or deleted, a review, a thread, a dismissal, a fork's pull request, a pull
      request closed, retargeted or renamed.
@@ -113,8 +115,9 @@ What exists (`main` at `fe0163a3`):
    - the reads of criterion 1 recorded from an existing public repository, read only (authorized by
      plan-125's ruling on point 4), between them: a comment never edited and one edited, a review
      that approves, one that requests changes and one dismissed, a thread open and one resolved,
-     each of the four comparisons, a label; plan-124's own probe repository where it has the shape
-     (the `README.md` does not say which file came from it);
+     each of the four comparisons, a label, an open pull request of a fork with its commit's empty
+     answer and its comparison; plan-124's own probe repository where it has the shape (the
+     `README.md` does not say which file came from it);
    - scrubbed as task-127's: every person, organization, repository, text, URL, id, SHA, branch,
      label and date fictional, structure and types kept; the raw files in no file of this
      repository, the repository recorded named nowhere;
@@ -159,3 +162,7 @@ What exists (`main` at `fe0163a3`):
   the token seen by the agent), four minor (a dismissed review, the MCP server's source, a call made
   to fail, the agent's dependencies), one nit, all applied in the commit that records this note.
   They change what the fakes do: a re-review of criteria 1 … 5 (`engine-practice` rule 6).
+- 2026-12-28: re-review of `d5c014fe`: approve; no blocker, major or medium, one minor (how the
+  store reads a head in this repository and a fork's), two nits (the fork's answers recorded; the
+  label created when added, to be confirmed), applied in the commit that records this note. No
+  further re-review: wording, nothing the fakes do changes.
