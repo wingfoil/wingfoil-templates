@@ -18,7 +18,7 @@ import { shapeErrors } from './support/json-shape';
 import type { Json, JsonObject } from './support/json-shape';
 import { FIXTURES } from './support/paths';
 
-// --- the helper's new members, as the Design gives them (D4, D5)
+// --- the helper's members as the Design gives them (D4, D5): the compiler holds the class to them
 
 interface FakeAccount {
   login: string;
@@ -222,7 +222,7 @@ class World {
     this.repo.git(['remote', 'add', 'origin', this.origin]);
     this.repo.git(['push', '--quiet', 'origin', 'main']);
     this.forge = new FakeForge({ repository: this.origin });
-    this.talk = this.forge as unknown as Conversation;
+    this.talk = this.forge;
   }
 
   /** `gh <args>` with these variables, none of the caller's tokens nor its workflow's mark. */
