@@ -4,8 +4,9 @@
 // by-hand/; its behaviour is driven on fixture repositories built here. The members the helper
 // gains are declared here, from the task's Design (D3 to D5).
 import { strict as assert } from 'node:assert';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync,
+  writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -173,33 +174,58 @@ function sameShape(actual: Json, files: Json[], what: string): void {
   assert.deepEqual(shapeErrors(actual, files, what, true), []);
 }
 
-/** GitHub's positions in a query, which the fake need not give (D8). */
-function positionsAside(output: Json): Json {
-  const drop = (value: Json): Json => {
-    if (Array.isArray(value)) return value.map(drop);
-    if (value === null || typeof value !== 'object') return value;
-    return Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'locations')
-      .map(([key, each]) => [key, key === 'message' && typeof each === 'string'
-        ? placeAside(each) : drop(each)]));
-  };
-  return drop(output);
-}
-
-function placeAside(text: string): string {
-  return text.replace(/ at \[\d+, \d+\]/g, ' at [<line>, <column>]');
-}
-
-/** A refusal compared whole: the exit, stderr, stdout parsed; the positions aside. */
+/** A refusal compared whole: the exit, stderr, stdout parsed. */
 function sameRefusal(actual: Run, expected: Refusal | undefined, what: string): void {
   assert.ok(expected !== undefined, `${what}: recorded`);
-  assert.equal(placeAside(actual.stderr), placeAside(expected.stderr), `${what}: stderr`);
+  assert.equal(actual.stderr, expected.stderr, `${what}: stderr`);
   assert.equal(actual.status, expected.exit, `${what}: exit`);
   if (expected.stdout === '') {
     assert.equal(actual.stdout, '', `${what}: stdout`);
   } else {
-    assert.deepEqual(positionsAside(JSON.parse(actual.stdout) as Json),
-      positionsAside(JSON.parse(expected.stdout) as Json), `${what}: stdout`);
+    assert.deepEqual(JSON.parse(actual.stdout), JSON.parse(expected.stdout), `${what}: stdout`);
   }
+}
+
+// --- a query with the places a refusal names marked in it
+
+const MARK = '\u00a6';
+/** Where `pullRequest` stands in the recorded queries, whose repository has a shorter name. */
+const RECORDED_AT = 43;
+/** What a recorded pull request's number, of five digits, takes more than 7 does. */
+const LONGER = 4;
+
+/** The query, and each marked place as its column here and in the recording's query. */
+function marked(query: string): { query: string; places: { here: number; there: number }[] } {
+  const [first = '', ...rest] = query.split(MARK);
+  let before = first;
+  const places: { here: number; there: number }[] = [];
+  for (const part of rest) {
+    const opened = before.indexOf(REPO);
+    const numbers = before.split('number:7').length - 1;
+    const here = before.length + 1;
+    places.push({ here, there: opened < 0 ? here
+      : here - `{${REPO}{`.length - 1 + RECORDED_AT + LONGER * numbers });
+    before += part;
+  }
+  return { query: before, places };
+}
+
+/** The columns a recorded refusal names, all in the query's one line. */
+function columns(refusal: Refusal | undefined): number[] {
+  assert.ok(refusal !== undefined, 'recorded');
+  return asArray(at(JSON.parse(refusal.stdout) as Json, 'errors.0.locations'), 'locations')
+    .map((place) => {
+      assert.equal(at(place, 'line'), 1);
+      return Number(text(place, 'column'));
+    });
+}
+
+/** The refusal with the columns `places` in place of the recorded ones. */
+function placed(refusal: Refusal, places: number[]): Refusal {
+  const stdout = JSON.parse(refusal.stdout) as Json;
+  asObject(at(stdout, 'errors.0'), 'the error')['locations'] =
+    places.map((column) => ({ line: 1, column }));
+  return { ...refusal, stdout: JSON.stringify(stdout) };
 }
 
 // --- a repository, its clone and the fake forge
@@ -227,13 +253,29 @@ class World {
 
   /** `gh <args>` with these variables, none of the caller's tokens nor its workflow's mark. */
   ghWith(extra: NodeJS.ProcessEnv, args: string[], input = ''): Run {
+    const result = spawnSync('gh', args, { cwd: this.repo.dir, env: this.env(extra), input,
+      encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+  }
+
+  env(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
     const env = Object.fromEntries(Object.entries(this.forge.env(this.repo.env))
       .filter(([key]) => !['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_ACTIONS'].includes(key)));
     const token = this.token === undefined ? {} : { GH_TOKEN: this.token };
-    const result = spawnSync('gh', args, { cwd: this.repo.dir,
-      env: { ...env, ...token, ...extra }, input,
-      encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+    return { ...env, ...token, ...extra };
+  }
+
+  /** `gh <args>`, started and not waited for. */
+  async start(...args: string[]): Promise<Run> {
+    const child = spawn('gh', args, { cwd: this.repo.dir, env: this.env(),
+      stdio: ['ignore', 'pipe', 'pipe'] });
+    const run: Run = { status: null, stdout: '', stderr: '' };
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { run.stdout += chunk; });
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => { run.stderr += chunk; });
+    return new Promise((resolve, reject) => {
+      child.once('error', reject);
+      child.once('close', (status) => resolve({ ...run, status }));
+    });
   }
 
   gh(...args: string[]): Run {
@@ -627,21 +669,54 @@ describe('the fake forge\'s conversation: the recorded reads, by shape', () => {
 
 describe('the fake forge\'s conversation: the recorded refusals, whole', () => {
   const file = refusals('read-refusals.json');
-  const pull = (rest: string): string => `{${REPO}{pullRequest(number:7)${rest}}}`;
+  // Each query has a mark where the recording's answer says the fault is.
+  const M = MARK;
+  const on = (selection: string, more = ''): string =>
+    `{${REPO}{pullRequest(number:7){${selection}}}}${more}`;
   const QUERIES: Record<string, string> = {
-    'graphql unknown pull request': `{${REPO}{pullRequest(number:999){id}}}`,
-    'graphql unknown node': '{node(id:"IC_example0"){id}}',
+    'graphql unknown pull request': `{${REPO}{${M}pullRequest(number:999){id}}}`,
+    'graphql unknown node': `{${M}node(id:"IC_example0"){id}}`,
     'graphql unknown repository':
-      '{repository(owner:"example-owner",name:"no-such-repo"){pullRequest(number:7){id}}}',
-    'graphql unknown field': pull('{author{databaseId}}'),
-    'graphql no first or last': pull('{comments{nodes{id}}}'),
-    'graphql first over 100': pull('{comments(first:101){nodes{id}}}'),
-    'graphql variable not given': `query($n:Int!){${REPO}{pullRequest(number:$n){id}}}`,
-    'graphql syntax': '{a{',
-    'graphql unknown argument': pull('{comments(first:1,foo:1){nodes{id}}}'),
-    'graphql variable not declared': `{${REPO}{pullRequest(number:$n){id}}}`,
-    'graphql variable not used': `query($n:Int){${REPO}{pullRequest(number:7){id}}}`,
-    'graphql no selection': pull(''),
+      `{${M}repository(owner:"example-owner",name:"no-such-repo"){pullRequest(number:7){id}}}`,
+    'graphql unknown field': on(`author{${M}databaseId}`),
+    'graphql selection of a scalar': `{${REPO}{${M}id{x}}}`,
+    'graphql no selection': `{${REPO}{${M}pullRequest(number:7)}}`,
+    'graphql fragment not used': on('id', ` ${M}fragment f on PullRequest{id}`),
+    'graphql fragment not defined': on(`${M}...g`),
+    'graphql fragment in a loop': on('...f', ` ${M}fragment f on PullRequest{...f}`),
+    'graphql fragment of another type': on(`${M}... on User{login}`),
+    'graphql fragment of no type': on(`${M}... on Foo{id}`),
+    'graphql fragment named, of another type': on(`${M}...f`, ' fragment f on User{login}'),
+    'graphql one key, two fields': on(`${M}x:id ${M}x:number`),
+    'graphql one key, two arguments':
+      on(`${M}comments(first:1){totalCount} ${M}comments(first:2){totalCount}`),
+    'graphql argument twice': `{${REPO}{pullRequest(${M}number:7,${M}number:7){id}}}`,
+    'graphql argument missing': `{${REPO}{${M}pullRequest{id}}}`,
+    'graphql argument of another type': `{${REPO}{${M}pullRequest(number:"7"){id}}}`,
+    'graphql unknown argument': on(`comments(first:1,${M}foo:1){nodes{id}}`),
+    'graphql variable not given': `query(${M}$n:Int!){${REPO}{pullRequest(number:$n){id}}}`,
+    'graphql variable not declared': `{${REPO}{pullRequest(number:${M}$n){id}}}`,
+    'graphql variable not used': `${M}query($n:Int){${REPO}{pullRequest(number:7){id}}}`,
+    'graphql variable of another type':
+      `query($n:String!){${REPO}{pullRequest(${M}number:$n){id}}}`,
+    'graphql variable that may be null': `query($n:Int){${REPO}{pullRequest(${M}number:$n){id}}}`,
+    'graphql no first or last': on(`${M}comments{nodes{id}}`),
+    'graphql page information, no first or last': on(`${M}comments{pageInfo{hasNextPage}}`),
+    'graphql no first or last, inside a list':
+      on(`reviewThreads(first:1){nodes{id ${M}comments{nodes{id}}}}`),
+    'graphql first over 100': on(`${M}comments(first:101){nodes{id}}`),
+    'graphql first below zero': on(`${M}comments(first:-1){nodes{id}}`),
+    'graphql first and last': on(`${M}comments(first:1,last:1){nodes{id}}`),
+    'graphql cursor not valid': on(`comments(first:1,after:"zzz"){${M}nodes{id}}`),
+    'graphql cursor not valid, page information':
+      on(`comments(first:1,after:"zzz"){${M}pageInfo{hasNextPage}}`),
+    'graphql text not well formed': on(`comments(first:1,after:${M}"\\q"){nodes{id}}`),
+    'graphql syntax': `{id${M}{`,
+  };
+  /** The variables given, for the refusals that are not of their absence. */
+  const GIVEN: Record<string, string[]> = {
+    'graphql variable of another type': ['-f', 'n=7'],
+    'graphql variable that may be null': ['-F', 'n=7'],
   };
   const CALLS: Record<string, string> = {
     'rest unknown pull request': `${API}/pulls/999`,
@@ -664,6 +739,7 @@ describe('the fake forge\'s conversation: the recorded refusals, whole', () => {
         // The earlier pull requests, so that the open one has the recordings' number.
         const number = fresh.open();
         fresh.forge.writePull({ ...fresh.forge.readPull(number), number: 7 });
+        fresh.talk.addThread(7, { author: MEMBER, path: 'src/one.txt', line: 1, body: 'It.' });
         fresh.talk.allowToken('the-listener-token', LISTENER);
       } catch (error) {
         fresh.dispose();
@@ -681,10 +757,31 @@ describe('the fake forge\'s conversation: the recorded refusals, whole', () => {
     refusing();
   });
 
-  for (const [name, query] of Object.entries(QUERIES)) {
-    it(name, () => sameRefusal(refusing().ghWith({ GH_TOKEN: 'the-listener-token' },
-      ['api', 'graphql', '-f', `query=${query}`]), file[name], name));
+  for (const [name, each] of Object.entries(QUERIES)) {
+    it(name, () => {
+      const expected = file[name];
+      const { query, places } = marked(each);
+      // The one recorded on a repository of another name: its columns say nothing here.
+      if (name !== 'graphql unknown pull request') {
+        assert.deepEqual(places.map(({ there }) => there), columns(expected),
+          'marked where the recording says');
+      }
+      assert.ok(expected !== undefined, 'recorded');
+      sameRefusal(refusing().ghWith({ GH_TOKEN: 'the-listener-token' },
+        ['api', 'graphql', '-f', `query=${query}`, ...GIVEN[name] ?? []]),
+      placed(expected, places.map(({ here }) => here)), name);
+    });
   }
+  it('one key, two fields: refused where no object is found too', () => {
+    // The pull request has no review.
+    const { query, places } = marked(on(`reviews(first:1){nodes{${M}x:id ${M}x:body}}`));
+    const result = refusing().ghWith({ GH_TOKEN: 'the-listener-token' },
+      ['api', 'graphql', '-f', `query=${query}`]);
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, 'gh: Field \'x\' has a field conflict: id or body?\n');
+    assert.deepEqual(at(JSON.parse(result.stdout) as Json, 'errors.0.locations'),
+      places.map(({ here }) => ({ line: 1, column: here })));
+  });
   for (const [name, path] of Object.entries(CALLS)) {
     it(name, () => sameRefusal(refusing().ghWith({ GH_TOKEN: 'the-listener-token' },
       ['api', path]), file[name], name));
@@ -719,7 +816,7 @@ describe('the fake forge\'s conversation: the writes', () => {
     sameShape(created, written('comment created'), 'created');
     assert.equal(at(created, 'id'), FIRST_ID);
     assert.equal(at(created, 'body'), 'A reply.');
-    assert.equal(at(created, 'user.login'), LISTENER.login);
+    assert.equal(at(created, 'user.login'), `${LISTENER.login}[bot]`);
     assert.equal(at(created, 'user.id'), LISTENER.id);
     assert.match(text(created, 'issue_url'), new RegExp(`/issues/${number}$`));
     assert.match(text(created, 'html_url'), new RegExp(`/pull/${number}#issuecomment-`));
@@ -782,6 +879,9 @@ describe('the fake forge\'s conversation: the writes', () => {
       'comment unknown, updated': { args: ['--method', 'PATCH',
         `${API}/issues/comments/3999999999`, '-f', 'body=A reply.'] },
       'label that exists': { args: [`${API}/labels`, '-f', 'name=bug', '-f', 'color=c0c0c0'] },
+      'label name too long': { args: [`${API}/labels`, '-f', `name=${'n'.repeat(51)}`] },
+      'label description too long': { args: [`${API}/labels`, '-f', 'name=Long', '-f',
+        `description=${'d'.repeat(101)}`] },
       'label not on the pull request': { args: ['--method', 'DELETE',
         `${API}/issues/${number}/labels/Bug`] },
       'server error': { args: [`${API}/issues/${number}/comments`, '-f', 'body=A reply.'] },
@@ -818,6 +918,56 @@ describe('the fake forge\'s conversation: the writes', () => {
       assert.equal(send(update, longest.replace('a', 'b')).status, 0);
       assert.equal(at(world.pull(number, 'comments(first:9){totalCount}'), 'comments.totalCount'),
         2);
+    }));
+
+  it('a text that is only white space is none, created or updated', () => withListener((world) => {
+    const number = world.open();
+    const comment = world.talk.addComment(number, { author: LISTENER, body: 'One.' });
+    const before = world.snapshot();
+    for (const body of [' ', '\n\t \r\n']) {
+      sameRefusal(world.gh('api', `${API}/issues/${number}/comments`, '-f', `body=${body}`),
+        file['comment empty'], 'created');
+      const updated = world.gh('api', '-X', 'PATCH', `${API}/issues/comments/${comment.id}`, '-f',
+        `body=${body}`);
+      assert.equal(updated.status, 1);
+      assert.deepEqual(at(JSON.parse(updated.stdout) as Json, 'errors'),
+        [{ resource: 'IssueComment', code: 'missing_field', field: 'body' }], 'updated');
+    }
+    assert.deepEqual(world.snapshot(), before);
+  }));
+
+  it('a label\'s colour, and the longest name and description, in code points',
+    () => withListener((world) => {
+      const number = world.open();
+      const create = (...fields: string[]): Run => world.gh('api', `${API}/labels`,
+        ...fields.flatMap((field) => ['-f', field]));
+      const before = world.snapshot();
+      for (const color of ['#c0c0c0', 'c0c0c', 'c0c0c0c', 'grey00', '']) {
+        const refused = create('name=Bug', `color=${color}`);
+        assert.equal(refused.status, 1, color);
+        assert.equal(refused.stderr, 'gh: Validation Failed (HTTP 422)\n', color);
+        assert.deepEqual(at(JSON.parse(refused.stdout) as Json, 'errors'),
+          [{ resource: 'Label', code: 'invalid', field: 'color' }], color);
+      }
+      sameRefusal(world.gh('api', `${API}/issues/${number}/labels`, '-f',
+        `labels[]=${'n'.repeat(51)}`), file['label name too long'], 'created when added');
+      assert.deepEqual(world.snapshot(), before, 'nothing written');
+      const name = '\u{1D11E}'.repeat(50);
+      const description = '\u{1D11E}'.repeat(100);
+      const created = create(`name=${name}`, `description=${description}`, 'color=C0c0C0');
+      assert.equal(created.status, 0, created.stderr);
+      assert.equal(at(JSON.parse(created.stdout) as Json, 'name'), name);
+      assert.equal(at(JSON.parse(created.stdout) as Json, 'description'), description);
+    }));
+
+  it('a deleted comment\'s number is not used again by one created here', () => withListener(
+    (world) => {
+      const number = world.open();
+      const create = (): Json =>
+        at(world.api(`${API}/issues/${number}/comments`, '-f', 'body=A reply.'), 'id');
+      assert.equal(create(), FIRST_ID);
+      world.talk.deleteComment(FIRST_ID);
+      assert.equal(create(), FIRST_ID + 1);
     }));
 
   it('a body from a file, by -F body=@<file>', () => withListener((world) => {
@@ -861,6 +1011,36 @@ describe('the fake forge\'s conversation: the writes', () => {
       assert.deepEqual(page('?page=9'), [], list);
     }
   }));
+
+  it('a query\'s parameter it does not serve is refused by name, in every call',
+    () => withListener((world) => {
+      const number = world.open();
+      const head = world.tip('feature/one');
+      const { id } = world.talk.addComment(number, { author: LISTENER, body: 'One.' });
+      const reads = [`pulls/${number}`, `commits/${head}/pulls`, 'compare/main...feature/one',
+        'labels', 'labels/Bug', `issues/${number}/labels`];
+      const writes: [string, string[]][] = [
+        ['labels', ['-f', 'name=Bug']], [`issues/${number}/labels`, ['-f', 'labels[]=Bug']],
+        [`issues/${number}/labels/Bug`, ['-X', 'DELETE']],
+        [`issues/${number}/comments`, ['-f', 'body=A reply.']],
+        [`issues/comments/${id}`, ['-X', 'PATCH', '-f', 'body=Two.']],
+      ];
+      const before = world.snapshot();
+      const refused = (args: string[]): void => {
+        const result = world.gh('api', ...args);
+        assert.notEqual(result.status, 0, args.join(' '));
+        assert.match(result.stderr, /unsupported:.*\bkittens\b/, args.join(' '));
+        assert.equal(result.stdout, '', args.join(' '));
+      };
+      for (const path of reads) refused([`${API}/${path}?kittens=1`]);
+      for (const path of reads) refused(['-X', 'GET', `${API}/${path}`, '-f', 'kittens=1']);
+      for (const [path, args] of writes) refused([`${API}/${path}?kittens=1`, ...args]);
+      // A page is asked of a list alone.
+      const page = world.gh('api', `${API}/pulls/${number}?per_page=2`);
+      assert.notEqual(page.status, 0);
+      assert.match(page.stderr, /unsupported: the query's per_page/);
+      assert.deepEqual(world.snapshot(), before);
+    }));
 
   it('an option or a call it does not serve is refused by name', () => withListener((world) => {
     const number = world.open();
@@ -922,6 +1102,36 @@ describe('the fake forge\'s conversation: GraphQL', () => {
       'body path line author{login} pullRequest{number}'),
     { __typename: 'PullRequestReviewComment', id, body: 'That line.', path: 'README.md', line: 4,
       author: { login: OTHER.login }, pullRequest: { number: reviewed } });
+  });
+
+  it('a thread by its node id', () => {
+    const { world, open, reviewed } = shared();
+    assert.deepEqual(world.node(open.nodeId, 'PullRequestReviewThread',
+      'path line isResolved pullRequest{number} comments(last:1){totalCount nodes{body}}'),
+    { __typename: 'PullRequestReviewThread', id: open.nodeId, path: 'README.md', line: 4,
+      isResolved: false, pullRequest: { number: reviewed },
+      comments: { totalCount: 2, nodes: [{ body: 'An answer to it.' }] } });
+  });
+
+  it('a count asked alone needs no first or last', () => {
+    const { world, reviewed } = shared();
+    const answer = world.api('graphql', '-f',
+      `query={${REPO}{pullRequest(number:${reviewed}){comments{totalCount}}}}`);
+    sameShape(answer, [recorded('graphql-count.json')], 'count');
+    assert.deepEqual(at(answer, 'data.repository.pullRequest'), { comments: { totalCount: 2 } });
+  });
+
+  it('a field asked twice: what each asks of it, in one answer', () => {
+    const { world, reviewed, plain } = shared();
+    const answer = world.graphql(`{${REPO}{pullRequest(number:${reviewed}){number `
+      + 'comments(first:1){nodes{body}}}} '
+      + `...more ${REPO}{pullRequest(number:${reviewed}){...rest}}} `
+      + `fragment more on Query{${REPO}{name}} `
+      + 'fragment rest on PullRequest{number comments(first:1){nodes{databaseId author{login}} '
+      + 'totalCount} comments(first:1){nodes{author{__typename}}}}');
+    assert.deepEqual(answer, { repository: { name: 'example-repo', pullRequest: {
+      number: reviewed, comments: { totalCount: 2, nodes: [{ body: 'A comment.',
+        databaseId: plain.id, author: { login: MEMBER.login, __typename: 'User' } }] } } } });
   });
 
   it('the pages: more than a hundred comments, forward and backward', () => withWorld((world) => {
@@ -1048,6 +1258,55 @@ describe('the fake forge\'s conversation: what people do on it', () => {
         { comments: { totalCount: 1, nodes: [{ databaseId: next.id }] } });
     }));
 
+  /** Delete the first comment of the pull request's one thread, as its author can on GitHub. */
+  const withoutFirst = (world: World, number: number): FakeThread => {
+    const stored = world.forge.readPull(number);
+    const [thread] = stored.threads ?? [];
+    const [first, ...others] = thread?.comments ?? [];
+    assert.ok(thread !== undefined && first !== undefined && others.length > 0);
+    world.forge.writePull({ ...stored, threads: [{ ...thread,
+      comments: [{ ...first, deleted: true }, ...others] }] });
+    return thread;
+  };
+  const threaded = (world: World): number => {
+    const number = world.open();
+    const { nodeId } = world.talk.addThread(number, { author: MEMBER, path: 'src/one.txt', line: 1,
+      body: 'One.' });
+    world.talk.replyToThread(nodeId, { author: OTHER, body: 'Two.' });
+    world.talk.replyToThread(nodeId, { author: MEMBER, body: 'Three.' });
+    return number;
+  };
+
+  it('a thread\'s deleted comment is not listed, nor found by its node id', () => withWorld(
+    (world) => {
+      const number = threaded(world);
+      const thread = withoutFirst(world, number);
+      assert.deepEqual(world.pull(number,
+        'reviewThreads(first:9){totalCount nodes{comments(first:9){totalCount nodes{body}}}}'),
+      { reviewThreads: { totalCount: 1, nodes: [{ comments: { totalCount: 2,
+        nodes: [{ body: 'Two.' }, { body: 'Three.' }] } }] } });
+      const id = thread.comments[0]?.nodeId ?? '';
+      const result = world.graphqlRun(`{node(id:"${id}"){id}}`);
+      assert.equal(result.status, 1);
+      assert.equal(result.stderr,
+        `gh: Could not resolve to a node with the global id of '${id}'\n`);
+    }));
+
+  it('a pull request\'s count of the comments in its threads', () => withWorld((world) => {
+    const number = threaded(world);
+    world.talk.addThread(number, { author: OTHER, path: 'README.md', line: 1, body: 'Four.' });
+    world.talk.addComment(number, { author: OTHER, body: 'A comment.' });
+    const rest = world.api(`${API}/pulls/${number}`);
+    assert.equal(at(rest, 'review_comments'), 4);
+    assert.equal(at(rest, 'comments'), 1);
+  }));
+
+  it('that count is without a deleted one, as GraphQL\'s', () => withWorld((world) => {
+    const number = threaded(world);
+    withoutFirst(world, number);
+    assert.equal(at(world.api(`${API}/pulls/${number}`), 'review_comments'), 2);
+  }));
+
   it('a review keeps its state after a later one, until it is dismissed', () => withWorld(
     (world) => {
       const number = world.open();
@@ -1104,6 +1363,95 @@ describe('the fake forge\'s conversation: what people do on it', () => {
       assert.equal(at(world.api(`${API}/pulls/${number}`), 'title'), 'Renamed');
     }));
 
+  it('closed after a push: on the new tip, which it keeps', () => withWorld((world) => {
+    const number = world.open();
+    const first = world.tip('feature/one');
+    // No call reads the pull request between the push and its closing.
+    const [head = ''] = world.push('feature/one', { 'src/more.txt': 'more\nlines\n' });
+    const closed = world.talk.closePull(number);
+    assert.deepEqual([closed.state, closed.headRefOid, closed.commits],
+      ['CLOSED', head, [first, head]]);
+    const [later = ''] = world.push('feature/one', { 'src/later.txt': 'later\n' });
+    const rest = world.api(`${API}/pulls/${number}`);
+    assert.deepEqual(['state', 'head.sha', 'commits', 'changed_files', 'additions', 'deletions']
+      .map((key) => at(rest, key)), ['closed', head, 2, 2, 3, 0]);
+    assert.equal(world.pull(number, 'headRefOid')['headRefOid'], head);
+    const found = (sha: string): Json[] =>
+      asArray(world.api(`${API}/commits/${sha}/pulls`), sha).map((each) => at(each, 'number'));
+    assert.deepEqual([found(first), found(head), found(later)], [[number], [number], []]);
+  }));
+
+  it('its branch deleted, or its base: closed, on the head it had', () => withWorld((world) => {
+    const read = (number: number): Json[] => {
+      const pull = world.pull(number, 'state headRefOid');
+      const [state, headRefOid] = [text(pull, 'state'), text(pull, 'headRefOid')];
+      const view = world.gh('pr', 'view', String(number), '--json', 'state,headRefOid');
+      assert.equal(view.status, 0, view.stderr);
+      assert.deepEqual(JSON.parse(view.stdout), { state, headRefOid }, 'gh pr view');
+      assert.equal(at(world.api(`${API}/pulls/${number}`), 'state'), state.toLowerCase());
+      return [state, headRefOid];
+    };
+    const one = world.open();
+    const head = world.tip('feature/one');
+    assert.deepEqual(read(one), ['OPEN', head]);
+    world.branch('release', { 'src/release.txt': 'release\n' });
+    const two = world.open('feature/two');
+    world.talk.retargetPull(two, 'release');
+    const other = world.tip('feature/two');
+    world.originGit('update-ref', '-d', 'refs/heads/feature/one');
+    assert.deepEqual([read(one), read(two)], [['CLOSED', head], ['OPEN', other]]);
+    world.originGit('update-ref', '-d', 'refs/heads/release');
+    assert.deepEqual([read(one), read(two)], [['CLOSED', head], ['CLOSED', other]]);
+    // The branch pushed again, it stays closed.
+    world.repo.git(['push', '--quiet', 'origin', 'feature/one']);
+    assert.deepEqual(read(one), ['CLOSED', head]);
+    const merge = world.gh('pr', 'merge', String(two), '--merge');
+    assert.equal(merge.stderr, `Pull request #${two} is closed\n`);
+  }));
+
+  it('a base deleted leaves its branch free for another pull request', () => withWorld((world) => {
+    world.branch('release', { 'src/release.txt': 'release\n' });
+    const number = world.open();
+    world.talk.retargetPull(number, 'release');
+    world.originGit('update-ref', '-d', 'refs/heads/release');
+    const created = world.gh('pr', 'create', '--base', 'main', '--head', 'feature/one', '--title',
+      'Again', '--body-file', 'README.md');
+    assert.equal(created.status, 0, created.stderr);
+  }));
+
+  it('a fork\'s merged or closed pull request is found by its commit, with its labels',
+    () => withWorld((world) => {
+      const fork = (branch: string): { number: number; commit: string } => {
+        const commit = world.forkCommit(`src/${branch}.txt`);
+        const { number } = world.talk.addForkPull({ title: 'A fork\'s change', body: 'Its body.',
+          base: 'main', headRepository: FORK, headBranch: branch, commit, author: OTHER });
+        world.talk.labelPull(number, ['Bug', branch]);
+        return { number, commit };
+      };
+      const [merged, closed] = [fork('one'), fork('two')];
+      const found = (sha: string): Json[] =>
+        asArray(world.api(`${API}/commits/${sha}/pulls`), sha).map((each) =>
+          [at(each, 'number'), ...names(at(each, 'labels'))]);
+      assert.deepEqual([found(merged.commit), found(closed.commit)], [[], []], 'open: neither');
+      const merge = world.gh('pr', 'merge', String(merged.number), '--merge');
+      assert.equal(merge.status, 0, merge.stderr);
+      world.talk.closePull(closed.number);
+      assert.deepEqual(found(merged.commit), [[merged.number, 'Bug', 'one']]);
+      assert.deepEqual(found(world.tip('main')), [[merged.number, 'Bug', 'one']]);
+      assert.deepEqual(found(closed.commit), [[closed.number, 'Bug', 'two']]);
+    }));
+
+  it('a fork\'s branch of the same name does not stop gh pr create', () => withWorld((world) => {
+    world.talk.addForkPull({ title: 'A fork\'s change', body: 'Its body.', base: 'main',
+      headRepository: FORK, headBranch: 'patch', commit: world.forkCommit(), author: OTHER });
+    world.branch('patch', { 'src/own.txt': 'own\n' });
+    const create = ['pr', 'create', '--base', 'main', '--head', 'patch', '--title', 'Own',
+      '--body-file', 'README.md'];
+    const created = world.gh(...create);
+    assert.equal(created.status, 0, created.stderr);
+    assert.match(world.gh(...create).stderr, /already exists/, 'its own does');
+  }));
+
   it('a fork\'s pull request is its stored commit, whatever a branch of its name does',
     () => withWorld((world) => {
       const commit = world.forkCommit();
@@ -1127,6 +1475,8 @@ describe('the fake forge\'s conversation: what people do on it', () => {
       const merge = world.gh('pr', 'merge', String(pull.number), '--merge');
       assert.equal(merge.status, 0, merge.stderr);
       assert.equal(world.originGit('rev-parse', 'refs/heads/main^2').trim(), commit);
+      assert.equal(world.originGit('log', '-1', '--format=%s', 'refs/heads/main').trim(),
+        `Merge pull request #${pull.number} from kittiwake-guest/patch`, 'the fork\'s owner');
     }));
 
   it('a fork\'s commit must be in the repository; a fork since deleted is null', () => withWorld(
@@ -1165,6 +1515,117 @@ describe('the fake forge\'s conversation: what people do on it', () => {
       world.talk.addComment(4, { author: MEMBER, body: 'The first.' });
       assert.equal(at(world.pull(4, 'comments(first:9){totalCount}'), 'comments.totalCount'), 1);
     }));
+});
+
+describe('the fake forge\'s conversation: a comparison\'s limits', () => {
+  /** What `main...<branch>` answers, and its files by name. */
+  const compared = (world: World, branch: string, extra: NodeJS.ProcessEnv = {}):
+  { answer: Json; files: JsonObject } => {
+    const answer = world.apiWith(extra, [`${API}/compare/main...${branch}`]);
+    return { answer, files: Object.fromEntries(asArray(at(answer, 'files'), 'files')
+      .map((file) => [text(file, 'filename'), file])) };
+  };
+
+  it('more than 250 commits: the first 250, oldest first, and the whole count',
+    () => withWorld((world) => {
+      const lines = Array.from({ length: 253 }, (_, index) => [
+        'commit refs/heads/long',
+        `committer Example Person <person@forge.example> ${1768471200 + index} +0000`,
+        'data 1', 'x', ...index === 0 ? ['from refs/heads/main^0'] : [],
+        'M 100644 inline src/long.txt', `data ${String(index).length}`, String(index), '']);
+      execFileSync('git', ['--git-dir', world.origin, 'fast-import', '--quiet'],
+        { env: world.repo.env, input: `${lines.flat().join('\n')}\n` });
+      const all = world.originGit('rev-list', '--reverse', 'main..long').trim().split('\n');
+      assert.equal(all.length, 253);
+      const { answer } = compared(world, 'long');
+      assert.deepEqual([at(answer, 'ahead_by'), at(answer, 'total_commits')], [253, 253]);
+      assert.deepEqual(asArray(at(answer, 'commits'), 'commits').map((each) => at(each, 'sha')),
+        all.slice(0, 250));
+    }));
+
+  it('a binary file has no patch', () => withWorld((world) => {
+    world.branch('feature/binary', { 'src/picture.bin': 'a\0b\n', 'src/words.txt': 'words\n' });
+    const { files } = compared(world, 'feature/binary');
+    const binary = asObject(files['src/picture.bin'], 'the binary file');
+    assert.ok(!('patch' in binary), JSON.stringify(binary['patch']));
+    assert.deepEqual([binary['status'], binary['additions'], binary['changes']], ['added', 0, 0]);
+    assert.equal(asObject(files['src/words.txt'], 'the other')['patch'], '@@ -0,0 +1 @@\n+words\n');
+  }));
+
+  it('the caller\'s git configuration does not change it', () => withWorld((world) => {
+    world.branch('feature/one', { 'src/one.txt': 'one\n' });
+    const plain = compared(world, 'feature/one');
+    assert.equal(asObject(plain.files['src/one.txt'] ?? null, 'the file')['patch'],
+      '@@ -0,0 +1 @@\n+one\n');
+    // The user's file, a home's own and the variables: each a way in.
+    const home = join(world.repo.home, 'home');
+    const config = join(home, '.gitconfig');
+    mkdirSync(home);
+    writeFileSync(config, '[diff]\n\texternal = echo changed\n[color]\n\tui = always\n');
+    const ways: NodeJS.ProcessEnv[] = [{ GIT_CONFIG_GLOBAL: config },
+      { HOME: home, GIT_CONFIG_GLOBAL: undefined }, { GIT_EXTERNAL_DIFF: 'echo changed' }];
+    for (const extra of ways) {
+      assert.deepEqual(compared(world, 'feature/one', extra).answer, plain.answer);
+    }
+  }));
+});
+
+describe('the fake forge\'s conversation: calls at the same time', () => {
+  const lock = (world: World): boolean => existsSync(join(world.forge.control, 'lock'));
+
+  it('eight comments created at once: all stored, each with its own number', async () => {
+    const world = new World();
+    try {
+      const number = world.open();
+      world.talk.allowToken('the-listener-token', LISTENER);
+      world.token = 'the-listener-token';
+      const bodies = Array.from({ length: 8 }, (_, index) => `Reply ${index}.`);
+      const runs = await Promise.all(bodies.map((body) =>
+        world.start('api', `${API}/issues/${number}/comments`, '-f', `body=${body}`)));
+      const ids = runs.map((run) => {
+        assert.equal(run.status, 0, run.stderr);
+        return at(JSON.parse(run.stdout) as Json, 'id');
+      });
+      assert.deepEqual([...ids].sort(), bodies.map((_, index) => FIRST_ID + index));
+      const stored = world.forge.readPull(number).comments ?? [];
+      assert.deepEqual(stored.map(({ body }) => body).sort(), bodies);
+      assert.deepEqual(stored.map(({ id }) => id), bodies.map((_, index) => FIRST_ID + index));
+      assert.equal(world.talk.calls().length, 8);
+      assert.equal(lock(world), false);
+    } finally {
+      world.dispose();
+    }
+  });
+
+  it('a call that reads another\'s output waits for it before it takes its turn',
+    () => withListener((world) => {
+      const number = world.open();
+      // A pull request's JSON has a `body`, which the second call takes as the comment's.
+      const result = spawnSync('sh', ['-c', `gh api '${API}/pulls/${number}' `
+        + `| gh api '${API}/issues/${number}/comments' --input -`],
+      { cwd: world.repo.dir, env: world.env(), encoding: 'utf8', timeout: 20_000 });
+      assert.equal(result.status, 0, result.stderr);
+      assert.equal(at(JSON.parse(result.stdout) as Json, 'body'), 'Its body.');
+      assert.equal(lock(world), false);
+    }));
+
+  it('a refused call leaves no lock', () => withListener((world) => {
+    const number = world.open();
+    world.talk.fail('comment.create', 'once');
+    const refused = [
+      ['api', `${API}/issues/${number}/comments`, '-f', 'body=A reply.'],
+      ['api', `${API}/issues/${number}/comments`, '-f', 'body='], ['api', `${API}/pulls/999`],
+      ['api', `${API}/labels`, '--paginate'], ['api', 'graphql', '-f', 'query={a{'],
+      ['pr', 'view', '999', '--json', 'number'], ['pr', 'merge', String(number), '--squash'],
+      ['repo', 'list']];
+    for (const args of refused) {
+      assert.notEqual(world.gh(...args).status, 0, args.join(' '));
+      assert.equal(lock(world), false, args.join(' '));
+    }
+    const other = world.ghWith({ GH_TOKEN: 'another-token' }, ['api', `${API}/labels`]);
+    assert.notEqual(other.status, 0);
+    assert.equal(lock(world), false, 'a token refused');
+  }));
 });
 
 describe('the fake forge\'s conversation: the tokens, the log and the failures', () => {
@@ -1314,6 +1775,60 @@ describe('the fake forge\'s conversation: the tokens, the log and the failures',
     }));
 });
 
+describe('the fake forge\'s conversation: a bot\'s login', () => {
+  const LOGIN = `${LISTENER.login}[bot]`;
+  const isBot = (user: Json, what: string): void => {
+    const encoded = `https://api.github.example/users/${LISTENER.login}%5Bbot%5D`;
+    assert.deepEqual(['login', 'type', 'id', 'url', 'html_url', 'repos_url'].map((key) =>
+      at(user, key)), [LOGIN, 'Bot', LISTENER.id, encoded,
+      `https://github.example/apps/${LISTENER.login}`, `${encoded}/repos`], what);
+  };
+
+  it('with [bot] in REST, its page under /apps/; without in GraphQL', () => withListener(
+    (world) => {
+      world.branch('feature/bot', { 'src/bot.txt': 'bot\n' });
+      const { number } = world.talk.addPull({ title: 'A change', body: '', base: 'main',
+        head: 'feature/bot', author: LISTENER });
+      const created = world.api(`${API}/issues/${number}/comments`, '-f', 'body=A reply.');
+      sameShape(created, [recorded('comment-bot.json')], 'created');
+      isBot(at(created, 'user'), 'the comment\'s');
+      const updated = world.api('-X', 'PATCH',
+        `${API}/issues/comments/${text(created, 'id')}`, '-f', 'body=Another.');
+      isBot(at(updated, 'user'), 'the comment\'s, updated');
+      isBot(at(world.api(`${API}/pulls/${number}`), 'user'), 'the pull request\'s');
+      isBot(at(world.api(`${API}/commits/${world.tip('feature/bot')}/pulls`), '0.user'),
+        'a commit\'s');
+      const account = { __typename: 'Bot', login: LISTENER.login,
+        url: `https://github.example/apps/${LISTENER.login}` };
+      assert.deepEqual(world.pull(number, 'author{__typename login url} comments(first:1){nodes{'
+        + 'author{__typename login url} editor{__typename login url}}}'),
+      { author: account, comments: { nodes: [{ author: account, editor: account }] } });
+    }));
+
+  it('with [bot] in the events', () => withWorld((world) => {
+    const { issueCommentEvent, plainIssueCommentEvent, reviewEvent, reviewRunEvent } = events();
+    world.branch('feature/bot', { 'src/bot.txt': 'bot\n' });
+    const { number } = world.talk.addPull({ title: 'A change', body: '', base: 'main',
+      head: 'feature/bot', author: LISTENER });
+    const comment = world.talk.addComment(number, { author: LISTENER, body: 'A reply.' });
+    const review = world.talk.addReview(number, { author: LISTENER, state: 'COMMENTED',
+      body: 'A remark.' });
+    const cases: [string, Json, string[]][] = [
+      ['a comment', issueCommentEvent(world.forge, comment.id),
+        ['comment.user', 'issue.user', 'sender']],
+      ['a plain issue\'s', plainIssueCommentEvent(world.forge, { number: 12, author: LISTENER,
+        body: 'A reply.' }), ['comment.user', 'sender']],
+      ['a review', reviewEvent(world.forge, review.id),
+        ['review.user', 'pull_request.user', 'sender']],
+      ['its run', reviewRunEvent(world.forge, review.id),
+        ['workflow_run.actor', 'workflow_run.triggering_actor', 'sender']],
+    ];
+    for (const [name, payload, users] of cases) {
+      for (const user of users) isBot(at(payload, user), `${name}: ${user}`);
+    }
+  }));
+});
+
 describe('the fake forge\'s events', () => {
   const hand = (name: string): Json => recorded(`by-hand/${name}.json`);
   const people = (payload: Json, path: string, account: FakeAccount): void => {
@@ -1383,6 +1898,25 @@ describe('the fake forge\'s events', () => {
     assert.equal(at(payload, 'pull_request.number'), number);
     assert.equal(at(payload, 'pull_request.head.sha'), world.tip('feature/one'));
   }));
+
+  it('the count of the pull request\'s comments: those there now', () => withWorld((world) => {
+    const number = world.open();
+    const [, gone = 0, last = 0] = ['One.', 'Two.', 'Three.'].map((body) =>
+      world.talk.addComment(number, { author: MEMBER, body }).id);
+    const count = (): Json =>
+      at(events().issueCommentEvent(world.forge, last), 'issue.comments');
+    assert.equal(count(), 3);
+    world.talk.deleteComment(gone);
+    assert.equal(count(), 2);
+  }));
+
+  it('a review with no text: null in its event, an empty text in GraphQL', () => withWorld(
+    (world) => {
+      const number = world.open();
+      const review = world.talk.addReview(number, { author: OTHER, state: 'APPROVED' });
+      assert.equal(at(events().reviewEvent(world.forge, review.id), 'review.body'), null);
+      assert.equal(world.node(review.nodeId, 'PullRequestReview', 'body')['body'], '');
+    }));
 
   it('the two workflows\' runs: their values, on a pull request here', () => withWorld((world) => {
     const { reviewRunEvent, gateRunEvent } = events();

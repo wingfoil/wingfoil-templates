@@ -6,11 +6,14 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { connect } from 'node:net';
 import { delimiter, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
+import { gzipSync } from 'node:zlib';
 
 import { TestRepo } from './support/git-repo';
 
@@ -34,7 +37,14 @@ const HELPER = './support/fake-remote';
 const load = createRequire(__filename);
 const remotes = (): Remotes => load(HELPER) as Remotes;
 
-const TOKEN = 'fixture-remote-token-7f3a';
+/**
+ * A token of this run's own: two checkouts that run these tests at once look for one each. It goes
+ * to each process in its environment, never among its arguments.
+ */
+const TOKEN = `fixture-remote-token-${randomBytes(12).toString('hex')}`;
+/** git's client reads the user and the password from its environment, by this helper. */
+const CREDENTIALS =
+  'credential.helper=!f() { echo "username=$FIXTURE_USER"; echo "password=$FIXTURE_PASSWORD"; }; f';
 const BRANCH = 'item/one';
 const REF = `refs/heads/${BRANCH}`;
 const PERSON = 'src/person.txt';
@@ -54,19 +64,20 @@ class World {
     this.repo.git(['push', '--quiet', this.origin, 'main', BRANCH]);
   }
 
-  /** git in the clone, over the network of this machine alone, asking nobody for a password. */
+  /** git in the clone, over the network of this machine alone, with no credential to give. */
   run(...args: string[]): Run {
-    const result = spawnSync('git', ['-c', 'credential.helper=', ...args], { cwd: this.repo.dir,
-      env: { ...this.repo.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C', no_proxy: '*' },
-      encoding: 'utf8', timeout: 30_000 });
-    return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+    return this.git({}, ['-c', 'credential.helper=', ...args]);
   }
 
-  /** The remote's URL with a user and a password, or with none. */
-  url(password?: string, user = 'x-access-token'): string {
+  /** The same, giving `password` when it is asked for one. */
+  runAs(password: string, args: string[], user = 'x-access-token'): Run {
+    return this.git({ FIXTURE_USER: user, FIXTURE_PASSWORD: password },
+      ['-c', 'credential.helper=', '-c', CREDENTIALS, ...args]);
+  }
+
+  url(): string {
     assert.ok(this.remote !== undefined, 'the remote started');
-    return password === undefined ? this.remote.url
-      : this.remote.url.replace('http://', `http://${user}:${password}@`);
+    return this.remote.url;
   }
 
   tip(ref = REF): string {
@@ -86,7 +97,15 @@ class World {
 
   /** The clone's branch pushed with a lease on the commit it was read at. */
   push(read: string): Run {
-    return this.run('push', `--force-with-lease=${REF}:${read}`, this.url(TOKEN), `HEAD:${REF}`);
+    return this.runAs(TOKEN, ['push', `--force-with-lease=${REF}:${read}`, this.url(),
+      `HEAD:${REF}`]);
+  }
+
+  private git(extra: NodeJS.ProcessEnv, args: string[]): Run {
+    const result = spawnSync('git', args, { cwd: this.repo.dir,
+      env: { ...this.repo.env, GIT_TERMINAL_PROMPT: '0', LC_ALL: 'C', no_proxy: '*', ...extra },
+      encoding: 'utf8', timeout: 30_000 });
+    return { status: result.status, stdout: result.stdout, stderr: result.stderr };
   }
 }
 
@@ -143,11 +162,26 @@ function personCommit(world: World, parent: string, lines: number): string {
 function child(world: World, env: NodeJS.ProcessEnv): ChildProcess {
   const script = `
     const { startRemote } = require(${JSON.stringify(load.resolve(HELPER))});
-    startRemote({ repository: ${JSON.stringify(world.origin)}, token: ${JSON.stringify(TOKEN)} })
+    startRemote({ repository: ${JSON.stringify(world.origin)}, token: process.env.FIXTURE_TOKEN })
       .then((remote) => { console.log(remote.url); setInterval(() => {}, 1000); },
         (error) => { console.error(String(error)); process.exit(7); });`;
-  return spawn(process.execPath, ['-e', script], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  return spawn(process.execPath, ['-e', script],
+    { env: { ...env, FIXTURE_TOKEN: TOKEN }, stdio: ['ignore', 'pipe', 'pipe'] });
 }
+
+/** The URL a child's remote answers at. */
+async function childUrl(parent: ChildProcess): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let errors = '';
+    parent.stderr?.on('data', (chunk: Buffer) => { errors += chunk.toString('utf8'); });
+    parent.stdout?.once('data', (chunk: Buffer) => resolve(chunk.toString('utf8').trim()));
+    parent.once('exit', () => reject(new Error(`no remote: ${errors}`)));
+  });
+}
+
+/** The header git's client sends with the token. */
+const AUTHORIZED = {
+  authorization: `Basic ${Buffer.from(`x-access-token:${TOKEN}`).toString('base64')}` };
 
 describe('the fake remote', () => {
   it('its URL: HTTP on the loopback address, <owner>/<repo>.git', () => withRemote((world) => {
@@ -172,9 +206,8 @@ describe('the fake remote', () => {
   it('another token: a fetch and a push refused', () => withRemote((world) => {
     world.commit('src/one.txt');
     const before = world.refs();
-    const url = world.url('another-token');
-    for (const result of [world.run('fetch', url, BRANCH),
-      world.run('push', url, `HEAD:${REF}`)]) {
+    for (const args of [['fetch', world.url(), BRANCH], ['push', world.url(), `HEAD:${REF}`]]) {
+      const result = world.runAs('another-token', args);
       assert.notEqual(result.status, 0);
       assert.match(result.stderr, /Authentication failed|401/);
     }
@@ -185,10 +218,10 @@ describe('the fake remote', () => {
     (world) => {
       for (const user of ['x-access-token', 'someone']) {
         const commit = world.commit(`src/${user}.txt`);
-        const push = world.run('push', world.url(TOKEN, user), `HEAD:${REF}`);
+        const push = world.runAs(TOKEN, ['push', world.url(), `HEAD:${REF}`], user);
         assert.equal(push.status, 0, push.stderr);
         assert.equal(world.tip(), commit);
-        const fetched = world.run('fetch', world.url(TOKEN, user), BRANCH);
+        const fetched = world.runAs(TOKEN, ['fetch', world.url(), BRANCH], user);
         assert.equal(fetched.status, 0, fetched.stderr);
         assert.equal(world.repo.git(['rev-parse', 'FETCH_HEAD']).trim(), commit);
       }
@@ -229,9 +262,9 @@ describe('the fake remote', () => {
       const read = world.tip();
       const commit = world.commit('src/one.txt');
       await remote.moveBranch(BRANCH, 1, 'before');
-      assert.equal(world.run('fetch', world.url(TOKEN), BRANCH).status, 0);
+      assert.equal(world.runAs(TOKEN, ['fetch', world.url(), BRANCH]).status, 0);
       assert.equal(world.tip(), read);
-      const other = world.run('push', world.url(TOKEN), 'HEAD:refs/heads/item/two');
+      const other = world.runAs(TOKEN, ['push', world.url(), 'HEAD:refs/heads/item/two']);
       assert.equal(other.status, 0, other.stderr);
       assert.equal(world.tip('refs/heads/item/two'), commit);
     }));
@@ -245,25 +278,108 @@ describe('the fake remote', () => {
     assert.equal(await closes(url), true);
   });
 
-  it('the token is in no process\'s arguments', () => withRemote((world) => {
-    const list = spawnSync('ps', ['-A', '-ww', '-o', 'args='], { encoding: 'utf8',
-      env: world.repo.env });
-    assert.equal(list.status, 0, list.stderr);
-    assert.match(list.stdout, /fake-forge[\\/]remote\.mjs/, 'the remote is a process of its own');
-    assert.ok(!list.stdout.includes(TOKEN), 'the token in a process\'s arguments');
+  it('the token is in no process\'s arguments, one that starts a remote included',
+    () => withRemote(async (world) => {
+      const parent = child(world, world.repo.env);
+      try {
+        const url = await childUrl(parent);
+        assert.equal((await fetch(`${url}/info/refs?service=git-upload-pack`,
+          { headers: AUTHORIZED })).status, 200, 'the child has the token');
+        const list = spawnSync('ps', ['-A', '-ww', '-o', 'args='], { encoding: 'utf8',
+          env: world.repo.env, maxBuffer: 64 * 1024 * 1024 });
+        assert.equal(list.status, 0, list.stderr);
+        assert.ok(list.stdout.includes('require('), 'the child is listed');
+        const remotes = list.stdout.split('\n').filter((line) => line.includes(world.origin)
+          && /fake-forge[\\/]remote\.mjs/.test(line));
+        assert.equal(remotes.length, 2, 'each remote is a process of its own');
+        assert.ok(!list.stdout.includes(TOKEN), 'the token in a process\'s arguments');
+      } finally {
+        parent.kill('SIGKILL');
+      }
+    }));
+
+  it('another path than the repository\'s: not found, and only with the token', () => withRemote(
+    async (world) => {
+      const { origin, pathname } = new URL(world.url());
+      for (const path of ['/', '/example-owner/another-repo.git/info/refs',
+        `${pathname}x/info/refs`, pathname.replace('.git', '/info/refs')]) {
+        const get = async (headers: Record<string, string>): Promise<number> => {
+          const answer = await fetch(`${origin}${path}?service=git-upload-pack`, { headers });
+          await answer.arrayBuffer();
+          return answer.status;
+        };
+        assert.equal(await get(AUTHORIZED), 404, path);
+        assert.equal(await get({}), 401, `${path}, no token`);
+      }
+    }));
+
+  it('a request whose body is compressed, as git\'s client sends a long one', () => withRemote(
+    async (world) => {
+      const body = '0014command=ls-refs\n00010000';
+      const answer = await fetch(`${world.url()}/git-upload-pack`, { method: 'POST',
+        headers: { ...AUTHORIZED, 'content-encoding': 'gzip', 'git-protocol': 'version=2',
+          'content-type': 'application/x-git-upload-pack-request' }, body: gzipSync(body) });
+      assert.equal(answer.status, 200);
+      assert.ok((await answer.text()).includes(`${world.tip()} ${REF}\n`));
+    }));
+
+  it('it listens on 127.0.0.1 alone', () => withRemote(async (world) => {
+    const port = Number(new URL(world.url()).port);
+    const open = async (host: string): Promise<boolean> => new Promise((resolve) => {
+      const socket = connect({ host, port });
+      const end = (value: boolean): void => {
+        socket.destroy();
+        resolve(value);
+      };
+      socket.setTimeout(1000, () => end(false));
+      socket.once('connect', () => end(true));
+      socket.once('error', () => end(false));
+    });
+    assert.equal(await open('127.0.0.1'), true);
+    // Another loopback address reaches a server that listens on every address.
+    assert.equal(await open('127.0.0.2'), false);
+    assert.equal(await open('::1'), false);
   }));
+
+  it('a push longer than git\'s buffer: its probe is no push, the branch moves once',
+    () => withRemote(async (world, remote) => {
+      const read = world.tip();
+      world.repo.write('src/long.bin', randomBytes(200_000));
+      world.repo.commitAll('a long commit');
+      await remote.moveBranch(BRANCH, 2, 'during');
+      // 65536 is the least git takes; past it the client asks with a flush alone, then sends.
+      const push = (lease: string): Run => world.runAs(TOKEN, ['-c', 'http.postBuffer=65536',
+        'push', `--force-with-lease=${REF}:${lease}`, world.url(), `HEAD:${REF}`]);
+      const first = push(read);
+      assert.match(first.stderr, /remote rejected/);
+      const moved = personCommit(world, read, 1);
+      assert.match(push(moved).stderr, /remote rejected/);
+      const again = personCommit(world, moved, 2);
+      assert.equal(push(again).status, 0, 'moved twice, as asked');
+    }));
+
+  it('a move of an unknown branch, or no number of times, is refused', () => withRemote(
+    async (world, remote) => {
+      await assert.rejects(async () => remote.moveBranch('item/none', 1, 'before'),
+        /no branch item\/none/);
+      // A part of a branch's name is not one.
+      await assert.rejects(async () => remote.moveBranch('item', 1, 'before'), /no branch item/);
+      for (const times of [0, -1, 1.5, Number.NaN]) {
+        await assert.rejects(async () => remote.moveBranch(BRANCH, times, 'before'),
+          /not a number of pushes/, String(times));
+      }
+      const read = world.tip();
+      world.commit('src/one.txt');
+      const served = world.push(read);
+      assert.equal(served.status, 0, `no move is left: ${served.stderr}`);
+    }));
 
   it('it ends when the test\'s process is killed', async () => {
     remotes();
     const world = new World();
     const parent = child(world, world.repo.env);
     try {
-      const url = await new Promise<string>((resolve, reject) => {
-        let errors = '';
-        parent.stderr?.on('data', (chunk: Buffer) => { errors += chunk.toString('utf8'); });
-        parent.stdout?.once('data', (chunk: Buffer) => resolve(chunk.toString('utf8').trim()));
-        parent.once('exit', () => reject(new Error(`no remote: ${errors}`)));
-      });
+      const url = await childUrl(parent);
       assert.equal(await answers(url), true);
       parent.kill('SIGKILL');
       assert.equal(await closes(url), true, 'the remote outlived the process that started it');

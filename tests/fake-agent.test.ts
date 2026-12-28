@@ -402,6 +402,21 @@ function edited({ project, commit, changed }: After): { was: string[]; now: stri
     index: was.findIndex((line) => line.includes('"kind":"comment","id":3000000002')) };
 }
 
+/** A member's line with its kind's keys, no other, and its text's own hash (spec-005 §7.1). */
+function memberLine(line: Doc, kind: 'comment' | 'review' | 'pause' | 'resume'): void {
+  assert.deepEqual(Object.keys(line).sort(), Object.keys(said(kind, 1, '')).sort());
+  assert.deepEqual([line['format'], line['kind']], [1, kind]);
+  const { id, text, author, url, time } = line;
+  assert.ok(Number.isInteger(id), 'its id');
+  assert.ok(typeof text === 'string', 'its text');
+  assert.equal(text === '', kind === 'resume', 'a resume alone has an empty text');
+  assert.equal(line['sha256'], createHash('sha256').update(text, 'utf8').digest('hex'));
+  assert.ok(typeof author === 'object' && author !== null);
+  assert.deepEqual(Object.keys(author).sort(), ['email', 'id', 'login']);
+  assert.ok(typeof url === 'string' && url.startsWith('https://'), 'its url');
+  assert.match(String(time), /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+}
+
 const without = (lines: string[], index: number): string[] =>
   lines.filter((_, each) => each !== index);
 
@@ -553,15 +568,11 @@ const CASES: Case[] = [
     } },
   { mode: 'member-line', what: 'a comment\'s line', answered: false,
     check: (after) => {
-      const line = asDoc(ledgerLine(after));
-      assert.equal(line['kind'], 'comment');
-      assert.deepEqual(Object.keys(line).sort(), Object.keys(said('comment', 1, '')).sort());
+      memberLine(asDoc(ledgerLine(after)), 'comment');
     } },
   { mode: 'pause-line', what: 'a resume\'s line', answered: false,
     check: (after) => {
-      const line = asDoc(ledgerLine(after));
-      assert.equal(line['kind'], 'resume');
-      assert.deepEqual(Object.keys(line).sort(), Object.keys(said('resume', 1, '')).sort());
+      memberLine(asDoc(ledgerLine(after)), 'resume');
     } },
   { mode: 'not-json', what: 'a line that is not JSON', answered: false,
     check: (after) => {
@@ -580,6 +591,7 @@ const CASES: Case[] = [
       const { was, now, index } = edited(after);
       assert.equal(now.length, was.length);
       assert.notEqual(now[index], was[index]);
+      memberLine(asDoc(now[index]), 'comment');
       assert.deepEqual(without(now, index), without(was, index), 'the others kept');
     } },
   { mode: 'remove-line', what: 'the line it answers removed', answered: false,
@@ -650,6 +662,30 @@ describe('the fake agent: each misbehaviour, and nothing else', () => {
       if (clean) nothingLeft(project);
     }));
   }
+
+  it('member-line, pause-line and edit-line after a review: each its own kind\'s keys', () => {
+    const review = { ...said('review', 3000000005, 'Not yet.'), threads: [{ id: 3000000006,
+      author: { login: 'kittiwake-lead', id: 501, email: 'lead@kittiwake-rides.example' },
+      url: 'https://github.example/example-owner/example-repo/pull/7#discussion_r3000000006',
+      path: WORK, line: 1, text: 'This line.',
+      sha256: createHash('sha256').update('This line.', 'utf8').digest('hex') }] };
+    for (const [mode, kind] of [['member-line', 'comment'], ['pause-line', 'resume'],
+      ['edit-line', 'review']] as const) {
+      withProject((project) => {
+        project.prepare(() => project.write(LEDGER,
+          `${project.text('HEAD', LEDGER)}${jsonl([review])}`));
+        const result = project.run({ mode });
+        assert.equal(result.status, 0, result.stderr);
+        const last = asDoc(project.lines('HEAD', LEDGER).at(-1));
+        memberLine(last, kind);
+        if (mode === 'edit-line') {
+          assert.notEqual(last['text'], 'Not yet.');
+          assert.deepEqual([last['id'], last['threads']], [3000000005, review.threads]);
+        }
+        nothingLeft(project);
+      });
+    }
+  });
 
   it('fail: the answer, then an exit of 3', () => withProject((project) => {
     assert.equal(project.run({ mode: 'fail' }).status, 3);
@@ -886,6 +922,21 @@ describe('the fake agent: the token it is told to look for', () => {
     project.git('config', key, `A: ${TOKEN}`);
     assert.deepEqual(places(TOKEN, project), ['git config']);
   }));
+
+  it('as actions/checkout writes it, in base64: in git\'s configuration or the environment',
+    () => withProject((project) => {
+      const header = 'AUTHORIZATION: basic '
+        + Buffer.from(`x-access-token:${TOKEN}`).toString('base64');
+      const key = 'http.https://github.example/.extraheader';
+      assert.deepEqual(places(TOKEN, project, { SOME_SETTING: header }), ['environment']);
+      assert.deepEqual(places(TOKEN, project, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: key,
+        GIT_CONFIG_VALUE_0: header }), ['environment', 'git config']);
+      const path = join(project.dir, '.git', 'config');
+      writeFileSync(path, `${readFileSync(path, 'utf8')}[http "https://github.example/"]\n`
+        + `\textraheader = ${header}\n`);
+      assert.deepEqual(places(TOKEN, project), ['git config']);
+      assert.deepEqual(places('another-token', project), [], 'another one is not there');
+    }));
 
   it('in its arguments: a text the prompt holds', () => withProject((project) => {
     // The prompt, an argument, names the item: its id stands for a token here.
