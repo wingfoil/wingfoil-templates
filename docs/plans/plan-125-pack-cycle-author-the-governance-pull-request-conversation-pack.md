@@ -63,9 +63,11 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as rec
    - a symbolic link in `.wingfoil/` followed, the lines it cannot parse printed.
 
    Each behaviour gets its row in `docs/wingfoil-known-behaviours.md` (`wingfoil-cli` rules 3 and
-   4). The evidence is plan-124's (its Execution Notes of 2026-12-27) and WingFoil's own code;
-   claude writes no commit that imitates an approval to get more. *Alternative:* one note for the
-   three.
+   4). The evidence: the link's behaviour run again in a scratch repository, its command and output
+   in the note. For `memory history`, plan-124's record (its Execution Notes of 2026-12-27) and
+   WingFoil's own code, with the steps to reproduce it written out and the note saying that they
+   were not run again: claude writes no commit that imitates an approval. *Alternative:* one note
+   for the three.
 2. **Three pack tasks, one after the other** (`kanban-delivery`, `pack:
    pack-governance-pull-request-conversation`):
    - **the fake forge's extension and the fake agent** (point 4), a change under `tests/` alone;
@@ -76,14 +78,16 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as rec
    and reviewed on its own by an independent reviewer before the next starts, then one review of the
    whole and one approve:
    - (a) the structure: `pack.yaml`, the directive, the fragments, the three workflow files, the
-     trust file, README, CHANGELOG, the examples, the preset;
+     trust file, README, CHANGELOG, the examples, the preset, and the script as a skeleton whose
+     subcommands all refuse, since the lint wants every listed extra present;
    - (b) hearing and recording: `filter`, `receive`, the ledger, the commands and their quoting
-     (spec-005 §5 … §7);
+     (spec-005 §5 … §7), save `/wf status`, `/wf next` and the merge gate's completion;
    - (c) the run and the push check: `run`, `publish` (§8, §9);
-   - (d) the projection and the labels (§10).
+   - (d) the projection and the labels (§10), with `/wf status`, `/wf next` and the merge gate's
+     completion (§6.1), which read it; the README read again against the finished script.
 
-   The reviews of (b) and (c) read the code as an attacker would. *Alternative:* two pack tasks,
-   with half a pack on `main` between them.
+   The reviews of (b), (c) and (d), and of (a)'s workflow files, read them as an attacker would.
+   *Alternative:* two pack tasks, with half a pack on `main` between them.
 3. **The pack, what it fixes** beyond spec-005 and the charter:
    - **`pack.yaml`** as the charter's Compatibility says: format 3, `version: 1.0.0`, `requires:
      [base@^2, governance/pull-request-merge@^2]`, `requires_capabilities: [workflow-engine]`, no
@@ -91,12 +95,12 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as rec
      (`Precedence: governance`) and the five extras of spec-005 §3.
    - **The script** in Node.js with no dependency, one subcommand per job (`filter`, `receive`,
      `run`, `publish`), its imports as the merge gate's script has them, so that `npm run lint`
-     passes with no change of `eslint.config.mjs`. It calls git, the WingFoil CLI and `gh`, which
-     GitHub's hosted runners have.
-   - **The workflow files** hold no logic: each job's step runs one subcommand with its values in
-     `env:`. The tests read those steps from the files and run the same commands. Each action is
-     pinned by commit SHA with its version in a comment, those of the merge gate's file at the same
-     version.
+     passes with no change of `eslint.config.mjs`. It calls git and `gh`, which GitHub's hosted
+     runners have, and the WingFoil CLI, which the jobs install at the pinned version (spec-005 §4).
+   - **The workflow files** hold no logic: beside the set-up steps and the one marked for the
+     project (spec-005 §8), each job runs one subcommand with its values in `env:`. The tests read
+     those steps from the files and run the same commands. Each action is pinned by commit SHA with
+     its version in a comment, those of the merge gate's file at the same version.
    - **The preset** `kanban-pull-request-conversation` ("Kanban with pull requests and their
      conversation"): `software@^1`, `methodology/kanban@^1`, `governance/pull-request-merge@^2` and
      the pack; profile "Team developer", as `kanban-pull-request`'s; no parameter.
@@ -108,10 +112,14 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as rec
      adaptations". No code span holds a WingFoil command a rule of the README refuses.
    - **What does not change:** `src/`, `schema/`, `.wingfoil/`, `catalog.yaml` (the pack and its
      preset enter it at `first-release`), the published packs and presets.
+   - **What moves in the existing tests:** the counts taken on this repository (files linted,
+     compositions, matrix runs, the index's files), each measured and stated by the task (dl-018).
 4. **The fake forge's extension.** The calls the script needs: comments listed, written and updated;
    reviews; a pull request's threads and a comment's `lastEditedAt` and `editor` (GraphQL); two
    commits compared; pull requests listed; labels created, added and removed. The task's Design
-   fixes the list from spec-005. *Recommended:* the answers to reads recorded now from an existing
+   fixes the list from spec-005. With them, a git remote that refuses a fetch or a push with no
+   credential (spec-005 §13). A call the script turns out to need otherwise is changed in the pack's
+   task, its contract test first. *Recommended:* the answers to reads recorded now from an existing
    public repository, read only, with every identity, text and id fictional as task-127 did, the
    repository named nowhere; plan-124's probe repository where it has the shape. The answers to
    writes written by hand from GitHub's documentation, marked as such, and replaced by those of
@@ -130,8 +138,9 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as rec
    - **the `check:runs` scenario** that drives the merge pack's mains with this pack composed, on
      both selected releases; **the adoption run**, once per `init` template on `with-kanban`,
      prepared for `first-release`;
-   - **the CI's cost** measured on the branch: no job over 22 minutes. The shards' balance is read
-     on `main` as `repository-practice` rule 3 says.
+   - **the CI's cost** measured on the branch of each of the three tasks: no job over 22 minutes; a
+     miss goes to the approver before the merge. The shards' balance is read on `main` as
+     `repository-practice` rule 3 says.
 
    The offline script shows the approve as the tests of the merge pack do: with the CLI, by the
    fixture's approver identity, in a fixture repository.
@@ -154,6 +163,7 @@ Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as rec
    | Live run [E], Catalog [V] | `first-release` | — |
    | Support claims [A] | the README's claims read at each review and at the approve | the pack, the evidence |
    | Examples and preset [V] | the README rules, `validate` | the pack |
+   | Exit criterion | the rows above save `first-release`'s; every composition validated with no warning on 0.3.0 and 0.3.2, 0.3.1 by range (as plan-108 read it) and by point 5's run by hand | all three |
 
 ## The approver's rulings
 
@@ -201,3 +211,11 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   52282355468 `success` (`validate` 17 min 8 s, 14 min 8 s, 11 min 55 s, 14 min 20 s), no
   annotation; Pages 52282355596 `success`. The shards' times of this run: 1837 s and 1545 s; the
   last ten runs' sums 16349 s and 16814 s, 2.8% apart, within the 20%.
+- 2026-12-28: independent review (dl-017) of `434349c6`: approve after amendments; no blocker, one
+  major (point 2's blocks: the script a skeleton in (a), since the lint refuses an extra that is not
+  there; `/wf status` and `/wf next` moved to (d), whose reading they answer with), four medium (the
+  attacker's reading extended to the workflow files and the projection; the fake forge's remote
+  that asks for a credential; the notes' evidence; the CI's cost measured in each task), three minor
+  (the counts of the existing tests; the WingFoil CLI installed by the jobs; the Exit criterion's
+  row), all applied in the commit that records this note. They refine points 1, 2, 4 and 6 and
+  reverse none: a re-review of the amended parts (`engine-practice` rule 6).
