@@ -379,3 +379,23 @@ shape rule, with the files under `by-hand/`.
   (`head_sha` of the review's run is the pull request's head, not the review's commit; the refusal
   of a long comment as GitHub's users report it), four minor, one nit, all applied in the commit
   that records this note. No further re-review, by the reviewer's own word.
+- 2026-12-28: the red (dl-058 T5), on the build of the commit that records this note: `npm run
+  build`, then `node --test` on the three new files' compiled tests: 133 of 133 fail, each on a
+  module or a method that does not exist yet (`fake-forge-conversation` 65, `fake-remote` 11,
+  `fake-agent` 57). `tests/fake-forge.test.ts`, its shape rule moved to
+  `tests/support/json-shape.ts`: 36 of 36 pass; `npm run lint` exits 0. The fake agent's fixture
+  project was also tried with an adapter that does nothing: composed, and run by `agent execute`.
+- 2026-12-28: how the tests read the Design where it leaves a choice:
+  - D3: a connection with no element is not compared by shape, its cursors being unrecorded; a
+    mutation, a directive and a second operation say `unsupported` and name what was met.
+  - D4: an open pull request's `merge_commit_sha` may be null, as today; a commit of a comparison
+    may be unsigned wherever it stands; a list of labels is in the order they were added; a refused
+    call is in the log too; an empty `GH_TOKEN` is none, as for `gh`.
+  - D5: `GITHUB_REPOSITORY` is the event's own repository; the head's repository of `event-review`
+    may have a language, which the file, a fork's, has not.
+  - D6: `startRemote` itself is rejected where git has no `http-backend`; `stop` may be a promise.
+  - D7: `runFakeAgent` is synchronous, `element` is `<type>:<id>`, `identity` is `Name <email>`;
+    `message`, `report` and `seek` are files' paths, `path` one in the project; the good answer
+    before a misbehaviour may hold the line of `src/work.txt`; `last` may be the line or its
+    object; `vendor` comes with no `.gitmodules`. The agent's email is on `example.com`: WingFoil
+    refuses one on `.example`.
