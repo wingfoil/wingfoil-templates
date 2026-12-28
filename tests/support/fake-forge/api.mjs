@@ -198,7 +198,8 @@ function compare(names, fullName) {
 }
 
 function newLabel(all, name, color, description) {
-  for (const [field, value, most] of [['name', name, 50], ['description', description ?? '', 100]]) {
+  const limits = [['name', name, 50], ['description', description ?? '', 100]];
+  for (const [field, value, most] of limits) {
     if ([...value].length > most) {
       throw invalid('issues/labels#create-a-label', 'Label', 'custom', field,
         `${field} is too long (maximum is ${most} characters)`);

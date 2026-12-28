@@ -459,7 +459,8 @@ function check(query, given) {
           && !(wanted.endsWith('!') && !variable.type.endsWith('!')
             && variable.otherwise === undefined);
         if (!same) {
-          const problem = `${bare(variable.type) === bare(wanted) ? 'Nullability' : 'Type'} mismatch`;
+          const problem = bare(variable.type) === bare(wanted) ? 'Nullability mismatch'
+            : 'Type mismatch';
           throw new Fault(`${problem} on variable $${arg.value.name} and argument `
             + `${arg.name} (${variable.type} / ${wanted})`, arg.at, { path: [...path, arg.name],
             extensions: { code: 'variableMismatch', variableName: arg.value.name,
@@ -565,8 +566,8 @@ function check(query, given) {
   walk(query.selections, 'Query', [root], []);
   for (const [name, { at }] of query.fragments) {
     if (!spread.has(name)) {
-      throw new Fault(`Fragment ${name} was defined, but not used`, at, { path: [`fragment ${name}`],
-        extensions: { code: 'useAndDefineFragment', fragmentName: name } });
+      throw new Fault(`Fragment ${name} was defined, but not used`, at, {
+        path: [`fragment ${name}`], extensions: { code: 'useAndDefineFragment', fragmentName: name } });
     }
   }
   checkKeys(query.selections, 'Query');
@@ -655,7 +656,7 @@ function collect(selections, type, fragments, found = new Map()) {
         continue;
       }
       const asks = ({ args }) => `{${args.map((arg) =>
-        `${arg.name}:${JSON.stringify(printed(arg.value))}`).join(',')}}`;
+        `${arg.name}:${JSON.stringify(printed(arg.value))}`).sort().join(',')}}`;
       const [what, one, other] = same.name !== selection.name
         ? ['a field', same.name, selection.name] : ['an argument', asks(same), asks(selection)];
       if (one !== other) {

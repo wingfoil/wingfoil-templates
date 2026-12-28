@@ -268,7 +268,7 @@ function record(item) {
 const hashed = (words) =>
   ({ text: words, sha256: createHash('sha256').update(words).digest('hex') });
 
-/** A well-formed line of a member's, a comment's keys and no other, that the agent may not write. */
+/** A well-formed line of a member's, with a comment's keys alone: the agent may not write it. */
 function memberLine(kind, words) {
   const written = { ...last, kind, id: last.id + 1, ...hashed(words) };
   delete written.threads;

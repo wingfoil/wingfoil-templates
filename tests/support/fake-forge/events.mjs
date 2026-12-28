@@ -7,7 +7,7 @@ import process from 'node:process';
 import {
   accountOf, MERGE_DATE, pullLabels, restComment, restLabel, restPull, restRepository, restUser,
 } from './rest.mjs';
-import { comments, headOf, labels, refreshed, repository, tip } from './store.mjs';
+import { comments, labels, refreshed, repository, tip } from './store.mjs';
 
 const API = 'https://api.github.example';
 const { owner, fullName } = repository();
@@ -76,7 +76,8 @@ function review({ id }) {
       id: given.id, node_id: given.nodeId,
       user: given.author === null ? null : restUser(given.author.login, given.author),
       // Null for no text, as GitHub's schema of this event allows; GraphQL gives an empty text.
-      body: given.body === '' ? null : given.body, commit_id: given.commit, submitted_at: given.createdAt,
+      body: given.body === '' ? null : given.body,
+      commit_id: given.commit, submitted_at: given.createdAt,
       state: given.state.toLowerCase(), html_url: `${pull.url}#pullrequestreview-${given.id}`,
       pull_request_url: `${here}/pulls/${pull.number}`, author_association: 'MEMBER',
     },
@@ -93,7 +94,7 @@ function workflowRun(pull, { name, event, title, headRepository, actor }) {
     action: 'completed',
     workflow_run: {
       id: 1001, name, node_id: 'WFR_fake1001', head_branch: pull.headRefName,
-      head_sha: headOf(pull), path: `.github/workflows/${name}.yml`, display_title: title,
+      head_sha: pull.headRefOid, path: `.github/workflows/${name}.yml`, display_title: title,
       run_number: 1, event, status: 'completed', conclusion: 'success', workflow_id: 1002, url,
       html_url: `https://github.example/${fullName}/actions/runs/1001`, pull_requests: [],
       created_at: MERGE_DATE, updated_at: MERGE_DATE, actor: envelope(actor).sender,

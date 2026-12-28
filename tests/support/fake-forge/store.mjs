@@ -6,7 +6,8 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
-  appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, writeFileSync,
+  appendFileSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync,
+  writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -36,7 +37,7 @@ export function required(name) {
 
 // --- git, in the repository the fake acts on
 
-/** The caller's environment without its GIT_* variables (task-045) and its git config, plus `extra`. */
+/** The caller's environment, without its GIT_* variables (task-045) and git config; `extra` too. */
 function gitEnv(extra = {}) {
   const env = Object.fromEntries(Object.entries(process.env)
     .filter(([key]) => !key.startsWith('GIT_')));
@@ -183,25 +184,55 @@ function control(name) {
 
 let held = null;
 
-/** Wait for the calls made at the same time: one reads and writes the store at once. */
+/** Run `make`: false when what it makes is already there. */
+function made(make) {
+  try {
+    make();
+    return true;
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    return false;
+  }
+}
+
+/** Remove the lock of a call that was killed: its process is gone. One waiting call at a time. */
+function dropDead(path) {
+  const guard = `${path}.dead`;
+  if (!made(() => mkdirSync(guard))) return;
+  try {
+    process.kill(Number(readFileSync(path, 'utf8')), 0);
+  } catch (error) {
+    if (error.code === 'ESRCH') rmSync(path);
+    else if (error.code !== 'ENOENT' && error.code !== 'EPERM') throw error;
+  } finally {
+    rmdirSync(guard);
+  }
+}
+
+/**
+ * Wait for the calls made at the same time: one reads and writes the store at once. The lock is a
+ * file with its holder's process id, linked into place so that it is never there without it.
+ */
 export function lock() {
   const path = control('lock');
   if (path === null) return;
+  const own = `${path}.${process.pid}`;
   const until = Date.now() + 30000;
-  while (held === null) {
-    try {
-      mkdirSync(path);
-      held = path;
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
+  writeFileSync(own, String(process.pid));
+  try {
+    while (!made(() => linkSync(own, path))) {
       if (Date.now() > until) throw new Refusal(`fake forge: another call still holds ${path}`);
+      dropDead(path);
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
     }
+    held = path;
+  } finally {
+    rmSync(own);
   }
 }
 
 export function unlock() {
-  if (held !== null) rmdirSync(held);
+  if (held !== null) rmSync(held);
   held = null;
 }
 

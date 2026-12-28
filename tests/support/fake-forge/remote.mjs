@@ -145,8 +145,9 @@ lines.on('line', (line) => {
   const known = git(['for-each-ref', '--format=%(refname)', `refs/heads/${branch}`]).split('\n')
     .includes(`refs/heads/${branch}`);
   if (!known) say({ error: `no branch ${branch}` });
-  else if (!Number.isInteger(times) || times < 1) say({ error: `not a number of pushes: ${times}` });
-  else {
+  else if (!Number.isInteger(times) || times < 1) {
+    say({ error: `not a number of pushes: ${times}` });
+  } else {
     move = asked;
     say({ moved: true });
   }

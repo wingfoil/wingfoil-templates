@@ -423,3 +423,10 @@ shape rule, with the files under `by-hand/`.
   files, 133 before; 77 mutations of the code tried, 77 caught. Two of the new tests failed on two
   more faults of the code, corrected in the commit that records this note: `review_comments` counted
   a deleted comment, and `gh pr create` was refused by a pull request whose base was deleted.
+- 2026-12-28: re-review of `0c400743`: approve after amendments; no blocker or major, two medium (a
+  killed call left the lock for good, now taken over once its process is gone; a run's event of a
+  closed pull request read the branch again), two minor (`closePull` once the branch is deleted;
+  lines over 100 characters), two nits (the order of the arguments, read on GitHub: no conflict),
+  all applied in the commit that records this note, with their tests in the next. No further
+  re-review, by the reviewer's own word. The CI of `0c400743`, 52367516883: `success`, the longest
+  job 13 min 24 s.
