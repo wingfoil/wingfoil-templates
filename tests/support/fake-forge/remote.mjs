@@ -141,7 +141,14 @@ lines.on('line', (line) => {
     server.listen(0, '127.0.0.1', () => say({ port: server.address().port }));
     return;
   }
-  move = asked;
-  say({ moved: true });
+  const { branch, times } = asked;
+  const known = git(['for-each-ref', '--format=%(refname)', `refs/heads/${branch}`]).split('\n')
+    .includes(`refs/heads/${branch}`);
+  if (!known) say({ error: `no branch ${branch}` });
+  else if (!Number.isInteger(times) || times < 1) say({ error: `not a number of pushes: ${times}` });
+  else {
+    move = asked;
+    say({ moved: true });
+  }
 });
 lines.on('close', () => process.exit(0));

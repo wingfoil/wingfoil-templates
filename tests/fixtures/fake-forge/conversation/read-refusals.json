@@ -59,6 +59,111 @@
     "stderr": "gh: Field must have selections (field 'pullRequest' returns PullRequest but has no selections. Did you mean 'pullRequest { ... }'?)\n",
     "exit": 1
   },
+  "graphql selection of a scalar": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"id\"],\"extensions\":{\"code\":\"selectionMismatch\",\"nodeName\":\"field 'id'\",\"typeName\":\"ID\"},\"locations\":[{\"line\":1,\"column\":43}],\"message\":\"Selections can't be made on scalars (field 'id' returns ID but has selections [\\\"x\\\"])\"}]}",
+    "stderr": "gh: Selections can't be made on scalars (field 'id' returns ID but has selections [\"x\"])\n",
+    "exit": 1
+  },
+  "graphql fragment not used": {
+    "stdout": "{\"errors\":[{\"path\":[\"fragment f\"],\"extensions\":{\"code\":\"useAndDefineFragment\",\"fragmentName\":\"f\"},\"locations\":[{\"line\":1,\"column\":75}],\"message\":\"Fragment f was defined, but not used\"}]}",
+    "stderr": "gh: Fragment f was defined, but not used\n",
+    "exit": 1
+  },
+  "graphql fragment not defined": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"... g\"],\"extensions\":{\"code\":\"useAndDefineFragment\",\"fragmentName\":\"g\"},\"locations\":[{\"line\":1,\"column\":69}],\"message\":\"Fragment g was used, but not defined\"}]}",
+    "stderr": "gh: Fragment g was used, but not defined\n",
+    "exit": 1
+  },
+  "graphql fragment in a loop": {
+    "stdout": "{\"errors\":[{\"path\":[\"fragment f\"],\"extensions\":{\"code\":\"infiniteLoop\",\"fragmentName\":\"f\"},\"locations\":[{\"line\":1,\"column\":77}],\"message\":\"Fragment f contains an infinite loop\"}]}",
+    "stderr": "gh: Fragment f contains an infinite loop\n",
+    "exit": 1
+  },
+  "graphql fragment of another type": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"... on User\"],\"extensions\":{\"code\":\"cannotSpreadFragment\",\"typeName\":\"User\",\"fragmentName\":\"unknown\",\"parentName\":\"PullRequest\"},\"locations\":[{\"line\":1,\"column\":69}],\"message\":\"Fragment on User can't be spread inside PullRequest\"}]}",
+    "stderr": "gh: Fragment on User can't be spread inside PullRequest\n",
+    "exit": 1
+  },
+  "graphql fragment of no type": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"... on Foo\"],\"extensions\":{\"code\":\"undefinedType\",\"typeName\":\"Foo\"},\"locations\":[{\"line\":1,\"column\":69}],\"message\":\"No such type Foo, so it can't be a fragment condition\"}]}",
+    "stderr": "gh: No such type Foo, so it can't be a fragment condition\n",
+    "exit": 1
+  },
+  "graphql one key, two fields": {
+    "stdout": "{\"errors\":[{\"path\":[],\"extensions\":{\"code\":\"fieldConflict\",\"fieldName\":\"x\",\"conflicts\":\"id or number\"},\"locations\":[{\"line\":1,\"column\":69},{\"line\":1,\"column\":74}],\"message\":\"Field 'x' has a field conflict: id or number?\"}]}",
+    "stderr": "gh: Field 'x' has a field conflict: id or number?\n",
+    "exit": 1
+  },
+  "graphql argument twice": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\"],\"extensions\":{\"code\":\"argumentNotUnique\",\"name\":\"number\"},\"locations\":[{\"line\":1,\"column\":55},{\"line\":1,\"column\":68}],\"message\":\"There can be only one argument named \\\"number\\\"\"}]}",
+    "stderr": "gh: There can be only one argument named \"number\"\n",
+    "exit": 1
+  },
+  "graphql argument missing": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\"],\"extensions\":{\"code\":\"missingRequiredArguments\",\"className\":\"Field\",\"name\":\"pullRequest\",\"arguments\":\"number\"},\"locations\":[{\"line\":1,\"column\":43}],\"message\":\"Field 'pullRequest' is missing required arguments: number\"}]}",
+    "stderr": "gh: Field 'pullRequest' is missing required arguments: number\n",
+    "exit": 1
+  },
+  "graphql argument of another type": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"number\"],\"extensions\":{\"code\":\"argumentLiteralsIncompatible\",\"typeName\":\"Field\",\"argumentName\":\"number\"},\"locations\":[{\"line\":1,\"column\":43}],\"message\":\"Argument 'number' on Field 'pullRequest' has an invalid value (\\\"7\\\"). Expected type 'Int!'.\"}]}",
+    "stderr": "gh: Argument 'number' on Field 'pullRequest' has an invalid value (\"7\"). Expected type 'Int!'.\n",
+    "exit": 1
+  },
+  "graphql variable of another type": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"number\"],\"extensions\":{\"code\":\"variableMismatch\",\"variableName\":\"n\",\"typeName\":\"String!\",\"argumentName\":\"number\",\"errorMessage\":\"Type mismatch\"},\"locations\":[{\"line\":1,\"column\":72}],\"message\":\"Type mismatch on variable $n and argument number (String! / Int!)\"}]}",
+    "stderr": "gh: Type mismatch on variable $n and argument number (String! / Int!)\n",
+    "exit": 1
+  },
+  "graphql variable that may be null": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"number\"],\"extensions\":{\"code\":\"variableMismatch\",\"variableName\":\"n\",\"typeName\":\"Int\",\"argumentName\":\"number\",\"errorMessage\":\"Nullability mismatch\"},\"locations\":[{\"line\":1,\"column\":68}],\"message\":\"Nullability mismatch on variable $n and argument number (Int / Int!)\"}]}",
+    "stderr": "gh: Nullability mismatch on variable $n and argument number (Int / Int!)\n",
+    "exit": 1
+  },
+  "graphql first below zero": {
+    "stdout": "{\"data\":{\"repository\":{\"pullRequest\":null}},\"errors\":[{\"type\":\"INVALID_PAGINATION\",\"path\":[\"repository\",\"pullRequest\",\"comments\"],\"locations\":[{\"line\":1,\"column\":69}],\"message\":\"`first` on the `comments` connection cannot be less than zero.\"}]}",
+    "stderr": "gh: `first` on the `comments` connection cannot be less than zero.\n",
+    "exit": 1
+  },
+  "graphql first and last": {
+    "stdout": "{\"data\":{\"repository\":{\"pullRequest\":null}},\"errors\":[{\"path\":[\"repository\",\"pullRequest\",\"comments\"],\"locations\":[{\"line\":1,\"column\":69}],\"message\":\"Passing both `first` and `last` to paginate the `comments` connection is not supported.\"}]}",
+    "stderr": "gh: Passing both `first` and `last` to paginate the `comments` connection is not supported.\n",
+    "exit": 1
+  },
+  "graphql cursor not valid": {
+    "stdout": "{\"data\":{\"repository\":{\"pullRequest\":{\"comments\":{\"nodes\":null}}}},\"errors\":[{\"type\":\"INVALID_CURSOR_ARGUMENTS\",\"path\":[\"repository\",\"pullRequest\",\"comments\",\"nodes\"],\"locations\":[{\"line\":1,\"column\":99}],\"message\":\"`zzz` does not appear to be a valid cursor.\"}]}",
+    "stderr": "gh: `zzz` does not appear to be a valid cursor.\n",
+    "exit": 1
+  },
+  "graphql cursor not valid, page information": {
+    "stdout": "{\"data\":{\"repository\":{\"pullRequest\":null}},\"errors\":[{\"type\":\"INVALID_CURSOR_ARGUMENTS\",\"path\":[\"repository\",\"pullRequest\",\"comments\",\"pageInfo\"],\"locations\":[{\"line\":1,\"column\":99}],\"message\":\"`zzz` does not appear to be a valid cursor.\"}]}",
+    "stderr": "gh: `zzz` does not appear to be a valid cursor.\n",
+    "exit": 1
+  },
+  "graphql no first or last, inside a list": {
+    "stdout": "{\"data\":{\"repository\":{\"pullRequest\":{\"reviewThreads\":{\"nodes\":[null]}}}},\"errors\":[{\"type\":\"MISSING_PAGINATION_BOUNDARIES\",\"path\":[\"repository\",\"pullRequest\",\"reviewThreads\",\"nodes\",0,\"comments\"],\"locations\":[{\"line\":1,\"column\":101}],\"message\":\"You must provide a `first` or `last` value to properly paginate the `comments` connection.\"}]}",
+    "stderr": "gh: You must provide a `first` or `last` value to properly paginate the `comments` connection.\n",
+    "exit": 1
+  },
+  "graphql fragment named, of another type": {
+    "stdout": "{\"errors\":[{\"path\":[\"query\",\"repository\",\"pullRequest\",\"... f\"],\"extensions\":{\"code\":\"cannotSpreadFragment\",\"typeName\":\"User\",\"fragmentName\":\" f\",\"parentName\":\"PullRequest\"},\"locations\":[{\"line\":1,\"column\":69}],\"message\":\"Fragment f on User can't be spread inside PullRequest\"}]}",
+    "stderr": "gh: Fragment f on User can't be spread inside PullRequest\n",
+    "exit": 1
+  },
+  "graphql one key, two arguments": {
+    "stdout": "{\"errors\":[{\"path\":[],\"extensions\":{\"code\":\"fieldConflict\",\"fieldName\":\"comments\",\"conflicts\":\"{first:\\\"1\\\"} or {first:\\\"2\\\"}\"},\"locations\":[{\"line\":1,\"column\":69},{\"line\":1,\"column\":99}],\"message\":\"Field 'comments' has an argument conflict: {first:\\\"1\\\"} or {first:\\\"2\\\"}?\"}]}",
+    "stderr": "gh: Field 'comments' has an argument conflict: {first:\"1\"} or {first:\"2\"}?\n",
+    "exit": 1
+  },
+  "graphql text not well formed": {
+    "stdout": "{\"errors\":[{\"message\":\"Expected string or block string, but it was malformed\",\"locations\":[{\"line\":1,\"column\":92}]}]}",
+    "stderr": "gh: Expected string or block string, but it was malformed\n",
+    "exit": 1
+  },
+  "graphql page information, no first or last": {
+    "stdout": "{\"data\":{\"repository\":{\"pullRequest\":null}},\"errors\":[{\"type\":\"MISSING_PAGINATION_BOUNDARIES\",\"path\":[\"repository\",\"pullRequest\",\"comments\"],\"locations\":[{\"line\":1,\"column\":69}],\"message\":\"You must provide a `first` or `last` value to properly paginate the `comments` connection.\"}]}",
+    "stderr": "gh: You must provide a `first` or `last` value to properly paginate the `comments` connection.\n",
+    "exit": 1
+  },
   "pr view token refused": {
     "stdout": "",
     "stderr": "HTTP 401: Bad credentials (https://api.github.example/graphql)\nTry authenticating with:  gh auth login\n",

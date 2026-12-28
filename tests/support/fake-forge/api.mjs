@@ -40,11 +40,12 @@ function invalid(page, resource, code, field, message) {
 /** What stdin holds, for an argument that asks for it. */
 let stdin = '';
 
-/** Read stdin whole: not with readFileSync, which fails on a pipe that is still being written. */
-async function readStdin() {
+/** Read stdin when an argument asks: readFileSync fails on a pipe that is still being written. */
+export async function readInputs(args) {
+  if (!args.some((arg) => arg === '-' || arg.endsWith('=@-'))) return;
   const chunks = [];
   for await (const chunk of process.stdin) chunks.push(chunk);
-  return Buffer.concat(chunks).toString('utf8');
+  stdin = Buffer.concat(chunks).toString('utf8');
 }
 
 const fileOrStdin = (path) => path === '-' ? stdin : readFileSync(path, 'utf8');
@@ -104,13 +105,14 @@ function parse(args) {
 
 function readInput(input) {
   const text = fileOrStdin(input);
+  let value;
   try {
-    const value = JSON.parse(text);
-    if (value !== null && typeof value === 'object' && !Array.isArray(value)) return value;
+    value = JSON.parse(text);
   } catch {
-    // Below, as any other body GitHub cannot read.
+    throw restRefusal(400, 'Problems parsing JSON', '');
   }
-  throw restRefusal(400, 'Problems parsing JSON', '');
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) throw unsupported();
+  return value;
 }
 
 // --- what the calls read
@@ -132,7 +134,7 @@ function paged(list, query) {
   return list.slice((page - 1) * size, page * size);
 }
 
-/** The changes from `from` to `to`, file by file. */
+/** The changes from `from` to `to`, file by file; a renamed file is one removed and one added. */
 function changes(from, to, patches) {
   const status = { A: 'added', M: 'modified', D: 'removed', T: 'changed' };
   const raw = git(['diff', '--no-renames', '--raw', '--no-abbrev', '-z', from, to]).split('\0');
@@ -142,10 +144,12 @@ function changes(from, to, patches) {
     const [, , before, after, letter] = raw[index].split(' ');
     const path = raw[index + 1];
     const [added, deleted] = counts[index / 2].split('\t');
+    const text = patches ? git(['diff', '--no-renames', from, to, '--', `:(literal)${path}`]) : '';
+    // No patch for a binary file, nor for an empty one.
+    const hunks = text.search(/^@@ /m);
     files.push({ path, sha: letter === 'D' ? before : after, status: status[letter],
       additions: Number(added) || 0, deletions: Number(deleted) || 0,
-      patch: patches ? git(['diff', '--no-renames', from, to, '--', `:(literal)${path}`])
-        .replace(/^[\s\S]*?(?=^@@ )/m, '') : '' });
+      patch: hunks < 0 ? undefined : text.slice(hunks) });
   }
   return files;
 }
@@ -194,6 +198,12 @@ function compare(names, fullName) {
 }
 
 function newLabel(all, name, color, description) {
+  for (const [field, value, most] of [['name', name, 50], ['description', description ?? '', 100]]) {
+    if ([...value].length > most) {
+      throw invalid('issues/labels#create-a-label', 'Label', 'custom', field,
+        `${field} is too long (maximum is ${most} characters)`);
+    }
+  }
   const id = all.reduce((last, label) => Math.max(last, label.id), 1000) + 1;
   return { id, name, color, description };
 }
@@ -283,13 +293,16 @@ function updateComment(pulls, id, sent, account, fullName) {
 
 // --- the dispatch
 
-/** Each call: its method, its path under the repository, its operation and what it does. */
+/**
+ * Each call: its method, its path under the repository, its operation, what it does, and whether it
+ * answers in pages.
+ */
 const CALLS = [
   ['GET', /^pulls\/([^/]+)$/, 'pull.read',
     ({ match, fullName }) => readPull(refreshed(), match[1], fullName)],
   ['GET', /^compare\/(.+)$/, 'compare', ({ match, fullName }) => compare(match[1], fullName)],
   ['GET', /^labels$/, 'labels.read', ({ query, fullName }) =>
-    paged(labels(), query).map((label) => restLabel(label, fullName))],
+    paged(labels(), query).map((label) => restLabel(label, fullName)), true],
   ['GET', /^labels\/([^/]+)$/, 'labels.read', ({ match, fullName }) => {
     const label = labels().find((entry) => sameLabel(entry.name, match[1]));
     if (label === undefined) throw restRefusal(404, 'Not Found', 'issues/labels#get-a-label');
@@ -298,7 +311,7 @@ const CALLS = [
   ['GET', /^issues\/([^/]+)\/labels$/, 'labels.read', ({ match, query, fullName }) =>
     paged(pullLabels(pullNumbered(refreshed(), match[1],
       'issues/labels#list-labels-for-an-issue'), labels()), query)
-      .map((label) => restLabel(label, fullName))],
+      .map((label) => restLabel(label, fullName)), true],
   ['POST', /^labels$/, 'label.create', ({ sent, fullName }) => createLabel(sent, fullName)],
   ['POST', /^issues\/([^/]+)\/labels$/, 'label.add', ({ match, sent, fullName }) =>
     addLabels(pullNumbered(refreshed(), match[1], 'issues/labels#add-labels-to-an-issue'), sent,
@@ -322,8 +335,7 @@ function decoded(text) {
 }
 
 /** `gh api <args>`, made by `account` (null when no token is named). */
-export async function callApi(args, account) {
-  if (args.some((arg) => arg === '-' || arg.endsWith('=@-'))) stdin = await readStdin();
+export function callApi(args, account) {
   const { path, method, fields, sent } = parse(args);
   if (path === 'graphql' && method === 'POST') {
     failWhenAsked('graphql');
@@ -342,8 +354,8 @@ export async function callApi(args, account) {
   const [route, search = ''] = path.split('?');
   const place = /^\/?repos\/([^/]+)\/([^/]+)\/(.+)$/.exec(route);
   if (place === null) throw unsupported();
-  const call = CALLS.map(([verb, form, operation, run]) =>
-    ({ match: verb === method ? form.exec(place[3]) : null, operation, run }))
+  const call = CALLS.map(([verb, form, operation, run, pages = false]) =>
+    ({ match: verb === method ? form.exec(place[3]) : null, operation, run, pages }))
     .find((entry) => entry.match !== null);
   if (call === undefined) throw unsupported();
   const { owner, name, fullName } = repository();
@@ -351,12 +363,17 @@ export async function callApi(args, account) {
   if (!literal && (place[1] !== owner || place[2] !== name)) {
     throw restRefusal(404, 'Not Found', '');
   }
-  if (method !== 'GET') writer(account);
-  failWhenAsked(call.operation);
   const query = new URLSearchParams(search);
   if (method === 'GET') {
     for (const [key, value] of Object.entries(sent)) query.set(key, String(value));
   }
+  for (const key of query.keys()) {
+    if (!call.pages || !['per_page', 'page'].includes(key)) {
+      throw new Refusal(`fake forge: unsupported: the query's ${key}, in gh api ${path}`);
+    }
+  }
+  if (method !== 'GET') writer(account);
+  failWhenAsked(call.operation);
   const answer = call.run({ match: call.match.map(decoded), query, sent, account, fullName });
   process.stdout.write(Buffer.from(JSON.stringify(answer)));
 }

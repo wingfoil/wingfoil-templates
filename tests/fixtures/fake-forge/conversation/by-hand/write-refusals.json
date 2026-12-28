@@ -24,6 +24,16 @@
     "stderr": "gh: Validation Failed (HTTP 422)\n",
     "exit": 1
   },
+  "label name too long": {
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"Label\",\"code\":\"custom\",\"field\":\"name\",\"message\":\"name is too long (maximum is 50 characters)\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/labels#create-a-label\",\"status\":\"422\"}",
+    "stderr": "gh: Validation Failed (HTTP 422)\n",
+    "exit": 1
+  },
+  "label description too long": {
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"Label\",\"code\":\"custom\",\"field\":\"description\",\"message\":\"description is too long (maximum is 100 characters)\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/labels#create-a-label\",\"status\":\"422\"}",
+    "stderr": "gh: Validation Failed (HTTP 422)\n",
+    "exit": 1
+  },
   "label not on the pull request": {
     "stdout": "{\"message\":\"Label does not exist\",\"documentation_url\":\"https://docs.github.example/rest/issues/labels#remove-a-label-from-an-issue\",\"status\":\"404\"}",
     "stderr": "gh: Label does not exist (HTTP 404)\n",

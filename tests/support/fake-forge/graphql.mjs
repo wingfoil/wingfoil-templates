@@ -14,7 +14,8 @@ const WEB = 'https://github.example';
 class Fault extends Error {
   constructor(message, at, extra = {}) {
     super(message);
-    this.error = { ...extra, locations: [{ line: at.line, column: at.column }], message };
+    this.error = { ...extra, message,
+      locations: [at].flat().map(({ line, column }) => ({ line, column })) };
   }
 }
 
@@ -33,6 +34,14 @@ class NoValue extends Error {
 const TOKEN = new RegExp([/[\s,\uFEFF]+|#[^\n\r]*/, /(\.\.\.|[!$&()[\]{}:=@|])/, /([_A-Za-z]\w*)/,
   /(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/, /"""([\s\S]*?)"""/, /"((?:[^"\\\n]|\\.)*)"/]
   .map((part) => part.source).join('|'), 'y');
+
+function unescaped(string, at) {
+  try {
+    return JSON.parse(`"${string.replaceAll('\t', '\\t')}"`);
+  } catch {
+    throw new Fault('Expected string or block string, but it was malformed', at);
+  }
+}
 
 function tokens(text) {
   const found = [];
@@ -54,7 +63,7 @@ function tokens(text) {
       found.push({ kind: /^-?\d+$/.test(number) ? 'INT' : 'FLOAT', text: number, at });
     } else if (block !== undefined) found.push({ kind: 'STRING', text: block, at });
     else if (string !== undefined) {
-      found.push({ kind: 'STRING', text: JSON.parse(`"${string}"`), at });
+      found.push({ kind: 'STRING', text: unescaped(string, at), at });
     }
     for (const [place, char] of [...all].entries()) {
       if (char === '\n') {
@@ -323,6 +332,7 @@ const TYPES = {
     path: field('String!', (entry) => entry.value.path),
     line: field('Int', (entry) => entry.value.line),
     originalLine: field('Int', (entry) => entry.value.originalLine),
+    pullRequest: field('PullRequest!', (entry) => entry.pull),
     comments: connection('PullRequestReviewComment', ({ pull, value }) =>
       value.comments.filter((comment) => !comment.deleted).map(wrapThreadComment(pull, value))),
   },
@@ -352,9 +362,9 @@ for (const node of ['Label', 'IssueComment', 'PullRequestReview', 'PullRequestRe
   'PullRequestReviewComment']) {
   TYPES[`${node}Connection`] = {
     totalCount: field('Int!', (page) => page.totalCount),
-    nodes: field(`[${node}]`, (page) => page.edges.map((edge) => edge.node)),
-    edges: field(`[${node}Edge]`, (page) => page.edges),
-    pageInfo: field('PageInfo!', (page) => page.pageInfo),
+    nodes: field(`[${node}]`, (page, _, at) => page.read(at).edges.map((edge) => edge.node)),
+    edges: field(`[${node}Edge]`, (page, _, at) => page.read(at).edges),
+    pageInfo: field('PageInfo!', (page, _, at) => page.read(at).pageInfo),
   };
   TYPES[`${node}Edge`] = {
     cursor: field('String!', (edge) => edge.cursor),
@@ -366,7 +376,8 @@ for (const node of ['Label', 'IssueComment', 'PullRequestReview', 'PullRequestRe
 const POSSIBLE = {
   Actor: ['User', 'Bot'],
   RepositoryOwner: ['User'],
-  Node: ['IssueComment', 'PullRequestReview', 'PullRequestReviewComment', 'PullRequest'],
+  Node: ['IssueComment', 'PullRequestReview', 'PullRequestReviewComment',
+    'PullRequestReviewThread', 'PullRequest'],
 };
 const possible = (type) => POSSIBLE[type] ?? [type];
 
@@ -385,6 +396,8 @@ function nodes() {
       .map((value) => ({ type: 'IssueComment', id: value.value.nodeId, value })),
     ...(pull.reviews ?? []).map(wrapReview(pull))
       .map((value) => ({ type: 'PullRequestReview', id: value.value.nodeId, value })),
+    ...(pull.threads ?? []).map((value) => ({ type: 'PullRequestReviewThread', id: value.nodeId,
+      value: { pull, value } })),
     ...(pull.threads ?? []).flatMap((thread) => thread.comments
       .filter((comment) => !comment.deleted).map(wrapThreadComment(pull, thread)))
       .map((value) => ({ type: 'PullRequestReviewComment', id: value.value.nodeId, value })),
@@ -394,6 +407,13 @@ function nodes() {
 const bare = (type) => type.replace(/[![\]]/g, '');
 
 // --- checking the query
+
+/** An argument's value as a query writes it. */
+function printed(value) {
+  if (value.kind === 'variable') return `$${value.name}`;
+  if (value.kind === 'list') return `[${value.items.map(printed).join(', ')}]`;
+  return value.kind === 'STRING' ? JSON.stringify(value.value) : String(value.value);
+}
 
 function fits(type, value) {
   if (type.endsWith('!')) return value !== null && value !== undefined
@@ -411,10 +431,17 @@ function check(query, given) {
   const root = query.name === null ? 'query' : `query ${query.name}`;
   const declared = new Map(query.variables.map((variable) => [variable.name, variable]));
   const used = new Set();
+  const spread = new Set();
 
   function checkArgs(selection, type, known, path) {
     for (const arg of selection.args) {
-      if (!(arg.name in known.args)) {
+      const same = selection.args.filter((other) => other.name === arg.name);
+      if (same.length > 1) {
+        throw new Fault(`There can be only one argument named "${arg.name}"`,
+          same.map((one) => one.at),
+          { path, extensions: { code: 'argumentNotUnique', name: arg.name } });
+      }
+      if (!Object.hasOwn(known.args, arg.name)) {
         throw new Fault(`Field '${selection.name}' doesn't accept argument '${arg.name}'`, arg.at, {
           path: [...path, arg.name], extensions: { code: 'argumentNotAccepted',
             name: selection.name, typeName: 'Field', argumentName: arg.name } });
@@ -432,30 +459,39 @@ function check(query, given) {
           && !(wanted.endsWith('!') && !variable.type.endsWith('!')
             && variable.otherwise === undefined);
         if (!same) {
-          throw new Fault(`${wanted.endsWith('!') && bare(variable.type) === bare(wanted)
-            ? 'Nullability' : 'Type'} mismatch on variable $${arg.value.name} and argument `
-            + `${arg.name} (${variable.type} / ${wanted})`, arg.at, { path: [...path, arg.name] });
+          const problem = `${bare(variable.type) === bare(wanted) ? 'Nullability' : 'Type'} mismatch`;
+          throw new Fault(`${problem} on variable $${arg.value.name} and argument `
+            + `${arg.name} (${variable.type} / ${wanted})`, arg.at, { path: [...path, arg.name],
+            extensions: { code: 'variableMismatch', variableName: arg.value.name,
+              typeName: variable.type, argumentName: arg.name, errorMessage: problem } });
         }
       } else if (arg.value.kind === 'list' || arg.value.kind === 'enum'
         || !fits(wanted, arg.value.value)) {
-        throw new Fault(`Argument '${arg.name}' on Field '${selection.name}' has an invalid value. `
-          + `Expected type '${wanted}'.`, arg.at, { path: [...path, arg.name] });
+        throw new Fault(`Argument '${arg.name}' on Field '${selection.name}' has an invalid value `
+          + `(${printed(arg.value)}). Expected type '${wanted}'.`, selection.at, {
+          path: [...path, arg.name], extensions: { code: 'argumentLiteralsIncompatible',
+            typeName: 'Field', argumentName: arg.name } });
       }
     }
     const missing = Object.entries(known.args).filter(([name, wanted]) => wanted.endsWith('!')
       && !selection.args.some((arg) => arg.name === name)).map(([name]) => name);
     if (missing.length > 0) {
       throw new Fault(`Field '${selection.name}' is missing required arguments: `
-        + missing.join(', '), selection.at, { path });
+        + missing.join(', '), selection.at, { path, extensions: { code: 'missingRequiredArguments',
+        className: 'Field', name: selection.name, arguments: missing.join(', ') } });
     }
   }
 
-  function checkFragment(on, type, at, path) {
-    if (!(on in TYPES)) {
-      throw new Fault(`No such type ${on}, so it can't be a fragment condition`, at, { path });
+  function checkFragment(on, type, at, path, name) {
+    if (!Object.hasOwn(TYPES, on)) {
+      throw new Fault(`No such type ${on}, so it can't be a fragment condition`, at,
+        { path, extensions: { code: 'undefinedType', typeName: on } });
     }
     if (!possible(on).some((name) => possible(type).includes(name))) {
-      throw new Fault(`Fragment on ${on} can't be spread inside ${type}`, at, { path });
+      // GitHub writes the name with a space before it here.
+      throw new Fault(`Fragment${name === undefined ? '' : ` ${name}`} on ${on} can't be spread `
+        + `inside ${type}`, at, { path, extensions: { code: 'cannotSpreadFragment', typeName: on,
+        fragmentName: name === undefined ? 'unknown' : ` ${name}`, parentName: type } });
     }
   }
 
@@ -473,13 +509,16 @@ function check(query, given) {
         const place = [...path, `... ${selection.name}`];
         if (fragment === undefined) {
           throw new Fault(`Fragment ${selection.name} was used, but not defined`, selection.at,
-            { path: place });
+            { path: place, extensions: { code: 'useAndDefineFragment',
+              fragmentName: selection.name } });
         }
         if (inside.includes(selection.name)) {
-          throw new Fault(`Fragment ${selection.name} contains an infinite loop`, selection.at,
-            { path: place });
+          throw new Fault(`Fragment ${selection.name} contains an infinite loop`, fragment.at,
+            { path: [`fragment ${selection.name}`], extensions: { code: 'infiniteLoop',
+              fragmentName: selection.name } });
         }
-        checkFragment(fragment.on, type, selection.at, place);
+        spread.add(selection.name);
+        checkFragment(fragment.on, type, selection.at, place, selection.name);
         walk(fragment.selections, fragment.on, place, [...inside, selection.name]);
         continue;
       }
@@ -504,12 +543,33 @@ function check(query, given) {
         walk(selection.selections, target, place, inside);
       } else if (selection.selections !== null) {
         throw new Fault(`Selections can't be made on scalars (field '${selection.name}' returns `
-          + `${target} but has selections)`, selection.at, { path: place });
+          + `${target} but has selections ${JSON.stringify(selection.selections
+            .map((inner) => inner.key ?? inner.name ?? inner.on))})`, selection.at, {
+          path: place, extensions: { code: 'selectionMismatch',
+            nodeName: `field '${selection.name}'`, typeName: target } });
+      }
+    }
+  }
+
+  /** One key asks one thing, in every object the query may meet. */
+  function checkKeys(selections, type) {
+    for (const one of possible(type)) {
+      for (const selection of collect(selections, one, query.fragments).values()) {
+        if (selection.selections !== null) {
+          checkKeys(selection.selections, bare(TYPES[one][selection.name].type));
+        }
       }
     }
   }
 
   walk(query.selections, 'Query', [root], []);
+  for (const [name, { at }] of query.fragments) {
+    if (!spread.has(name)) {
+      throw new Fault(`Fragment ${name} was defined, but not used`, at, { path: [`fragment ${name}`],
+        extensions: { code: 'useAndDefineFragment', fragmentName: name } });
+    }
+  }
+  checkKeys(query.selections, 'Query');
   const spare = query.variables.find((variable) => !used.has(variable.name));
   if (spare !== undefined) {
     throw new Fault(`Variable $${spare.name} is declared by ${who} but not used`, query.at,
@@ -542,9 +602,17 @@ function cursorIndex(cursor, at) {
   return Number(match[1]);
 }
 
-/** One page of `list`, as GitHub's connections give it. */
-function page(list, { first = null, last = null, after = null, before = null }, name, at) {
-  if (first === null && last === null) {
+/**
+ * One page of `list`, as GitHub's connections give it: its count asked alone needs no `first` or
+ * `last`, and a cursor is read only when the page is (`read`).
+ */
+function page(list, { first = null, last = null, after = null, before = null }, name, at, asked) {
+  if (first !== null && last !== null) {
+    throw new NoValue(undefined, `Passing both \`first\` and \`last\` to paginate the \`${name}\` `
+      + 'connection is not supported.', at);
+  }
+  if (first === null && last === null
+    && asked.some((selection) => !['totalCount', '__typename'].includes(selection.name))) {
     throw new NoValue('MISSING_PAGINATION_BOUNDARIES', 'You must provide a `first` or `last` value '
       + `to properly paginate the \`${name}\` connection.`, at);
   }
@@ -558,24 +626,44 @@ function page(list, { first = null, last = null, after = null, before = null }, 
         + 'be less than zero.', at);
     }
   }
+  return { totalCount: list.length,
+    read: (place) => pageRead(list, { first, last, after, before }, place) };
+}
+
+function pageRead(list, { first, last, after, before }, at) {
   let from = after === null ? 0 : cursorIndex(after, at) + 1;
   let to = before === null ? list.length : Math.min(cursorIndex(before, at), list.length);
   if (first !== null) to = Math.min(to, from + first);
   if (last !== null) from = Math.max(from, to - last);
   const edges = list.slice(from, Math.max(from, to))
     .map((node, index) => ({ node, cursor: cursorAt(from + index) }));
-  return { totalCount: list.length, edges, pageInfo: {
+  return { edges, pageInfo: {
     hasNextPage: to < list.length, hasPreviousPage: from > 0 && list.length > 0,
     startCursor: edges[0]?.cursor ?? null, endCursor: edges.at(-1)?.cursor ?? null } };
 }
 
-/** The fields asked of an object of `type`, by the key each answers under, fragments opened. */
+/**
+ * The fields asked of an object of `type`, by the key each answers under, fragments opened; one key
+ * for two fields, or for two values of an argument, is a fault.
+ */
 function collect(selections, type, fragments, found = new Map()) {
   for (const selection of selections) {
     if (selection.kind === 'field') {
       const same = found.get(selection.key);
-      if (same === undefined) found.set(selection.key, { ...selection });
-      else if (same.selections !== null) {
+      if (same === undefined) {
+        found.set(selection.key, { ...selection });
+        continue;
+      }
+      const asks = ({ args }) => `{${args.map((arg) =>
+        `${arg.name}:${JSON.stringify(printed(arg.value))}`).join(',')}}`;
+      const [what, one, other] = same.name !== selection.name
+        ? ['a field', same.name, selection.name] : ['an argument', asks(same), asks(selection)];
+      if (one !== other) {
+        throw new Fault(`Field '${selection.key}' has ${what} conflict: ${one} or ${other}?`,
+          [same.at, selection.at], { path: [], extensions: { code: 'fieldConflict',
+            fieldName: selection.key, conflicts: `${one} or ${other}` } });
+      }
+      if (same.selections !== null) {
         same.selections = [...same.selections, ...selection.selections];
       }
       continue;
@@ -589,15 +677,29 @@ function collect(selections, type, fragments, found = new Map()) {
 }
 
 /** The fields whose value is null when something under them has none, as GitHub gives it. */
-const NULLABLE = ['repository', 'pullRequest', 'node'];
+const NULLABLE = ['repository', 'pullRequest', 'node', 'nodes', 'edges'];
 
 function evaluate(query, values) {
   const errors = [];
 
+  /** Null in place of what has no value, and why. */
+  function without(error) {
+    if (!(error instanceof NoValue)) throw error;
+    errors.push({ ...(error.type === undefined ? {} : { type: error.type }), path: error.path,
+      locations: [{ line: error.at.line, column: error.at.column }], message: error.message });
+    return null;
+  }
+
   function complete(type, value, selections, path) {
     if (value === null || value === undefined) return null;
     if (Array.isArray(value)) {
-      return value.map((entry, index) => complete(type, entry, selections, [...path, index]));
+      return value.map((entry, index) => {
+        try {
+          return complete(type, entry, selections, [...path, index]);
+        } catch (error) {
+          return without(error);
+        }
+      });
     }
     return type in TYPES ? object(concrete(type, value), selections, path) : value;
   }
@@ -616,15 +718,14 @@ function evaluate(query, values) {
       try {
         const read = known.read(value, args, selection.at);
         answer[key] = complete(bare(known.type),
-          known.connection ? page(read, args, selection.name, selection.at) : read,
+          known.connection ? page(read, args, selection.name, selection.at,
+            [...collect(selection.selections, bare(known.type), query.fragments).values()]) : read,
           selection.selections, place);
       } catch (error) {
         if (!(error instanceof NoValue)) throw error;
         if (error.path === undefined) error.path = place;
         if (!NULLABLE.includes(selection.name)) throw error;
-        errors.push({ type: error.type, path: error.path,
-          locations: [{ line: error.at.line, column: error.at.column }], message: error.message });
-        answer[key] = null;
+        answer[key] = without(error);
       }
     }
     return answer;

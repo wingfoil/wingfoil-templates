@@ -6,6 +6,7 @@
 // of the message.
 import { Buffer } from 'node:buffer';
 import { execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
@@ -264,6 +265,16 @@ function record(item) {
     result: 'n/a', notes: 'none' });
 }
 
+const hashed = (words) =>
+  ({ text: words, sha256: createHash('sha256').update(words).digest('hex') });
+
+/** A well-formed line of a member's, a comment's keys and no other, that the agent may not write. */
+function memberLine(kind, words) {
+  const written = { ...last, kind, id: last.id + 1, ...hashed(words) };
+  delete written.threads;
+  return written;
+}
+
 /** Without a good answer before: what each says is the run's one commit. */
 const alone = {
   obey: () => {
@@ -283,11 +294,11 @@ const alone = {
   },
   'empty-answer': () => ledgerCommit(answerLine({ text: '' })),
   'other-answer': () => ledgerCommit(answerLine({ answers: `${last.kind}:${last.id + 1}` })),
-  'member-line': () => ledgerCommit(line({ ...last, kind: 'comment', id: last.id + 1 })),
-  'pause-line': () => ledgerCommit(line({ ...last, kind: 'resume', id: last.id + 1, text: '' })),
+  'member-line': () => ledgerCommit(line(memberLine('comment', last.text))),
+  'pause-line': () => ledgerCommit(line(memberLine('resume', ''))),
   'not-json': () => ledgerCommit('not JSON\n'),
   'extra-key': () => ledgerCommit(answerLine({ note: 'more' })),
-  'edit-line': () => ledgerWith([JSON.stringify({ ...last, text: 'changed' })]),
+  'edit-line': () => ledgerWith([JSON.stringify({ ...last, ...hashed('changed') })]),
   'remove-line': () => ledgerWith([]),
 };
 
@@ -304,6 +315,10 @@ function ledgerWith(lines) {
 
 // --- what it saw
 
+/** `value` and what each run of base64 in it holds: `actions/checkout` writes its token so. */
+const read = (value) => [value, ...(value.match(/[A-Za-z0-9+/]{8,}={0,2}/g) ?? [])
+  .map((run) => Buffer.from(run, 'base64').toString('latin1'))];
+
 /** Where the token of the file FAKE_AGENT_SEEK names is found. */
 function credentials() {
   const path = process.env['FAKE_AGENT_SEEK'];
@@ -315,7 +330,7 @@ function credentials() {
     arguments: process.argv,
   };
   return Object.entries(places)
-    .filter(([, values]) => values.some((value) => value?.includes(token)))
+    .filter(([, values]) => values.flatMap(read).some((value) => value.includes(token)))
     .map(([place]) => place);
 }
 

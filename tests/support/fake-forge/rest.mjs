@@ -43,18 +43,23 @@ export function accountNodeId(account) {
   return nodeId(account.type === 'Bot' ? 'BOT' : 'U', account.id);
 }
 
-/** GitHub's simple user object: an account by its login, or one the store holds. */
-export function restUser(login, account = accountOf(login)) {
+/**
+ * GitHub's simple user object: an account by its login, or one the store holds. REST and the events
+ * write a bot's login with `[bot]` after it, GraphQL without: the store holds GraphQL's.
+ */
+export function restUser(name, account = accountOf(name)) {
   const { id } = account;
-  const url = `${API}/users/${login}`;
+  const bot = account.type === 'Bot';
+  const login = bot ? `${name}[bot]` : name;
+  const url = `${API}/users/${encodeURIComponent(login)}`;
   return {
     login,
     id,
     node_id: accountNodeId(account),
-    avatar_url: `https://avatars.github.example/u/${id}?v=4`,
+    avatar_url: `https://avatars.github.example/${bot ? 'in' : 'u'}/${id}?v=4`,
     gravatar_id: '',
     url,
-    html_url: `${WEB}/${login}`,
+    html_url: bot ? `${WEB}/apps/${name}` : `${WEB}/${name}`,
     followers_url: `${url}/followers`,
     following_url: `${url}/following{/other_user}`,
     gists_url: `${url}/gists{/gist_id}`,

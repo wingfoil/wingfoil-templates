@@ -51,7 +51,8 @@ export async function startRemote(options: FakeRemoteOptions): Promise<FakeRemot
   return {
     url: `http://127.0.0.1:${port}/${repo}.git`,
     moveBranch: async (branch, times, when) => {
-      await ask({ branch, times, when });
+      const { error: refused } = await ask({ branch, times, when });
+      if (refused !== undefined) throw new Error(`the fake remote: ${refused}`);
     },
     stop: async () => {
       child.stdin.end();

@@ -16,11 +16,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';
 
-import { callApi } from './api.mjs';
+import { callApi, readInputs } from './api.mjs';
 import { MERGE_DATE, restPull } from './rest.mjs';
 import {
-  brought, commitOf, commitStore, failWhenAsked, git, gitRun, headOf, isFork, logCall, refreshed,
-  Refusal, repository, required, signedIn, stage, storedPulls, tip, unstage, unsupported,
+  brought, commitOf, commitStore, failWhenAsked, git, gitRun, headOf, isFork, labels, lock, logCall,
+  refreshed, Refusal, repository, required, signedIn, stage, storedPulls, tip, unlock, unstage,
+  unsupported,
 } from './store.mjs';
 
 /** The merge commit's committer: GitHub's, no team member's (dl-049 D4). */
@@ -214,12 +215,11 @@ function api(args, account) {
     return;
   }
   process.stdout.write(JSON.stringify(pulls.map((pull) =>
-    restPull(pull, fullName, tip(pull.baseRefName) ?? ''))));
+    restPull(pull, fullName, tip(pull.baseRefName) ?? '', labels()))));
 }
 
 function main() {
   const [group, command, ...args] = argv;
-  logCall(argv);
   const account = signedIn(group === 'api');
   if (group === 'pr' && command === 'create') return create(args);
   if (group === 'pr' && command === 'view') return view(args);
@@ -228,12 +228,18 @@ function main() {
   throw unsupported();
 }
 
+logCall(argv);
+// Before the lock: what writes to stdin may be another call of the fake.
+if (argv[0] === 'api') await readInputs(argv);
 try {
-  await main();
+  lock();
+  main();
   commitStore();
 } catch (error) {
   if (!(error instanceof Refusal)) throw error;
   process.stdout.write(error.stdout);
   console.error(error.message);
   process.exitCode = error.exit;
+} finally {
+  unlock();
 }

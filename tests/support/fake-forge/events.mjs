@@ -75,7 +75,8 @@ function review({ id }) {
     review: {
       id: given.id, node_id: given.nodeId,
       user: given.author === null ? null : restUser(given.author.login, given.author),
-      body: given.body, commit_id: given.commit, submitted_at: given.createdAt,
+      // Null for no text, as GitHub's schema of this event allows; GraphQL gives an empty text.
+      body: given.body === '' ? null : given.body, commit_id: given.commit, submitted_at: given.createdAt,
       state: given.state.toLowerCase(), html_url: `${pull.url}#pullrequestreview-${given.id}`,
       pull_request_url: `${here}/pulls/${pull.number}`, author_association: 'MEMBER',
     },

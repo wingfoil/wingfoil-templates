@@ -23,6 +23,7 @@ export interface FakeIdentity {
 
 /** An account on the forge. */
 export interface FakeAccount {
+  /** As GraphQL gives it: a bot's without the `[bot]` REST and the events add. */
   login: string;
   id: number;
   type: 'User' | 'Bot';
@@ -141,7 +142,10 @@ export const DEFAULT_AUTHOR: FakeIdentity = {
 };
 export const FAKE_GH = join(REPO_ROOT, 'tests', 'support', 'fake-forge', 'gh.mjs');
 
-/** A fake forge in a temporary directory; `dispose` removes it. */
+/**
+ * A fake forge in a temporary directory; `dispose` removes it. Its calls wait for each other; what
+ * people do, below, is written while no call runs.
+ */
 export class FakeForge {
   readonly dir: string;
   readonly bin: string;
@@ -287,8 +291,13 @@ export class FakeForge {
     return stored;
   }
 
+  /** Close it on the head its branch has now, which it keeps. */
   closePull(pull: number): FakePull {
-    return this.change(pull, (stored) => ({ ...stored, state: 'CLOSED' }));
+    return this.change(pull, (stored) => {
+      const head = this.head(stored);
+      return { ...stored, state: 'CLOSED', headRefOid: head,
+        commits: this.brought(stored.baseRefName, head) };
+    });
   }
 
   retargetPull(pull: number, base: string): FakePull {

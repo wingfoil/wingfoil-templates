@@ -199,10 +199,10 @@ account to stand for.
 
 **D3. GraphQL.** One operation, a query, named or not; fields, aliases, arguments, variables with
 their defaults, inline and named fragments, `__typename`. A mutation, a directive or a second
-operation is refused as unsupported. The query is checked whole before it is evaluated (unknown
-field, unknown argument, a variable not declared, not used or not given, an object with no
-selection), with GitHub's messages, as `read-refusals.json` holds them; of several faults, the first
-is reported. The types and their fields:
+operation is refused as unsupported. The query is checked whole before it is evaluated (fields,
+arguments, variables, fragments, one key for two fields), with GitHub's messages, as
+`read-refusals.json` holds them; of several faults, the first is reported. A connection's
+`totalCount` alone needs no `first` or `last`. The types and their fields:
 
 | Type | Fields |
 |---|---|
@@ -211,7 +211,7 @@ is reported. The types and their fields:
 | `PullRequest` | `id`, `number`, `title`, `body`, `state`, `url`, `createdAt`, `isCrossRepository`, `isDraft`, `baseRefName`, `headRefName`, `headRefOid`, `headRepository`, `baseRepository`, `author`, `labels`, `comments`, `reviews`, `reviewThreads` |
 | `IssueComment` | `id`, `databaseId`, `fullDatabaseId`, `url`, `body`, `createdAt`, `updatedAt`, `lastEditedAt`, `isMinimized`, `author`, `editor`, `issue`, `pullRequest` |
 | `PullRequestReview` | the same without `isMinimized` and `issue`; `state`, `submittedAt`, `commit` |
-| `PullRequestReviewThread` | `id`, `isResolved`, `isOutdated`, `path`, `line`, `originalLine`, `comments` |
+| `PullRequestReviewThread` | `id`, `isResolved`, `isOutdated`, `path`, `line`, `originalLine`, `comments`, `pullRequest` |
 | `PullRequestReviewComment` | as `IssueComment` without `isMinimized` and `issue`; `path`, `line` |
 | `Label` | `id`, `name`, `color`, `description` |
 | `Commit`, `Issue` | `oid`; `number` |
@@ -220,7 +220,7 @@ is reported. The types and their fields:
 | `PageInfo` | `hasNextPage`, `hasPreviousPage`, `startCursor`, `endCursor` |
 
 A connection takes `first`, `last`, `after` and `before`. `Node` has `id` alone, and `node` serves a
-comment, a review, a thread's comment and a pull request.
+comment, a review, a thread, a thread's comment and a pull request.
 
 **D4. The store and the helper.** The state directory keeps one `<n>.json` per pull request; its new
 fields are optional: `author`, `headRepository` (`owner/repo`), `labels` (names), `comments`,
@@ -228,7 +228,9 @@ fields are optional: `author`, `headRepository` (`owner/repo`), `labels` (names)
 is. Comments and reviews are numbered apart, both from 3000000001, so that one of each has the same
 number; a deleted comment stays in the file, marked, and its number is not used again. What is not
 the forge's state is in a second directory, `control/`: `tokens.json` (each token's SHA-256 and its
-account, never the token), `failures.json`, `calls.jsonl`.
+account, never the token), `failures.json`, `calls.jsonl`, and `lock`, which makes calls run at the
+same time wait for each other. A bot's login is stored as GraphQL gives it; REST and the events add
+`[bot]`.
 
 ```ts
 interface FakeAccount { login: string; id: number; type: 'User' | 'Bot' }
@@ -261,7 +263,8 @@ The operations to make fail: `pull.create`, `pull.view`, `pull.merge`, `pull.rea
 `comment.update`, `graphql`. A failure is a 502, nothing written. Times are fixed: creation the
 fake's one date, an edit five minutes after it, unless the test gives another. An open pull request
 of a fork keeps the commit stored, and is not in a commit's pull requests; `pr merge` of one merges
-that commit.
+that commit. An open one whose branch or base was deleted is closed; a closed one keeps the head it
+had then. A query parameter a REST call does not hold is refused by name.
 
 With a token named, every call needs one of those named, `gh pr` included: none gives `gh`'s message
 and exit 4 (the workflow's when `GITHUB_ACTIONS` is `true`), another gives the 401, which `gh pr`
@@ -348,7 +351,8 @@ malformed or holds a tag is made by the pack's tests, since the workflow makes i
 `FAKE_AGENT_REPORT` names a file the program writes: `role`, `element`, `context` (the text it
 read), `last` (the line it answers) and `credentials`, the places where a token was found, none by
 default: `environment`, `git config`, `arguments`. The token to look for is in the file
-`FAKE_AGENT_SEEK` names, so that the search does not put it in the environment.
+`FAKE_AGENT_SEEK` names, so that the search does not put it in the environment; it is found in
+base64 too, as `actions/checkout` writes it.
 
 **D8. The tests.** The recordings by the shape rule of `tests/fake-forge.test.ts`, moved to
 `tests/support/json-shape.ts` and imported by both, with no change of what it does: the one edit of
@@ -405,3 +409,13 @@ shape rule, with the files under `by-hand/`.
   `tests/fake-forge.test.ts`: about 14 s, 2 s and 21 s for the three new files, run together. Beside
   D1, `tests/support/fake-forge/events.mjs`: a payload holds the same REST objects as the API's
   answers, which only a module can share.
+- 2026-12-28: the build's independent review (dl-017) of `3ec6f35e`: approve after amendments; no
+  blocker, three major (a closed pull request kept an old head; a bot's login is another in REST and
+  in GraphQL; a token in base64 was not found), seven medium (calls at the same time lost writes;
+  labels missing from the commit's lookup; pages of a comparison ignored; queries GitHub refuses
+  accepted, and `totalCount` alone refused; two tests in the way of each other; behaviours with no
+  test), eight minor, five nits. What the review gave from memory was read on GitHub first, read
+  only, and recorded: the bot's comment, `totalCount` alone and seventeen refused queries. All
+  applied but one: a pull request's empty body stays an empty text in REST, as GitHub's list gave
+  it on an old one. The label limits' messages and the event's null body are by hand, to be
+  confirmed at the live run.

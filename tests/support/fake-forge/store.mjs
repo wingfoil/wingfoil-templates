@@ -5,7 +5,9 @@
 // its calls. A command stages what it writes; it is written only when the command succeeds.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 
@@ -34,11 +36,11 @@ export function required(name) {
 
 // --- git, in the repository the fake acts on
 
-/** The caller's environment without its GIT_* variables (task-045), plus `extra`. */
+/** The caller's environment without its GIT_* variables (task-045) and its git config, plus `extra`. */
 function gitEnv(extra = {}) {
   const env = Object.fromEntries(Object.entries(process.env)
     .filter(([key]) => !key.startsWith('GIT_')));
-  return { ...env, ...extra };
+  return { ...env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', ...extra };
 }
 
 export function gitRun(args, extra) {
@@ -127,15 +129,16 @@ export function headOf(pull) {
 
 /**
  * Every pull request, its open ones' head and brought commits read again from their branches, in
- * memory: those that changed are staged, written only if the command succeeds.
+ * memory: those that changed are staged, written only if the command succeeds. One whose branch, or
+ * base, was deleted is closed, as GitHub does.
  */
 export function refreshed() {
   return storedPulls().map((pull) => {
     if (pull.state !== 'OPEN') return pull;
     const head = headOf(pull);
     const base = tip(pull.baseRefName);
-    if (head === null || base === null) return pull;
-    const next = { ...pull, headRefOid: head, commits: brought(base, head) };
+    const next = head === null || base === null ? { ...pull, state: 'CLOSED' }
+      : { ...pull, headRefOid: head, commits: brought(base, head) };
     if (JSON.stringify(next) !== JSON.stringify(pull)) stage(next);
     return next;
   });
@@ -176,6 +179,30 @@ export function nextCommentId() {
 function control(name) {
   const dir = process.env['FAKE_FORGE_CONTROL'];
   return dir === undefined || dir === '' ? null : join(dir, name);
+}
+
+let held = null;
+
+/** Wait for the calls made at the same time: one reads and writes the store at once. */
+export function lock() {
+  const path = control('lock');
+  if (path === null) return;
+  const until = Date.now() + 30000;
+  while (held === null) {
+    try {
+      mkdirSync(path);
+      held = path;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      if (Date.now() > until) throw new Refusal(`fake forge: another call still holds ${path}`);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+    }
+  }
+}
+
+export function unlock() {
+  if (held !== null) rmdirSync(held);
+  held = null;
 }
 
 function token() {

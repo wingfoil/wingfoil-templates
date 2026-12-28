@@ -1,8 +1,8 @@
 # The fake forge's recorded outputs
 
-The contract test `tests/fake-forge.test.ts` checks the fake forge (`tests/support/fake-forge/`)
-against these files (task-127, plan-108 ruling 6, option (c); task-130, the first release's live
-run).
+The contract tests `tests/fake-forge.test.ts` and, for `conversation/`,
+`tests/fake-forge-conversation.test.ts` check the fake forge (`tests/support/fake-forge/`) against
+these files (task-127, plan-108 ruling 6, option (c); task-130, the first release's live run).
 
 ## Recorded
 
@@ -67,8 +67,10 @@ on GitHub (task-135, plan-125 point 4), under `conversation/`:
 | `compare-ahead.json`, `compare-behind.json`, `compare-identical.json` | `gh api repos/<owner>/<repo>/compare/<sha>...<sha>` |
 | `compare-diverged-fork.json` | the same call, from `main` to the head of the fork's open pull request |
 | `comment.json` | `gh api repos/<owner>/<repo>/issues/comments/<id>` |
+| `comment-bot.json` | the same call on a bot's comment, its login with `[bot]` where GraphQL's has none; `performed_via_github_app`, the app's own object, is set to null |
+| `graphql-count.json` | a query of a pull request's `comments { totalCount }`, with no `first` or `last` |
 | `labels.json`, `label.json`, `pull-labels.json` | `gh api repos/<owner>/<repo>/labels?per_page=2`, `…/labels/<name>`, `…/issues/<n>/labels` |
-| `read-refusals.json` | the standard output, standard error and exit code of refused reads: an unknown pull request, node, repository, commit and label, a field a type does not have, a list with no `first` or `last` and one asked for more than 100, an argument a field does not take, an object with no selection, a variable not given, not declared or not used, a query cut short, a token refused by `gh api` and by `gh pr view`, and no token at all, outside a workflow and in one |
+| `read-refusals.json` | the standard output, standard error and exit code of refused reads: an unknown pull request, node, repository, commit and label, a field a type does not have, a list with no `first` or `last` (one inside another list too), with both, below zero and asked for more than 100, a cursor not valid, an argument a field does not take, one missing, given twice or of another type, an object with no selection and a scalar with one, a variable not given, not declared, not used, of another type or that may be null, a fragment not used, not defined, in a loop, of no type or of a type that does not fit, one key for two fields or two arguments, a text not well formed, a query cut short, a token refused by `gh api` and by `gh pr view`, and no token at all, outside a workflow and in one |
 
 Every identity was replaced as in the first section: the same strings, and also file names, patches,
 signatures, colours and cursors. Each count that is not 0 is 1, save those of the comparisons and
@@ -86,9 +88,12 @@ by what the first release of `governance/pull-request-conversation` records:
 | File | From |
 |---|---|
 | `writes.json` | the answer to a comment created and updated (`comment.json`'s object), a label created, added to a pull request and removed from it: the REST pages "Issue comments" and "Labels" |
-| `write-refusals.json` | the refusals of those writes, and a server error, as `gh` prints them: the same pages; `comment too long` from public reports of that error. To be confirmed at the live run: `comment empty`, and what GitHub counts for the limit of 65536 |
+| `write-refusals.json` | the refusals of those writes, and a server error, as `gh` prints them: the same pages; `comment too long` from public reports of that error. To be confirmed at the live run: `comment empty`, `label name too long` and `label description too long` (the limits, 50 and 100, are known; the messages are not recorded), and what GitHub counts for the limit of 65536 |
 | `event-issue-comment.json`, `event-issue-comment-plain.json` | the `issue_comment` event, `created`, on a pull request and on a plain issue: the page "Webhook events and payloads" |
 | `event-review.json` | the `pull_request_review` event, `submitted`: the same page |
 | `event-review-run.json`, `event-gate-run.json` | the `workflow_run` event, `completed`, of the review's first workflow and of the merge gate's: the same page |
 
-An event's file holds the keys the listener may read, not all of GitHub's.
+An event's file holds the keys the listener may read, not all of GitHub's. The fake gives a review
+with no text a null `body` in its event, as that page allows, where GraphQL and the REST list of
+reviews give an empty text (the second read on 2026-12-28): to be confirmed at the live run. A run's
+`pull_requests` is always empty here; GitHub fills it for a pull request of the same repository.
