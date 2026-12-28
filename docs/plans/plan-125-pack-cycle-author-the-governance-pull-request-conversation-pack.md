@@ -243,6 +243,14 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   (its Execution Notes), submitted (`draft → pending`, `3d3e0792`). `workflow status` against
   `engine-practice` rule 9's table: plan-010's run and dl-007, and task-135 ungated, a transient
   entry for this plan's tasks (1.3.11), removed at the close.
+- 2026-12-28: `main` pushed by the approver at `90f7872f`; Pages 52356113347 `success`, CI
+  52356113456 `failure`: shard 2 of both Node.js versions, F-061's opening not the inbox's form
+  ("New note (plan-125)." and a full stop), which `tests/support/inbox.ts` checks and no check of a
+  documentation commit runs. The opening corrected in the commit that records this note, the four
+  test files of the feedback run on it; from here a commit under `docs/wingfoil-feedback/` runs them
+  first. This run is not one of the shards' ten.
+- 2026-12-28: task-135 approved into the backlog (`90f7872f`); its Design written, reviewed and
+  re-reviewed on its branch, and the task started there.
 - **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
   (2026-12-28); waiting, task-135 `pending → backlog`; open, task-135 `in-review → approved` and its
   merge, then the same three for the pack's and the evidence's tasks.
