@@ -3,33 +3,201 @@ id: plan-125-pack-cycle-author-the-governance-pull-request-conversation-pack
 type: plan
 title: "pack-cycle author: the governance/pull-request-conversation pack"
 status: draft
-workflow: ""
-phase: ""
+workflow: "pack-cycle"
+phase: "author"
 tags: ["packs","pull-requests","governance","W17"]
 ---
 
 ## Context
 
-<!-- Why this phase runs now, its preconditions, and what it produces. Keep it coherent with the
-     workflow definition's phases, roles and produces. A plan that opens a wave names the
-     tech-specs its work builds on and their errata not yet folded back; the wave starts after
-     their amendment, or after the approver rules it may start without (dl-020). -->
+The `author` phase of `pack-cycle` (v10) for `governance/pull-request-conversation` (F4.13), whose
+charter `pack-governance-pull-request-conversation` is `accepted` (plan-121) and whose `design`
+phase gave spec-005, `approved` and merged under plan-124. This plan writes
+`packs/governance/pull-request-conversation` as spec-005 fixes it, with its examples as fixtures and
+its preset, the fake forge's extension, and the evidence the charter's Acceptance and spec-005 §13
+ask for. It settles the register's row "The `author` phase of
+`governance/pull-request-conversation`".
+
+**Hosting.** Hand-run (`engine-practice` rule 3, W-17). The plan's text and the task bodies are
+committed on `main`; each task's work is on its own `task/<id>-<slug>` branch, in a worktree.
+
+**Preconditions, met.**
+- **The packs it composes with** are published: `base` 2.1.0, `software` 1.1.0,
+  `methodology/scrum` 1.1.0, `methodology/kanban` 1.1.0, `governance/pull-request-merge` 2.0.0, the
+  version that fixes the gate (the charter's Exit criterion).
+- **The tooling** is on `main` since the merge pack: `pack.yaml` format 3 with `extras`, their lint,
+  the fake forge, `check:runs` with its `reject` step. No `schema/` change is needed (spec-005 §1).
+- **`compat.yaml`** lists 0.2.2 … 0.3.2; the pack requires `workflow-engine`, so its range starts at
+  0.3.0 and the matrix selects 0.3.0 and 0.3.2.
+- **plan-124's probe on GitHub is ended:** its repository archived, the token's file deleted; the
+  approver confirmed the token revoked and ruled that its fork stays archived, not deleted (The
+  approver's rulings). The register's row moves to Closed in step 1.
+
+**The tech-specs this phase builds on** (dl-020): spec-001, spec-002, spec-004 (§5 amended by
+plan-124) and spec-005, all on `main`, no erratum waiting (plan-124's close).
+
+**Reads made for this outline** (2026-12-28, `main` at `4be42e97`):
+- **A pack directory** needs `pack.yaml`, `README.md` and `CHANGELOG.md`, every file under `extras/`
+  listed once, and a README judged against its examples: a pack merged in parts would be a pack
+  whose README describes files that are not there yet (point 2).
+- **The fake forge** (`tests/support/fake-forge/`) knows `gh pr create`, `view`, `merge` and one
+  `gh api` call, none on comments, reviews, threads, labels or commit comparison; its state is one
+  file per pull request. Its contract test reads outputs recorded with every identity fictional.
+- **plan-124's probe repository** has comments and "commented" reviews only: no thread, no "changes
+  requested", no `wf:` label. It cannot give every shape the extension needs (point 4).
+- **`agent execute` on 0.3.0 and 0.3.1:** its options are the same as on 0.3.2. plan-124's draft (in
+  scratch, never committed) was driven on both through six of its cases, with the fake agent: the
+  answer at `in-review` on a bug and on `base` alone, work at `in-progress`, work at `in-review`
+  refused, the item submitted by the agent at both states. The outcomes are those of 0.3.2.
+- **The merge gate's script** is 514 lines; this pack's does more (four jobs, the ledger as git
+  objects, fourteen rules, the quoting, the projection), so its review is split (point 2).
+
+## Proposed outline (ruled by the approver before `submit`)
+
+Points 1 … 8 were shown to the approver in chat on 2026-12-28 and taken as recommended (below).
+
+1. **The feedback notes to WingFoil, before the first task** (the register's row): one note per
+   subject, since WingFoil answers a note at a time (`answered_by` is the note's):
+   - a request: the member's numeric account id beside the login in `handles` (S5-O2);
+   - `memory history` taking an operation and its approver from the commit message alone;
+   - a symbolic link in `.wingfoil/` followed, the lines it cannot parse printed.
+
+   Each behaviour gets its row in `docs/wingfoil-known-behaviours.md` (`wingfoil-cli` rules 3 and
+   4). The evidence is plan-124's (its Execution Notes of 2026-12-27) and WingFoil's own code;
+   claude writes no commit that imitates an approval to get more. *Alternative:* one note for the
+   three.
+2. **Three pack tasks, one after the other** (`kanban-delivery`, `pack:
+   pack-governance-pull-request-conversation`):
+   - **the fake forge's extension and the fake agent** (point 4), a change under `tests/` alone;
+   - **the pack** (point 3), whole;
+   - **the evidence** (point 6).
+
+   *Recommended:* the pack in one task, built in four blocks, each red first by the tester (dl-058)
+   and reviewed on its own by an independent reviewer before the next starts, then one review of the
+   whole and one approve:
+   - (a) the structure: `pack.yaml`, the directive, the fragments, the three workflow files, the
+     trust file, README, CHANGELOG, the examples, the preset;
+   - (b) hearing and recording: `filter`, `receive`, the ledger, the commands and their quoting
+     (spec-005 §5 … §7);
+   - (c) the run and the push check: `run`, `publish` (§8, §9);
+   - (d) the projection and the labels (§10).
+
+   The reviews of (b) and (c) read the code as an attacker would. *Alternative:* two pack tasks,
+   with half a pack on `main` between them.
+3. **The pack, what it fixes** beyond spec-005 and the charter:
+   - **`pack.yaml`** as the charter's Compatibility says: format 3, `version: 1.0.0`, `requires:
+     [base@^2, governance/pull-request-merge@^2]`, `requires_capabilities: [workflow-engine]`, no
+     parameter, no conditional entry, `contents` with the fragments `dna` and `roles`, the directive
+     (`Precedence: governance`) and the five extras of spec-005 §3.
+   - **The script** in Node.js with no dependency, one subcommand per job (`filter`, `receive`,
+     `run`, `publish`), its imports as the merge gate's script has them, so that `npm run lint`
+     passes with no change of `eslint.config.mjs`. It calls git, the WingFoil CLI and `gh`, which
+     GitHub's hosted runners have.
+   - **The workflow files** hold no logic: each job's step runs one subcommand with its values in
+     `env:`. The tests read those steps from the files and run the same commands. Each action is
+     pinned by commit SHA with its version in a comment, those of the merge gate's file at the same
+     version.
+   - **The preset** `kanban-pull-request-conversation` ("Kanban with pull requests and their
+     conversation"): `software@^1`, `methodology/kanban@^1`, `governance/pull-request-merge@^2` and
+     the pack; profile "Team developer", as `kanban-pull-request`'s; no parameter.
+   - **The examples**, three under `tests/fixtures/examples/pull-request-conversation/`:
+     `base-only`, `with-kanban`, `with-scrum`. The charter asks for two; its Composition criterion
+     asks for each published methodology, so the third adds to it, as the merge pack's.
+   - **The README** (spec-002 §2, spec-004 §4): the install steps and what the project supplies
+     (the charter's Adoption), every limit spec-005 sends to the README (§6 … §11), "Sources and
+     adaptations". No code span holds a WingFoil command a rule of the README refuses.
+   - **What does not change:** `src/`, `schema/`, `.wingfoil/`, `catalog.yaml` (the pack and its
+     preset enter it at `first-release`), the published packs and presets.
+4. **The fake forge's extension.** The calls the script needs: comments listed, written and updated;
+   reviews; a pull request's threads and a comment's `lastEditedAt` and `editor` (GraphQL); two
+   commits compared; pull requests listed; labels created, added and removed. The task's Design
+   fixes the list from spec-005. *Recommended:* the answers to reads recorded now from an existing
+   public repository, read only, with every identity, text and id fictional as task-127 did, the
+   repository named nowhere; plan-124's probe repository where it has the shape. The answers to
+   writes written by hand from GitHub's documentation, marked as such, and replaced by those of
+   `first-release`'s live run (a register row). *Alternative:* every answer written by hand.
+   **The fake agent:** an adapter of the tests' own that follows the directive or breaks one rule at
+   a time, as told by its environment.
+5. **WingFoil's releases.** The end-to-end script runs in the CI on the pinned 0.3.2, as the merge
+   pack's; `validate` and `check:runs` run on 0.3.0 and 0.3.2. *Recommended:* the end-to-end script
+   run once by hand on 0.3.0 and 0.3.1 too, recorded in the evidence task (dl-037 E2), since the
+   pack's range holds both. A difference goes to the approver.
+6. **The evidence:**
+   - **the end-to-end script,** offline, on `base-only` and `with-kanban`: a conversation from the
+     comment to the merge, for a task and a bug; two comments handled in sequence; a reject and its
+     return; a run refused by the push check; the pause; the merge pack's gate before and after the
+     approve; the merge commit's reading equal to a local `--no-ff` merge; a squash refused;
+   - **the `check:runs` scenario** that drives the merge pack's mains with this pack composed, on
+     both selected releases; **the adoption run**, once per `init` template on `with-kanban`,
+     prepared for `first-release`;
+   - **the CI's cost** measured on the branch: no job over 22 minutes. The shards' balance is read
+     on `main` as `repository-practice` rule 3 says.
+
+   The offline script shows the approve as the tests of the merge pack do: with the CLI, by the
+   fixture's approver identity, in a fixture repository.
+7. **Limits.** A change of spec-005, of the charter's rules or of `src/` found needed stops the task
+   and goes to the approver. `first-release`, its live run and the catalog's entries are the next
+   plan's.
+8. **The probe's end:** the fork archived, not deleted, is enough: it holds no secret and its
+   repository is archived too.
+9. **Each criterion and its check** (not shown in chat; it restates the points above):
+
+   | Criterion (the charter's Acceptance) | Check | Task |
+   |---|---|---|
+   | Composition [V] | `npm run validate` on the examples and the preset, on 0.3.0 and 0.3.2, no warning | the pack |
+   | A comment, Who, What is not pushed, The forge's approval and reject, The commands and the projection [V] | the script's tests, block by block | the pack |
+   | The design's cases [V] | a table in the pack task: each item of spec-005 §13 and the test that holds it | the pack; the evidence for those that need the whole flow |
+   | The runs [V] | the queue read as data in the workflow file, two comments in sequence, the token's absence | the pack, the evidence |
+   | The merge gate [V] | the end-to-end script | the evidence |
+   | Fake forge [V] | its contract test; provisional for the writes until the live run | the fake forge |
+   | Runs, Adoption run [V] | the two scenarios under `tests/fixtures/runs/` | the evidence |
+   | Live run [E], Catalog [V] | `first-release` | — |
+   | Support claims [A] | the README's claims read at each review and at the approve | the pack, the evidence |
+   | Examples and preset [V] | the README rules, `validate` | the pack |
+
+## The approver's rulings
+
+Given on 2026-12-28, in chat, on points 1 … 8 as shown there: "Come raccomandi". With it:
+- the read of an existing public repository for the recorded answers is authorized (point 4);
+- the probe's token is confirmed revoked, and its fork stays archived (point 8).
 
 ## Steps
 
-<!-- The ordered steps, with the role of each and the artifact it produces. -->
+Before every commit, `repository-practice` rules 2 and 5; after every commit under `.wingfoil/`,
+`docs/memory/` or `docs/plans/`, `engine-practice` rule 9's reads. Files staged by name.
+
+1. **This plan:** its independent review (dl-017), the approver's OK on the text, `submit`; `main`'s
+   CI on `4be42e97` recorded (`repository-practice` rule 3); the register's row on the probe moved
+   to Closed.
+2. **The feedback notes** (point 1), on `main`, reviewed (dl-017); the register's row closed.
+3. **The fake forge's task** through `kanban-delivery`: added, its body reviewed, the approver's
+   `pending → backlog`; Design, red (the tester), build, review, the branch's CI, the approver's
+   `in-review → approved` and the merge's OK; merged `--no-ff`, pushed by the approver, `main`'s CI
+   read, `done`.
+4. **The pack's task**, the same way, once the first is `done`, by the blocks of point 2.
+5. **The evidence's task**, the same way, once the second is `done`.
+6. **The close:** the charter's Execution Note of the `author` phase; the register's rows (the
+   `author` row closed; `first-release` and the forge's answers written by hand added); dl-020 per
+   tech-spec; the close review; `active → done`; the close's CI left to the next plan.
 
 ## Handoff
 
-<!-- What needs the approver and what the agent does alone; checkpoints and completion criteria.
-     Every element the plan creates, and the plan itself, gets an independent review before the
-     approver's gate (dl-017), and its record (dl-017 R3): the verdict, the count per severity, the
-     fixing commit, what was applied, or not and why. -->
+- **claude (product owner, pack author, developer):** the outline, each task's body, Design, build
+  and evidence; never `memory approve` or `memory reject`, nor a push of `main`.
+- **The tester and the reviewers:** separate agents, with no part in what they judge (dl-058,
+  dl-017).
+- **The approver:** this text; each task's `pending → backlog` and `in-review → approved`; each
+  merge's OK; the pushes of `main`; any finding of point 7; dl-020 at the close.
+- **Gates:** done, the outline's points 1 … 8; open, this text, each task's two approvals, each
+  merge.
+- **Done when:** the three notes are in the inbox, the three tasks `done` and merged with `main`'s
+  CI `success`, the charter's Execution Note written, this plan `done`.
 
 ## Execution Notes
 
-<!-- Filled while the plan runs: deviations, blockers, decisions taken, WingFoil friction
-     (also recorded in docs/wingfoil-feedback/). At wave close: per tech-spec, the errata and
-     rulings recorded in the wave, and the element the approver names to fold them back, or the
-     ruling that none is needed (dl-020).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-28: added with `memory add` (`86604e73`); `workflow` and `phase` set by hand (F-038,
+  `engine-practice` rule 1).
+- 2026-12-28: `main`'s CI on `4be42e97` (plan-124's close, the ref read with `git ls-remote`): run
+  52282355468 `success` (`validate` 17 min 8 s, 14 min 8 s, 11 min 55 s, 14 min 20 s), no
+  annotation; Pages 52282355596 `success`. The shards' times of this run: 1837 s and 1545 s; the
+  last ten runs' sums 16349 s and 16814 s, 2.8% apart, within the 20%.
