@@ -1,0 +1,133 @@
+{
+  "comment created": {
+    "url": "https://api.github.example/repos/example-owner/example-repo/issues/comments/3000000023",
+    "html_url": "https://github.example/example-owner/example-repo/pull/7#issuecomment-3000000023",
+    "issue_url": "https://api.github.example/repos/example-owner/example-repo/issues/7",
+    "id": 3000000023,
+    "node_id": "IC_example1022",
+    "user": {
+      "login": "example-user-1",
+      "id": 1003,
+      "node_id": "MDEwexample1002",
+      "avatar_url": "https://avatars.github.example/u/1003",
+      "gravatar_id": "",
+      "url": "https://api.github.example/users/example-user-1",
+      "html_url": "https://github.example/example-user-1",
+      "followers_url": "https://api.github.example/users/example-user-1/followers",
+      "following_url": "https://api.github.example/users/example-user-1/following{/other_user}",
+      "gists_url": "https://api.github.example/users/example-user-1/gists{/gist_id}",
+      "starred_url": "https://api.github.example/users/example-user-1/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.example/users/example-user-1/subscriptions",
+      "organizations_url": "https://api.github.example/users/example-user-1/orgs",
+      "repos_url": "https://api.github.example/users/example-user-1/repos",
+      "events_url": "https://api.github.example/users/example-user-1/events{/privacy}",
+      "received_events_url": "https://api.github.example/users/example-user-1/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "created_at": "2026-01-15T10:00:00Z",
+    "updated_at": "2026-01-15T10:00:00Z",
+    "author_association": "MEMBER",
+    "body": "An example body.",
+    "reactions": {
+      "url": "https://api.github.example/repos/example-owner/example-repo/issues/comments/3000000023/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "performed_via_github_app": null,
+    "minimized": null,
+    "pin": null
+  },
+  "comment updated": {
+    "url": "https://api.github.example/repos/example-owner/example-repo/issues/comments/3000000023",
+    "html_url": "https://github.example/example-owner/example-repo/pull/7#issuecomment-3000000023",
+    "issue_url": "https://api.github.example/repos/example-owner/example-repo/issues/7",
+    "id": 3000000023,
+    "node_id": "IC_example1022",
+    "user": {
+      "login": "example-user-1",
+      "id": 1003,
+      "node_id": "MDEwexample1002",
+      "avatar_url": "https://avatars.github.example/u/1003",
+      "gravatar_id": "",
+      "url": "https://api.github.example/users/example-user-1",
+      "html_url": "https://github.example/example-user-1",
+      "followers_url": "https://api.github.example/users/example-user-1/followers",
+      "following_url": "https://api.github.example/users/example-user-1/following{/other_user}",
+      "gists_url": "https://api.github.example/users/example-user-1/gists{/gist_id}",
+      "starred_url": "https://api.github.example/users/example-user-1/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.example/users/example-user-1/subscriptions",
+      "organizations_url": "https://api.github.example/users/example-user-1/orgs",
+      "repos_url": "https://api.github.example/users/example-user-1/repos",
+      "events_url": "https://api.github.example/users/example-user-1/events{/privacy}",
+      "received_events_url": "https://api.github.example/users/example-user-1/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "created_at": "2026-01-15T10:00:00Z",
+    "updated_at": "2026-01-15T10:00:00Z",
+    "author_association": "MEMBER",
+    "body": "An example body.",
+    "reactions": {
+      "url": "https://api.github.example/repos/example-owner/example-repo/issues/comments/3000000023/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "performed_via_github_app": null,
+    "minimized": null,
+    "pin": null
+  },
+  "label created": {
+    "id": 1075,
+    "node_id": "MDEwexample1004",
+    "url": "https://api.github.example/repos/example-owner/example-repo/labels/example-label-1",
+    "name": "example-label-1",
+    "color": "c0c0c0",
+    "default": true,
+    "description": "An example description.",
+    "archived_at": null,
+    "archived_by": null
+  },
+  "label added": [
+    {
+      "id": 1075,
+      "node_id": "MDEwexample1004",
+      "url": "https://api.github.example/repos/example-owner/example-repo/labels/example-label-1",
+      "name": "example-label-1",
+      "color": "c0c0c0",
+      "default": true,
+      "description": "An example description.",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ],
+  "label removed": [
+    {
+      "id": 1075,
+      "node_id": "MDEwexample1004",
+      "url": "https://api.github.example/repos/example-owner/example-repo/labels/example-label-1",
+      "name": "example-label-1",
+      "color": "c0c0c0",
+      "default": true,
+      "description": "An example description.",
+      "archived_at": null,
+      "archived_by": null
+    }
+  ]
+}

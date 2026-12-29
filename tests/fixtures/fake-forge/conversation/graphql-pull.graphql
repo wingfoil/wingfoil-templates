@@ -1,0 +1,9 @@
+query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){
+id number title body state url createdAt isCrossRepository baseRefName headRefName headRefOid headRepository{nameWithOwner} author{...account}
+labels(first:20){totalCount pageInfo{...page} nodes{id name color description}}
+comments(first:100){totalCount pageInfo{...page} nodes{id databaseId fullDatabaseId url body createdAt updatedAt lastEditedAt isMinimized author{...account} editor{...account}}}
+reviews(first:100){totalCount pageInfo{...page} nodes{id databaseId fullDatabaseId url body state createdAt updatedAt submittedAt lastEditedAt commit{oid} author{...account} editor{...account}}}
+reviewThreads(first:100){totalCount pageInfo{...page} nodes{id isResolved isOutdated path line originalLine comments(first:1){totalCount pageInfo{...page} nodes{id databaseId fullDatabaseId url body createdAt updatedAt lastEditedAt author{...account} editor{...account}}}}}
+}}}
+fragment page on PageInfo{hasNextPage hasPreviousPage startCursor endCursor}
+fragment account on Actor{__typename login url ...on User{id databaseId} ...on Bot{id databaseId}}

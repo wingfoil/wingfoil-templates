@@ -1,0 +1,177 @@
+{
+  "url": "https://api.github.example/repos/example-owner/example-repo/compare/72096822e27d92c683a1be04b06c4344d6875eaf...72096822e27d92c683a1be04b06c4344d6875eaf",
+  "html_url": "https://github.example/example-owner/example-repo/compare/72096822e27d92c683a1be04b06c4344d6875eaf...72096822e27d92c683a1be04b06c4344d6875eaf",
+  "permalink_url": "https://github.example/example-owner/example-repo/compare/example-owner:7209682...example-owner:7209682",
+  "diff_url": "https://github.example/example-owner/example-repo/compare/72096822e27d92c683a1be04b06c4344d6875eaf...72096822e27d92c683a1be04b06c4344d6875eaf.diff",
+  "patch_url": "https://github.example/example-owner/example-repo/compare/72096822e27d92c683a1be04b06c4344d6875eaf...72096822e27d92c683a1be04b06c4344d6875eaf.patch",
+  "base_commit": {
+    "sha": "72096822e27d92c683a1be04b06c4344d6875eaf",
+    "node_id": "C_example1097",
+    "commit": {
+      "author": {
+        "name": "Example Person",
+        "email": "person@example.example",
+        "date": "2026-01-15T10:00:00Z"
+      },
+      "committer": {
+        "name": "Example Person",
+        "email": "person@example.example",
+        "date": "2026-01-15T10:00:00Z"
+      },
+      "message": "An example message.",
+      "tree": {
+        "sha": "4d5ca6c286a9764db409a4d127031d3f5828c3fd",
+        "url": "https://api.github.example/repos/example-owner/example-repo/git/trees/4d5ca6c286a9764db409a4d127031d3f5828c3fd"
+      },
+      "url": "https://api.github.example/repos/example-owner/example-repo/git/commits/72096822e27d92c683a1be04b06c4344d6875eaf",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "An example signature.",
+        "payload": "An example payload.",
+        "verified_at": "2026-01-15T10:00:00Z"
+      }
+    },
+    "url": "https://api.github.example/repos/example-owner/example-repo/commits/72096822e27d92c683a1be04b06c4344d6875eaf",
+    "html_url": "https://github.example/example-owner/example-repo/commit/72096822e27d92c683a1be04b06c4344d6875eaf",
+    "comments_url": "https://api.github.example/repos/example-owner/example-repo/commits/72096822e27d92c683a1be04b06c4344d6875eaf/comments",
+    "author": {
+      "login": "example-user-13",
+      "id": 1098,
+      "node_id": "MDEwexample1099",
+      "avatar_url": "https://avatars.github.example/u/1098?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.example/users/example-user-13",
+      "html_url": "https://github.example/example-user-13",
+      "followers_url": "https://api.github.example/users/example-user-13/followers",
+      "following_url": "https://api.github.example/users/example-user-13/following{/other_user}",
+      "gists_url": "https://api.github.example/users/example-user-13/gists{/gist_id}",
+      "starred_url": "https://api.github.example/users/example-user-13/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.example/users/example-user-13/subscriptions",
+      "organizations_url": "https://api.github.example/users/example-user-13/orgs",
+      "repos_url": "https://api.github.example/users/example-user-13/repos",
+      "events_url": "https://api.github.example/users/example-user-13/events{/privacy}",
+      "received_events_url": "https://api.github.example/users/example-user-13/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "example-web",
+      "id": 1095,
+      "node_id": "MDEwexample1096",
+      "avatar_url": "https://avatars.github.example/u/1095?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.example/users/example-web",
+      "html_url": "https://github.example/example-web",
+      "followers_url": "https://api.github.example/users/example-web/followers",
+      "following_url": "https://api.github.example/users/example-web/following{/other_user}",
+      "gists_url": "https://api.github.example/users/example-web/gists{/gist_id}",
+      "starred_url": "https://api.github.example/users/example-web/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.example/users/example-web/subscriptions",
+      "organizations_url": "https://api.github.example/users/example-web/orgs",
+      "repos_url": "https://api.github.example/users/example-web/repos",
+      "events_url": "https://api.github.example/users/example-web/events{/privacy}",
+      "received_events_url": "https://api.github.example/users/example-web/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "aab77a716e055e277ef20edd282eda6bde9509fe",
+        "url": "https://api.github.example/repos/example-owner/example-repo/commits/aab77a716e055e277ef20edd282eda6bde9509fe",
+        "html_url": "https://github.example/example-owner/example-repo/commit/aab77a716e055e277ef20edd282eda6bde9509fe"
+      }
+    ]
+  },
+  "merge_base_commit": {
+    "sha": "72096822e27d92c683a1be04b06c4344d6875eaf",
+    "node_id": "C_example1097",
+    "commit": {
+      "author": {
+        "name": "Example Person",
+        "email": "person@example.example",
+        "date": "2026-01-15T10:00:00Z"
+      },
+      "committer": {
+        "name": "Example Person",
+        "email": "person@example.example",
+        "date": "2026-01-15T10:00:00Z"
+      },
+      "message": "An example message.",
+      "tree": {
+        "sha": "4d5ca6c286a9764db409a4d127031d3f5828c3fd",
+        "url": "https://api.github.example/repos/example-owner/example-repo/git/trees/4d5ca6c286a9764db409a4d127031d3f5828c3fd"
+      },
+      "url": "https://api.github.example/repos/example-owner/example-repo/git/commits/72096822e27d92c683a1be04b06c4344d6875eaf",
+      "comment_count": 0,
+      "verification": {
+        "verified": true,
+        "reason": "valid",
+        "signature": "An example signature.",
+        "payload": "An example payload.",
+        "verified_at": "2026-01-15T10:00:00Z"
+      }
+    },
+    "url": "https://api.github.example/repos/example-owner/example-repo/commits/72096822e27d92c683a1be04b06c4344d6875eaf",
+    "html_url": "https://github.example/example-owner/example-repo/commit/72096822e27d92c683a1be04b06c4344d6875eaf",
+    "comments_url": "https://api.github.example/repos/example-owner/example-repo/commits/72096822e27d92c683a1be04b06c4344d6875eaf/comments",
+    "author": {
+      "login": "example-user-13",
+      "id": 1098,
+      "node_id": "MDEwexample1099",
+      "avatar_url": "https://avatars.github.example/u/1098?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.example/users/example-user-13",
+      "html_url": "https://github.example/example-user-13",
+      "followers_url": "https://api.github.example/users/example-user-13/followers",
+      "following_url": "https://api.github.example/users/example-user-13/following{/other_user}",
+      "gists_url": "https://api.github.example/users/example-user-13/gists{/gist_id}",
+      "starred_url": "https://api.github.example/users/example-user-13/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.example/users/example-user-13/subscriptions",
+      "organizations_url": "https://api.github.example/users/example-user-13/orgs",
+      "repos_url": "https://api.github.example/users/example-user-13/repos",
+      "events_url": "https://api.github.example/users/example-user-13/events{/privacy}",
+      "received_events_url": "https://api.github.example/users/example-user-13/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "committer": {
+      "login": "example-web",
+      "id": 1095,
+      "node_id": "MDEwexample1096",
+      "avatar_url": "https://avatars.github.example/u/1095?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.example/users/example-web",
+      "html_url": "https://github.example/example-web",
+      "followers_url": "https://api.github.example/users/example-web/followers",
+      "following_url": "https://api.github.example/users/example-web/following{/other_user}",
+      "gists_url": "https://api.github.example/users/example-web/gists{/gist_id}",
+      "starred_url": "https://api.github.example/users/example-web/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.example/users/example-web/subscriptions",
+      "organizations_url": "https://api.github.example/users/example-web/orgs",
+      "repos_url": "https://api.github.example/users/example-web/repos",
+      "events_url": "https://api.github.example/users/example-web/events{/privacy}",
+      "received_events_url": "https://api.github.example/users/example-web/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "parents": [
+      {
+        "sha": "aab77a716e055e277ef20edd282eda6bde9509fe",
+        "url": "https://api.github.example/repos/example-owner/example-repo/commits/aab77a716e055e277ef20edd282eda6bde9509fe",
+        "html_url": "https://github.example/example-owner/example-repo/commit/aab77a716e055e277ef20edd282eda6bde9509fe"
+      }
+    ]
+  },
+  "status": "identical",
+  "ahead_by": 0,
+  "behind_by": 0,
+  "total_commits": 0,
+  "commits": [],
+  "files": []
+}

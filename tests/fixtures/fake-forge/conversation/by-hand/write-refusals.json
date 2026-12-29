@@ -1,0 +1,47 @@
+{
+  "comment empty": {
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"IssueComment\",\"code\":\"missing_field\",\"field\":\"body\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/comments#create-an-issue-comment\",\"status\":\"422\"}",
+    "stderr": "gh: Validation Failed (HTTP 422)\n",
+    "exit": 1
+  },
+  "comment too long": {
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"IssueComment\",\"code\":\"unprocessable\",\"field\":\"data\",\"message\":\"Body is too long (maximum is 65536 characters)\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/comments#create-an-issue-comment\",\"status\":\"422\"}",
+    "stderr": "gh: Validation Failed (HTTP 422)\n",
+    "exit": 1
+  },
+  "comment on an unknown pull request": {
+    "stdout": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.example/rest/issues/comments#create-an-issue-comment\",\"status\":\"404\"}",
+    "stderr": "gh: Not Found (HTTP 404)\n",
+    "exit": 1
+  },
+  "comment unknown, updated": {
+    "stdout": "{\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.example/rest/issues/comments#update-an-issue-comment\",\"status\":\"404\"}",
+    "stderr": "gh: Not Found (HTTP 404)\n",
+    "exit": 1
+  },
+  "label that exists": {
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"Label\",\"code\":\"already_exists\",\"field\":\"name\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/labels#create-a-label\",\"status\":\"422\"}",
+    "stderr": "gh: Validation Failed (HTTP 422)\n",
+    "exit": 1
+  },
+  "label name too long": {
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"Label\",\"code\":\"custom\",\"field\":\"name\",\"message\":\"name is too long (maximum is 50 characters)\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/labels#create-a-label\",\"status\":\"422\"}",
+    "stderr": "gh: Validation Failed (HTTP 422)\n",
+    "exit": 1
+  },
+  "label description too long": {
+    "stdout": "{\"message\":\"Validation Failed\",\"errors\":[{\"resource\":\"Label\",\"code\":\"custom\",\"field\":\"description\",\"message\":\"description is too long (maximum is 100 characters)\"}],\"documentation_url\":\"https://docs.github.example/rest/issues/labels#create-a-label\",\"status\":\"422\"}",
+    "stderr": "gh: Validation Failed (HTTP 422)\n",
+    "exit": 1
+  },
+  "label not on the pull request": {
+    "stdout": "{\"message\":\"Label does not exist\",\"documentation_url\":\"https://docs.github.example/rest/issues/labels#remove-a-label-from-an-issue\",\"status\":\"404\"}",
+    "stderr": "gh: Label does not exist (HTTP 404)\n",
+    "exit": 1
+  },
+  "server error": {
+    "stdout": "{\"message\":\"Server Error\"}",
+    "stderr": "gh: Server Error (HTTP 502)\n",
+    "exit": 1
+  }
+}

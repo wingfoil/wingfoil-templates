@@ -1,9 +1,10 @@
-// The fake forge's REST objects (task-127): GitHub's pull object as the REST API returns it in a
-// list (`GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls`, the "pull request simple"
-// schema), built from a pull request the fake stores. Its keys follow GitHub's REST documentation;
-// the values the store does not hold (ids, the account, the repository's settings) are fictional
-// and fixed, the dates the fake's one date. The contract test compares these objects' shape with a
-// recorded one; this module never reads the recording.
+// The fake forge's REST objects (task-127, task-135): GitHub's pull object as the REST API returns
+// it in a list (`GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls`, the "pull request simple"
+// schema), built from a pull request the fake stores; then, a pull request alone, a label, a
+// comment and two commits compared. Their keys follow GitHub's REST documentation; the values the
+// store does not hold (ids, the account, the repository's settings) are fictional and fixed, the
+// dates the fake's one date. The contract tests compare these objects' shape with recorded ones;
+// this module never reads the recordings.
 
 const API = 'https://api.github.example';
 const WEB = 'https://github.example';
@@ -22,18 +23,43 @@ function nodeId(prefix, id) {
   return `${prefix}_fake${id}`;
 }
 
-/** GitHub's simple user object (an account: the repository's owner). */
-export function restUser(login) {
-  const id = idOf(login);
-  const url = `${API}/users/${login}`;
+/** The pull request's node id, the one GraphQL names it by. */
+export function pullNodeId(pull, fullName) {
+  return nodeId('PR', idOf(`${fullName}#${pull.number}`));
+}
+
+/** The repository's node id. */
+export function repositoryNodeId(fullName) {
+  return nodeId('R', idOf(fullName));
+}
+
+/** The account a login stands for when the store names none: the repository's owner. */
+export function accountOf(login) {
+  return { login, id: idOf(login), type: 'User' };
+}
+
+/** An account's node id. */
+export function accountNodeId(account) {
+  return nodeId(account.type === 'Bot' ? 'BOT' : 'U', account.id);
+}
+
+/**
+ * GitHub's simple user object: an account by its login, or one the store holds. REST and the events
+ * write a bot's login with `[bot]` after it, GraphQL without: the store holds GraphQL's.
+ */
+export function restUser(name, account = accountOf(name)) {
+  const { id } = account;
+  const bot = account.type === 'Bot';
+  const login = bot ? `${name}[bot]` : name;
+  const url = `${API}/users/${encodeURIComponent(login)}`;
   return {
     login,
     id,
-    node_id: nodeId('U', id),
-    avatar_url: `https://avatars.github.example/u/${id}?v=4`,
+    node_id: accountNodeId(account),
+    avatar_url: `https://avatars.github.example/${bot ? 'in' : 'u'}/${id}?v=4`,
     gravatar_id: '',
     url,
-    html_url: `${WEB}/${login}`,
+    html_url: bot ? `${WEB}/apps/${name}` : `${WEB}/${name}`,
     followers_url: `${url}/followers`,
     following_url: `${url}/following{/other_user}`,
     gists_url: `${url}/gists{/gist_id}`,
@@ -43,7 +69,7 @@ export function restUser(login) {
     repos_url: `${url}/repos`,
     events_url: `${url}/events{/privacy}`,
     received_events_url: `${url}/received_events`,
-    type: 'User',
+    type: account.type,
     user_view_type: 'public',
     site_admin: false,
   };
@@ -145,8 +171,14 @@ export function restRepository(fullName) {
   };
 }
 
-/** A branch end of a pull request (`head` or `base`): its label, ref, tip and repository. */
+/**
+ * A branch end of a pull request (`head` or `base`): its label, ref, tip and repository, the last
+ * null for a fork since deleted.
+ */
 function restBranch(fullName, ref, sha) {
+  if (fullName === null) {
+    return { label: `unknown:${ref}`, ref, sha, user: null, repo: null };
+  }
   const [owner = ''] = fullName.split('/');
   return {
     label: `${owner}:${ref}`,
@@ -159,10 +191,11 @@ function restBranch(fullName, ref, sha) {
 
 /**
  * GitHub's pull object for the stored pull request `pull` of the repository `fullName`
- * (`owner/repo`); `baseSha` is the base branch's tip. The account that opened it is the
- * repository's owner; no label, reviewer, assignee or milestone, as the fake stores none.
+ * (`owner/repo`); `baseSha` is the base branch's tip and `labels` the repository's labels. The
+ * account that opened it is the stored one, or the repository's owner; no reviewer, assignee or
+ * milestone, as the fake stores none.
  */
-export function restPull(pull, fullName, baseSha) {
+export function restPull(pull, fullName, baseSha, labels = []) {
   const [owner = ''] = fullName.split('/');
   const repoUrl = `${API}/repos/${fullName}`;
   const url = `${repoUrl}/pulls/${pull.number}`;
@@ -186,7 +219,7 @@ export function restPull(pull, fullName, baseSha) {
     state: pull.state === 'OPEN' ? 'open' : 'closed',
     locked: false,
     title: pull.title,
-    user: restUser(owner),
+    user: pull.author === undefined ? restUser(owner) : userOrNull(pull.author),
     body: pull.body,
     created_at: MERGE_DATE,
     updated_at: MERGE_DATE,
@@ -198,7 +231,7 @@ export function restPull(pull, fullName, baseSha) {
     assignees: [],
     requested_reviewers: [],
     requested_teams: [],
-    labels: [],
+    labels: pullLabels(pull, labels).map((label) => restLabel(label, fullName)),
     milestone: null,
     draft: false,
     commits_url: commitsUrl,
@@ -206,7 +239,8 @@ export function restPull(pull, fullName, baseSha) {
     review_comment_url: reviewCommentUrl,
     comments_url: commentsUrl,
     statuses_url: statusesUrl,
-    head: restBranch(fullName, pull.headRefName, pull.headRefOid),
+    head: restBranch(pull.headRepository === undefined ? fullName : pull.headRepository,
+      pull.headRefName, pull.headRefOid),
     base: restBranch(fullName, pull.baseRefName, baseSha),
     _links: {
       self: { href: url },
@@ -221,5 +255,148 @@ export function restPull(pull, fullName, baseSha) {
     author_association: 'OWNER',
     auto_merge: null,
     active_lock_reason: null,
+  };
+}
+
+/** An account as REST gives it; null for a deleted one. */
+function userOrNull(account) {
+  return account === null ? null : restUser(account.login, account);
+}
+
+/** The repository's labels a pull request has, in the order they were added. */
+export function pullLabels(pull, labels) {
+  return (pull.labels ?? []).map((name) =>
+    labels.find((label) => label.name.toLowerCase() === name.toLowerCase()))
+    .filter((label) => label !== undefined);
+}
+
+/** A pull request alone (`GET /repos/{owner}/{repo}/pulls/{n}`): `stat` its changes' counts. */
+export function restPullAlone(pull, fullName, baseSha, labels, comments, stat) {
+  const [owner = ''] = fullName.split('/');
+  const merged = pull.state === 'MERGED';
+  const open = pull.state === 'OPEN';
+  return {
+    ...restPull(pull, fullName, baseSha, labels),
+    merged,
+    mergeable: open ? true : null,
+    rebaseable: open ? true : null,
+    mergeable_state: open ? 'clean' : 'unknown',
+    merged_by: merged ? restUser(owner) : null,
+    comments,
+    review_comments: (pull.threads ?? []).flatMap((thread) => thread.comments)
+      .filter((comment) => !comment.deleted).length,
+    maintainer_can_modify: false,
+    commits: pull.commits.length,
+    ...stat,
+  };
+}
+
+/** GitHub's label object. */
+export function restLabel(label, fullName) {
+  return {
+    id: label.id,
+    node_id: nodeId('LA', label.id),
+    url: `${API}/repos/${fullName}/labels/${encodeURIComponent(label.name)}`,
+    name: label.name,
+    color: label.color,
+    default: false,
+    description: label.description,
+    archived_at: null,
+    archived_by: null,
+  };
+}
+
+/** GitHub's comment object, of a pull request's conversation. */
+export function restComment(comment, pull, fullName) {
+  const url = `${API}/repos/${fullName}/issues/comments/${comment.id}`;
+  return {
+    url,
+    html_url: `${pull.url}#issuecomment-${comment.id}`,
+    issue_url: `${API}/repos/${fullName}/issues/${pull.number}`,
+    id: comment.id,
+    node_id: comment.nodeId,
+    user: userOrNull(comment.author),
+    created_at: comment.createdAt,
+    updated_at: comment.lastEditedAt ?? comment.createdAt,
+    author_association: 'MEMBER',
+    body: comment.body,
+    reactions: {
+      url: `${url}/reactions`,
+      total_count: 0, '+1': 0, '-1': 0, laugh: 0, hooray: 0, confused: 0, heart: 0, rocket: 0,
+      eyes: 0,
+    },
+    performed_via_github_app: null,
+    minimized: null,
+    pin: null,
+  };
+}
+
+/** GitHub's commit object, from what git says of it. */
+function restCommit(commit, fullName) {
+  const url = `${API}/repos/${fullName}/commits/${commit.sha}`;
+  const git = `${API}/repos/${fullName}/git`;
+  return {
+    sha: commit.sha,
+    node_id: nodeId('C', commit.sha),
+    commit: {
+      author: commit.author,
+      committer: commit.committer,
+      message: commit.message,
+      tree: { sha: commit.tree, url: `${git}/trees/${commit.tree}` },
+      url: `${git}/commits/${commit.sha}`,
+      comment_count: 0,
+      verification: {
+        verified: false, reason: 'unsigned', signature: null, payload: null, verified_at: null,
+      },
+    },
+    url,
+    html_url: `${WEB}/${fullName}/commit/${commit.sha}`,
+    comments_url: `${url}/comments`,
+    author: restUser('example-author'),
+    committer: restUser('example-committer'),
+    parents: commit.parents.map((sha) => ({
+      sha,
+      url: `${API}/repos/${fullName}/commits/${sha}`,
+      html_url: `${WEB}/${fullName}/commit/${sha}`,
+    })),
+  };
+}
+
+/**
+ * Two commits compared (`GET /repos/{owner}/{repo}/compare/{base}...{head}`), `names` the two as
+ * the call names them, `from`, `to` and `mergeBase` the commits, `commits` those `to` brings.
+ */
+export function restComparison({ names, from, to, mergeBase, commits, behind, files }, fullName) {
+  const [owner = ''] = fullName.split('/');
+  const web = `${WEB}/${fullName}/compare`;
+  const ahead = commits.length;
+  const status = ahead > 0 ? (behind > 0 ? 'diverged' : 'ahead')
+    : (behind > 0 ? 'behind' : 'identical');
+  return {
+    url: `${API}/repos/${fullName}/compare/${names}`,
+    html_url: `${web}/${names}`,
+    permalink_url: `${web}/${owner}:${from.sha.slice(0, 7)}...${owner}:${to.sha.slice(0, 7)}`,
+    diff_url: `${web}/${names}.diff`,
+    patch_url: `${web}/${names}.patch`,
+    base_commit: restCommit(from, fullName),
+    merge_base_commit: restCommit(mergeBase, fullName),
+    status,
+    ahead_by: ahead,
+    behind_by: behind,
+    total_commits: ahead,
+    // GitHub's first page: 250 commits, whatever their number.
+    commits: commits.slice(0, 250).map((commit) => restCommit(commit, fullName)),
+    files: files.map((file) => ({
+      sha: file.sha,
+      filename: file.path,
+      status: file.status,
+      additions: file.additions,
+      deletions: file.deletions,
+      changes: file.additions + file.deletions,
+      blob_url: `${WEB}/${fullName}/blob/${to.sha}/${file.path}`,
+      raw_url: `${WEB}/${fullName}/raw/${to.sha}/${file.path}`,
+      contents_url: `${API}/repos/${fullName}/contents/${file.path}?ref=${to.sha}`,
+      patch: file.patch,
+    })),
   };
 }
