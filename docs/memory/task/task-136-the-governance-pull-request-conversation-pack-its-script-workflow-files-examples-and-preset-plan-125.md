@@ -372,3 +372,9 @@ fictional projects, with this pack added.
 - 2026-12-29: criterion 6's list of claims is written in block (d), at the README's re-reading, and
   reviewed there. For the approver, wording only: spec-005 §4 names GitHub's option "Selected
   branches", now "Selected branches and tags", and does not say what "protected" asks.
+- 2026-12-29: block (a), the tester's two commits: `8ced1e35`, the counts and two README facts of D4
+  and D6, which pass on their first run; `8aeaf6df`, the tests tightened, 167 of 167 pass, each new
+  assertion proved by a mutation outside the branch. The counts that move, all of them (criterion
+  10): the lint 119 to 134 files, the schemas 13 to 15, the index 10 to 11; compositions and matrix
+  runs, this repository 21 and 42 to 25 and 50, with the methodology overlays 25 and 50 to 29 and
+  58, with the feedback overlay 29 and 58 to 33 and 66.
