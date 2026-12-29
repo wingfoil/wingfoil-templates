@@ -267,7 +267,8 @@ The fixed replies, each holding this text (`…` a value, by that rule):
 | the agent's email | `The agent's email is also a member's in dna.yaml, so it launches nothing.` |
 | an empty review | `The review has no text and no open thread of a member, so there is nothing to answer.` |
 | an unknown command | `Unknown command. The commands are: /wf status, /wf next, /wf bug, /wf dl, /wf park, /wf resume.` |
-| no text, no type, the state | `/wf … needs a text.` · `This project has no type ….` · `/wf … is accepted at in-progress and in-review; the item is at ….` |
+| no text, no type, the state | `/wf park needs a text.` · `This project has no type ….` · `/wf … is accepted at in-progress and in-review; the item is at ….` |
+| the text of `/wf bug` or `/wf dl` | `/wf … needs a text of at most 200 characters, with a letter a-z or a digit.` |
 | the pause | `Parked.` · `Resumed.` · `The pull request is already parked.` · `The pull request is not parked.` |
 | an approval at another state | `The item is at …, so there is nothing to approve.` |
 | an approval on an older content | `The content changed after this review. Give a new review of the current head.` |
@@ -345,3 +346,6 @@ fictional projects, with this pack added.
   `memory.yaml` is read, an id of another form). Applied in the commit that records this note, but
   for the second, part of the change of spec-005 §6.5 put to the approver (criterion 11). No further
   re-review of the Design, by the reviewer's own word.
+- 2026-12-29: the approver's ruling of 2026-12-29, in chat ("Come raccomandi"), on the point the
+  review left open: spec-005 §6.5 amended on `main` (`14d253a6`), merged here; D7's rows on the text
+  of `/wf park`, `/wf bug` and `/wf dl` follow it. The Design is complete.
