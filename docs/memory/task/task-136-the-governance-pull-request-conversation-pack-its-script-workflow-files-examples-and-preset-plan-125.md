@@ -185,7 +185,7 @@ two the log is the agent's.
 | `CONVERSATION_REPOSITORY` | all | the folder of the repository's checkout; in `filter`, `listener` |
 | `CONVERSATION_COMMIT`, `CONVERSATION_ITEM`, `CONVERSATION_ROLE` | `run`, `publish` | `B`; the item's id; the role |
 | `CONVERSATION_AGENT`, `CONVERSATION_CREDENTIAL_NAME` | `run` | the agent's name in `dna.yaml`; the variable it reads its credential from |
-| `CONVERSATION_HEAD_BRANCH`, `CONVERSATION_STATE`, `CONVERSATION_REJECT`, `CONVERSATION_RUN_RESULT` | `publish` | the item's branch; the state `receive` read; a mention's ready reject, or empty; `run`'s result |
+| `CONVERSATION_HEAD_BRANCH`, `CONVERSATION_STATE`, `CONVERSATION_REJECT`, `CONVERSATION_LEFT`, `CONVERSATION_RUN_RESULT` | `publish` | the item's branch; the state `receive` read; a mention's ready reject, or empty; the threads left out, or empty; `run`'s result |
 | `GH_TOKEN` | `filter` | GitHub's default token |
 | `WINGFOIL_FORGE_TOKEN` | `receive`, `publish` | the forge's token |
 | `WINGFOIL_AGENT_CREDENTIAL` | `run` | the agent's credential |
@@ -194,8 +194,10 @@ two the log is the agent's.
 - **`filter`'s outputs:** `number`, `kind`, `source`, all empty on a drop; and `login`, `branch`,
   `wingfoil_version`, `credential_name`, handed on by the file.
 - **`receive`'s outputs:** `launch` (`true`, or empty), `commit`, `head_branch`, `item`, `state`,
-  `role`, `agent`, `reject`. Each is one line; a value with a line break is a fault. They are
-  written at the end, `launch` last.
+  `role`, `agent`, `reject`, `left`. Each is one line; a value with a line break is a fault. They
+  are written at the end, `launch` last. `left` holds the links of the threads left out of a
+  launched run (spec-005 §6.5), a space between two: the first 20, then `+<n>` for the `n` others;
+  `publish` names them.
 
 **D4. The processes.** One function runs a program with an argument array, no shell, in an
 environment built for it: `clean`, without `GH_TOKEN`, `GITHUB_TOKEN`, `WINGFOIL_FORGE_TOKEN` and
@@ -209,14 +211,19 @@ address from the branch. The README says that WingFoil reads the LFS pointers as
 
 Every ref is written in full (`refs/remotes/origin/<branch>`, `refs/heads/<branch>`) and resolved
 once to a commit; from there the script uses the commit alone, in git and in the forge's
-comparisons. No tag is ever read, since a checkout with the full history brings the tags too and a
-tag can be named `origin/<branch>`. Every fetch of the script's has `--no-tags
---no-recurse-submodules`.
+comparisons. What the script fetches goes into refs of its own, `refs/conversation/<n>`, never into
+`refs/remotes/origin/`: there a branch named `HEAD` is written through the checkout's symbolic ref
+into another branch's. No tag is ever read, since a checkout with the full history brings the tags
+too and a tag can be named `origin/<branch>`. Every fetch of the script's has `--no-tags
+--no-recurse-submodules`, and the git commands that hold the token have `-c gc.auto=0 -c
+maintenance.auto=false`, so that no maintenance outlives them with it.
 
 **D5. `filter`.** The event's kind, then the drops of §6.1 … §6.3. The trust file and the default
 branch's name come from git and from the event (`repository.default_branch`). A review passes when
 the comparison of the pull request's head with the first workflow's `head_sha` says `identical` or
-`behind`, and that of the integration branch with it says `ahead` or `diverged`. A gate's run takes
+`behind`, and that of the integration branch with it says `ahead` or `diverged`. A later review is
+one submitted later (`submittedAt`) or, at the same time, later in the forge's list, whose order
+GitHub does not document. A gate's run takes
 the pull requests of its commit as the forge lists them, open, of this repository, their head that
 commit; of more than one, the one into the integration branch, then the lowest number. The item is
 read as the merge gate reads it, from the title, then from the `Implements:` line. Its id may be the
@@ -228,7 +235,13 @@ into another branch is heard the same way.
 at the integration branch, for `dna.yaml`, and one at the pull request's head, made only once check
 5 passed. A head with no merge base with the integration branch fails check 5, as if it changed
 every protected file, with a reply of its own; `git merge-base` exiting otherwise than 0 or 1 is
-exit 2. The id's form is checked with check 6; the README names it. A try is: fetch both branches,
+exit 2. The id's form is checked with check 6; the README names it. Before the first
+worktree the script writes `* !working-tree-encoding !ident !text !eol !crlf` in the checkout's
+`info/attributes`, which wins over a `.gitattributes` of the branch: WingFoil reads the bytes that
+check 5 judged (`run`'s checkout, block (c), needs the same). The ledger that check 2 reads is
+`<ref>.jsonl`, `ref` being the id as the pull request gives it, or the first `<ref>-….jsonl` whose
+name is an id's (§6.5); after check 6 it is `<id>.jsonl` alone, and check 2 is made again on it when
+it is another file. A try is: fetch both branches,
 the drops, the checks in §6.4's order, the line written with a temporary index (`GIT_INDEX_FILE`),
 `commit-tree` and the push. Three tries.
 
@@ -238,7 +251,8 @@ the script's words; then "The agent's text, posted as it is, not to be run:" and
 "in a clone of the item's branch", with the commit it is given on, for `memory approve` (the head)
 and `memory reject` (the branch's head once `publish` has pushed or refused); "in a clone of the
 integration branch", with no commit, for `memory add`, followed by "Cite as its source: <the
-comment's link>".
+comment's link>". An approve is introduced by the item it approves, "It approves <id>", since a pull
+request's title can change after the review.
 
 A value stands in one of the script's sentences only when it matches its form: an id (spec-005
 §6.5), a commit (40 hexadecimal digits), a rule's number, a role or a type of the script's own list,
@@ -273,7 +287,7 @@ The fixed replies, each holding this text (`…` a value, by that rule):
 | an approval at another state | `The item is at …, so there is nothing to approve.` |
 | an approval on an older content | `The content changed after this review. Give a new review of the current head.` |
 | the ledger | `The item's ledger cannot be read: line <n>.` or `… it is not a plain file.` |
-| three pushes refused | `The branch moved while this was recorded, three times. Nothing was run.` |
+| three pushes refused | `The line could not be pushed, three times: the branch moved, or the forge refuses the listener's push. Nothing was run.` |
 | the run failed | `The agent's run did not finish well, so nothing of it was pushed. It is recorded; write again to ask again.` with the run's link |
 | refused | `The run was discarded: nothing of it was pushed. The comment stays recorded.`, a line for each rule, `Rule <n>, <commit>: ` and the rule's own words, the files in the block; when rule 11 fails for want of a line, also `No answer was written.` |
 | the branch moved | the same, with `Rule 14: the branch moved during the run.` |
@@ -297,11 +311,11 @@ rules run in order and all their failures are named, but: a failure of 1 or 2 en
 runs only when the others pass.
 
 **The types' paths** come from a strict reader of `memory.yaml`: under the top-level `types:`, each
-key at two spaces is a type, and its `path:` at four a plain or quoted scalar. A type without one,
-and a tab, an anchor, an alias, a tag or a flow mapping on a type's own line or its `path:` line, is
-a fault; what is deeper is not read. The reader is written in block (b): `/wf bug` and `/wf dl` read
-the types with it, and `receive` runs it before it writes a line in the ledger, so that the fault is
-found before the comment is recorded.
+key at two spaces is a type, and its `path:` at four a plain or quoted scalar, not `null` or `~`. A
+type without one, and a tab, an anchor, an alias, a tag or a flow mapping on a type's own line or
+its `path:` line, is a fault; what is deeper is not read. The reader is written in block (b): `/wf
+bug` and `/wf dl` read the types with it, and `receive` runs it before it writes a line in the
+ledger, so that the fault is found before the comment is recorded.
 
 **D9. The projection.** Whoever writes it first fetches the branch and makes check 5 of spec-005
 §6.4 on the commit it is to be read at, `publish` included; only then is that commit checked out.
@@ -400,3 +414,20 @@ fictional projects, with this pack added.
 - 2026-12-29: block (b), the build: 285 of 285 pass, in 95 s with the files run together. The two
   tests of block (a) that expect `filter` and `receive` to refuse fail now, and are the tester's to
   replace. A thread left out is named in the reply to an empty review too.
+- 2026-12-29: `b3df4998`, the tester's: the two tests above replaced, and the gaps the build showed
+  (missing programs, the gate's kind, an alias, more comment forms, a thread left out); 474 of 474
+  pass, never seen red. Its independent review was interrupted by a restart of the machine before it
+  gave any outcome, and was done again from the start by a new reviewer.
+- 2026-12-29: block (b), independent review of `22f55678` and the tests to `b3df4998`: approve after
+  amendments; one blocker (a file of the branch named as a ledger enters the listener's own
+  sentence, and can forge a command there), five medium, four of them on the script (a branch named
+  `HEAD`; mentions in and after lists; a token that sees no repository taken as a drop; the threads
+  left out of a launched run lost) and one on the tests (45 mutants: 32 killed, 11 real survivors),
+  six minor, four nits. Nothing touches spec-005, the charter or `src/`. D3 … D8 amended in the
+  commit that records this note. The cases added in `b3df4998` were seen red by eleven of the
+  mutants.
+- 2026-12-29: not taken from that review: reading one commit a page in the forge's comparison, whose
+  files come with the first page anyway. Taken in another form: the ledger found by the start of
+  its name, since WingFoil 0.3.2 also takes an id cut inside its slug; the lists, whose items are
+  kept as a stack, so that an outer item's paragraph is read right after an inner one's. For the
+  approver, optional: whether §6.5 should ask for a new review when the title changed after it.
