@@ -287,7 +287,7 @@ function worktree(site, commit) {
   const attributes = resolve(site.folder,
     git(site.folder, ['rev-parse', '--git-path', 'info/attributes']));
   mkdirSync(dirname(attributes), { recursive: true });
-  writeFileSync(attributes, '* !working-tree-encoding !ident !text !eol !crlf\n');
+  writeFileSync(attributes, '* !filter !working-tree-encoding !ident !text !eol !crlf\n');
   const folder = join(mkdtempSync(join(required('RUNNER_TEMP'), 'conversation-tree-')), 'tree');
   git(site.folder, ['worktree', 'add', '--quiet', '--detach', folder, commit]);
   return folder;
@@ -498,9 +498,13 @@ function withoutSpans(text) {
     if (mark.index < at) continue;
     let end;
     if (mark[0] === '<!--') {
-      const close = text.indexOf('-->', mark.index + 4);
-      if (close < 0) open = mark.index;
-      end = close < 0 ? text.length : close + 3;
+      // One with no end is text, and so are those after it: none has an end.
+      const close = open === undefined ? text.indexOf('-->', mark.index + 4) : -1;
+      if (close < 0) {
+        open ??= mark.index;
+        continue;
+      }
+      end = close + 3;
     } else {
       const places = later.get(mark[0]);
       while (places[places.next] <= index) places.next += 1;
@@ -516,7 +520,7 @@ function withoutSpans(text) {
 const RULE = /^ {0,3}([-*_])([ \t]*\1){2,}[ \t]*$/;
 const HEADING = /^ {0,3}#{1,6}([ \t]|$)/;
 /** A list item's marker, with the spaces before the item's text. */
-const ITEM_MARK = /^ {0,3}(?:[-+*]|[0-9]{1,9}[.)])(?: {1,4}(?! )| (?= )|$)/;
+const ITEM_MARK = /^ {0,3}(?:[-+*]|[0-9]{1,9}[.)])(?: *$| {1,4}(?! )| (?= ))/;
 
 /**
  * Where a rule could start in a line, or later: from there on it holds one character of a rule's,
@@ -529,13 +533,13 @@ function ruleStart(line) {
   return at;
 }
 
-/** A line with the tabs of its indentation as spaces. */
+/** A line with the tabs of its indentation, and those after its items' markers, as spaces. */
 function untabbed(line) {
-  const lead = /^[ \t]*/.exec(line)[0];
+  const lead = /^(?:[ \t]*(?:[-+*]|[0-9]{1,9}[.)])(?=[ \t]))*[ \t]*/.exec(line)[0];
   if (!lead.includes('\t')) return line;
-  let width = 0;
-  for (const each of lead) width += each === '\t' ? 4 - (width % 4) : 1;
-  return ' '.repeat(width) + line.slice(lead.length);
+  let text = '';
+  for (const each of lead) text += each === '\t' ? ' '.repeat(4 - (text.length % 4)) : each;
+  return text + line.slice(lead.length);
 }
 
 /** What a comment says in its own words: no quoted line, code or HTML comment (spec-005 §6.3). */
@@ -569,7 +573,8 @@ function ownWords(text) {
     for (let item; fence === undefined && !(line.length <= rule && RULE.test(line))
       && (item = ITEM_MARK.exec(line)) !== null;) {
       // An item with no text on its line has it one space after the marker.
-      items.push((items.at(-1) ?? 0) + item[0].length + (item[0].endsWith(' ') ? 0 : 1));
+      items.push((items.at(-1) ?? 0) + (item[0].length < line.length ? item[0].length
+        : item[0].trimEnd().length + 1));
       line = line.slice(item[0].length);
       paragraphs.push([]);
       blank = true;
@@ -593,11 +598,16 @@ function ownWords(text) {
       continue;
     }
     // A heading and a rule end on their line: an indented line after one is code.
-    blank = HEADING.test(line) || RULE.test(line);
-    // A comment that this line opens and does not close goes on over the next ones.
+    const heading = HEADING.test(line);
+    if (heading) paragraphs.push([]);
+    blank = heading || RULE.test(line) || /^ {0,3}<!--/.test(line)
+      || (paragraphs.at(-1).length > 0 && /^ {0,3}=+[ \t]*$/.test(line));
+    // A comment that starts this line and does not end on it goes on over the next ones; one opened
+    // later in the line must end in its paragraph, or it is text.
     const { open } = withoutSpans(line);
-    comment = open !== undefined;
+    comment = open !== undefined && line.slice(0, open).trim() === '';
     paragraphs.at(-1).push(comment ? line.slice(0, open) : line);
+    if (blank) paragraphs.push([]);
   }
   return paragraphs.map((lines) => withoutSpans(lines.join('\n')).kept);
 }
@@ -855,8 +865,10 @@ function readLedger(folder, commit, ref, isShort = false) {
   }
   const names = entries(folder, ['ls-tree', '-z', '--name-only', commit, '--', `${CONVERSATIONS}/`])
     .map((path) => path.slice(CONVERSATIONS.length + 1));
+  // WingFoil also takes an id cut inside its slug; a number is never cut.
+  const start = /^[a-z]+-[0-9]+$/.test(ref) ? `${ref}-` : ref;
   const name = names.find((each) => each === `${ref}.jsonl`)
-    ?? (isShort ? names.find((each) => each.endsWith('.jsonl') && each.startsWith(`${ref}-`)
+    ?? (isShort ? names.find((each) => each.endsWith('.jsonl') && each.startsWith(start)
       && ID.test(each.slice(0, -'.jsonl'.length))) : undefined);
   if (name === undefined) return { bytes: Buffer.alloc(0), lines: [] };
   const path = `${CONVERSATIONS}/${name}`;
