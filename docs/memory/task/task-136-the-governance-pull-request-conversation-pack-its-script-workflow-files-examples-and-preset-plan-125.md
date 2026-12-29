@@ -169,10 +169,13 @@ names a missing one.
 
 **D3. The script's interface.** `node pull-request-conversation.mjs <filter|receive|run|publish>`.
 It reads only its environment and the event's file, never its arguments beyond the subcommand. Exit
-0: done, a drop included; 1: a fault of the project's or of the run (the trust file, the agent's
-error, no commit); 2: the environment (a variable, a secret, a program, git, the forge). It prints
-its own words, ids and SHAs, never a text of the forge's or the repository's, which GitHub could
-read as a command of the log.
+0: done; a drop, a fixed reply, a discarded run and `run`'s failure reported by `publish` included.
+1: a fault of the project's or of the run (the trust file, a `memory.yaml` or `dna.yaml` that cannot
+be read, the agent's error, no commit). 2: the environment (a variable, a secret, a program, git,
+the forge, a shallow clone). It prints its own words, ids and SHAs, never a text of the forge's or
+the repository's, which GitHub could read as a command of the log; `run` prints
+`::stop-commands::<random token>` before the agent starts and `::<token>::` after, and between the
+two the log is the agent's.
 
 | Variable | Read by | Is |
 |---|---|---|
@@ -198,34 +201,60 @@ read as a command of the log.
 environment built for it: `clean`, without `GH_TOKEN`, `GITHUB_TOKEN`, `WINGFOIL_FORGE_TOKEN` and
 `WINGFOIL_AGENT_CREDENTIAL`, by default. `gh` gets the token as `GH_TOKEN`, with `GH_REPO`. A `git
 fetch` or `git push` that reaches the forge gets it as `WINGFOIL_FORGE_TOKEN`, with
-`GIT_TERMINAL_PROMPT=0` and, as arguments, `-c credential.helper=` and `-c
-credential.helper=!f() { echo username=x-access-token; echo "password=$WINGFOIL_FORGE_TOKEN"; }; f`:
-the argument names the variable, never its value. The remote's address is the checkout's `origin`.
+`GIT_TERMINAL_PROMPT=0` and, as arguments, `-c credential.helper=` and `-c credential.helper=!f() {
+echo username=x-access-token; echo "password=$WINGFOIL_FORGE_TOKEN"; }; f`: the argument names the
+variable, never its value. The remote's address is the checkout's `origin`. Every process gets
+`GIT_LFS_SKIP_SMUDGE=1`: GitHub's runners have Git LFS, which would otherwise read its server's
+address from the branch. The README says that WingFoil reads the LFS pointers as they are.
+
+Every ref is written in full (`refs/remotes/origin/<branch>`, `refs/heads/<branch>`) and resolved
+once to a commit; from there the script uses the commit alone, in git and in the forge's
+comparisons. No tag is ever read, since a checkout with the full history brings the tags too and a
+tag can be named `origin/<branch>`. Every fetch of the script's has `--no-tags
+--no-recurse-submodules`.
 
 **D5. `filter`.** The event's kind, then the drops of §6.1 … §6.3. The trust file and the default
 branch's name come from git and from the event (`repository.default_branch`). A review passes when
 the comparison of the pull request's head with the first workflow's `head_sha` says `identical` or
 `behind`, and that of the integration branch with it says `ahead` or `diverged`. A gate's run takes
 the pull requests of its commit as the forge lists them, open, of this repository, their head that
-commit; of more than one, the one into the integration branch, then the lowest number.
+commit; of more than one, the one into the integration branch, then the lowest number. The item's
+id, here from the title alone, is compared with the projection's full one as the merge gate compares
+two: equal, or one the other's prefix up to a `-`. The pull request's base is not read otherwise:
+one into another branch is heard the same way.
 
 **D6. `receive`.** Its folders are under `RUNNER_TEMP`: two worktrees of the checkout, detached, one
 at the integration branch, for `dna.yaml`, and one at the pull request's head, made only once check
-5 passed. A try is: fetch both branches, the drops, the checks in §6.4's order, the line written
-with a temporary index (`GIT_INDEX_FILE`), `commit-tree` and the push. Three tries.
+5 passed. A head with no merge base with the integration branch fails check 5, as if it changed
+every protected file; `git merge-base` exiting otherwise than 0 or 1 is exit 2. A try is: fetch both
+branches, the drops, the checks in §6.4's order, the line written with a temporary index
+(`GIT_INDEX_FILE`), `commit-tree` and the push. Three tries.
 
 **D7. What is posted.** The first line is the mark; then, when there is one, `### Command` with what
-it is for, the commit it is given on, "for a POSIX shell (sh, bash, zsh), in a clone of the item's
-branch", and the command in its block; then the script's words; then "The agent's text, posted as it
-is, not to be run:" and its block. The fixed replies, each holding this text (`…` a value):
+it is for, "for a POSIX shell (sh, bash, zsh)", where it is run, and the command in its block; then
+the script's words; then "The agent's text, posted as it is, not to be run:" and its block. Where:
+"in a clone of the item's branch", with the commit it is given on, for `memory approve` (the head)
+and `memory reject` (the branch's head once `publish` has pushed or refused); "in a clone of the
+integration branch", with no commit, for `memory add`, followed by "Cite as its source: <the
+comment's link>".
+
+A value stands in one of the script's sentences only when it matches its form: an id (spec-005
+§6.5), a commit (40 hexadecimal digits), a rule's number, a role or a type of the script's own list,
+a state `^[a-z][a-z0-9-]{0,39}$`; a state of another form is written `an unknown state`. A link is
+the forge's own, which the script checks to start with the server's address and to hold no space or
+control character. Every other value (a file's name, a line of the ledger, a name) is never in the
+sentence: it follows it in a block, under "From the repository, not to be run:", made as spec-005
+§6.6 says.
+
+The fixed replies, each holding this text (`…` a value, by that rule):
 
 | When | Text |
 |---|---|
-| already in the ledger, no mark | `This is already recorded in the ledger and is not handled again.` |
+| already in the ledger, no mark | `This is already recorded in the ledger and is not handled again.`, then `Its answer: <link>` when the ledger has one |
 | edited | `This was edited, or can no longer be read, so it is not handled. Write a new one.` |
 | the login | `The trust file names another login for this account.` |
 | the email | `The trust file's email for this account is not a member of dna.yaml.` |
-| protected files | `This pull request changes a protected file, so nothing is handled on it: …` |
+| protected files | `This pull request changes a protected file, so nothing is handled on it.` and the files in the block |
 | no such item | `No item … at the head of this pull request.` |
 | parked | `The pull request is parked. /wf resume lifts the pause.` |
 | the state | `The item is at …, where no agent answers.` |
@@ -237,31 +266,44 @@ is, not to be run:" and its block. The fixed replies, each holding this text (`�
 | the pause | `Parked.` · `Resumed.` · `The pull request is already parked.` · `The pull request is not parked.` |
 | an approval at another state | `The item is at …, so there is nothing to approve.` |
 | an approval on an older content | `The content changed after this review. Give a new review of the current head.` |
-| the ledger | `The item's ledger cannot be read: ….` with the reason |
+| the ledger | `The item's ledger cannot be read: line <n>.` or `… it is not a plain file.` |
 | three pushes refused | `The branch moved while this was recorded, three times. Nothing was run.` |
 | the run failed | `The agent's run did not finish well, so nothing of it was pushed. It is recorded; write again to ask again.` with the run's link |
-| refused | `The run was discarded: nothing of it was pushed.` with a line for each rule, `Rule <n>, <commit>: …` |
+| refused | `The run was discarded: nothing of it was pushed. The comment stays recorded.`, a line for each rule, `Rule <n>, <commit>: ` and the rule's own words, the files in the block; when rule 11 fails for want of a line, also `No answer was written.` |
 | the branch moved | the same, with `Rule 14: the branch moved during the run.` |
+| a thread left out | `Left out, edited by someone other than its author: <link>` |
+| a text cut | `Cut here; whole in the ledger: <link>` |
 
 Until block (d), `/wf status` and `/wf next` get `/wf … is not available yet.`
 
 **D8. `publish`.** `run` hands over `RUNNER_TEMP/conversation-run/run.bundle`, made by `git bundle
-create <file> <B>..HEAD`; over 50 MiB, not a plain file, or absent, it is rule 1. The checks read
-raw commit objects (`git cat-file`), `diff-tree --raw -z` and blobs as bytes. The first clone is
-made from the checkout, `B` fetched from the forge when it is no longer in it; the second from the
-first, before the bundle enters it, so that `fsckObjects` judges the run's objects alone, not the
-project's history. The rules run in order and all their failures are named, but: a failure of 1 or 2
-ends the check, and 13 runs only when the others pass. **The types' paths:** a strict reader of
-`memory.yaml` at `B`: under the top-level `types:`, each key at two spaces is a type, and its
-`path:` at four a plain or quoted scalar; a type without one, a tab, an anchor, an alias or a flow
-mapping there is a fault that stops the script.
+create <file> <B>..HEAD`. `run`'s result other than `success` gets the text of a failed run. After a
+success, these are rule 1, posted as `Rule 1: …`: the file absent, not plain, over 50 MiB, not
+starting with `# v2 git bundle` or `# v3 git bundle`, refused by either fetch, or with a `HEAD` that
+is not a commit (`git cat-file -t`). In the first clone `refs/heads/base` is set to `B`, fetched
+from the forge when the checkout no longer has it, before the second is cloned from the first over
+`file://`; the bundle's `HEAD` is then fetched as `refs/run/head` into the first and from there into
+the second. So `fsckObjects` judges the run's objects alone, not the project's history.
 
-**D9. The projection.** Its first lines after the mark are the script's: `Read at <40-digit commit>,
-for <item id>, at <time>.`, which `filter` reads. What comes from the repository (states, steps,
-roles, names, the pause's reason) is in one block, under "As WingFoil reads it:". It is written anew
-each time, whole. A phase that is not `^[a-z0-9][a-z0-9-]{0,46}$` gets no label, and the block still
-shows it. A label is created with the colour `ededed` and one description, by which nothing is
-decided. The same content, without the mark, answers `/wf status`; `/wf next` gives the steps alone.
+The checks read raw commit objects (`git cat-file`), `diff-tree --raw -z` and blobs as bytes. The
+rules run in order and all their failures are named, but: a failure of 1 or 2 ends the check, and 13
+runs only when the others pass.
+
+**The types' paths** come from a strict reader of `memory.yaml`: under the top-level `types:`, each
+key at two spaces is a type, and its `path:` at four a plain or quoted scalar. A type without one,
+and a tab, an anchor, an alias, a tag or a flow mapping on a type's own line or its `path:` line, is
+a fault; what is deeper is not read. The reader is written in block (b): `/wf bug` and `/wf dl` read
+the types with it, and `receive` runs it before it launches an agent, so that the fault is found
+before the run.
+
+**D9. The projection.** Whoever writes it first fetches the branch and makes check 5 of spec-005
+§6.4 on the commit it is to be read at, `publish` included; only then is that commit checked out.
+Its first line after the mark is the script's, `Read at <commit, 40 digits>, for <item id>.`, which
+`filter` reads, and its last `Read on <time>.`. What comes from the repository (steps, roles, names,
+the pause's reason) is in one block, under "As WingFoil reads it:". It is written anew each time,
+whole. A phase that is not `^[a-z0-9][a-z0-9-]{0,46}$` gets no label, and the block still shows it.
+A label is created with the colour `ededed` and one description, by which nothing is decided. The
+same content, without the projection's mark, answers `/wf status`; `/wf next` gives the steps alone.
 
 **D10. The examples and the preset.** `base-only` is Petrel Atlas on `main`; `with-kanban` Kittiwake
 Rides on `trunk`, `wip_in_review` 2; `with-scrum` Guillemot Ledger on `main`: the merge pack's own
@@ -280,3 +322,11 @@ fictional projects, with this pack added.
 - 2026-12-29: re-review of `c401cbb9`: approve; no blocker, major or medium, one minor (criterion 7:
   only what needs the whole flow goes to the evidence's task), applied in the commit that records
   this note. No further re-review, by the reviewer's own word.
+- 2026-12-29: the Design's independent review (dl-017) of `ea0716f8`, for coherence and as an
+  attacker: approve after amendments. One blocker (a state or a file's name of the branch posted in
+  the script's own words, where it could forge a command), three major (a tag read in place of a
+  branch; a head with no merge base; the projection read by `publish` on a head not checked), six
+  medium, six minor. All applied in the commit that records this note but one, which touches
+  spec-005 and waits for the approver: a command's limit in bytes, and what an approve's or a
+  `memory add`'s text becomes when it is too long. A re-review of D3 … D9 (`engine-practice` rule
+  6).
