@@ -240,7 +240,7 @@ describe('/wf park and /wf resume (§7.2)', { concurrency: CONCURRENCY }, () => 
       const comment = world.comment('/wf park a reason');
       ended(await world.onComment(comment));
       const reply = replyOn(world, source(comment));
-      assert.ok(reply.includes('The branch moved while this was recorded, three times.'));
+      assert.ok(reply.includes('The line could not be pushed, three times:'), reply);
       assert.doesNotMatch(reply, /Parked\./);
     });
   });
@@ -261,7 +261,9 @@ describe('the approver\'s approval (§6.5)', { concurrency: CONCURRENCY }, () =>
       assert.deepEqual(pasted(command),
         ['memory', 'approve', TASK, '--reason=Good work, it\'s fine.']);
       assert.ok(command.startsWith(COMMAND));
-      assert.ok(blocksOf(reply).words.includes(await world.head()), 'the commit');
+      const { words } = blocksOf(reply);
+      assert.ok(words.includes(`It approves ${TASK}, ${SHELL_WORDS}`), words);
+      assert.ok(words.includes(await world.head()), 'the commit');
     });
   });
 

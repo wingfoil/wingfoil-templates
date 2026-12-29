@@ -44,6 +44,7 @@ type ReviewState = 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'DISMISSED';
 interface FakeReview extends FakeComment {
   commit: string;
   state: ReviewState;
+  submittedAt?: string;
 }
 
 interface FakeThread {
@@ -73,7 +74,7 @@ interface Conversation {
   editComment(id: number, edit: Edit): FakeComment;
   deleteComment(id: number): FakeComment;
   addReview(pull: number, review: { author: FakeAccount | null; state: ReviewState;
-    body?: string; commit?: string; createdAt?: string }): FakeReview;
+    body?: string; commit?: string; createdAt?: string; submittedAt?: string }): FakeReview;
   editReview(id: number, edit: Edit): FakeReview;
   dismissReview(id: number): FakeReview;
   addThread(pull: number, thread: { author: FakeAccount | null; path: string; line: number;
@@ -1338,6 +1339,23 @@ describe('the fake forge\'s conversation: what people do on it', () => {
       world.talk.dismissReview(first.id);
       assert.deepEqual(read(), [line(first, 'DISMISSED', before),
         line(second, 'APPROVED', head), line(older, 'APPROVED', before)]);
+    }));
+
+  it('a review submitted later than one listed after it; without it, its creation\'s time',
+    () => withWorld((world) => {
+      const number = world.open();
+      const later = '2026-01-15T11:00:00Z';
+      const first = world.talk.addReview(number, { author: MEMBER, state: 'APPROVED',
+        submittedAt: later });
+      const second = world.talk.addReview(number, { author: MEMBER,
+        state: 'CHANGES_REQUESTED', body: 'No.' });
+      assert.deepEqual(at(world.pull(number,
+        'reviews(first:9){nodes{databaseId createdAt submittedAt}}'), 'reviews.nodes'),
+      [{ databaseId: first.id, createdAt: MERGE_DATE, submittedAt: later },
+        { databaseId: second.id, createdAt: MERGE_DATE, submittedAt: MERGE_DATE }]);
+      assert.deepEqual([first, second].map((review) =>
+        at(events().reviewEvent(world.forge, review.id), 'review.submitted_at')),
+      [later, MERGE_DATE]);
     }));
 
   it('a comment and a review of the same number are told apart', () => withWorld((world) => {

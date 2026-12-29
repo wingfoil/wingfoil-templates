@@ -271,6 +271,7 @@ const JOBS: Record<string, JobCase> = {
       CONVERSATION_HEAD_BRANCH: 'needs.receive.outputs.head_branch',
       CONVERSATION_STATE: 'needs.receive.outputs.state',
       CONVERSATION_REJECT: 'needs.receive.outputs.reject',
+      CONVERSATION_LEFT: 'needs.receive.outputs.left',
       CONVERSATION_RUN_RESULT: 'needs.run.result',
     },
   },
@@ -704,12 +705,13 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       });
     });
 
-    it('receive hands on its eight outputs; run and publish have none', () => {
+    it('receive hands on its nine outputs; run and publish have none', () => {
       const id = stepOf('receive', 'subcommand').id;
       assert.ok(id !== undefined, 'the subcommand\'s step has an id');
       const outputs = Object.entries(record(jobOf(RUN, 'receive')['outputs'], 'outputs'))
         .map(([key, value]) => [key, bare(value)]);
-      const names = ['launch', 'commit', 'head_branch', 'item', 'state', 'role', 'agent', 'reject'];
+      const names = ['launch', 'commit', 'head_branch', 'item', 'state', 'role', 'agent', 'reject',
+        'left'];
       assert.deepEqual(Object.fromEntries(outputs),
         Object.fromEntries(names.map((name) => [name, `steps.${id}.outputs.${name}`])));
       for (const name of ['run', 'publish']) {

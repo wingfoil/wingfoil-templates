@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
-  rmSync, symlinkSync, writeFileSync,
+  renameSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
@@ -37,7 +37,8 @@ const PACK_DIR = join(REPO_ROOT, 'packs', 'governance', 'pull-request-conversati
 const WORKFLOWS = join(PACK_DIR, 'extras', 'github', 'workflows');
 const SCRIPT = 'scripts/pull-request-conversation.mjs';
 const EXAMPLE = 'examples/pull-request-conversation/with-kanban/example.yaml';
-const CLI = join(REPO_ROOT, 'node_modules', 'wingfoil', 'dist', 'cli.js');
+/** The pinned WingFoil's own entry. */
+export const CLI = join(REPO_ROOT, 'node_modules', 'wingfoil', 'dist', 'cli.js');
 
 /** Cases run at the same time, each with a world of its own. */
 export const CONCURRENCY = Math.min(8, availableParallelism());
@@ -279,6 +280,8 @@ export interface Heard { number: number; kind: 'comment' | 'review' | 'gate'; so
 export interface JobRun extends Run {
   /** What it wrote for the next jobs; one it did not write is empty, as GitHub gives it. */
   output: (name: string) => string;
+  /** The names of those it wrote, an empty one's too, in their order. */
+  written: string[];
   calls: Call[];
   /** Its `RUNNER_TEMP`, as it left it. */
   temp: string;
@@ -478,7 +481,8 @@ export class World {
         assert.ok(at > 0, `an output of one line: ${line.slice(0, 80)}`);
         return [line.slice(0, at), line.slice(at + 1)] as const;
       }));
-    return { ...result, temp, calls: callsIn(log), output: (name) => outputs.get(name) ?? '' };
+    return { ...result, temp, calls: callsIn(log), written: [...outputs.keys()],
+      output: (name) => outputs.get(name) ?? '' };
   }
 
   private event(name: string, payload: EventPayload, attempt: number): NodeJS.ProcessEnv {
@@ -547,6 +551,34 @@ export class World {
     chmodSync(hook, 0o755);
   }
 
+  /** From now on the forge refuses every push, as a protected branch's rule does. */
+  declinePushes(): void {
+    const hook = join(this.origin, 'hooks', 'pre-receive');
+    mkdirSync(dirname(hook), { recursive: true });
+    writeFileSync(hook, '#!/bin/sh\nexit 1\n');
+    chmodSync(hook, 0o755);
+  }
+
+  /** From now on each GraphQL answer has its data and `errors` beside it, and `gh` exits 1. */
+  answerInPart(errors: Doc[]): void {
+    const gh = join(this.forge.bin, 'gh');
+    renameSync(gh, `${gh}-whole`);
+    writeFileSync(gh, `#!${process.execPath}\n${[
+      'const { spawnSync } = require("node:child_process");',
+      'const args = process.argv.slice(2);',
+      `const whole = spawnSync(${JSON.stringify(`${gh}-whole`)}, args,`,
+      '  { stdio: ["inherit", "pipe", "inherit"], maxBuffer: 2 ** 28 });',
+      'if (!args.includes("graphql") || whole.status !== 0) {',
+      '  process.stdout.write(whole.stdout);',
+      '  process.exitCode = whole.status;',
+      '} else {',
+      '  const answer = JSON.parse(whole.stdout);',
+      `  process.stdout.write(JSON.stringify({ ...answer, errors: ${JSON.stringify(errors)} }));`,
+      '  process.exitCode = 1;',
+      '}', ''].join('\n')}`);
+    chmodSync(gh, 0o755);
+  }
+
   async dispose(): Promise<void> {
     await this.remote?.stop();
     (this.forge as FakeForge | undefined)?.dispose();
@@ -585,6 +617,9 @@ export const gitFed = (dir: string, input: string, ...args: string[]): Promise<s
 // What a job did
 
 export const mention = (text: string): string => `@${LISTENER.login} ${text}`;
+/** A mention that asks for an answer. */
+export const ASK = mention('why this way?');
+export const source = (comment: FakeComment): string => `comment:${comment.id}`;
 
 /** The mark a comment of the listener's starts with (spec-005 §6.6). */
 export const mark = (kind: string, source: string): string =>
@@ -649,6 +684,25 @@ export async function refused(world: World, job: JobRun, head: string, source: s
   const reply = replyOn(world, source);
   assert.ok(reply.includes(text), `${text}\nnot in:\n${reply.slice(0, 2000)}`);
   return reply;
+}
+
+/** The run is launched, on a head whose last commit is the script's own. */
+export async function launched(world: World, job: JobRun, parent: string, role: string,
+  branch = BRANCH): Promise<void> {
+  ended(job);
+  assert.deepEqual(world.posted().map(({ body }) => body), [], 'the answer is publish\'s to post');
+  const head = await world.head(branch);
+  assert.equal((await world.at('rev-parse', `${head}^@`)).trim(), parent, 'one parent, the head');
+  assert.deepEqual(['launch', 'commit', 'head_branch', 'item', 'role', 'agent']
+    .map((name) => job.output(name)), ['true', head, branch, world.item, role, AGENT.name]);
+}
+
+/** A comment that must launch nothing and be answered with `text`. */
+export async function refusedComment(world: World, text: string, body = ASK, by = LEAD):
+Promise<string> {
+  const head = await world.head();
+  const comment = world.comment(body, by);
+  return refused(world, await world.onComment(comment), head, source(comment), text);
 }
 
 /** Linux refuses one argument or variable of 128 KiB; none may come near it. */

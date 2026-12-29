@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
-  chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync,
+  chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync,
+  writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -47,6 +48,8 @@ export interface FakeReview extends FakeComment {
   /** The commit the review was given on. */
   commit: string;
   state: 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'DISMISSED';
+  /** When it was submitted; its creation when absent. */
+  submittedAt?: string;
 }
 
 export interface FakeThread {
@@ -193,9 +196,14 @@ export class FakeForge {
     return JSON.parse(readFileSync(this.file(number), 'utf8')) as FakePull;
   }
 
-  /** Store `pull`, as the fake does: task-128 writes a squash's one-parent merge this way. */
+  /**
+   * Store `pull`, as the fake does: task-128 writes a squash's one-parent merge this way. Whole at
+   * once, so that a call another case makes meanwhile reads the one before or this one.
+   */
   writePull(pull: FakePull): void {
-    writeFileSync(this.file(pull.number), `${JSON.stringify(pull, null, 2)}\n`);
+    const file = this.file(pull.number);
+    writeFileSync(`${file}.next`, `${JSON.stringify(pull, null, 2)}\n`);
+    renameSync(`${file}.next`, file);
   }
 
   /** Every stored pull request, by number. */
@@ -227,10 +235,12 @@ export class FakeForge {
 
   /** A review, on the pull request's head unless `commit` says otherwise. */
   addReview(pull: number, written: Omit<Written, 'body'>
-    & { state: FakeReview['state']; body?: string; commit?: string }): FakeReview {
-    const { state, commit, body = '' } = written;
+    & { state: FakeReview['state']; body?: string; commit?: string; submittedAt?: string }):
+  FakeReview {
+    const { state, commit, body = '', submittedAt } = written;
     const review = { ...this.written({ ...written, body }, 'PRR', (stored) => stored.reviews ?? []),
-      commit: commit ?? this.head(this.readPull(pull)), state };
+      commit: commit ?? this.head(this.readPull(pull)), state,
+      ...(submittedAt === undefined ? {} : { submittedAt }) };
     this.change(pull, (stored) => ({ ...stored, reviews: [...stored.reviews ?? [], review] }));
     return review;
   }

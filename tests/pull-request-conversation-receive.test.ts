@@ -1,24 +1,23 @@
 // task-136 (plan-125), block (b): `receive`, which checks, records and hands on (spec-005 §3.3, §5,
 // §6.4, §7; the task's Design, D3, D4, D6, D8). Each case runs the step as the workflow file writes
 // it, against the fake forge and a remote that asks for the token. The commands and the texts they
-// post are in pull-request-conversation-commands.test.ts.
+// post are in pull-request-conversation-commands.test.ts; which ledger is the item's, what is
+// fetched and what is left out are in pull-request-conversation-receive-ledger.test.ts.
 import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  AGENT, answered, blocksOf, BRANCH, BUG, CONCURRENCY, DEV, dropped, element, elementPath, ended,
-  filesWith, FORGE_TOKEN, gitAt, gitFed, jsonl, LEAD, ledgerPath, LISTENER, mark, member, mention,
-  nothingLaunched, nothingLong, OTHER, refused, replyOn, said, SERVER, sha256, STRANGER, TASK,
-  trust, TRUNK, withWorld,
+  AGENT, answered, ASK, blocksOf, BRANCH, BUG, CONCURRENCY, DEV, dropped, element, elementPath,
+  ended, filesWith, FORGE_TOKEN, gitAt, gitFed, jsonl, launched, LEAD, ledgerPath, LISTENER, mark,
+  member, mention, nothingLaunched, nothingLong, OTHER, refused, refusedComment, replyOn, said,
+  SERVER, sha256, source, STRANGER, TASK, trust, TRUNK, withWorld,
 } from './support/conversation-project';
 import type { JobRun, World, WorldOptions } from './support/conversation-project';
 import { gateRunEvent, issueCommentEvent, reviewRunEvent } from './support/fake-forge-events';
 import type { FakeComment } from './support/fake-forge';
 
-const TEXT = 'why this way?';
-const ASK = mention(TEXT);
 const EDITED = 'This was edited, or can no longer be read, so it is not handled. Write a new one.';
 const RECORDED = 'This is already recorded in the ledger and is not handled again.';
 const PROTECTED =
@@ -28,29 +27,11 @@ const EMPTY =
   'The review has no text and no open thread of a member, so there is nothing to answer.';
 const LOGIN = 'The trust file names another login for this account.';
 const EMAIL = 'The trust file\'s email for this account is not a member of dna.yaml.';
-const THREE = 'The branch moved while this was recorded, three times. Nothing was run.';
+const THREE = 'The line could not be pushed, three times: the branch moved, or the forge refuses'
+  + ' the listener\'s push. Nothing was run.';
 const NO_AGENT = (role: string): string =>
   `No agent of dna.yaml with an email and an adapter executes the role ${role}.`;
 const NOT_PLAIN = 'The item\'s ledger cannot be read: it is not a plain file.';
-
-const source = (comment: FakeComment): string => `comment:${comment.id}`;
-
-/** The run is launched, on a head whose last commit is the script's own. */
-async function launched(world: World, job: JobRun, parent: string, role: string): Promise<void> {
-  ended(job);
-  const head = await world.head();
-  assert.equal((await world.at('rev-parse', `${head}^@`)).trim(), parent, 'one parent, the head');
-  assert.deepEqual(['launch', 'commit', 'head_branch', 'item', 'role', 'agent']
-    .map((name) => job.output(name)), ['true', head, BRANCH, world.item, role, AGENT.name]);
-  assert.deepEqual(world.posted(), [], 'the answer is publish\'s to post');
-}
-
-/** A comment that must launch nothing and be answered with `text`. */
-async function refusedComment(world: World, text: string, body = ASK, by = LEAD): Promise<string> {
-  const head = await world.head();
-  const comment = world.comment(body, by);
-  return refused(world, await world.onComment(comment), head, source(comment), text);
-}
 
 describe('what receive records', { concurrency: CONCURRENCY }, () => {
   it('a mention: one line, one commit of the agent\'s, one launch', async () => {
@@ -754,6 +735,10 @@ describe('a ledger that is not to be trusted (§7.3)', { concurrency: CONCURRENC
     ['an author without an email', JSON.stringify({ ...good, author: { login: 'a', id: 1 } })],
     ['a review without its threads', JSON.stringify({ ...good, kind: 'review' })],
     ['an answer to nothing of the forge\'s', JSON.stringify(answered('issue:11'))],
+    ['of another text\'s sha256', JSON.stringify({ ...good, sha256: sha256('Two.') })],
+    ['of a kind in a list', JSON.stringify({ ...good, kind: ['comment'] })],
+    ['of a time in a list', JSON.stringify({ ...good, time: [good['time']] })],
+    ['an answer to a list', JSON.stringify({ ...answered(''), answers: ['comment:11'] })],
   ];
   for (const [name, line] of lines) {
     it(`refused, by its number: a line that is ${name}`, async () => {
@@ -763,6 +748,12 @@ describe('a ledger that is not to be trusted (§7.3)', { concurrency: CONCURRENC
       });
     });
   }
+
+  it('refused, by its number: a last line with no line break', async () => {
+    await withWorld({ ledger: `${jsonl([good])}${JSON.stringify(good)}` }, async (world) => {
+      await refusedComment(world, 'The item\'s ledger cannot be read: line 2.');
+    });
+  });
 });
 
 describe('the push (§7.3)', { concurrency: CONCURRENCY }, () => {
@@ -992,6 +983,8 @@ describe('a fault, and the environment (§3.3, §4, D3)', { concurrency: CONCURR
     ['is a flow mapping', '  task: { path: "docs/memory/task/{id}.md" }\n'],
     ['has its path anchored', '  task:\n    path: &where docs/memory/task/{id}.md\n'],
     ['has its path tagged', '  task:\n    path: !!str docs/memory/task/{id}.md\n'],
+    ['has null for its path', '  task:\n    path: null\n'],
+    ['has ~ for its path', '  task:\n    path: ~\n'],
   ];
   for (const [name, text] of memories) {
     it(`exit 1, before anything is recorded: a type of memory.yaml ${name}`, async () => {
@@ -999,7 +992,9 @@ describe('a fault, and the environment (§3.3, §4, D3)', { concurrency: CONCURR
         assert.ok(all.includes(task));
         return all.replace(task, text);
       } }, async (world) => {
-        await stopped(world, await world.onComment(world.comment(ASK)), 1);
+        const job = await world.onComment(world.comment(ASK));
+        await stopped(world, job, 1);
+        assert.match(job.stderr, /memory\.yaml/, 'its own reader finds it, not WingFoil');
       });
     });
   }

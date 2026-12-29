@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 import {
-  BRANCH, CONCURRENCY, DEFAULT_TOKEN, DEV, ended, gitAt, LEAD, LISTENER, mark, member, mention,
+  ASK, BRANCH, CONCURRENCY, DEFAULT_TOKEN, DEV, ended, gitAt, LEAD, LISTENER, mark, member, mention,
   nothingLong, OTHER, STRANGER, TASK, trust, TRUNK, withWorld, World,
 } from './support/conversation-project';
 import type { JobRun, WorldOptions } from './support/conversation-project';
@@ -17,7 +17,6 @@ import {
 } from './support/fake-forge-events';
 import type { EventPayload } from './support/fake-forge-events';
 
-const ASK = mention('why this way?');
 const OUTPUTS = ['number', 'kind', 'source'];
 const outputs = (job: JobRun): string[] => OUTPUTS.map((name) => job.output(name));
 
@@ -118,6 +117,18 @@ describe('a comment\'s forms (spec-005 §6.3)', { concurrency: CONCURRENCY }, ()
     'a mention after a code span that holds <!--': `\`<!--\` ${at} why?`,
     'a mention between two backticks a blank line parts': `a \` b\n\n${at} why \` c`,
     'a mention on an indented line that goes on with a paragraph': `Hello.\n    ${at} why?`,
+    'a mention after a quoted line in a list item': `- > an old line\n\n${at} please`,
+    'a mention after a heading': `# A title\n${at} why?`,
+    'a mention after a code block closed in a list item':
+      `- \`\`\`\n  code\n  \`\`\`\n\n${at} please`,
+    'a mention after a code block closed in a numbered item':
+      `1. \`\`\`\n   code\n   \`\`\`\n\n${at} please`,
+    'a mention in a numbered item\'s second paragraph': `1.  a\n\n    ${at} please`,
+    'a mention in an item\'s paragraph after its inner list':
+      `1.  a\n    - b\n\n    ${at} please`,
+    'a mention in an item\'s paragraph that a tab indents': `- a\n\n\t${at} please`,
+    'a mention after a > too far in to quote': `a\n    > ${at} please`,
+    'a mention between two backticks two items part': `- a \` b\n- ${at} please \` c`,
     'a command': '/wf bug a text',
     'a command alone': '/wf',
     'a command with an unknown verb': '/wf dance',
@@ -149,6 +160,17 @@ describe('a comment\'s forms (spec-005 §6.3)', { concurrency: CONCURRENCY }, ()
     'a code span of two backticks': `look at \`\` a \` ${at} \`\` there`,
     'an HTML comment': `<!-- ${at} why? --> Hello.`,
     'an HTML comment on more lines': `<!--\n${at} why?\n-->\nHello.`,
+    'a file\'s name': `see ${at}.md there`,
+    'a code block in a list item': `- \`\`\`\n  ${at} why?\n  \`\`\``,
+    'a code block in a numbered item': `1. \`\`\`\n   ${at} why?\n   \`\`\``,
+    'an indented code block right after a heading': `# A title\n    ${at} why?`,
+    'an indented code block right after a rule': `Hello.\n\n***\n    ${at} why?`,
+    'an indented code block right after a closed one':
+      `Hello.\n\`\`\`\ncode\n\`\`\`\n    ${at} why?`,
+    'a quoted line in a list item': `- > ${at} why?`,
+    'a quoted line in a numbered item': `1. > ${at} why?`,
+    'a command\'s word and a line break': '/wf\npark a reason',
+    'a command\'s word and a tab': '/wf\tpark a reason',
     'a command not at the first character': ' /wf park a reason',
     'a command on the second line': 'Hello.\n/wf park a reason',
     'a longer word than the command': '/wfx park',
@@ -157,6 +179,47 @@ describe('a comment\'s forms (spec-005 §6.3)', { concurrency: CONCURRENCY }, ()
   for (const [name, body] of Object.entries(silent)) {
     it(`dropped: ${name}`, async () => {
       drop(await world.filterComment(world.comment(body)));
+    });
+  }
+});
+
+describe('a comment\'s text takes no time to speak of', { concurrency: CONCURRENCY }, () => {
+  let world: World;
+  before(async () => { world = await World.make(); });
+  after(() => world.dispose());
+  // The forge's limit, and sixteen times it, where a cost that grows with the square of the length
+  // goes well past the time allowed; one that grows with the length stays far from it on a slow
+  // machine too.
+  const LIMIT = 65_536;
+  const LONG = 16 * LIMIT;
+  const ALLOWED = 10_000;
+  const filled = (piece: string, length: number): string =>
+    piece.repeat(Math.ceil(length / piece.length)).slice(0, length);
+  /** One backtick, two, three and so on: no run has another of its length. */
+  const runs = (length: number): string => {
+    let text = '';
+    for (let size = 1; text.length < length; size += 1) text += `${'`'.repeat(size)} `;
+    return text.slice(0, length);
+  };
+  const singles = filled('` ', LONG / 2);
+  const texts: [string, string][] = [
+    ['pairs of backticks around one', filled('`` ` ``  ', LONG)],
+    ['single backticks, two pairs among them', `${singles}\`\` ${singles}\`\``],
+    ['runs of backticks, each of its own length', runs(LONG)],
+    ['openings of an HTML comment', filled('<!-- ` ', LONG)],
+    ['HTML comments, each closed', filled('<!-- a --> ` ', LONG)],
+    ['lists in lists, then lines under them',
+      `${filled('- ', LIMIT / 2)}a\n${filled('a\n\n', LIMIT / 2)}`],
+  ];
+  for (const [name, body] of texts) {
+    it(name, async () => {
+      const payload = issueCommentEvent(world.forge, world.comment('A text.').id);
+      (payload['comment'] as Record<string, unknown>)['body'] = body;
+      const from = performance.now();
+      const job = await world.filter('issue_comment', payload);
+      const spent = performance.now() - from;
+      drop(job);
+      assert.ok(spent < ALLOWED, `${Math.round(spent)} ms`);
     });
   }
 });
@@ -201,6 +264,14 @@ describe('the drops of the author and of the pull request (§6.1)', { concurrenc
     it('a trust file with no member: nobody is heard', async () => {
       await withWorld({ trust: trust() }, async (world) => {
         drop(await world.filterComment(world.comment(ASK)));
+      });
+    });
+
+    it('a pull request that does not exist, in a repository the token sees', async () => {
+      await withWorld({}, async (world) => {
+        const payload = issueCommentEvent(world.forge, world.comment(ASK).id);
+        (payload['issue'] as Record<string, unknown>)['number'] = 99;
+        drop(await world.filter('issue_comment', payload));
       });
     });
 
@@ -310,6 +381,50 @@ describe('a review (§6.2)', { concurrency: CONCURRENCY }, () => {
       world.review('APPROVED', 'Yes.', DEV);
       world.review('COMMENTED', 'By the way.');
       heard(await world.filterReview(review), world.pull, 'review', review.id);
+    });
+  });
+
+  it('a later review is the one submitted later, wherever the forge lists it', async () => {
+    await withWorld({}, async (world) => {
+      const given = (body: string, submittedAt: string): FakeReview => world.forge.addReview(
+        world.pull, { author: LEAD, state: 'CHANGES_REQUESTED', body, submittedAt });
+      const now = given('Two.', '2026-01-15T10:05:00Z');
+      const old = given('One.', '2026-01-15T10:00:00Z');
+      heard(await world.filterReview(now), world.pull, 'review', now.id);
+      drop(await world.filterReview(old));
+    });
+  });
+
+  /** `count` more of the last one written, its author another member. */
+  function many(world: World, list: 'comments' | 'reviews', count: number): void {
+    const pull = world.forge.readPull(world.pull);
+    const last = pull[list]?.at(-1);
+    assert.ok(last !== undefined);
+    const more = Array.from({ length: count }, (_, index) => ({ ...last, author: DEV,
+      body: 'By the way.', id: last.id + index + 1, nodeId: `${last.nodeId}x${index}` }));
+    world.forge.writePull({ ...pull, [list]: [...pull[list] ?? [], ...more] });
+  }
+
+  it('dropped: one followed by the same member\'s, more than a hundred reviews later', async () => {
+    await withWorld({}, async (world) => {
+      const old = world.review('CHANGES_REQUESTED', 'One.');
+      world.review('COMMENTED', 'By the way.', DEV);
+      many(world, 'reviews', 100);
+      heard(await world.filterReview(old), world.pull, 'review', old.id);
+      const now = world.review('APPROVED', 'Two.');
+      drop(await world.filterReview(old));
+      heard(await world.filterReview(now), world.pull, 'review', now.id);
+    });
+  });
+
+  it('dropped: one the listener has marked, more than a hundred comments later', async () => {
+    await withWorld({}, async (world) => {
+      const review = world.review('CHANGES_REQUESTED', 'No.');
+      world.comment('By the way.', DEV);
+      many(world, 'comments', 100);
+      heard(await world.filterReview(review), world.pull, 'review', review.id);
+      world.comment(`${mark('reply', `review:${review.id}`)}\nDone.`, LISTENER);
+      drop(await world.filterReview(review));
     });
   });
 
@@ -447,6 +562,30 @@ describe('a fault, and the environment (D3)', { concurrency: CONCURRENCY }, () =
       const comment = world.comment(ASK);
       world.forge.fail('pull.read', 'always');
       world.forge.fail('graphql', 'always');
+      const job = await world.filterComment(comment);
+      ended(job, 2);
+      assert.deepEqual(outputs(job), ['', '', '']);
+    });
+  });
+
+  it('exit 2: a token that sees no repository', async () => {
+    await withWorld({}, async (world) => {
+      const env = { GITHUB_REPOSITORY: 'example-owner/unseen-repo' };
+      for (const job of [await world.filterComment(world.comment(ASK), { env }),
+        await world.filterReview(world.review('CHANGES_REQUESTED', 'No.'), { env })]) {
+        ended(job, 2);
+        assert.deepEqual(outputs(job), ['', '', '']);
+      }
+    });
+  });
+
+  it('exit 2: the forge answers in part, one error of several another than NOT_FOUND', async () => {
+    await withWorld({}, async (world) => {
+      const comment = world.comment(ASK);
+      heard(await world.filterComment(comment), world.pull, 'comment', comment.id);
+      world.answerInPart([
+        { type: 'NOT_FOUND', path: ['repository', 'pullRequest'], message: 'Not found.' },
+        { type: 'FORBIDDEN', path: ['repository', 'pullRequest'], message: 'Not allowed.' }]);
       const job = await world.filterComment(comment);
       ended(job, 2);
       assert.deepEqual(outputs(job), ['', '', '']);

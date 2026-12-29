@@ -322,7 +322,7 @@ const TYPES = {
   PullRequestReview: {
     ...WRITTEN,
     state: field('PullRequestReviewState!', (entry) => entry.value.state),
-    submittedAt: field('DateTime', (entry) => entry.value.createdAt),
+    submittedAt: field('DateTime', (entry) => entry.value.submittedAt ?? entry.value.createdAt),
     commit: field('Commit', (entry) => entry.value.commit),
   },
   PullRequestReviewThread: {
