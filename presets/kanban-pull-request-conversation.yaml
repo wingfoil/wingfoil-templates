@@ -1,0 +1,13 @@
+format: 1
+id: kanban-pull-request-conversation
+title: "Kanban with pull requests and their conversation"
+description: >-
+  Kanban on the software layer, each task and bug merged through a pull request on which its members
+  can talk to the project's agent.
+profile: "Team developer"
+packs:
+  - software@^1
+  - methodology/kanban@^1
+  - governance/pull-request-merge@^2
+  - governance/pull-request-conversation@^1
+parameters: {}

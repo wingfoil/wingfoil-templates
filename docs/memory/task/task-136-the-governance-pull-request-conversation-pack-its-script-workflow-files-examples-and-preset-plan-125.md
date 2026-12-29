@@ -349,3 +349,14 @@ fictional projects, with this pack added.
 - 2026-12-29: the approver's ruling of 2026-12-29, in chat ("Come raccomandi"), on the point the
   review left open: spec-005 §6.5 amended on `main` (`14d253a6`), merged here; D7's rows on the text
   of `/wf park`, `/wf bug` and `/wf dl` follow it. The Design is complete.
+- 2026-12-29: spec-005 §6.5's amendment reviewed on `main` and merged here.
+- 2026-12-29: block (a), the red (dl-058 T5), `03f6886a`: `npm run build`, then `node --test
+  dist/tests/pull-request-conversation-pack.test.js`: 130 of 130 fail, each on a file that does not
+  exist yet. The tester's readings: `filter`'s last four outputs come from the file's `env`; an
+  unknown or missing subcommand exits 1; `receive`'s and `publish`'s `repository/` is the default
+  branch's checkout, `run`'s is `B`'s. The four tests that the skeleton refuses go with the blocks
+  that write each subcommand.
+- 2026-12-29: block (a), the build: 130 of 130 pass; five sentences of the README and one of the
+  directive reworded for them, and one added that was missing (after the approve the listener
+  commits nothing). `npm run validate` on the draft: 50 runs on 0.3.0 and 0.3.2, 0 failed, no
+  warning. The counts that move (criterion 10): `check:packs` 119 to 134 files, the index 10 to 11.

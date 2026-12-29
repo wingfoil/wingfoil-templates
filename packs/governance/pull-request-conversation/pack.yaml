@@ -1,0 +1,28 @@
+format: 3
+id: governance/pull-request-conversation
+axis: governance
+name: pull-request-conversation
+title: "Pull request conversation"
+description: >-
+  The members of a WingFoil project on GitHub talk to its agent on an item's pull request: a comment
+  is recorded in the repository, the agent answers it in the role the item's state gives, and what
+  it pushes is checked first. Every approval stays the approver's own command.
+version: 1.0.0
+formats:
+  dna: 1
+  roles: 1
+  directive: 1
+requires:
+  - base@^2
+  - governance/pull-request-merge@^2
+conflicts: []
+requires_capabilities: [workflow-engine]
+contents:
+  fragments: [dna, roles]
+  directives: [pull-request-conversation]
+  extras:
+    - github/workflows/pull-request-conversation-review.yml
+    - github/workflows/pull-request-conversation-run.yml
+    - github/workflows/pull-request-conversation.yml
+    - github/wingfoil-members.json
+    - scripts/pull-request-conversation.mjs
