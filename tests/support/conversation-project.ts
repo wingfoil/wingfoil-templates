@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
-  rmSync, writeFileSync,
+  rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
@@ -134,6 +134,19 @@ function wrapper(bin: string, log: string, name: string, command: string): void 
     `{ printf '%s\\0' ${name} "$PWD" "$#" "$@"; env -0; printf '\\0'; } >> ${quoted(log)}/$$`,
     command, ''].join('\n'));
   chmodSync(file, 0o755);
+}
+
+/** A folder with what a step and the wrappers need, and no program the script calls. */
+function shellAlone(): string {
+  const dir = mkdtempSync(join(scratch, 'shell-'));
+  symlinkSync(process.execPath, join(dir, 'node'));
+  for (const name of ['bash', 'sh', 'env']) {
+    const found = (process.env['PATH'] ?? '').split(delimiter).map((each) => join(each, name))
+      .find((each) => existsSync(each));
+    assert.ok(found !== undefined, `${name} is on PATH`);
+    symlinkSync(found, join(dir, name));
+  }
+  return dir;
 }
 
 function callsIn(log: string): Call[] {
@@ -422,7 +435,7 @@ export class World {
   }
 
   private async job(step: StepRead, event: NodeJS.ProcessEnv, extra: NodeJS.ProcessEnv,
-    prepare?: (workspace: string) => Promise<void>): Promise<JobRun> {
+    { prepare, without }: JobOptions): Promise<JobRun> {
     this.jobs += 1;
     const dir = join(this.dir, `job-${this.jobs}`);
     const [workspace, temp, home, bin, log] = ['workspace', 'temp', 'home', 'bin', 'log']
@@ -444,13 +457,16 @@ export class World {
     // The forge's own programs are not the script's: they run with the PATH the tests have.
     wrapper(bin, log, 'gh',
       `PATH=${quoted(real)} exec ${quoted(join(this.forge.bin, 'gh'))} "$@"`);
+    if (without !== undefined) rmSync(join(bin, without));
+    const path = without === undefined ? [bin, dirname(process.execPath), real]
+      : [bin, shellAlone()];
     const base = Object.fromEntries(Object.entries(this.forge.env())
       .filter(([key]) => !/^(GIT_|GH_|GITHUB_|CONVERSATION_|WINGFOIL_|HOME$)/.test(key)));
     const output = join(temp, 'output');
     writeFileSync(output, '');
     const result = await run('bash', ['-e', '-c', step.run], { cwd: workspace, env: {
       ...base, HOME: home, GIT_CONFIG_NOSYSTEM: '1',
-      PATH: [bin, dirname(process.execPath), real].join(delimiter),
+      PATH: path.join(delimiter),
       GITHUB_ACTIONS: 'true', GITHUB_OUTPUT: output, GITHUB_SERVER_URL: SERVER,
       GITHUB_RUN_ID: '1001', RUNNER_TEMP: temp, ...event, ...step.env, ...extra } });
     // Until the block that writes it, the skeleton refuses: no case may take that for its own.
@@ -473,23 +489,23 @@ export class World {
   /** `filter`, on an event. */
   filter(name: 'issue_comment' | 'workflow_run', payload: EventPayload,
     options: JobOptions = {}): Promise<JobRun> {
-    const { env = {}, attempt = 1, prepare } = options;
+    const { env = {}, attempt = 1 } = options;
     const step = stepOf('pull-request-conversation.yml', 'filter',
       { 'github.token': DEFAULT_TOKEN });
     return this.job(step, this.event(name, payload, attempt),
       { ...workflow('pull-request-conversation.yml')['env'] as Record<string, string>,
-        CONVERSATION_LOGIN: LISTENER.login, CONVERSATION_BRANCH: TRUNK, ...env }, prepare);
+        CONVERSATION_LOGIN: LISTENER.login, CONVERSATION_BRANCH: TRUNK, ...env }, options);
   }
 
   /** `receive`, on the same event, told what `filter` found. */
   receive(name: 'issue_comment' | 'workflow_run', payload: EventPayload, heard: Heard,
     options: JobOptions = {}): Promise<JobRun> {
-    const { env = {}, attempt = 1, prepare } = options;
+    const { env = {}, attempt = 1 } = options;
     const step = stepOf('pull-request-conversation-run.yml', 'receive', {
       'inputs.login': LISTENER.login, 'inputs.branch': TRUNK, 'inputs.number': `${heard.number}`,
       'inputs.kind': heard.kind, 'inputs.source': heard.source,
       'secrets.WINGFOIL_FORGE_TOKEN': FORGE_TOKEN });
-    return this.job(step, this.event(name, payload, attempt), env, prepare);
+    return this.job(step, this.event(name, payload, attempt), env, options);
   }
 
   // --- what members write, and the job each starts
@@ -544,6 +560,8 @@ export interface JobOptions {
   attempt?: number;
   /** A change of the checkouts before the step runs. */
   prepare?: (workspace: string) => Promise<void>;
+  /** A program the job's machine does not have. */
+  without?: 'git' | 'gh' | 'wingfoil';
 }
 
 /** Run `body` on a world of its own, removed at the end. */

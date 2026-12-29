@@ -113,6 +113,11 @@ describe('a comment\'s forms (spec-005 §6.3)', { concurrency: CONCURRENCY }, ()
     'a mention after a code span': `\`code\` ${at} why?`,
     'a mention after an HTML comment': `<!-- a note --> ${at} why?`,
     'a mention on a second line, after CRLF': `Hello.\r\n${at} why?`,
+    'a mention right after the end of an HTML comment on more lines':
+      `<!--\na note\n--> ${at} why?`,
+    'a mention after a code span that holds <!--': `\`<!--\` ${at} why?`,
+    'a mention between two backticks a blank line parts': `a \` b\n\n${at} why \` c`,
+    'a mention on an indented line that goes on with a paragraph': `Hello.\n    ${at} why?`,
     'a command': '/wf bug a text',
     'a command alone': '/wf',
     'a command with an unknown verb': '/wf dance',
@@ -136,6 +141,7 @@ describe('a comment\'s forms (spec-005 §6.3)', { concurrency: CONCURRENCY }, ()
     'a quoted line': `> ${at} why?`,
     'a quoted line, indented': `  > ${at} why?`,
     'a code block': `\`\`\`\n${at} why?\n\`\`\``,
+    'an indented code block': `Hello.\n\n    ${at} why?`,
     'a code block with tildes': `~~~\n${at} why?\n~~~`,
     'a code block never closed': `\`\`\`\n${at} why?`,
     'a code block that holds a shorter fence': `\`\`\`\`\n\`\`\`\n${at} why?\n\`\`\`\``,
@@ -399,6 +405,8 @@ describe('a fault, and the environment (D3)', { concurrency: CONCURRENCY }, () =
       [`has a member without ${key}`, JSON.stringify({ format: 1, members: [without(key)] })]),
     ['names an id twice', JSON.stringify(trust(lead, { ...dev, id: LEAD.id }))],
     ['names an email twice', JSON.stringify(trust(lead, { ...dev, email: lead['email'] }))],
+    ['names an email twice, in another case', JSON.stringify(trust(lead,
+      { ...dev, email: String(lead['email']).toUpperCase() }))],
   ];
   for (const [name, text] of files) {
     it(`exit 1, nothing passed on: a trust file that ${name}`, async () => {
@@ -410,7 +418,18 @@ describe('a fault, and the environment (D3)', { concurrency: CONCURRENCY }, () =
     });
   }
 
-  for (const name of ['GH_TOKEN', 'CONVERSATION_LOGIN', 'CONVERSATION_BRANCH']) {
+  for (const without of ['git', 'gh'] as const) {
+    it(`exit 2: no ${without} on the machine`, async () => {
+      await withWorld({}, async (world) => {
+        const job = await world.filterComment(world.comment(ASK), { without });
+        ended(job, 2);
+        assert.deepEqual(outputs(job), ['', '', '']);
+      });
+    });
+  }
+
+  for (const name of ['GH_TOKEN', 'CONVERSATION_LOGIN', 'CONVERSATION_BRANCH',
+    'CONVERSATION_REPOSITORY']) {
     it(`exit 2, naming it: ${name} missing or empty`, async () => {
       await withWorld({}, async (world) => {
         const comment = world.comment(ASK);

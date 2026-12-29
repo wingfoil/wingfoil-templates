@@ -14,7 +14,7 @@ import {
   trust, TRUNK, withWorld,
 } from './support/conversation-project';
 import type { JobRun, World, WorldOptions } from './support/conversation-project';
-import { issueCommentEvent, reviewRunEvent } from './support/fake-forge-events';
+import { gateRunEvent, issueCommentEvent, reviewRunEvent } from './support/fake-forge-events';
 import type { FakeComment } from './support/fake-forge';
 
 const TEXT = 'why this way?';
@@ -606,6 +606,21 @@ describe('the checks of §6.4, each failing alone', { concurrency: CONCURRENCY }
     });
   });
 
+  it('11: a thread left out of an empty review is named in the reply, by its link', async () => {
+    await withWorld({}, async (world) => {
+      const thread = world.forge.addThread(world.pull, { author: DEV, path: 'src/work.txt',
+        line: 1, body: 'A text.' });
+      world.forge.editThread(thread.nodeId, { body: 'Forged words.', editor: STRANGER });
+      const review = world.review('CHANGES_REQUESTED');
+      const reply = await refused(world, await world.onReview(review), await world.head(),
+        `review:${review.id}`, EMPTY);
+      const link = `${world.link('comment:1').split('#')[0]}#discussion_r${thread.comments[0]?.id}`;
+      assert.ok(reply.includes(`Left out, edited by someone other than its author: ${link}`),
+        reply);
+      assert.doesNotMatch(reply, /Forged words/);
+    });
+  });
+
   it('11: a review with a text alone, and one with an open thread alone', async () => {
     await withWorld({}, async (world) => {
       const head = await world.head();
@@ -896,7 +911,8 @@ describe('a fault, and the environment (§3.3, §4, D3)', { concurrency: CONCURR
   });
 
   for (const name of ['WINGFOIL_FORGE_TOKEN', 'CONVERSATION_LOGIN', 'CONVERSATION_BRANCH',
-    'CONVERSATION_NUMBER', 'CONVERSATION_KIND', 'CONVERSATION_SOURCE']) {
+    'CONVERSATION_NUMBER', 'CONVERSATION_KIND', 'CONVERSATION_SOURCE',
+    'CONVERSATION_REPOSITORY']) {
     it(`exit 2, naming it, before anything else: ${name} missing or empty`, async () => {
       await withWorld({}, async (world) => {
         const comment = world.comment(ASK);
@@ -909,6 +925,23 @@ describe('a fault, and the environment (§3.3, §4, D3)', { concurrency: CONCURR
       });
     });
   }
+
+  for (const without of ['git', 'gh', 'wingfoil'] as const) {
+    it(`exit 2: no ${without} on the machine`, async () => {
+      await withWorld({}, async (world) => {
+        await stopped(world, await world.onComment(world.comment(ASK), { without }), 2);
+      });
+    });
+  }
+
+  it('the merge gate\'s completion does nothing, until block (d)', async () => {
+    await withWorld({}, async (world) => {
+      const head = await world.head();
+      await dropped(world, await world.receive('workflow_run',
+        gateRunEvent(world.forge, world.pull),
+        { number: world.pull, kind: 'gate', source: head }), head);
+    });
+  });
 
   it('exit 2: a token the forge refuses', async () => {
     await withWorld({}, async (world) => {
@@ -970,6 +1003,16 @@ describe('a fault, and the environment (§3.3, §4, D3)', { concurrency: CONCURR
       });
     });
   }
+
+  it('exit 1, nothing recorded: a type of memory.yaml has its path an alias', async () => {
+    await withWorld({ memory: (all) => {
+      assert.ok(all.includes(task) && all.includes('\ntypes:\n'));
+      return all.replace('\ntypes:\n', '\nx-where: &where docs/memory/task/{id}.md\ntypes:\n')
+        .replace(task, '  task:\n    path: *where\n');
+    } }, async (world) => {
+      await stopped(world, await world.onComment(world.comment(ASK)), 1);
+    });
+  });
 
   it('a type\'s path between quotes is read', async () => {
     await withWorld({ memory: (all) => all.replace(task,
