@@ -84,9 +84,9 @@ What exists (`main` at `7d39213a`):
    the approve.
 7. **The tests**, red first by the tester, block by block, in files of their own:
    - a table in this task: each item of spec-005 §13's offline list, each check of §6.4 and each
-     rule of §9, and the test that holds it; an item that needs several jobs or the merge gate in
-     one flow names the evidence's task instead, with the reason, and the block's review confirms
-     it;
+     rule of §9, and the test that holds it; an item that needs the whole flow, from the comment to
+     the merge, names the evidence's task instead, with the reason, and the block's review confirms
+     it; what one job hands to the next is tested here, from that job's outputs or its bundle;
    - each refusal tested failing alone, with a case beside it that passes;
    - the quoting of §6.5 run through `sh` and `bash`, and `zsh` where it is installed, the run
      saying when it is not;
@@ -129,3 +129,6 @@ What exists (`main` at `7d39213a`):
   waits for block (d); the directive's two missing rules; the README's claims and their list; the
   boundary with the evidence's task), five minor, two nits, all applied in the commit that records
   this note. A re-review of criteria 1, 2, 4 and 6 (`engine-practice` rule 6).
+- 2026-12-29: re-review of `c401cbb9`: approve; no blocker, major or medium, one minor (criterion 7:
+  only what needs the whole flow goes to the evidence's task), applied in the commit that records
+  this note. No further re-review, by the reviewer's own word.
