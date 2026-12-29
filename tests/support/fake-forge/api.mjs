@@ -12,7 +12,7 @@ import {
   MERGE_DATE, pullLabels, restComment, restComparison, restLabel, restPullAlone,
 } from './rest.mjs';
 import {
-  comments, commitOf, failWhenAsked, git, gitRun, labels, nextCommentId, refreshed, Refusal,
+  asked, comments, commitOf, failWhenAsked, git, gitRun, labels, nextCommentId, refreshed, Refusal,
   repository, sameLabel, stage, stageLabels, tip, unsupported, writer,
 } from './store.mjs';
 
@@ -361,7 +361,8 @@ export function callApi(args, account) {
   if (call === undefined) throw unsupported();
   const { owner, name, fullName } = repository();
   const literal = place[1] === '{owner}' && place[2] === '{repo}';
-  if (!literal && (place[1] !== owner || place[2] !== name)) {
+  const wanted = literal ? asked() : { owner: place[1], name: place[2] };
+  if (wanted.owner !== owner || wanted.name !== name) {
     throw restRefusal(404, 'Not Found', '');
   }
   const query = new URLSearchParams(search);

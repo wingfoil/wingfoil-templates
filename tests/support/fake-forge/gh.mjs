@@ -6,7 +6,8 @@
 // - `gh api repos/{owner}/{repo}/commits/<sha>/pulls [--jq '.[].number']`;
 // and, for governance/pull-request-conversation (task-135), the calls of `gh api` api.mjs serves.
 // It reads its environment: FAKE_FORGE_STATE and FAKE_FORGE_CONTROL (store.mjs),
-// FAKE_FORGE_REPOSITORY (the repository it acts on, GitHub's remote), GH_REPO (`owner/repo`),
+// FAKE_FORGE_REPOSITORY (the repository it acts on, GitHub's remote), GH_REPO (`owner/repo`,
+// the one asked for), FAKE_FORGE_NAME (the forge's own, GH_REPO's when absent),
 // FAKE_FORGE_AUTHOR (`Name <email>`, the merge's author), and GH_TOKEN or GITHUB_TOKEN. Its git
 // calls run in the repository with the caller's GIT_* variables dropped. Each refusal: a message on
 // stderr, exit 1 (4 with no token), nothing written. Anything else fails naming the unsupported
@@ -19,7 +20,7 @@ import process from 'node:process';
 import { callApi, readInputs } from './api.mjs';
 import { MERGE_DATE, restPull } from './rest.mjs';
 import {
-  brought, commitOf, commitStore, failWhenAsked, git, gitRun, headOf, isFork, labels, lock, logCall,
+  asked, brought, commitOf, commitStore, failWhenAsked, git, gitRun, headOf, isFork, labels, lock, logCall,
   refreshed, Refusal, repository, required, signedIn, stage, tip, unlock, unstage,
   unsupported,
 } from './store.mjs';
@@ -200,7 +201,8 @@ function api(args, account) {
   failWhenAsked('commit.pulls');
   const { owner, name, fullName } = repository();
   const literal = match[1] === '{owner}' && match[2] === '{repo}';
-  if (!literal && (match[1] !== owner || match[2] !== name)) {
+  const wanted = literal ? asked() : { owner: match[1], name: match[2] };
+  if (wanted.owner !== owner || wanted.name !== name) {
     throw new Refusal('gh: Not Found (HTTP 404)');
   }
   const missing = new Refusal(`gh: No commit found for SHA: ${match[3]} (HTTP 422)`);
@@ -221,6 +223,10 @@ function api(args, account) {
 function main() {
   const [group, command, ...args] = argv;
   const account = signedIn(group === 'api');
+  if (group === 'pr' && asked().fullName !== repository().fullName) {
+    throw new Refusal('GraphQL: Could not resolve to a Repository with the name '
+      + `'${asked().fullName}'. (repository)`);
+  }
   if (group === 'pr' && command === 'create') return create(args);
   if (group === 'pr' && command === 'view') return view(args);
   if (group === 'pr' && command === 'merge') return merge(args);

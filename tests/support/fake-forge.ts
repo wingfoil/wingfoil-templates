@@ -126,7 +126,7 @@ export interface FakePull {
 export interface FakeForgeOptions {
   /** The git repository the fake writes in: the project's origin, bare or not. */
   repository: string;
-  /** `GH_REPO`, `<owner>/<repo>`; `example-owner/example-repo` by default. */
+  /** The forge's one repository, `<owner>/<repo>`; `example-owner/example-repo` by default. */
   repo?: string;
   /** The merge's author; a fictional developer by default, none with null. */
   author?: FakeIdentity | null;
@@ -182,6 +182,7 @@ export class FakeForge {
       ...base,
       PATH: [this.bin, base['PATH'] ?? ''].join(delimiter),
       GH_REPO: this.repo,
+      FAKE_FORGE_NAME: this.repo,
       FAKE_FORGE_STATE: this.state,
       FAKE_FORGE_CONTROL: this.control,
       FAKE_FORGE_REPOSITORY: this.repository,

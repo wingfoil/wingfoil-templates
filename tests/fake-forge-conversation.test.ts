@@ -807,6 +807,40 @@ describe('the fake forge\'s conversation: the recorded refusals, whole', () => {
   });
 });
 
+describe('the fake forge\'s conversation: its one repository', () => {
+  it('a caller that asks for another in GH_REPO is refused, whole, and nothing written',
+    () => withWorld((world) => {
+      const number = world.open();
+      const stored = world.forge.readPull(number);
+      const before = world.forge.labels();
+      const elsewhere = { GH_REPO: 'example-owner/no-such-repo' };
+      const recorded = refusals('read-refusals.json')['graphql unknown repository'];
+      assert.ok(recorded !== undefined);
+      const asked = world.ghWith(elsewhere, ['api', 'graphql', '-f',
+        `query={repository(owner:"example-owner",name:"no-such-repo"){pullRequest(number:${number})`
+        + '{id}}}']);
+      sameRefusal(asked, recorded, 'the query');
+      for (const args of [[`${API}/pulls/${number}`], [`${API}/labels`],
+        [`${API}/commits/${stored.headRefOid}/pulls`],
+        [`${API}/issues/${number}/comments`, '-f', 'body=A text.'],
+        [`${API}/labels`, '-f', 'name=new']]) {
+        const result = world.ghWith(elsewhere, ['api', ...args]);
+        assert.deepEqual([result.status, result.stderr], [1, 'gh: Not Found (HTTP 404)\n'],
+          args.join(' '));
+      }
+      for (const args of [['view', String(number), '--json', 'number'],
+        ['merge', String(number), '--merge']]) {
+        const result = world.ghWith(elsewhere, ['pr', ...args]);
+        assert.deepEqual([result.status, result.stdout, result.stderr], [1, '',
+          'GraphQL: Could not resolve to a Repository with the name '
+          + '\'example-owner/no-such-repo\'. (repository)\n'], args.join(' '));
+      }
+      assert.deepEqual(world.forge.readPull(number), stored);
+      assert.deepEqual(world.forge.labels(), before);
+      assert.equal(at(world.pull(number, 'number'), 'number'), number, 'its own is served');
+    }));
+});
+
 describe('the fake forge\'s conversation: the writes', () => {
   const writes = asObject(recorded('by-hand/writes.json'), 'writes.json');
   const file = refusals('by-hand/write-refusals.json');
