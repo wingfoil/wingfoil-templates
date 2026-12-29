@@ -383,3 +383,20 @@ fictional projects, with this pack added.
   records this note; the tests of minor 4 and 5 by the tester, before block (b)'s. The launched
   agent's choice (the first with an email and an adapter) is tested on `receive`. The three points
   not taken stand, the reviewer agreeing.
+- 2026-12-29: block (a), closed: `d601ea09`, the tests its re-review asked for, 173 of 173; the
+  suites whose counts moved, 198 of 198.
+- 2026-12-29: block (b), the red (dl-058 T5), `9a91818b`: `npm run build`, then `node --test
+  dist/tests/pull-request-conversation-<name>.test.js` for `filter` (93), `receive` (118) and
+  `commands` (74): 283 of 285 fail, each because the subcommand is not written; the two that pass
+  are the fixture's own and the one that names the shells. zsh is not installed on this machine: the
+  quoting is run through `sh` and `bash`.
+- 2026-12-29: the tester's readings, taken: a protected file that differs from any merge base is
+  refused, one changed and restored is not; an approval still counts when a later change was undone,
+  since contents are compared; `/wf` alone, or a verb in capitals, is an unknown command; a missing
+  variable is named before any call to the forge; an answer's link names the ledger and its line.
+- 2026-12-29: found on WingFoil 0.3.2: a failure prints its JSON on stderr, not on stdout as the
+  Design's reads say; an agent with an adapter and no email makes it refuse the whole `dna.yaml`, a
+  fault of the project's (exit 1), so check 10 never meets such an agent.
+- 2026-12-29: block (b), the build: 285 of 285 pass, in 95 s with the files run together. The two
+  tests of block (a) that expect `filter` and `receive` to refuse fail now, and are the tester's to
+  replace. A thread left out is named in the reply to an empty review too.
