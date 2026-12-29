@@ -233,9 +233,11 @@ dropped:
 | the approver's account's approval at `in-review` | the ready `wingfoil memory approve <id>` with its `--reason` (the review's text or, when it is empty, the review's link), the commit to give it on, and that it is run in a clone of the item's branch; nothing is committed |
 
 - `/wf bug` is known where `memory.yaml` declares the type `bug`; `/wf dl` uses the type
-  `decision-log`. A command whose text is missing, whose type is not declared, or which the item's
-  state does not allow gets a fixed reply that says so and writes nothing; so do a `/wf park` while
-  parked and a `/wf resume` while not. An accepted one gets a fixed reply once its line is pushed.
+  `decision-log`. A command whose text is missing, whose text for `/wf bug` or `/wf dl` is over 200
+  characters or holds no ASCII letter or digit (WingFoil names the file after it), whose type is not
+  declared, or which the item's state does not allow gets a fixed reply that says so and writes
+  nothing; so do a `/wf park` while parked and a `/wf resume` while not. An accepted one gets a
+  fixed reply once its line is pushed.
 - An approval by another member, or at another state, gets no command; the first is dropped, the
   second gets a fixed reply. An approval counts only if, from the review's commit to the pull
   request's head, nothing but the item's ledger and run log changed; else a fixed reply asks for a
@@ -243,10 +245,13 @@ dropped:
 - **The threads** are the open ones a member started: each with its file, its line, its first
   comment's text and its link. One edited by someone other than its author is left out, and named by
   its link. Each text is cut to 500 characters before it is quoted; when the command is still too
-  long for the forge, its reason holds the links alone. A command is never cut. For a review,
-  `publish` reads them from the one line `receive` added in `B`, never from another line of the
-  ledger. For a mention, `receive` hands on the finished command as an output, already within the
-  forge's limit.
+  long, its reason holds the links alone, the review's first; when that is too long too, the
+  review's link, or for a mention the pull request's. An approve's reason that makes it too long
+  becomes the review's link. A command is too long over 60000 characters or 100000 bytes of UTF-8,
+  as posted, quoting included: the forge takes 65536 characters in a comment, and Linux 131071 bytes
+  in one argument or variable. A command is never cut. For a review, `publish` reads them from the
+  one line `receive` added in `B`, never from another line of the ledger. For a mention, `receive`
+  hands on the finished command as an output, already within that limit.
 - The script builds every command. A text from the forge enters it as one POSIX single-quoted
   argument, attached to its option with `=`; each `'` is written `'\''`, each line break (CR, LF,
   U+2028, U+2029) and each tab becomes a space, and the other characters of `Cc`, `Cf`, `Zl` and
@@ -500,8 +505,9 @@ fake agent:
 - `/wf park` with no agent for the role, and an agent's email that is a member's; a malformed ledger
   met by `/wf status`;
 - a listener's comment edited by someone else, whose mark no longer counts; Markdown, a mention and
-  a fence inside the agent's text, which show as plain text; threads past 500 characters, and a
-  command reduced to links;
+  a fence inside the agent's text, which show as plain text; threads past 500 characters, a command
+  reduced to links and then to one, an approve's reason reduced to the link, and a text of `/wf bug`
+  over 200 characters or with no ASCII letter or digit;
 - the projection on a pull request that changes a protected file;
 - the token absent from every argument, from git's configuration and from WingFoil's environment; a
   retry on a repository that needs a credential to fetch;
@@ -541,3 +547,9 @@ conversation from the comment to the merge.
   a commit, since an `encoding` header made the message git shows differ from the one the check
   read. The comparison of §6.2 was then tried on the probe repository: it accepts the genuine
   reviews' commits and refuses the forged one's and the fork's.
+- 2026-12-29: amended while `approved`, on the approver's ruling of 2026-12-29 (plan-125, found by
+  the review of task-136's Design): §6.5 gives a command's limit, in characters and in bytes, and
+  what a reject's or an approve's reason becomes past it, and limits the text of `/wf bug` and `/wf
+  dl`; §13 gains the cases. Before, a command under the forge's limit could pass Linux's limit on
+  one variable, so that `publish` did not start, and a long text gave a `memory add` that fails.
+  Tried on WingFoil 0.3.2 and in `sh` and `bash`; no approve or reject was run.
