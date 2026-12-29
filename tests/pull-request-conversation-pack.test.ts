@@ -896,6 +896,15 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       ]);
     });
 
+    describe('states the two limits the Design adds (D4, D6)', () => {
+      facts(readme, [
+        ['D4: WingFoil reads the pointers of Git LFS as they are',
+          /\bpointers?\b[^.]{0,40}\bas they are\b/i, /\bGit LFS\b/],
+        ['D6: an item whose id holds another character than a-z, 0-9 and - is not handled',
+          /\bid\b[^.]{0,60}\ba-z, 0-9 and -[^.]{0,60}\bnot handled\b/i],
+      ]);
+    });
+
     describe('states what the design does not protect (§11)', () => {
       facts(readme, [
         ['the agent\'s credential: one of its own, limited and revocable',
