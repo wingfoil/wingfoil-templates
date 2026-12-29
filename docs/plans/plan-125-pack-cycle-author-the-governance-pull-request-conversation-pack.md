@@ -257,6 +257,9 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   approver; CI 52474862864 `success`, the longest job 15 min 58 s, the shards' step times 1521 s and
   1875 s, 18.9% apart; the last ten runs' sums 15976 s and 16903 s, 5.5% apart, within the 20%.
   Pages 52474862784 `success`. Step 3 closes with the task's `approved → done`.
+- 2026-12-29: step 3 closed (`7d39213a`, task-135 `done`; its branch removed). Step 4: task-136
+  added, its body reviewed and re-reviewed (its Execution Notes), submitted (`draft → pending`). It
+  is the second task that `engine-practice`'s transient entry covers.
 - **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
-  (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29); open, the same
-  three for the pack's and the evidence's tasks.
+  (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29); waiting,
+  task-136 `pending → backlog`; open, its other two, then the same three for the evidence's task.
