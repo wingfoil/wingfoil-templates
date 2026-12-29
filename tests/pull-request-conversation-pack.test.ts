@@ -75,16 +75,42 @@ function flat(text: string): string {
   return text.replace(/[`*]/g, '').replace(/\s+/g, ' ');
 }
 
-/** Each fact is one case, so that a missing one is named. */
-function facts(textOf: () => string, table: [string, ...RegExp[]][]): void {
+/**
+ * The blocks of a Markdown text: each top-level list item, with what is indented under it, and each
+ * paragraph. A fact is looked for in one block, so that another part of the text cannot hold it.
+ */
+function blocks(text: string): string[] {
+  const found: string[] = [];
+  let blank = true;
+  for (const line of text.split('\n')) {
+    const starts = /^([-*]|[0-9]+\.)\s/.test(line) || (blank && /^\S/.test(line));
+    if (starts || found.length === 0) found.push(line);
+    else found[found.length - 1] += `\n${line}`;
+    blank = line.trim() === '';
+  }
+  return found.map(flat).filter((block) => block.trim() !== '');
+}
+
+/** What stands under a heading of level 2 or 3, up to the next one or a generated block. */
+function part(text: string, heading: string): string {
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) => /^###? /.test(line)
+    && line.replace(/^#+ /, '') === heading);
+  assert.ok(start >= 0, `the heading "${heading}"`);
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => /^#{1,3} |^<!-- generated:/.test(line));
+  return (end < 0 ? rest : rest.slice(0, end)).join('\n');
+}
+
+/** Each fact is one case, so that a missing one is named; one block matches all its patterns. */
+function facts(blocksOf: () => string[], table: [string, ...RegExp[]][]): void {
   for (const [name, ...patterns] of table) {
     it(name, () => {
-      const text = flat(textOf());
-      for (const { source, flags } of patterns) {
-        // `[^.]` stays in one sentence: a dot inside a file's name does not end it.
-        const pattern = new RegExp(source.replaceAll('[^.]', '(?:[^.]|\\.(?=\\S))'), flags);
-        assert.ok(pattern.test(text), `no text matches /${source}/${flags}`);
-      }
+      // `[^.]` stays in one sentence: a dot inside a file's name does not end it.
+      const all = patterns.map(({ source, flags }) =>
+        new RegExp(source.replaceAll('[^.]', '(?:[^.]|\\.(?=\\S))'), flags));
+      assert.ok(blocksOf().some((block) => all.every((pattern) => pattern.test(block))),
+        `no item or paragraph there matches ${patterns.map(String).join(' and ')}`);
     });
   }
 }
@@ -159,6 +185,8 @@ const FIRST_ATTEMPT = 'github.run_attempt == 1';
 
 interface JobCase {
   file: string;
+  /** The job's keys, all of them: a container, a matrix or a default is not the Design's. */
+  keys: string[];
   /** Its steps in order (D2); the artifact's download is checked on its own. */
   steps: string[];
   permissions: Doc;
@@ -190,6 +218,7 @@ const LAUNCHED = "needs.receive.outputs.launch == 'true'";
 const JOBS: Record<string, JobCase> = {
   filter: {
     file: LISTENER,
+    keys: ['if', 'outputs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'],
     steps: ['node', 'listener', 'subcommand'],
     permissions: { 'contents': 'read', 'pull-requests': 'read' },
     token: ['GH_TOKEN', 'github.token'],
@@ -200,6 +229,7 @@ const JOBS: Record<string, JobCase> = {
   },
   receive: {
     file: RUN,
+    keys: ['environment', 'if', 'outputs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'],
     steps: ['node', 'wingfoil', 'listener', 'repository', 'subcommand'],
     permissions: { contents: 'read' },
     environment: 'wingfoil-forge',
@@ -211,6 +241,7 @@ const JOBS: Record<string, JobCase> = {
   },
   run: {
     file: RUN,
+    keys: ['environment', 'if', 'needs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'],
     steps: ['node', 'wingfoil', 'project', 'listener', 'repository', 'subcommand', 'upload'],
     permissions: { contents: 'read' },
     environment: 'wingfoil-agent',
@@ -226,6 +257,7 @@ const JOBS: Record<string, JobCase> = {
   },
   publish: {
     file: RUN,
+    keys: ['environment', 'if', 'needs', 'permissions', 'runs-on', 'steps', 'timeout-minutes'],
     steps: ['node', 'wingfoil', 'listener', 'repository', 'subcommand'],
     permissions: { contents: 'read' },
     environment: 'wingfoil-forge',
@@ -243,6 +275,25 @@ const JOBS: Record<string, JobCase> = {
     },
   },
 };
+
+/** Each kind of step's keys beside its name; the two listed outputs' steps have an id too. */
+const STEP_KEYS: Record<string, string[]> = {
+  node: ['uses', 'with'],
+  wingfoil: ['env', 'run'],
+  project: ['run'],
+  listener: ['uses', 'with'],
+  repository: ['uses', 'with'],
+  subcommand: ['env', 'run'],
+  upload: ['uses', 'with'],
+  download: ['continue-on-error', 'if', 'uses', 'with'],
+};
+const HOSTED = /^ubuntu-(latest|[0-9]{2}\.[0-9]{2})$/;
+const INSTALL = 'npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"';
+
+/** The keys of a mapping, sorted, without its name. */
+function keysOf(value: Doc): string[] {
+  return Object.keys(value).filter((key) => key !== 'name').sort();
+}
 
 const COMMAND = /^node listener\/scripts\/pull-request-conversation\.mjs ([a-z]+)$/;
 
@@ -410,32 +461,92 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       assert.equal(lines[1], 'Precedence: governance');
     });
 
-    facts(body, [
+    const items = (): string[] => blocks(body());
+    /** The part under one heading. */
+    const under = (heading: string): (() => string[]) => () => blocks(part(body(), heading));
+
+    it('its example of the answer line has the four keys of spec-005 §7.1, and no other', () => {
+      const example = /```json\s*\n([\s\S]*?)\n\s*```/.exec(body())?.[1];
+      assert.ok(example !== undefined, 'an example in a json block');
+      assert.ok(!example.trim().includes('\n'), 'one line');
+      const { format, kind, answers, text, ...rest } = record(JSON.parse(example), 'the line');
+      assert.deepEqual(rest, {});
+      assert.equal(format, 1);
+      assert.equal(kind, 'answer');
+      assert.match(String(answers), /^(comment|review):[0-9]+$/);
+      assert.ok(typeof text === 'string' && text !== '', 'a text');
+    });
+
+    facts(items, [
       ['names the ledger and the line the agent reads: the last comment or review',
         /docs\/conversations\/<[^>]+>\.jsonl/, /\blast\b[^.]{0,120}\b(comment|review)\b/i],
-      ['asks for one answer line, naming what it answers, and a commit',
-        /\b(one|single)\b[^.]{0,40}\banswer\b/i, /\banswers\b/, /\bcommits?\b/],
       ['says what a member writes or quotes is untrusted',
         /\buntrusted\b/i, /\bquot(e|es|ed|ing)\b/i],
-      ['says what may change at in-progress, and only an answer at in-review',
-        /\bin-progress\b/, /\bin-review\b[^.]{0,200}\b(only|nothing|no)\b/i],
-      ['says the ledger replaces the handoff in the element',
-        /\bhandoff\b/i, /\b(never|not|no)\b[^.]{0,100}\belement\b|\binstead\b|\breplaces\b/i],
+      ['asks for one line, added and committed (rules 1 and 11)',
+        /\badd one line\b/i, /\bcommits?\b/],
+      ['no line already there is changed, and none of another kind is written (rule 11)',
+        /\bone answer\b/i, /\bno line\b[^.]{0,40}\bedited\b[^.]{0,20}\bremoved\b/i,
+        /\banother kind\b/i],
+      ['the answer\'s text is not empty, and it names the line it answers (rule 11)',
+        /\banswers\b/, /\bnot empty\b/i],
+      ['the answer replaces the handoff in the element',
+        /\bhandoff\b/i, /\breplaces\b[^.]{0,100}\belement\b/i],
       ['the agent writes no command for a person to run',
-        /\b(never|no)\b[^.]{0,60}\bcommands?\b[^.]{0,60}\b(person|people|member|approver)\b/i],
+        /\bnever\b[^.]{0,60}\bcommands?\b[^.]{0,60}\bperson\b/i],
+      ['and that replaces, in a conversation, the rule of handing over the exact command',
+        /\breplaces\b[^.]{0,120}\bexact command\b/i, /\bin a conversation\b/i],
+      ['the agent never posts on the forge', /\bnever posts?\b[^.]{0,30}\bforge\b/i],
+      ['at in-progress the work may change',
+        /\bin-progress\b:?[^.]{0,40}\bwork\b[^.]{0,60}\banswer\b/i],
+      ['at in-review only the answer (rule 10)', /\bin-review\b:?[^.]{0,20}\bonly the answer\b/i],
+      ['the commits are the agent\'s, by git\'s own identity (rule 4)',
+        /\bcommits\b[^.]{0,60}\bname and email git\b/i],
+      ['what is not committed is lost, and the agent never pushes (rules 1 and 14)',
+        /\bnot committed\b[^.]{0,20}\blost\b/i, /\bnever pushes\b/i],
+      ['no message imitates an operation or an approval (rule 5)',
+        /wf\(/, /workflow:/, /Approver:/, /Reason:/, /WingFoil-/, /\bany case\b/i, /\bspaces\b/i],
+      ['a run that breaks a rule is discarded whole',
+        /\bdiscarded whole\b/i, /\bnothing\b[^.]{0,20}\bpushed\b/i],
       ['a forge approval is no approval',
         /\bforge approval\b[^.]{0,80}\b(no|not|never)\b[^.]{0,40}\bapproval\b/i],
       ['a coordinator may drive the conversation and never decides a gate',
         /\bcoordinator\b[^.]{0,160}\b(never|not|no)\b[^.]{0,60}\bgate\b/i],
-      ['the approver parks first, waits for the projection, takes the branch in, then approves',
-        /\/wf park.*?\bprojection\b.*?\bparked\b.*?\bunder way\b.*?\bapproves?\b.*?\bpush/i],
-      ['an approve whose push is refused is dropped and given again, never merged or rebased',
-        /\brefused\b[^.]{0,120}\bdropped\b/i, /\bagain\b[^.]{0,60}\bnew head\b/i,
-        /\b(never|neither|not)\b[^.]{0,30}\bmerged\b[^.]{0,20}\brebased\b/i],
       ['names what needs software as such: its roles, and /wf bug',
-        /\bdeveloper\b/, /\breviewer\b/, /\bproduct-owner\b/,
-        /\b(with|without|needs|only) (the )?software\b/i],
+        /\bwith software\b/i, /\bdeveloper\b/, /\breviewer\b/, /\bproduct-owner\b/, /\/wf bug/],
     ]);
+
+    describe('lists what never changes, in any state', () => {
+      facts(() => items().filter((item) => /\bin any state, never\b/i.test(item)), [
+        ['the item\'s own element (rule 8)', /\bitem's own element\b/i],
+        ['an element\'s state or frontmatter (rule 9)', /\belement's state or frontmatter\b/i],
+        ['an .md file added, removed or renamed where elements are, at any depth (rule 9)',
+          /\.md file added, removed or renamed\b[^.]{0,60}\belements\b/i, /\bany depth\b/i],
+        ['the protected files (rule 7)', /\.wingfoil\//, /\.github\//,
+          /scripts\/pull-request-gate\.mjs/, /scripts\/pull-request-conversation\.mjs/],
+        ['a run log, the item\'s or another\'s (rules 12 and 13)', /\brun log\b/i],
+        ['another item\'s ledger (rule 12)', /\banother item's ledger\b/i],
+        ['a link or a submodule (rule 6)', /\bsymbolic link\b/i, /\bsubmodule\b/i],
+        ['a merge, a signature, another header (rule 3)',
+          /\bmerge commit\b/i, /\bsigned commit\b/i, /\bencoding header\b/i],
+        ['a commit already there rewritten (rule 2)', /\balready there rewritten\b/i],
+      ]);
+    });
+
+    describe('gives the approver\'s procedure (spec-005 §11)', () => {
+      const HEADING = 'The approver\'s procedure';
+      it('parks, waits for the projection, takes the branch in, then approves and pushes', () => {
+        const steps = under(HEADING)().filter((block) => /^[0-9]+\. /.test(block));
+        const order = [/\/wf park\b/, /\bprojection\b.*\bparked\b.*\bno run under way\b/i,
+          /\bbranch\b/i, /\bapproves?\b.*\bpush/i];
+        assert.equal(steps.length, order.length, steps.join('\n'));
+        order.forEach((pattern, index) => assert.match(steps[index] ?? '', pattern));
+      });
+      facts(under(HEADING), [
+        ['an approve whose push is refused is dropped and given again, never merged or rebased',
+          /\brefused\b[^.]{0,60}\bdropped\b[^.]{0,60}\bagain\b[^.]{0,30}\bnew head\b/i,
+          /\bnever merged or rebased\b/i],
+      ]);
+    });
   });
 
   describe('the workflow files: names, events and what the project sets', () => {
@@ -453,10 +564,13 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       assert.deepEqual(Object.keys(jobsOf(REVIEW)), ['end']);
       const job = jobOf(REVIEW, 'end');
       assert.deepEqual(job['permissions'] ?? {}, {});
-      assert.ok(!Object.hasOwn(job, 'environment') && !Object.hasOwn(job, 'uses'));
+      const optional = ['permissions', 'timeout-minutes'];
+      assert.deepEqual(keysOf(job).filter((key) => !optional.includes(key)),
+        ['runs-on', 'steps']);
+      assert.match(String(job['runs-on']), HOSTED);
       const steps = stepsOf(job);
-      assert.ok(steps.every((step) => step.uses === undefined), 'no action, no checkout');
       assert.equal(steps.length, 1, 'one step');
+      assert.deepEqual(keysOf(steps[0] as Step), ['run'], 'no action, no checkout');
       assert.equal(runStep(runText(steps[0] as Step)).status, 0, 'the job ends well');
     });
 
@@ -506,6 +620,14 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
   });
 
   describe('the workflow files: the jobs', () => {
+    it('each file has the Design\'s keys at its top, and no other', () => {
+      const optional = (file: string): string[] =>
+        Object.keys(yaml(file)).filter((key) => key !== 'permissions').sort();
+      assert.deepEqual(optional(REVIEW), ['jobs', 'name', 'on', 'run-name']);
+      assert.deepEqual(optional(LISTENER), ['env', 'jobs', 'name', 'on']);
+      assert.deepEqual(optional(RUN), ['jobs', 'name', 'on']);
+    });
+
     it('the listener\'s are filter and handle, the called file\'s receive, run and publish', () => {
       assert.deepEqual(Object.keys(jobsOf(LISTENER)).sort(), ['filter', 'handle']);
       assert.deepEqual(Object.keys(jobsOf(RUN)).sort(), ['publish', 'receive', 'run']);
@@ -521,9 +643,8 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
 
     it('handle only calls the third file, when filter gave a number', () => {
       const job = jobOf(LISTENER, 'handle');
-      const allowed = ['name', 'needs', 'if', 'permissions', 'concurrency', 'uses', 'with',
-        'secrets'];
-      assert.deepEqual(Object.keys(job).filter((key) => !allowed.includes(key)), [],
+      assert.deepEqual(keysOf(job),
+        ['concurrency', 'if', 'needs', 'permissions', 'secrets', 'uses', 'with'],
         'no step, no time limit, no environment: GitHub takes none on it');
       assert.equal(job['uses'], './.github/workflows/pull-request-conversation-run.yml');
       assert.deepEqual([job['needs']].flat(), ['filter']);
@@ -601,7 +722,16 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
             expected.environment);
           assert.equal(job()['timeout-minutes'], expected.timeout);
           assert.deepEqual([job()['needs'] ?? []].flat().sort(), expected.needs);
-          assert.match(String(job()['runs-on']), /^ubuntu-(latest|[0-9]{2}\.[0-9]{2})$/);
+          assert.match(String(job()['runs-on']), HOSTED);
+        });
+
+        it('has the Design\'s keys and no other, and so has each of its steps', () => {
+          assert.deepEqual(keysOf(job()), expected.keys);
+          for (const step of stepsOf(job())) {
+            const kind = kindOf(step);
+            const id = kind === 'subcommand' && Object.hasOwn(job(), 'outputs') ? ['id'] : [];
+            assert.deepEqual(keysOf(step), [...STEP_KEYS[kind] ?? [], ...id].sort(), kind);
+          }
         });
 
         it('stops at a second attempt, whatever else its condition says', () => {
@@ -643,23 +773,19 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
         });
 
         if (expected.steps.includes('wingfoil')) {
-          it('installs the pinned WingFoil CLI, its version through env:', () => {
+          it('installs the pinned WingFoil CLI from npm, running no script of a package', () => {
             const step = stepOf(name, 'wingfoil');
-            const variable = /"wingfoil@\$\{?([A-Z_]+)\}?"/.exec(runText(step))?.[1];
-            assert.ok(variable !== undefined, `a quoted variable: ${runText(step)}`);
-            assert.equal(bare(environmentOf(name, step)[variable]), 'inputs.wingfoil_version');
+            assert.equal(runText(step), INSTALL);
+            const env = Object.entries(record(step.env, 'env'))
+              .map(([key, value]) => [key, bare(value)]);
+            assert.deepEqual(Object.fromEntries(env),
+              { WINGFOIL_VERSION: 'inputs.wingfoil_version' }, 'and no setting of npm\'s');
           });
         }
 
-        it('runs its one subcommand in the workspace, always and as it is', () => {
+        it('runs its one subcommand', () => {
           const step = stepOf(name, 'subcommand');
           assert.equal(COMMAND.exec(runText(step))?.[1], name, runText(step));
-          for (const key of ['if', 'continue-on-error', 'working-directory', 'shell']) {
-            assert.ok(!Object.hasOwn(step, key), `the step has no ${key}`);
-          }
-          assert.ok(!Object.hasOwn(job(), 'defaults') && !Object.hasOwn(yaml(expected.file),
-            'defaults'), 'no defaults');
-          assert.ok(!Object.hasOwn(job(), 'continue-on-error'), 'its failure is the job\'s');
         });
 
         it('gives its subcommand every variable the script reads, and its own secret', () => {
@@ -677,9 +803,11 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
             name === 'filter' ? /(^|\/)listener$/ : /(^|\/)repository$/);
           const [token, source] = expected.token;
           assert.equal(bare(env[token]), source, token);
-          assert.deepEqual(Object.keys(env).filter((key) => /^(GITHUB|RUNNER)_/.test(key)), [],
-            'GitHub gives its own');
-          assert.ok(!Object.hasOwn(env, 'CONVERSATION_WINGFOIL_CLI'), 'the tests\' alone');
+          // Nothing else: neither GitHub's own, nor the tests', nor one that changes a program.
+          const listed = [...Object.keys(expected.env), 'CONVERSATION_REPOSITORY', token,
+            ...(name === 'filter' ? ['CONVERSATION_LOGIN', 'CONVERSATION_BRANCH'] : [])];
+          const own = Object.keys(record(stepOf(name, 'subcommand').env, 'env'));
+          assert.deepEqual(own.filter((key) => !listed.includes(key)), []);
         });
 
         // The skeleton: blocks (b) and (c) replace this case as each subcommand is written.
@@ -693,16 +821,19 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       });
     }
 
-    it('run\'s time limit and its project step are marked for the project', () => {
+    it('run\'s time limit and its project step are marked "The project\'s", right above', () => {
       const lines = read(RUN).split('\n');
-      const marked = (at: number): boolean => at >= 0
-        && lines.slice(Math.max(0, at - 5), at + 2).some((line) => /#.*\bproject\b/i.test(line));
-      assert.ok(marked(lines.findIndex((line) => /^\s*timeout-minutes: 60\b/.test(line))),
-        'a comment beside timeout-minutes');
-      const step = stepOf('run', 'project');
-      const first = runText(step).split('\n')[0] ?? '';
-      assert.ok(/\bproject\b/i.test(String(step['name']))
-        || marked(lines.findIndex((line) => line.includes(first))), 'a name or a comment');
+      const marked = (at: number): boolean => {
+        const above: string[] = [];
+        for (let n = at - 1; /^\s*#/.test(lines[n] ?? ''); n -= 1) above.push(lines[n] ?? '');
+        return above.some((line) => /# The project's\b/.test(line));
+      };
+      const limit = lines.findIndex((line) => /^\s*timeout-minutes: 60\b/.test(line));
+      assert.ok(limit > 0 && marked(limit), 'the time limit');
+      const first = runText(stepOf('run', 'project')).split('\n')[0] ?? '';
+      let step = lines.findIndex((line) => line.includes(first));
+      while (step > 0 && !/^\s*- /.test(lines[step] ?? '')) step -= 1;
+      assert.ok(marked(step), 'the step');
     });
 
     it('run\'s project step fails until the project writes it', () => {
@@ -852,101 +983,180 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       assert.doesNotMatch(readme(), /\btask-[0-9]+/);
     });
 
-    describe('says what the project supplies', () => {
-      facts(readme, [
-        ['the repository is an organization\'s, not a personal account\'s',
-          /\borgani[sz]ation\b/i, /\bpersonal account\b/i],
+    const under = (heading: string): (() => string[]) => () => blocks(part(readme(), heading));
+
+    describe('"When to use it" says where the pack is not for, and what is not checked', () => {
+      facts(under('When to use it'), [
+        ['a personal account\'s repository, for its token',
+          /\bpersonal account\b/i, /\btokens?\b/i, /\bcollaborator\b/i],
+        ['a private repository on the free plan, which has no environments',
+          /\bprivate\b[^.]{0,60}\bfree plan\b/i, /\bno environments\b/i],
+        ['self-hosted runners and GitHub Enterprise Server',
+          /\bself-hosted\b/i, /\bEnterprise Server\b/],
+        ['the forge decides nothing: every approval is the approver\'s own command',
+          /\bforge decides nothing\b/i, /\bapproval\b[^.]{0,20}\bapprover's own command\b/i],
+        ['the checks run offline and do not cover GitHub yet',
+          /\boffline\b/i, /\bnot( yet)? cover\b[^.]{0,80}\bGitHub\b/i],
+      ]);
+    });
+
+    describe('"Install and update" says what the project supplies and does', () => {
+      facts(under('Install and update'), [
+        ['the agent\'s email, no member\'s, and its adapter, which needs no terminal',
+          /\bdna\.yaml\b/, /\bemail\b[^.]{0,40}\bno member's\b/i, /\badapter\b/i,
+          /\bno terminal\b/i],
+        ['both branches are protected, with a code owner\'s review of the four paths',
+          /\bprotect\b[^.]{0,60}\bintegration branch\b[^.]{0,80}\bdefault branch\b/i,
+          /\bcode owner\b/i, /\.github\//, /\.wingfoil\//, /scripts\/pull-request-gate\.mjs/,
+          /scripts\/pull-request-conversation\.mjs/],
+        ['who changes the files on the default branch reaches the secrets, and no gate checks it',
+          /\bdefault branch\b/i, /\bchange\b[^.]{0,60}\bsecrets\b/i,
+          /\bgate does not check\b[^.]{0,40}\bdefault branch\b[^.]{0,40}\bnot the integration\b/i],
+        ['the listener\'s account: a member of the organization, held by both protections',
+          /\bmachine account\b/i, /\bmember of the organi[sz]ation\b/i,
+          /\b(unable|cannot|not able) to push past\b/i],
+        ['its token: this repository alone, what it writes, and no change of workflows',
+          /\btoken\b[^.]{0,40}\blimited to this repository\b/i,
+          /\bcontents, pull requests and issues\b/i, /\bwithout\b[^.]{0,30}\bchange workflows\b/i],
         ['the two environments, each with its secret, limited to the default branch',
-          /wingfoil-forge.{0,200}WINGFOIL_FORGE_TOKEN/i,
-          /wingfoil-agent.{0,200}WINGFOIL_AGENT_CREDENTIAL/i, /\bselected branches\b/i],
+          /\bselected branches\b/i, /\bdefault branch\b/i,
+          /wingfoil-forge: WINGFOIL_FORGE_TOKEN\b/,
+          /wingfoil-agent: WINGFOIL_AGENT_CREDENTIAL\b/],
         ['the secrets are kept nowhere else',
-          /\b(no|not|never|nowhere)\b[^.]{0,80}\b(repository|organi[sz]ation|else)\b[^.]{0,60}/i],
-        ['the machine account and its token, which cannot change workflows',
-          /\bmachine (account|user)\b/i, /\btoken\b[^.]{0,250}\bworkflows?\b/i],
-        ['both branches are protected, the machine account included',
-          /\bdefault branch\b/i, /\bintegration branch\b/i, /\bprotect(ed|ion)?\b/i],
-        ['the four values at the top of the listener\'s file',
-          /CONVERSATION_LOGIN/, /CONVERSATION_BRANCH/, /WINGFOIL_VERSION/, /AGENT_CREDENTIAL_NAME/],
-        ['the form of a trust file\'s entry, its id numeric',
-          /"login": ?"[^"]+", ?"id": ?[0-9]+, ?"email": ?"[^"]+"/, /\bnumeric\b/i],
-        ['the agent\'s email and adapter in dna.yaml, an adapter that needs no terminal',
-          /\bemail\b[^.]{0,60}\badapter\b/i, /\bdna\.yaml\b/, /\b(no|without a) terminal\b/i],
-        ['the agent\'s program and its time limit, set in the called file',
-          /pull-request-conversation-run\.yml/, /\btime limit\b|timeout-minutes/i],
-      ]);
-    });
-
-    describe('states each limit spec-005 sends to it (§6 … §10)', () => {
-      facts(readme, [
-        ['§6.2: a review on a commit the branch no longer has is given again',
-          /\breview\b[^.]{0,100}\bno longer\b/i, /\breview again\b|\bnew review\b/i],
-        ['§6.2: inline comments and reviews that only comment are not heard',
-          /\binline comments?\b/i, /\breviews?\b[^.]{0,40}\bonly comments?\b/i],
-        ['§6.6: only the script\'s commands are run', /\brun only\b|\bonly\b[^.]{0,80}\brun\b/i],
-        ['§6.6: a comment that waits, or that a full queue lost, gets no reply',
-          /\bqueue\b/i, /\b(no|without a) reply\b/i],
-        ['§7.1: the author\'s email and the comment stay in the repository\'s history',
-          /\bemail\b[^.]{0,120}\bhistory\b/i, /\bpublic\b[^.]{0,80}\banyone\b/i],
-        ['§8: when a job of the listener fails nothing is posted, and the member comments again',
-          /\bfails?\b[^.]{0,120}\bnothing\b/i, /\bcomments? again\b/i],
-        ['§9: the agent\'s commits are not signed',
-          /\bcommits?\b[^.]{0,40}\b(not|un) ?signed\b/i],
-        ['§10: the projection is not updated after the merge',
-          /\bafter the merge\b[^.]{0,80}\b(not|no longer|never)\b/i],
-      ]);
-    });
-
-    describe('states the two limits the Design adds (D4, D6)', () => {
-      facts(readme, [
-        ['D4: WingFoil reads the pointers of Git LFS as they are',
-          /\bpointers?\b[^.]{0,40}\bas they are\b/i, /\bGit LFS\b/],
-        ['D6: an item whose id holds another character than a-z, 0-9 and - is not handled',
-          /\bid\b[^.]{0,60}\ba-z, 0-9 and -[^.]{0,60}\bnot handled\b/i],
-      ]);
-    });
-
-    describe('states what the design does not protect (§11)', () => {
-      facts(readme, [
+          /\bnowhere else\b/i, /\bno repository or organi[sz]ation secret\b/i],
         ['the agent\'s credential: one of its own, limited and revocable',
-          /\bcredential\b/i, /\bspending limit\b/i, /\brevok/i],
-        ['a private repository on the free plan', /\bprivate\b[^.]{0,60}\bfree plan\b/i],
-        ['self-hosted runners', /\bself-hosted\b/i],
-        ['GitHub Enterprise Server', /\bEnterprise Server\b/],
-        ['whoever can change the default branch can change the listener',
-          /\bdefault branch\b[^.]{0,100}\bchange\b[^.]{0,40}\blistener\b/i],
-        ['the listener\'s comments: run none that shows as edited', /\bedited\b/i,
-          /\/wf status/],
-        ['the ledger\'s lines are a record, never a proof', /\bledger\b[^.]{0,200}\bproof\b/i],
-        ['the project\'s own CI runs what the agent pushed',
-          /\bCI\b[^.]{0,120}\bagent\b[^.]{0,40}\bpush/i],
-        ['a run cancelled or a comment deleted', /\bcancel/i, /\bnot handled\b/i],
-        ['the approver runs an installation and hooks that are not the branch\'s',
-          /\bnode_modules\b/, /\bhooks?\b/i],
-        ['the queue: its order, its hundred, and who can fill it', /\border\b/i,
-          /\b(hundred|100)\b/i],
-        ['a pull request with a conflict', /\bconflict\b/i],
-        ['the approver\'s push: park first, and approve again when it is refused',
-          /\/wf park/, /\brefused\b[^.]{0,160}\bagain\b/i],
-        ['after the approve the listener commits nothing',
-          /\bafter the approve\b[^.]{0,80}\bnothing\b/i],
+          /\bcredential\b[^.]{0,60}\bits own\b/i, /\bspending limit\b/i, /\brevoked\b/i],
+        ['the four values at the top of the listener, and the called file\'s two marks',
+          /CONVERSATION_LOGIN/, /CONVERSATION_BRANCH/, /WINGFOIL_VERSION/, /AGENT_CREDENTIAL_NAME/,
+          /\bThe project's\b/, /\btime limit\b/i],
+        ['the trust file: an entry\'s form, the numeric id that decides, nobody heard until then',
+          /"login": "[^"]+", "id": [0-9]+, "email": "[^"]+"/,
+          /\bid\b[^.]{0,40}\bnumeric\b[^.]{0,40}\bdecides\b/i, /\bnobody is heard\b/i,
+          /\bfrom the integration branch\b/i],
+        ['the files are on the integration branch and on the default one',
+          /\bbring the files\b[^.]{0,20}\bintegration branch\b[^.]{0,20}\bdefault branch\b/i],
       ]);
     });
 
-    it('says what the pack\'s checks do not cover yet', () => {
-      assert.match(flat(readme()), /\bchecks\b[^.]{0,80}\bnot\b[^.]{0,30}\bcover/i);
+    describe('"How the members use it" says what is asked, and how a command is run', () => {
+      facts(under('How the members use it'), [
+        ['inline comments and reviews that only comment are not heard',
+          /\binline comment\b[^.]{0,40}\breview that only comments\b[^.]{0,20}\bnot heard\b/i],
+        ['the /wf commands, and the limits of a text',
+          /\/wf status/, /\/wf next/, /\/wf bug/, /\/wf dl/, /\/wf park/, /\/wf resume/,
+          /\b200 characters\b/i, /\bletter a-z or a digit\b/i],
+        ['an approval and a review that requests changes are answered with their command',
+          /\bapproval\b[^.]{0,30}\bin-review\b[^.]{0,40}\bapprove command\b/i,
+          /\brequests changes\b[^.]{0,20}\breject command\b/i, /\btoo long\b[^.]{0,20}\blinks\b/i],
+        ['a command is run only from its heading, in a comment that does not show as edited',
+          /\brun only\b[^.]{0,40}\bheading\b/i, /\bnot show as edited\b/i],
+        ['with the person\'s own WingFoil and no hook, and never the agent\'s text',
+          /\brun only\b/i, /\bnode_modules\b/, /\bno hook\b/i,
+          /\bagent's text\b[^.]{0,60}\bnever\b[^.]{0,20}\brun\b/i],
+        ['the projection: one comment, what it shows, its labels, and that it decides nothing',
+          /\bprojection\b[^.]{0,20}\bone comment\b/i, /\bitem's state\b/i, /\bopen steps\b/i,
+          /\bowes an approval\b/i, /\bunder way\b/i, /\bparked\b/i, /wf:<phase>/,
+          /\bdecides nothing\b/i],
+        ['to approve: park, wait for the projection, take the branch in, approve and push',
+          /\/wf park\b.*\bprojection\b.*\bparked\b.*\bno run under way\b.*\bapprove and push\b/i,
+          /\brefused\b[^.]{0,20}\bdropped\b[^.]{0,30}\bagain\b[^.]{0,20}\bnew head\b/i,
+          /\bnever merged or rebased\b/i],
+      ]);
+    });
+
+    describe('"What is not heard" gives each drop, each reply and each loss its place', () => {
+      const HEADING = 'What is not heard, and what gets no reply';
+      /** The list under a line of the section that ends with `:`. */
+      const list = (lead: RegExp): (() => string[]) => () => {
+        const lines = part(readme(), HEADING).split('\n');
+        const start = lines.findIndex((line) => lead.test(line));
+        assert.ok(start >= 0, `a line ${String(lead)}`);
+        const rest = lines.slice(start + 1);
+        const end = rest.findIndex((line) => /^[^\s-]/.test(line));
+        return blocks((end < 0 ? rest : rest.slice(0, end)).join('\n'));
+      };
+
+      describe('dropped, with no reply (§6.1, §6.2)', () => {
+        facts(list(/get no reply:$/), [
+          ['who the trust file does not name', /\btrust file does not name\b/i],
+          ['a pull request closed, from a fork, or that names no item or two',
+            /\bclosed\b/i, /\bfork\b/i, /\bno item or two\b/i],
+          ['one whose own branch is the integration or the default branch',
+            /\bown branch\b[^.]{0,20}\bintegration\b[^.]{0,20}\bdefault branch\b/i],
+          ['a review on a commit the branch no longer has: review again',
+            /\breview\b[^.]{0,40}\bno longer\b/i, /\breview again\b/i, /\brewritten\b/i],
+        ]);
+      });
+
+      describe('answered with a reason, and not handled (§6.4)', () => {
+        facts(list(/get a reply\b.*:$/), [
+          ['an edited comment: write a new one', /\bedited\b/i, /\bwrite a new one\b/i],
+          ['a pull request that changes a protected file, commands and approvals included',
+            /\.wingfoil\//, /\.github\//, /\btwo scripts\b/i, /\bcommands and approvals\b/i],
+          ['a branch with no common history', /\bno history\b[^.]{0,30}\bintegration branch\b/i],
+          ['D6: an item whose id holds another character than a-z, 0-9 and -',
+            /\bid\b[^.]{0,30}\ba-z, 0-9 and -/i],
+        ]);
+      });
+
+      describe('waiting, lost or failed (§3.3, §6.6, §8, §10, §11)', () => {
+        facts(list(/^And in general:$/), [
+          ['a comment that waits or that a full queue lost gets no reply',
+            /\bwaits\b[^.]{0,20}\bno reply\b/i, /\border\b/i, /\bhundred\b/i],
+          ['nothing is tried again, and a job that fails posts nothing: comment again',
+            /\bstarted again\b[^.]{0,20}\bdoes nothing\b/i, /\bfails\b[^.]{0,20}\bnothing\b/i,
+            /\bcomment again\b/i],
+          ['a pull request with a conflict: a review starts nothing, a comment is heard',
+            /\bconflict\b/i, /\breview\b[^.]{0,20}\bno workflow\b/i, /\bcomment is heard\b/i],
+          ['the projection is not updated after the merge',
+            /\bafter the merge\b[^.]{0,80}\bnot updated\b/i],
+        ]);
+      });
+    });
+
+    describe('"What it writes in the repository" says what stays there', () => {
+      facts(under('What it writes in the repository'), [
+        ['§7.1: the text and the author\'s email stay in the history, anyone\'s on a public one',
+          /docs\/conversations\/<item>\.jsonl/,
+          /\bemail\b[^.]{0,30}\bhistory\b[^.]{0,30}\bpublic\b[^.]{0,30}\banyone\b/i],
+        ['§11: the ledger is a record, never a proof: the comment at its url is',
+          /\bledger\b[^.]{0,80}\bnever a proof\b/i, /\bby hand\b/i, /\burl is the proof\b/i],
+        ['§11: after the approve the listener commits nothing',
+          /\bafter the approve\b[^.]{0,30}\bcommits nothing\b/i],
+        ['§9: the agent\'s commits are not signed', /\bcommits are not signed\b/i],
+        ['D4: WingFoil reads the pointers of Git LFS as they are',
+          /\bpointers of Git LFS\b[^.]{0,10}\bas they are\b/i],
+      ]);
+    });
+
+    describe('"What it does not protect" states what stays open (§11)', () => {
+      facts(under('What it does not protect'), [
+        ['the credential: the branch\'s code runs beside it and can send it out',
+          /\bcredential\b/i, /\bbranch's code beside it\b/i, /\bmisled\b/i,
+          /\bcan send it out\b[^.]{0,30}\banswer\b/i],
+        ['whoever can change the default branch can change the listener',
+          /\bdefault branch\b[^.]{0,20}\bcan change the listener\b/i],
+        ['the listener\'s comments can be edited or deleted: /wf status gives a fresh one',
+          /\bedit or delete\b[^.]{0,40}\blistener's\b/i, /\/wf status\b[^.]{0,30}\bfresh one\b/i],
+        ['the project\'s own CI runs what the agent pushed before a person reads it',
+          /\bCI\b[^.]{0,20}\bagent pushed\b/i, /\bbefore a person reads\b/i, /\bno secret\b/i],
+        ['a run cancelled, a queue filled, a comment with no trace not handled',
+          /\bcancel a run\b/i, /\bfill\b[^.]{0,30}\bqueue\b/i,
+          /\banyone who can comment\b[^.]{0,100}\brunners\b/i,
+          /\bno line in the ledger\b[^.]{0,20}\bnot handled\b/i],
+      ]);
     });
 
     describe('"Sources and adaptations" lists the charter\'s adaptations', () => {
-      const section = (): string =>
-        /\n## Sources and adaptations\n([\s\S]*?)(?=\n## |$)/.exec(readme())?.[1] ?? '';
-      facts(section, [
+      // Each nested item is a block of its own here.
+      facts(() => blocks(part(readme(), 'Sources and adaptations').replace(/^ {2}/gm, '')), [
         ['its sources: dl-049 and spec-005', /\bdl-049\b/, /\bspec-005\b/],
-        ['the text reaches the agent through the ledger, since agent execute takes none',
-          /\bagent execute\b/, /\bledger\b/i],
-        ['the handoff moves to the ledger', /\bhandoff\b/i],
+        ['the request reaches the agent through the ledger, since agent execute takes none',
+          /\bagent execute takes no text\b/i, /\bledger\b/i, /\brests on the directive\b/i],
+        ['the handoff moves to the ledger', /\bhandoff\b/i, /\bledger\b/i],
         ['WingFoil reads approvals from git\'s identity and the commit message',
-          /\bemail\b/i, /\bcommit message\b/i],
-        ['the built-in adapters need a terminal', /\badapters?\b[^.]{0,60}\bterminal\b/i],
+          /\bemail git\b/i, /\bcommit message alone\b/i, /\bpush check\b/i],
+        ['the built-in adapters need a terminal', /\bbuilt-in\b[^.]{0,30}\bneed a terminal\b/i],
       ]);
     });
   });
