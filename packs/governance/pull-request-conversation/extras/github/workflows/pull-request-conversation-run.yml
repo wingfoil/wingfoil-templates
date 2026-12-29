@@ -37,6 +37,7 @@ jobs:
       role: ${{ steps.receive.outputs.role }}
       agent: ${{ steps.receive.outputs.agent }}
       reject: ${{ steps.receive.outputs.reject }}
+      left: ${{ steps.receive.outputs.left }}
     steps:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -180,6 +181,7 @@ jobs:
           CONVERSATION_STATE: ${{ needs.receive.outputs.state }}
           CONVERSATION_ROLE: ${{ needs.receive.outputs.role }}
           CONVERSATION_REJECT: ${{ needs.receive.outputs.reject }}
+          CONVERSATION_LEFT: ${{ needs.receive.outputs.left }}
           CONVERSATION_RUN_RESULT: ${{ needs.run.result }}
           CONVERSATION_REPOSITORY: repository
         run: node listener/scripts/pull-request-conversation.mjs publish

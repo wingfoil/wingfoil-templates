@@ -10,8 +10,8 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import console from 'node:console';
 import { createHash } from 'node:crypto';
-import { appendFileSync, mkdtempSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { TextDecoder } from 'node:util';
 
@@ -169,8 +169,9 @@ const entries = (folder, args) => gitBytes(folder, args).toString('utf8').split(
 
 /** A git command that reaches the forge, given its token through the environment. */
 function gitForge(site, args) {
-  return gitRun(site.folder, ['-c', 'credential.helper=', '-c', `credential.helper=${HELPER}`,
-    ...args], { more: { WINGFOIL_FORGE_TOKEN: site.token, GIT_TERMINAL_PROMPT: '0' } });
+  return gitRun(site.folder, ['-c', 'gc.auto=0', '-c', 'maintenance.auto=false',
+    '-c', 'credential.helper=', '-c', `credential.helper=${HELPER}`, ...args],
+  { more: { WINGFOIL_FORGE_TOKEN: site.token, GIT_TERMINAL_PROMPT: '0' } });
 }
 
 /** `gh api`, what it sends on its input: the answer, and whether GitHub gave it as a refusal. */
@@ -232,8 +233,12 @@ function refuseShallow(folder) {
 
 /** The commit a branch of origin is at, by its full name: a tag of the same name is not read. */
 function tipOf(folder, branch) {
+  return commitAt(folder, `refs/remotes/origin/${branch}`);
+}
+
+function commitAt(folder, ref) {
   const result = gitRun(folder, ['rev-parse', '--verify', '--quiet', '--end-of-options',
-    `refs/remotes/origin/${branch}^{commit}`]);
+    `${ref}^{commit}`]);
   const commit = result.stdout.toString('utf8').trim();
   if (result.status !== 0 || !COMMIT.test(commit)) {
     throw new EnvironmentFault('a branch of origin is missing in the checkout');
@@ -241,13 +246,20 @@ function tipOf(folder, branch) {
   return commit;
 }
 
+/**
+ * The branches' commits, fetched into refs of the script's own: under `refs/remotes/origin/`, a
+ * branch named `HEAD` would be written through the checkout's symbolic ref into another's.
+ */
 function fetchBranches(site, branches) {
-  const refs = branches.map((name) => `+refs/heads/${name}:refs/remotes/origin/${name}`);
+  const own = (index) => `refs/conversation/${index}`;
+  const refs = branches.map((name, index) => `+refs/heads/${name}:${own(index)}`);
+  // No `refmap`: the remote's own would write under `refs/remotes/origin/` as well.
   const result = gitForge(site, ['fetch', '--quiet', '--no-tags', '--no-recurse-submodules',
-    'origin', ...refs]);
+    '--refmap=', 'origin', ...refs]);
   if (result.status !== 0) {
     throw new EnvironmentFault(`git fetch failed (exit ${String(result.status)})`);
   }
+  return branches.map((_, index) => commitAt(site.folder, own(index)));
 }
 
 /** The entry at `path` in a commit, or undefined: its mode, its type and its object. */
@@ -267,8 +279,15 @@ function differing(folder, from, to) {
     '--ignore-submodules=none', '-z', from, to, '--']);
 }
 
-/** A commit's files in a folder of their own, for WingFoil to read. */
+/**
+ * A commit's files in a folder of their own, for WingFoil to read: their bytes as git holds them,
+ * whatever the commit's own `.gitattributes` asks.
+ */
 function worktree(site, commit) {
+  const attributes = resolve(site.folder,
+    git(site.folder, ['rev-parse', '--git-path', 'info/attributes']));
+  mkdirSync(dirname(attributes), { recursive: true });
+  writeFileSync(attributes, '* !working-tree-encoding !ident !text !eol !crlf\n');
   const folder = join(mkdtempSync(join(required('RUNNER_TEMP'), 'conversation-tree-')), 'tree');
   git(site.folder, ['worktree', 'add', '--quiet', '--detach', folder, commit]);
   return folder;
@@ -337,7 +356,8 @@ function scalar(text) {
   if (text.includes('\t')) return undefined;
   if (value.startsWith('"')) return /^"([^"\\]+)"$/.exec(value)?.[1];
   if (value.startsWith('\'')) return /^'([^']+)'$/.exec(value)?.[1];
-  return value === '' || /^[-?:,[\]{}#&*!|>%@`]/.test(value) || value.includes(': ')
+  return ['', '~', 'null', 'Null', 'NULL'].includes(value)
+    || /^[-?:,[\]{}#&*!|>%@`]/.test(value) || value.includes(': ')
     ? undefined : value;
 }
 
@@ -470,7 +490,7 @@ function withoutSpans(text) {
   const marks = [...text.matchAll(/`+|<!--/g)];
   const later = new Map();
   for (const [index, mark] of marks.entries()) {
-    const places = later.get(mark[0]) ?? [];
+    const places = later.get(mark[0]) ?? Object.assign([], { next: 0 });
     places.push(index);
     later.set(mark[0], places);
   }
@@ -483,14 +503,39 @@ function withoutSpans(text) {
       end = close < 0 ? text.length : close + 3;
     } else {
       const places = later.get(mark[0]);
-      while (places.length > 0 && places[0] <= index) places.shift();
-      if (places.length === 0) continue;
-      end = marks[places[0]].index + mark[0].length;
+      while (places[places.next] <= index) places.next += 1;
+      if (places.next === places.length) continue;
+      end = marks[places[places.next]].index + mark[0].length;
     }
     kept += `${text.slice(at, mark.index)} `;
     at = end;
   }
   return { kept: kept + text.slice(at), open };
+}
+
+const RULE = /^ {0,3}([-*_])([ \t]*\1){2,}[ \t]*$/;
+const HEADING = /^ {0,3}#{1,6}([ \t]|$)/;
+/** A list item's marker, with the spaces before the item's text. */
+const ITEM_MARK = /^ {0,3}(?:[-+*]|[0-9]{1,9}[.)])(?: {1,4}(?! )| (?= )|$)/;
+
+/**
+ * Where a rule could start in a line, or later: from there on it holds one character of a rule's,
+ * and blanks. Asked once for a line, since a line can open thousands of items.
+ */
+function ruleStart(line) {
+  let at = line.trimEnd().length;
+  const last = line[at - 1];
+  while (at > 0 && (line[at - 1] === last || /[ \t]/.test(line[at - 1]))) at -= 1;
+  return at;
+}
+
+/** A line with the tabs of its indentation as spaces. */
+function untabbed(line) {
+  const lead = /^[ \t]*/.exec(line)[0];
+  if (!lead.includes('\t')) return line;
+  let width = 0;
+  for (const each of lead) width += each === '\t' ? 4 - (width % 4) : 1;
+  return ' '.repeat(width) + line.slice(lead.length);
 }
 
 /** What a comment says in its own words: no quoted line, code or HTML comment (spec-005 §6.3). */
@@ -499,6 +544,8 @@ function ownWords(text) {
   let fence;
   let comment = false;
   let blank = true;
+  // The open list items, by the column their text starts at.
+  const items = [];
   for (const each of text.split(/\r\n|\r|\n/)) {
     let line = each;
     if (comment) {
@@ -507,9 +554,32 @@ function ownWords(text) {
       line = line.slice(end + 3);
       comment = false;
     }
+    line = untabbed(line);
+    if (line.trim() !== '') {
+      const indent = /^ */.exec(line)[0].length;
+      while (items.length > 0 && indent < items.at(-1)) {
+        // A line outside an item ends it, and a fence it left open.
+        items.pop();
+        blank ||= fence !== undefined;
+        fence = undefined;
+      }
+    }
+    line = line.slice(items.at(-1) ?? 0);
+    const rule = line.length - ruleStart(line);
+    for (let item; fence === undefined && !(line.length <= rule && RULE.test(line))
+      && (item = ITEM_MARK.exec(line)) !== null;) {
+      // An item with no text on its line has it one space after the marker.
+      items.push((items.at(-1) ?? 0) + item[0].length + (item[0].endsWith(' ') ? 0 : 1));
+      line = line.slice(item[0].length);
+      paragraphs.push([]);
+      blank = true;
+    }
     const mark = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
     if (fence !== undefined) {
-      if (mark !== null && mark[1].startsWith(fence) && mark[2].trim() === '') fence = undefined;
+      if (mark !== null && mark[1].startsWith(fence) && mark[2].trim() === '') {
+        fence = undefined;
+        blank = true;
+      }
       continue;
     }
     if (mark !== null && !(mark[1].startsWith('`') && mark[2].includes('`'))) {
@@ -517,12 +587,13 @@ function ownWords(text) {
       paragraphs.push([]);
       continue;
     }
-    if (line.trim() === '' || /^\s*>/.test(line) || (blank && /^( {4}| {0,3}\t)/.test(line))) {
+    if (line.trim() === '' || /^ {0,3}>/.test(line) || (blank && line.startsWith('    '))) {
       paragraphs.push([]);
       blank = line.trim() === '' || blank;
       continue;
     }
-    blank = false;
+    // A heading and a rule end on their line: an indented line after one is code.
+    blank = HEADING.test(line) || RULE.test(line);
     // A comment that this line opens and does not close goes on over the next ones.
     const { open } = withoutSpans(line);
     comment = open !== undefined;
@@ -540,7 +611,7 @@ function mentions(text, login) {
 
 /** `/wf <verb> [<text>]`, a mention, or undefined when the comment asks nothing. */
 function askedBy(text, login) {
-  if (/^\/wf(?!\S)/.test(text)) {
+  if (/^\/wf(?: |$)/.test(text)) {
     const [, verb = '', rest = ''] = /^\/wf\s*(\S*)([\s\S]*)$/.exec(text) ?? [];
     return { command: verb, text: rest.trim() };
   }
@@ -568,7 +639,7 @@ const WRITTEN = `fullDatabaseId url body createdAt lastEditedAt author { ${ACCOU
 /** The lists of a pull request the script reads, each whole, page by page. */
 const LISTS = {
   comments: WRITTEN,
-  reviews: `${WRITTEN} state commit { oid }`,
+  reviews: `${WRITTEN} state submittedAt commit { oid }`,
   reviewThreads: `isResolved path line originalLine comments(first: 1) { nodes { ${WRITTEN} } }`,
 };
 
@@ -596,8 +667,11 @@ function readList(site, number, name) {
 
 /** The pull request, unless its own form drops it (spec-005 §6.1). */
 function readPull(site, number, defaultBranch) {
-  const pull = query(site, 'the pull request', PULL, { number: Number(number) })
-    .repository?.pullRequest;
+  const { repository } = query(site, 'the pull request', PULL, { number: Number(number) });
+  if (!isObject(repository)) {
+    throw new EnvironmentFault('the forge shows no such repository to this token');
+  }
+  const pull = repository.pullRequest;
   if (!isObject(pull)) throw new Drop('the forge has no such pull request');
   if (pull.state !== 'OPEN') throw new Drop('the pull request is closed');
   if (pull.isCrossRepository !== false
@@ -674,8 +748,10 @@ function readReview(site, number, id, { members, headSha, head, trunk }) {
   if (!members.some((member) => member.id === account)) {
     throw new Drop('the review\'s author is not in the trust file');
   }
-  if (reviews.slice(index + 1).some((each) => decides(each)
-    && each.author?.databaseId === account)) {
+  // The forge documents no order of its list, so the time decides, and the order at equal times.
+  const at = (each) => Date.parse(each.submittedAt ?? each.createdAt);
+  if (reviews.some((each, place) => decides(each) && each.author?.databaseId === account
+    && (at(each) > at(review) || (at(each) === at(review) && place > index)))) {
     throw new Drop('a later review of the same member stands');
   }
   if (!COMMIT.test(String(headSha))) throw new Drop('the run names no commit');
@@ -730,12 +806,14 @@ function isWritten(value) {
 
 /** Whether a line is one of spec-005 §7.1. */
 function isLine(line) {
-  if (!isObject(line) || line.format !== 1 || !Object.hasOwn(LINE_KEYS, line.kind)
+  if (!isObject(line) || line.format !== 1 || !isText(line.kind)
+    || !Object.hasOwn(LINE_KEYS, line.kind)
     || !hasKeys(line, ['format', 'kind', ...LINE_KEYS[line.kind]])) return false;
   if (line.kind === 'answer') {
-    return /^(comment|review):[1-9][0-9]*$/.test(line.answers) && typeof line.text === 'string';
+    return isText(line.answers) && /^(comment|review):[1-9][0-9]*$/.test(line.answers)
+      && typeof line.text === 'string';
   }
-  if (!isWritten(line) || !TIME.test(line.time)) return false;
+  if (!isWritten(line) || !isText(line.time) || !TIME.test(line.time)) return false;
   if (line.kind === 'resume') return line.text === '';
   return line.kind !== 'review' || (Array.isArray(line.threads) && line.threads.every((thread) =>
     hasKeys(thread, THREAD_KEYS) && isWritten(thread) && isText(thread.path)
@@ -766,9 +844,10 @@ function parseLedger(bytes) {
 
 /**
  * The ledger of the item `ref` names at a commit, read from git's objects: its path, its bytes and
- * its lines. `ref` may be the short id, so the file is found by its name.
+ * its lines. While the full id is not known (`isShort`), the file is found by the start of its
+ * name, which must be an id's: the name stands in a link.
  */
-function readLedger(folder, commit, ref) {
+function readLedger(folder, commit, ref, isShort = false) {
   for (const path of ['docs', CONVERSATIONS]) {
     const entry = entryAt(folder, commit, path);
     if (entry === undefined) return { bytes: Buffer.alloc(0), lines: [] };
@@ -777,13 +856,24 @@ function readLedger(folder, commit, ref) {
   const names = entries(folder, ['ls-tree', '-z', '--name-only', commit, '--', `${CONVERSATIONS}/`])
     .map((path) => path.slice(CONVERSATIONS.length + 1));
   const name = names.find((each) => each === `${ref}.jsonl`)
-    ?? names.find((each) => each.endsWith('.jsonl') && each.startsWith(`${ref}-`));
+    ?? (isShort ? names.find((each) => each.endsWith('.jsonl') && each.startsWith(`${ref}-`)
+      && ID.test(each.slice(0, -'.jsonl'.length))) : undefined);
   if (name === undefined) return { bytes: Buffer.alloc(0), lines: [] };
   const path = `${CONVERSATIONS}/${name}`;
   const entry = entryAt(folder, commit, path);
   if (entry === undefined || !isPlain(entry)) throw new Refusal(NOT_PLAIN);
   const bytes = blobAt(folder, entry.object);
   return { path, bytes, lines: parseLedger(bytes) };
+}
+
+/** Check 2: a ledger that already holds the event. */
+function refuseRecorded(site, { path, lines }, { kind, source, head }) {
+  const known = kind === 'review' ? ['review'] : ['comment', 'pause', 'resume'];
+  if (!lines.some((line) => known.includes(line.kind) && String(line.id) === source)) return;
+  const at = lines.findLastIndex((line) => line.answers === `${kind}:${source}`);
+  throw new Refusal('This is already recorded in the ledger and is not handled again.',
+    ...(at < 0 ? [] : [`Its answer: ${link(site, `${site.server}/${site.fullName}/blob/${head}/`
+      + `${path}#L${at + 1}`)}`]));
 }
 
 const isParked = (lines) => lines.findLast((line) =>
@@ -965,7 +1055,7 @@ function answerApproval(site, { review, url, id, state, head, runs }) {
     throw new Refusal('The content changed after this review. Give a new review of the current '
       + 'head.');
   }
-  return [commandPart('It approves the item', `in a clone of the item's branch, on ${head}`,
+  return [commandPart(`It approves ${id}`, `in a clone of the item's branch, on ${head}`,
     approveCommand(id, review.body, url))];
 }
 
@@ -979,9 +1069,7 @@ function attempt(site, event, { number, kind, source }) {
   const isReview = kind === 'review';
   // The drops, again: the run may have waited long.
   const pull = readPull(site, number, defaultBranch);
-  fetchBranches(site, [site.trunk, pull.headRefName]);
-  const trunk = tipOf(folder, site.trunk);
-  const head = tipOf(folder, pull.headRefName);
+  const [trunk, head] = fetchBranches(site, [site.trunk, pull.headRefName]);
   const members = readTrust(folder, trunk);
   const asked = isReview ? undefined : commentHeard(site, event, members);
   const review = isReview ? readReview(site, number, source, { members, trunk, head,
@@ -1001,14 +1089,8 @@ function attempt(site, event, { number, kind, source }) {
   // 2. Not handled before.
   const comments = readList(site, number, 'comments');
   if (isMarked(site, comments, `${kind}:${source}`)) throw new Drop('it was handled before');
-  const recorded = readLedger(folder, head, pull.item);
-  const known = isReview ? ['review'] : ['comment', 'pause', 'resume'];
-  if (recorded.lines.some((line) => known.includes(line.kind) && String(line.id) === source)) {
-    const at = recorded.lines.findLastIndex((line) => line.answers === `${kind}:${source}`);
-    throw new Refusal('This is already recorded in the ledger and is not handled again.',
-      ...(at < 0 ? [] : [`Its answer: ${link(site, `${site.server}/${site.fullName}/blob/${head}/`
-        + `${recorded.path}#L${at + 1}`)}`]));
-  }
+  const recorded = readLedger(folder, head, pull.item, true);
+  refuseRecorded(site, recorded, { kind, source, head });
   // 3. Not edited.
   const written = isReview ? review : comments.find((each) => each.fullDatabaseId === source);
   if (written === undefined || written.lastEditedAt !== null) {
@@ -1029,6 +1111,8 @@ function attempt(site, event, { number, kind, source }) {
   const tree = worktree(site, head);
   const { id, state } = readItem(tree, pull.item);
   const ledger = readLedger(folder, head, id);
+  // Check 2 again, when the id the pull request gives led it to another file.
+  if (ledger.path !== recorded.path) refuseRecorded(site, ledger, { kind, source, head });
   const dna = lazy(() => readDna(tree));
   // 7. A command, or an approval.
   const url = link(site, written.url);
@@ -1076,7 +1160,9 @@ function attempt(site, event, { number, kind, source }) {
   const launches = recording === 'comment' || recording === 'review';
   const outputs = { commit: '', head_branch: pull.headRefName, item: id, state, role,
     agent: agent.name, reject: recording === 'comment' && threads.length > 0
-      ? rejectCommand(id, { threads, last: link(site, pull.url) }) : '' };
+      ? rejectCommand(id, { threads, last: link(site, pull.url) }) : '',
+    left: [...left.slice(0, SHOWN), ...(left.length > SHOWN ? [`+${left.length - SHOWN}`] : [])]
+      .join(' ') };
   checkOutputs(outputs);
   const commit = commitLine(site, { parent: head, id, ledger, line, agent });
   if (!pushOver(site, pull.headRefName, head, commit)) return undefined;
@@ -1112,7 +1198,8 @@ function receive() {
     for (let time = 0; time < TRIES && done === undefined; time += 1) {
       done = attempt(site, event, { number, kind, source });
     }
-    done ??= { reply: ['The branch moved while this was recorded, three times. Nothing was run.'] };
+    done ??= { reply: ['The line could not be pushed, three times: the branch moved, or the forge '
+      + 'refuses the listener\'s push. Nothing was run.'] };
   } catch (error) {
     if (!(error instanceof Refusal)) throw error;
     done = { reply: error.parts };

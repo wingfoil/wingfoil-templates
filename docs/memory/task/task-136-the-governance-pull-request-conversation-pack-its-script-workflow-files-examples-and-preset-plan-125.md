@@ -132,6 +132,7 @@ files of their own, so that the shards share them:
 | `tests/pull-request-conversation-pack.test.ts` | a | the pack, the compositions, the workflow files, the README's extras, the skeleton |
 | `tests/pull-request-conversation-filter.test.ts` | b | `filter` |
 | `tests/pull-request-conversation-receive.test.ts` | b | the checks of §6.4, the ledger, its push |
+| `tests/pull-request-conversation-receive-ledger.test.ts` | b | how the ledger is found, the refs, the output `left`, what stops `receive` before its push |
 | `tests/pull-request-conversation-commands.test.ts` | b | the commands, their quoting, the texts posted |
 | `tests/pull-request-conversation-run.test.ts` | c | `run`, and `publish` around it |
 | `tests/pull-request-conversation-check.test.ts` | c | the rules of §9 |
@@ -431,3 +432,18 @@ fictional projects, with this pack added.
   its name, since WingFoil 0.3.2 also takes an id cut inside its slug; the lists, whose items are
   kept as a stack, so that an outer item's paragraph is read right after an inner one's. For the
   approver, optional: whether §6.5 should ask for a new review when the title changed after it.
+- 2026-12-29: block (b), the red of the review's findings (dl-058 T5), `87fa99f8`: `npm run build`,
+  then `node --test dist/tests/pull-request-conversation-<name>.test.js`: 49 fail (`filter` 21 of
+  133, `receive` 7 of 132, `receive-ledger` 17 of 26, `commands` 2 of 74, `pack` 2 of 173); each of
+  the new cases that passed at once was seen red by a mutation outside the branch. Two of the 49,
+  the token that sees no repository, failed for another reason: the fake forge took its name from
+  the caller, so it could not refuse one. `5d8d7265` gives it a name of its own, contract test first
+  (criterion 7), and the two were seen red again on the script of `41560f50`.
+- 2026-12-29: the tester's readings, taken: a fetch also writes by the remote's own refspec, so the
+  script's has `--refmap=`; a mention at `in-progress` reads no thread, so its `left` is empty;
+  WingFoil reads `task-1` and `task-001` as one number.
+- 2026-12-29: block (b), the corrections: 538 of 538 pass in the five files of the conversation, and
+  in the files that use the fake forge, `fake-forge` 36, `fake-forge-conversation` 121 and
+  `pull-request-merge-e2e` 49. The first writing of the lists cost the square of a comment's length
+  (a rule looked for again in each nested item), which the tester's timing case showed on a loaded
+  machine; it now grows with the length, measured from 16384 to 65536 characters on twelve shapes.
