@@ -230,7 +230,7 @@ dropped:
 | `/wf park <reason>`, `/wf resume` | a line in the ledger (§7.2), at `in-progress` and `in-review` alone |
 | a member's "changes requested" at `in-review` | the agent's run, and the ready `wingfoil memory reject <id> --reason=<text>`: the review's text, then its open threads, whichever exist. `publish` builds it from the ledger's `review` line and posts it whatever the run's outcome |
 | a mention at `in-review` | the agent's run and, when a member's thread is open, the same command with the open threads alone, whatever the run's outcome |
-| the approver's account's approval at `in-review` | the ready `wingfoil memory approve <id>` with its `--reason` (the review's text or, when it is empty, the review's link), the commit to give it on, and that it is run in a clone of the item's branch; nothing is committed |
+| the approver's account's approval at `in-review` | the ready `wingfoil memory approve <id>` with its `--reason` (the review's text or, when it is empty or makes the command too long, the review's link), the commit to give it on, and that it is run in a clone of the item's branch; nothing is committed |
 
 - `/wf bug` is known where `memory.yaml` declares the type `bug`; `/wf dl` uses the type
   `decision-log`. A command whose text is missing, whose text for `/wf bug` or `/wf dl` is over 200
@@ -245,13 +245,17 @@ dropped:
 - **The threads** are the open ones a member started: each with its file, its line, its first
   comment's text and its link. One edited by someone other than its author is left out, and named by
   its link. Each text is cut to 500 characters before it is quoted; when the command is still too
-  long, its reason holds the links alone, the review's first; when that is too long too, the
-  review's link, or for a mention the pull request's. An approve's reason that makes it too long
-  becomes the review's link. A command is too long over 60000 characters or 100000 bytes of UTF-8,
-  as posted, quoting included: the forge takes 65536 characters in a comment, and Linux 131071 bytes
-  in one argument or variable. A command is never cut. For a review, `publish` reads them from the
-  one line `receive` added in `B`, never from another line of the ledger. For a mention, `receive`
-  hands on the finished command as an output, already within that limit.
+  long, its reason holds the links alone: for a review, the review's and then its threads'; for a
+  mention, the threads'. When that is too long too, it holds one link: the review's or, for a
+  mention, the pull request's. When an approve is too long, its reason is the review's link instead
+  of the text. A command is too long over 60000 characters or 100000 bytes of UTF-8, as posted,
+  quoting included: the forge takes 65536 characters in a comment, and Linux 131071 bytes in one
+  argument or variable. A command is never cut. Characters are counted here as UTF-16 code units
+  (JavaScript's `length`). The text of `/wf bug` and `/wf dl` is measured without the spaces around
+  it, after the cleaning below and before the quoting; exactly 200, 60000 or 100000 is allowed. For
+  a review, `publish` reads the text and the threads from the one line `receive` added in `B`, never
+  from another line of the ledger. For a mention, `receive` hands on the finished command as an
+  output, already within that limit.
 - The script builds every command. A text from the forge enters it as one POSIX single-quoted
   argument, attached to its option with `=`; each `'` is written `'\''`, each line break (CR, LF,
   U+2028, U+2029) and each tab becomes a space, and the other characters of `Cc`, `Cf`, `Zl` and
@@ -505,9 +509,10 @@ fake agent:
 - `/wf park` with no agent for the role, and an agent's email that is a member's; a malformed ledger
   met by `/wf status`;
 - a listener's comment edited by someone else, whose mark no longer counts; Markdown, a mention and
-  a fence inside the agent's text, which show as plain text; threads past 500 characters, a command
-  reduced to links and then to one, an approve's reason reduced to the link, and a text of `/wf bug`
-  over 200 characters or with no ASCII letter or digit;
+  a fence inside the agent's text, which show as plain text; threads past 500 characters; a command
+  over the limit in characters alone and one in bytes alone; a reject reduced to links and then to
+  one, for a review and for a mention; an approve's reason reduced to the link; and a text of `/wf
+  bug` and of `/wf dl` at 200 characters, over 200, and with no ASCII letter or digit;
 - the projection on a pull request that changes a protected file;
 - the token absent from every argument, from git's configuration and from WingFoil's environment; a
   retry on a repository that needs a credential to fetch;
@@ -551,5 +556,9 @@ conversation from the comment to the merge.
   the review of task-136's Design): §6.5 gives a command's limit, in characters and in bytes, and
   what a reject's or an approve's reason becomes past it, and limits the text of `/wf bug` and `/wf
   dl`; §13 gains the cases. Before, a command under the forge's limit could pass Linux's limit on
-  one variable, so that `publish` did not start, and a long text gave a `memory add` that fails.
-  Tried on WingFoil 0.3.2 and in `sh` and `bash`; no approve or reject was run.
+  one variable, so that, for a mention, `publish` did not start, and a long text gave a `memory add`
+  that fails. Tried on WingFoil 0.3.2 and in `sh` and `bash`; no approve or reject was run.
+- 2026-12-29: independent review (dl-017) of `14d253a6`: approve after amendments; no blocker or
+  major, one medium (how characters are counted and which form of the text is measured), four minor,
+  one nit, all applied with the reviewer's text in the commit that records this note. No re-review,
+  by the reviewer's own word.
