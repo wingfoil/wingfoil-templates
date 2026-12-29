@@ -253,6 +253,10 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   re-reviewed on its branch, and the task started there.
 - 2026-12-28: `main` pushed by the approver at `f1de5afb`; CI 52362075585 `success`, the longest job
   11 min 52 s, the shards' step times 1315 s and 1389 s, 5.3% apart.
+- 2026-12-29: task-135 approved (`5722335b`) and merged with `--no-ff` (`508801cc`), pushed by the
+  approver; CI 52474862864 `success`, the longest job 15 min 58 s, the shards' step times 1521 s and
+  1875 s, 18.9% apart; the last ten runs' sums 15976 s and 16903 s, 5.5% apart, within the 20%.
+  Pages 52474862784 `success`. Step 3 closes with the task's `approved → done`.
 - **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
-  (2026-12-28); waiting, task-135 `pending → backlog`; open, task-135 `in-review → approved` and its
-  merge, then the same three for the pack's and the evidence's tasks.
+  (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29); open, the same
+  three for the pack's and the evidence's tasks.
