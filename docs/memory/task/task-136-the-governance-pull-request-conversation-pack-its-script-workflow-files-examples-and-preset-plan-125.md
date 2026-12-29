@@ -2,7 +2,7 @@
 id: task-136-the-governance-pull-request-conversation-pack-its-script-workflow-files-examples-and-preset-plan-125
 type: task
 title: "The governance/pull-request-conversation pack: its script, workflow files, examples and preset (plan-125)"
-status: backlog
+status: in-progress
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-conversation"
 depends_on: ["task-135-the-fake-forge-speaks-conversations-and-a-fake-agent-answers-them-plan-125"]
