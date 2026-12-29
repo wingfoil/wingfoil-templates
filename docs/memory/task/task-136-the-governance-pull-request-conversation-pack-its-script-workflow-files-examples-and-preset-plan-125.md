@@ -117,7 +117,155 @@ What exists (`main` at `7d39213a`):
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+**Reads of the start** (2026-12-29, WingFoil 0.3.2, git 2.43.0, `gh` 2.45.0): `agent execute` works
+on a detached `HEAD` and commits its run log there; `memory history` of an unknown id gives `{
+"error" }`, exit 1; `dna show --format json` gives the team and `paths.runs`; no command gives the
+`path` of a Memory type, so the script reads it from `memory.yaml` (D8). `agent execute` takes the
+first agent with an adapter that executes the role, while spec-005 §8 wants one with an email too:
+the script names the agent it chose with `--agent`, so that the two never differ.
+
+**D1. The files.** The pack's, as spec-005 §3 and criterion 1 name them. The tests, each block's in
+files of their own, so that the shards share them:
+
+| File | Block | Holds |
+|---|---|---|
+| `tests/pull-request-conversation-pack.test.ts` | a | the pack, the compositions, the workflow files, the README's extras, the skeleton |
+| `tests/pull-request-conversation-filter.test.ts` | b | `filter` |
+| `tests/pull-request-conversation-receive.test.ts` | b | the checks of §6.4, the ledger, its push |
+| `tests/pull-request-conversation-commands.test.ts` | b | the commands, their quoting, the texts posted |
+| `tests/pull-request-conversation-run.test.ts` | c | `run`, and `publish` around it |
+| `tests/pull-request-conversation-check.test.ts` | c | the rules of §9 |
+| `tests/pull-request-conversation-projection.test.ts` | d | the projection and the labels |
+| `tests/support/conversation-project.ts` | b | the fixture: a composed project, its origin, the forge, the jobs' environment |
+
+The fixture project is composed once for a file, from the `with-kanban` example, and copied for each
+case.
+
+**D2. The workflow files.** `pull-request-conversation-review.yml`, name
+`pull-request-conversation-review`: one job, `end`. `pull-request-conversation.yml`, name
+`pull-request-conversation`: `env` at its top holds what the project sets, `CONVERSATION_LOGIN`,
+`CONVERSATION_BRANCH`, `WINGFOIL_VERSION` and `AGENT_CREDENTIAL_NAME`; its jobs are `filter` and
+`handle`. `pull-request-conversation-run.yml`, name `pull-request-conversation-run`, on
+`workflow_call`, with the inputs `number`, `kind`, `source`, `login`, `branch`, `wingfoil_version`,
+`credential_name`, all strings and required, and the two secrets, not required so that the script
+names a missing one.
+
+- Each of the four jobs has `if: github.run_attempt == 1` with its own condition, and the script
+  checks the attempt again. `handle` runs when `filter`'s `number` is not empty; `run` when
+  `receive`'s `launch` is `true`; `publish` when it is and `always()`.
+- Steps, in this order: Node.js 22.21.0 (`package-manager-cache: false`); but in `filter`, the
+  WingFoil CLI (`npm install --global`); in `run`, the project's step; a checkout of the default
+  branch in `listener/`, which gives the script; but in `filter`, one of the repository in
+  `repository/`, `run`'s at `receive`'s commit; the subcommand, run in the workspace as `node
+  listener/scripts/pull-request-conversation.mjs <subcommand>`.
+- `run`'s project step is marked and ends with an error until the project writes it: a missing agent
+  is then seen at once. It stands before the checkouts, so it runs nothing of the branch's.
+- `run` uploads the one file `run.bundle` with `actions/upload-artifact` 7.0.2
+  (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`), as `conversation-run`, kept one day, an error when
+  it is not there; `publish` downloads it with `actions/download-artifact` 8.0.2
+  (`9000827ccba6bdab643e8b6fd33ac0654aef8333`) into `${{ runner.temp }}/conversation-run`, only when
+  `run` succeeded, and goes on when the download fails: rule 1 then refuses.
+- `timeout-minutes`: `filter` 5, `receive` 15, `run` 60 and marked, `publish` 15.
+
+**D3. The script's interface.** `node pull-request-conversation.mjs <filter|receive|run|publish>`.
+It reads only its environment and the event's file, never its arguments beyond the subcommand. Exit
+0: done, a drop included; 1: a fault of the project's or of the run (the trust file, the agent's
+error, no commit); 2: the environment (a variable, a secret, a program, git, the forge). It prints
+its own words, ids and SHAs, never a text of the forge's or the repository's, which GitHub could
+read as a command of the log.
+
+| Variable | Read by | Is |
+|---|---|---|
+| `GITHUB_EVENT_NAME`, `GITHUB_EVENT_PATH`, `GITHUB_REPOSITORY`, `GITHUB_RUN_ATTEMPT`, `GITHUB_OUTPUT`, `GITHUB_SERVER_URL`, `GITHUB_RUN_ID`, `RUNNER_TEMP` | as needed | GitHub's own |
+| `CONVERSATION_LOGIN`, `CONVERSATION_BRANCH` | `filter`, `receive`, `publish` | the listener's login, the integration branch |
+| `CONVERSATION_NUMBER`, `CONVERSATION_KIND`, `CONVERSATION_SOURCE` | `receive`, `publish` | the pull request; `comment`, `review` or `gate`; the comment's or review's id, or the gate's commit |
+| `CONVERSATION_REPOSITORY` | all | the folder of the repository's checkout; in `filter`, `listener` |
+| `CONVERSATION_COMMIT`, `CONVERSATION_ITEM`, `CONVERSATION_ROLE` | `run`, `publish` | `B`; the item's id; the role |
+| `CONVERSATION_AGENT`, `CONVERSATION_CREDENTIAL_NAME` | `run` | the agent's name in `dna.yaml`; the variable it reads its credential from |
+| `CONVERSATION_HEAD_BRANCH`, `CONVERSATION_STATE`, `CONVERSATION_REJECT`, `CONVERSATION_RUN_RESULT` | `publish` | the item's branch; the state `receive` read; a mention's ready reject, or empty; `run`'s result |
+| `GH_TOKEN` | `filter` | GitHub's default token |
+| `WINGFOIL_FORGE_TOKEN` | `receive`, `publish` | the forge's token |
+| `WINGFOIL_AGENT_CREDENTIAL` | `run` | the agent's credential |
+| `CONVERSATION_WINGFOIL_CLI` | the tests | the CLI's JavaScript entry, as the gate's `GATE_WINGFOIL_CLI`; unset, `wingfoil` on `PATH` |
+
+- **`filter`'s outputs:** `number`, `kind`, `source`, all empty on a drop; and `login`, `branch`,
+  `wingfoil_version`, `credential_name`, handed on by the file.
+- **`receive`'s outputs:** `launch` (`true`, or empty), `commit`, `head_branch`, `item`, `state`,
+  `role`, `agent`, `reject`. Each is one line; a value with a line break is a fault. They are
+  written at the end, `launch` last.
+
+**D4. The processes.** One function runs a program with an argument array, no shell, in an
+environment built for it: `clean`, without `GH_TOKEN`, `GITHUB_TOKEN`, `WINGFOIL_FORGE_TOKEN` and
+`WINGFOIL_AGENT_CREDENTIAL`, by default. `gh` gets the token as `GH_TOKEN`, with `GH_REPO`. A `git
+fetch` or `git push` that reaches the forge gets it as `WINGFOIL_FORGE_TOKEN`, with
+`GIT_TERMINAL_PROMPT=0` and, as arguments, `-c credential.helper=` and `-c
+credential.helper=!f() { echo username=x-access-token; echo "password=$WINGFOIL_FORGE_TOKEN"; }; f`:
+the argument names the variable, never its value. The remote's address is the checkout's `origin`.
+
+**D5. `filter`.** The event's kind, then the drops of §6.1 … §6.3. The trust file and the default
+branch's name come from git and from the event (`repository.default_branch`). A review passes when
+the comparison of the pull request's head with the first workflow's `head_sha` says `identical` or
+`behind`, and that of the integration branch with it says `ahead` or `diverged`. A gate's run takes
+the pull requests of its commit as the forge lists them, open, of this repository, their head that
+commit; of more than one, the one into the integration branch, then the lowest number.
+
+**D6. `receive`.** Its folders are under `RUNNER_TEMP`: two worktrees of the checkout, detached, one
+at the integration branch, for `dna.yaml`, and one at the pull request's head, made only once check
+5 passed. A try is: fetch both branches, the drops, the checks in §6.4's order, the line written
+with a temporary index (`GIT_INDEX_FILE`), `commit-tree` and the push. Three tries.
+
+**D7. What is posted.** The first line is the mark; then, when there is one, `### Command` with what
+it is for, the commit it is given on, "for a POSIX shell (sh, bash, zsh), in a clone of the item's
+branch", and the command in its block; then the script's words; then "The agent's text, posted as it
+is, not to be run:" and its block. The fixed replies, each holding this text (`…` a value):
+
+| When | Text |
+|---|---|
+| already in the ledger, no mark | `This is already recorded in the ledger and is not handled again.` |
+| edited | `This was edited, or can no longer be read, so it is not handled. Write a new one.` |
+| the login | `The trust file names another login for this account.` |
+| the email | `The trust file's email for this account is not a member of dna.yaml.` |
+| protected files | `This pull request changes a protected file, so nothing is handled on it: …` |
+| no such item | `No item … at the head of this pull request.` |
+| parked | `The pull request is parked. /wf resume lifts the pause.` |
+| the state | `The item is at …, where no agent answers.` |
+| no agent | `No agent of dna.yaml with an email and an adapter executes the role ….` |
+| the agent's email | `The agent's email is also a member's in dna.yaml, so it launches nothing.` |
+| an empty review | `The review has no text and no open thread of a member, so there is nothing to answer.` |
+| an unknown command | `Unknown command. The commands are: /wf status, /wf next, /wf bug, /wf dl, /wf park, /wf resume.` |
+| no text, no type, the state | `/wf … needs a text.` · `This project has no type ….` · `/wf … is accepted at in-progress and in-review; the item is at ….` |
+| the pause | `Parked.` · `Resumed.` · `The pull request is already parked.` · `The pull request is not parked.` |
+| an approval at another state | `The item is at …, so there is nothing to approve.` |
+| an approval on an older content | `The content changed after this review. Give a new review of the current head.` |
+| the ledger | `The item's ledger cannot be read: ….` with the reason |
+| three pushes refused | `The branch moved while this was recorded, three times. Nothing was run.` |
+| the run failed | `The agent's run did not finish well, so nothing of it was pushed. It is recorded; write again to ask again.` with the run's link |
+| refused | `The run was discarded: nothing of it was pushed.` with a line for each rule, `Rule <n>, <commit>: …` |
+| the branch moved | the same, with `Rule 14: the branch moved during the run.` |
+
+Until block (d), `/wf status` and `/wf next` get `/wf … is not available yet.`
+
+**D8. `publish`.** `run` hands over `RUNNER_TEMP/conversation-run/run.bundle`, made by `git bundle
+create <file> <B>..HEAD`; over 50 MiB, not a plain file, or absent, it is rule 1. The checks read
+raw commit objects (`git cat-file`), `diff-tree --raw -z` and blobs as bytes. The first clone is
+made from the checkout, `B` fetched from the forge when it is no longer in it; the second from the
+first, before the bundle enters it, so that `fsckObjects` judges the run's objects alone, not the
+project's history. The rules run in order and all their failures are named, but: a failure of 1 or 2
+ends the check, and 13 runs only when the others pass. **The types' paths:** a strict reader of
+`memory.yaml` at `B`: under the top-level `types:`, each key at two spaces is a type, and its
+`path:` at four a plain or quoted scalar; a type without one, a tab, an anchor, an alias or a flow
+mapping there is a fault that stops the script.
+
+**D9. The projection.** Its first lines after the mark are the script's: `Read at <40-digit commit>,
+for <item id>, at <time>.`, which `filter` reads. What comes from the repository (states, steps,
+roles, names, the pause's reason) is in one block, under "As WingFoil reads it:". It is written anew
+each time, whole. A phase that is not `^[a-z0-9][a-z0-9-]{0,46}$` gets no label, and the block still
+shows it. A label is created with the colour `ededed` and one description, by which nothing is
+decided. The same content, without the mark, answers `/wf status`; `/wf next` gives the steps alone.
+
+**D10. The examples and the preset.** `base-only` is Petrel Atlas on `main`; `with-kanban` Kittiwake
+Rides on `trunk`, `wip_in_review` 2; `with-scrum` Guillemot Ledger on `main`: the merge pack's own
+fictional projects, with this pack added.
 
 ## Execution Notes
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
