@@ -237,14 +237,15 @@ at the integration branch, for `dna.yaml`, and one at the pull request's head, m
 5 passed. A head with no merge base with the integration branch fails check 5, as if it changed
 every protected file, with a reply of its own; `git merge-base` exiting otherwise than 0 or 1 is
 exit 2. The id's form is checked with check 6; the README names it. Before the first
-worktree the script writes `* !working-tree-encoding !ident !text !eol !crlf` in the checkout's
-`info/attributes`, which wins over a `.gitattributes` of the branch: WingFoil reads the bytes that
-check 5 judged (`run`'s checkout, block (c), needs the same). The ledger that check 2 reads is
-`<ref>.jsonl`, `ref` being the id as the pull request gives it, or the first `<ref>-….jsonl` whose
-name is an id's (§6.5); after check 6 it is `<id>.jsonl` alone, and check 2 is made again on it when
-it is another file. A try is: fetch both branches,
-the drops, the checks in §6.4's order, the line written with a temporary index (`GIT_INDEX_FILE`),
-`commit-tree` and the push. Three tries.
+worktree the script writes `* !filter !working-tree-encoding !ident !text !eol !crlf` in the
+checkout's `info/attributes`, which wins over a `.gitattributes` of the branch: WingFoil reads the
+bytes that check 5 judged (`run`'s checkout, block (c), needs the same). The ledger that check 2
+reads is `<ref>.jsonl`, `ref` being the id as the pull request gives it, or the first `.jsonl` whose
+name is an id's (§6.5) and starts with `<ref>-`, or with `<ref>` when it has a slug, which may be
+cut; after check 6 it is `<id>.jsonl` alone, and check 2 is made again on it when it is another
+file: a number in another form (`task-1` for `task-001`) is found only then. A try is: fetch both
+branches, the drops, the checks in §6.4's order, the line written with a temporary index
+(`GIT_INDEX_FILE`), `commit-tree` and the push. Three tries.
 
 **D7. What is posted.** The first line is the mark; then, when there is one, `### Command` with what
 it is for, "for a POSIX shell (sh, bash, zsh)", where it is run, and the command in its block; then
@@ -447,3 +448,19 @@ fictional projects, with this pack added.
   `pull-request-merge-e2e` 49. The first writing of the lists cost the square of a comment's length
   (a rule looked for again in each nested item), which the tester's timing case showed on a loaded
   machine; it now grows with the length, measured from 16384 to 65536 characters on twelve shapes.
+- 2026-12-30: block (b), re-review of `41560f50` to `e4404e3b`: approve after amendments, block (c)
+  after them; no blocker or major, one medium (40 mutants: 27 killed, 13 survivors, nine of them in
+  the reading of a comment's own words), four minor there (a tab after a list marker, an inline
+  `<!--` never closed, indented code right after a title or an HTML comment, a marker with spaces
+  alone) and six nits. Nothing touches spec-005, the charter or `src/`. D6 amended in the commit
+  that records this note.
+- 2026-12-30: not taken from that review, all nits: a review's time that cannot be parsed, since the
+  forge gives no such time as far as is known; a decoy ledger, with which whoever can push the
+  branch can only deny an answer; rare Markdown forms (among them a lazy line before a list item's
+  second paragraph, `_@name_`, `<code>@name</code>`), left as known limits.
+- 2026-12-30: block (b), the red of the re-review (dl-058 T5), `1ee169f5`: 13 of the new cases fail
+  (`filter` 11 of 158, `receive-ledger` 2 of 33); the others pass at once and close the gaps of the
+  survivors. With the corrections, 572 of 572 pass in the five files (`filter` 158, `receive` 134,
+  `receive-ledger` 33, `commands` 74, `pack` 173). The reviewer wrote the corrections of the
+  comment's reading and of the ledger's search, and nobody else has reviewed them: the review of the
+  whole reads those lines, and `!filter` in `info/attributes`.
