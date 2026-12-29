@@ -360,3 +360,15 @@ fictional projects, with this pack added.
   directive reworded for them, and one added that was missing (after the approve the listener
   commits nothing). `npm run validate` on the draft: 50 runs on 0.3.0 and 0.3.2, 0 failed, no
   warning. The counts that move (criterion 10): `check:packs` 119 to 134 files, the index 10 to 11.
+- 2026-12-29: block (a), independent review of `cb2d5f35`: approve after amendments; no blocker, two
+  major (the README's protection step did not protect the secrets; the directive did not state every
+  rule of §9), six medium, eight minor, three nits. The texts applied in the commit that records
+  this note, but for three. Kept as the merge pack has it: the integration branch takes the direct
+  pushes of the records after `merge`, so "changes only through a pull request" is asked of the
+  default branch alone. Not taken: `cache-mode: none` on the calling job, which D2 does not have (no
+  job declares a cache), and a condition of `filter` that skips the comments on issues, which the
+  script drops. `npm install --ignore-scripts` tried: `wingfoil` 0.3.2 installs and answers
+  `--version`. The tests are tightened by the tester (minor 6 to 8, nit 3), then a short re-review.
+- 2026-12-29: criterion 6's list of claims is written in block (d), at the README's re-reading, and
+  reviewed there. For the approver, wording only: spec-005 §4 names GitHub's option "Selected
+  branches", now "Selected branches and tags", and does not say what "protected" asks.

@@ -46,7 +46,7 @@ jobs:
       - name: Install the WingFoil CLI
         env:
           WINGFOIL_VERSION: ${{ inputs.wingfoil_version }}
-        run: npm install --global "wingfoil@${WINGFOIL_VERSION}"
+        run: npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"
       - name: Check out the default branch, for the script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -89,8 +89,10 @@ jobs:
       - name: Install the WingFoil CLI
         env:
           WINGFOIL_VERSION: ${{ inputs.wingfoil_version }}
-        run: npm install --global "wingfoil@${WINGFOIL_VERSION}"
-      # The project's: replace this step with the installation of the program its adapter starts.
+        run: npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"
+      # The project's: replace this step with the installation of the program its adapter starts, at an
+      # exact version. Keep it here, before the checkouts: it must run nothing of the branch's, use
+      # no cache and hold no secret (the credential goes to the step "Run the agent" alone).
       - name: Install the project's agent
         run: |
           echo "Write here the installation of the project's agent" >&2
@@ -143,7 +145,7 @@ jobs:
       - name: Install the WingFoil CLI
         env:
           WINGFOIL_VERSION: ${{ inputs.wingfoil_version }}
-        run: npm install --global "wingfoil@${WINGFOIL_VERSION}"
+        run: npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"
       - name: Check out the default branch, for the script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

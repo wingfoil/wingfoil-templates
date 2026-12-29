@@ -52,16 +52,23 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
    `AGENTS.md`.
 3. In `dna.yaml` › `team.agents`, give the agent that answers an `email`, which is no member's, and
    an `adapter`. The adapter must need no terminal (`launch.interactive.terminal: optional`): the
-   built-in ones do, so the project writes its own in `agents/custom/`. The first agent with both
-   that executes the role is the one launched.
-4. Protect the default branch and the integration branch, if they are not. GitHub runs the listener
-   from the default branch, whatever the integration branch is.
+   built-in ones do, so the project writes its own in `agents/custom/`: start from a copy of a
+   built-in one, under another name, with the program's non-interactive arguments. The first agent
+   with both that executes the role is the one launched.
+4. Protect both the integration branch, as `governance/pull-request-merge` asks, and the default
+   branch, when it is another one: there, changes only through a pull request and no force push. On
+   both, require the review of a code owner (CODEOWNERS) on `.github/`, `.wingfoil/`,
+   `scripts/pull-request-gate.mjs` and `scripts/pull-request-conversation.mjs`. GitHub runs the
+   listener from the default branch, whatever the integration branch is: whoever can change these
+   files there can read both secrets, and the merge gate does not check a default branch that is not
+   the integration branch.
 5. Create the listener's account: a machine account, a member of the organization, with write access
    to the repository and unable to push past either protection. Create its fine-grained token,
    limited to this repository, with write access to contents, pull requests and issues, and without
    the permission to change workflows. The organization may have to approve it.
-6. Create two environments, each limited to the default branch, by name, under "Selected branches",
-   and put in each its secret, kept nowhere else (no repository or organization secret):
+6. Create two environments, each limited to the default branch: choose "Selected branches and tags"
+   and add one rule, of type Branch, with that branch's name, and no tag rule. Put in each its
+   secret, kept nowhere else (no repository or organization secret):
    - `wingfoil-forge`: `WINGFOIL_FORGE_TOKEN`, the listener's token;
    - `wingfoil-agent`: `WINGFOIL_AGENT_CREDENTIAL`, the credential the agent works with: one of its
      own, with a spending limit, that can be revoked.
@@ -78,8 +85,8 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
 8. Set, at the top of the listener, `CONVERSATION_LOGIN` (the listener's login),
    `CONVERSATION_BRANCH` (the integration branch), `WINGFOIL_VERSION` and `AGENT_CREDENTIAL_NAME`,
    the environment variable the agent reads its credential from. In the file it calls, replace the
-   step marked "The project's" with the installation of the agent's program, and set the time limit
-   marked the same way.
+   step marked "The project's" with the installation of the agent's program, as the comment there
+   says, and set the time limit marked the same way.
 9. Fill the trust file: one entry for each member who may talk to the agent, such as
 
    ```json
@@ -87,9 +94,10 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
      "members": [ { "login": "octocat", "id": 583231, "email": "member@example.com" } ] }
    ```
 
-   `id` is GitHub's numeric account id, which decides who a member is; `email` is one of `dna.yaml`
-   › `team.members`; `login` is for the reader. Until the file has an entry, nobody is heard. The
-   listener reads it from the integration branch.
+   `id` is GitHub's numeric account id, which decides who a member is: the `id` field of
+   `https://api.github.com/users/<login>`; `email` is one of `dna.yaml` › `team.members`; `login` is
+   for the reader. Until the file has an entry, nobody is heard. The listener reads it from the
+   integration branch.
 10. Bring the files to the integration branch and to the default branch, when they differ.
 11. Record the adopted version of `governance/pull-request-conversation` in the project's own
     Memory.
@@ -111,20 +119,30 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
   edited, in the clone the comment names, and with WingFoil from an installation of your own, never
   the branch's `node_modules` and with no hook taken from the branch. The agent's text is shown
   apart and is never to be run.
+- **The projection** is one comment of the listener's, updated in place: the item's state, its open
+  steps, who owes an approval, whether a run is under way, and whether the pull request is parked.
+  The labels `wf:<phase>` go with it. It decides nothing.
 - **To approve**, write `/wf park` first, wait until the projection shows the pull request parked
   and no run under way, take the branch in, approve and push. An approve whose push is refused is
   dropped and given again on the new head, never merged or rebased.
 
 ### What is not heard, and what gets no reply
 
-- A comment of someone the trust file does not name, whatever GitHub says of that account; anything
-  on a pull request that is closed, comes from a fork, or names no item or two.
-- A comment edited before the listener reads it gets a reply and is not handled: write a new one.
-- On a pull request that changes `.wingfoil/`, `.github/` or the two scripts, or that shares no
-  history with the integration branch, nothing is handled, commands and approvals included.
-- An item whose id holds anything but `a-z`, `0-9` and `-`, such as a full stop, is not handled.
-- A review on a commit the branch no longer has is dropped, with no reply: review again. So is one
-  whose branch is rewritten before the listener reads it.
+These get no reply:
+- A comment of someone the trust file does not name, whatever GitHub says of that account.
+- Anything on a pull request that is closed, comes from a fork, names no item or two, or whose own
+  branch is the integration or the default branch.
+- A review on a commit the branch no longer has: review again. So with one whose branch is rewritten
+  before the listener reads it.
+
+These get a reply that says why, and are not handled:
+- A comment edited before the listener reads it: write a new one.
+- Anything, commands and approvals included, on a pull request that changes `.wingfoil/`, `.github/`
+  or the two scripts, or that shares no history with the integration branch.
+- An item whose id holds anything but `a-z`, `0-9` and `-`, such as a full stop, is not
+  handled.
+
+And in general:
 - A comment that waits gets no reply until its turn. GitHub does not keep the comments' order, and
   cancels a run past the hundred waiting.
 - A run is never tried again by itself, and one started again by hand does nothing. When a job of
@@ -217,8 +235,8 @@ Fixture: tests/fixtures/examples/pull-request-conversation/base-only/
 Petrel Atlas, a fictional map publisher with no methodology, composes `base`, the merge pack and
 this one, and merges into `main`. The project gets the directive, the run log's folder and the
 extras to copy. A member who mentions the listener on a task `in-review` is answered by the agent as
-`product-owner`, the only role there is; the task does not change, and its approve is given as
-before.
+`product-owner`, the role that answers where there is no `software`; the task does not change, and
+its approve is given as before.
 
 ### with-kanban
 
