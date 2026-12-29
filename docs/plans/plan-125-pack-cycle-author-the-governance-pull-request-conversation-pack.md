@@ -260,6 +260,14 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
 - 2026-12-29: step 3 closed (`7d39213a`, task-135 `done`; its branch removed). Step 4: task-136
   added, its body reviewed and re-reviewed (its Execution Notes), submitted (`draft → pending`). It
   is the second task that `engine-practice`'s transient entry covers.
+- 2026-12-29: task-136 approved into the backlog (`a3913d66`), pushed by the approver; CI
+  52492845015 `success`, the longest job 15 min 37 s, the shards' step times 1699 s and 1343 s,
+  21.0% apart; the last ten runs' sums 16151 s and 16545 s, 2.4% apart, within the 20%. Pages
+  52492845026 `success`.
+- 2026-12-29: task-136's Design, on its branch, reviewed and re-reviewed. The review found that
+  spec-005 §6.5 limits a command by the forge's length alone (point 7). Put to the approver in chat
+  the same day, with the change proposed: "Come raccomandi". §6.5 and §13 amended on `main`
+  (`14d253a6`), to be read again for dl-020 at the close. The task started on its branch.
 - **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
-  (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29); waiting,
-  task-136 `pending → backlog`; open, its other two, then the same three for the evidence's task.
+  (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29); task-136 `pending →
+  backlog` (2026-12-29); open, its other two, then the same three for the evidence's task.
