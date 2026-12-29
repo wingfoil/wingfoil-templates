@@ -57,11 +57,13 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
    with both that executes the role is the one launched.
 4. Protect both the integration branch, as `governance/pull-request-merge` asks, and the default
    branch, when it is another one: there, changes only through a pull request and no force push. On
-   both, require the review of a code owner (CODEOWNERS) on `.github/`, `.wingfoil/`,
-   `scripts/pull-request-gate.mjs` and `scripts/pull-request-conversation.mjs`. GitHub runs the
-   listener from the default branch, whatever the integration branch is: whoever can change these
-   files there can read both secrets, and the merge gate does not check a default branch that is not
-   the integration branch.
+   both, require the review of a code owner (named in `.github/CODEOWNERS`, which these paths then
+   cover too) on `.github/`, `.wingfoil/`, `scripts/pull-request-gate.mjs` and
+   `scripts/pull-request-conversation.mjs`. GitHub runs the listener from the default branch,
+   whatever the integration branch is: whoever can change these files there can read both secrets,
+   and the merge gate does not check a default branch that is not the integration branch. Whoever
+   the protection lets push directly, as the merge pack allows for the records after `merge`, skips
+   that review: on the default branch, give that right only to people you trust with both secrets.
 5. Create the listener's account: a machine account, a member of the organization, with write access
    to the repository and unable to push past either protection. Create its fine-grained token,
    limited to this repository, with write access to contents, pull requests and issues, and without
@@ -132,8 +134,9 @@ These get no reply:
 - A comment of someone the trust file does not name, whatever GitHub says of that account.
 - Anything on a pull request that is closed, comes from a fork, names no item or two, or whose own
   branch is the integration or the default branch.
-- A review on a commit the branch no longer has: review again. So with one whose branch is rewritten
-  before the listener reads it.
+- A review on a commit the branch no longer has: review again. The same holds when the branch is
+  rewritten before the listener reads the review.
+- An approval by a member who is not the approver.
 
 These get a reply that says why, and are not handled:
 - A comment edited before the listener reads it: write a new one.

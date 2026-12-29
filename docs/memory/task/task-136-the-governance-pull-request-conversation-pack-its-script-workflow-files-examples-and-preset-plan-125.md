@@ -378,3 +378,8 @@ fictional projects, with this pack added.
   10): the lint 119 to 134 files, the schemas 13 to 15, the index 10 to 11; compositions and matrix
   runs, this repository 21 and 42 to 25 and 50, with the methodology overlays 25 and 50 to 29 and
   58, with the feedback overlay 29 and 58 to 33 and 66.
+- 2026-12-29: block (a), re-review of `9435816c` and `8aeaf6df`: approve after amendments, block (b)
+  may start; no blocker, major or medium, five minor, one nit. The texts applied in the commit that
+  records this note; the tests of minor 4 and 5 by the tester, before block (b)'s. The launched
+  agent's choice (the first with an email and an adapter) is tested on `receive`. The three points
+  not taken stand, the reviewer agreeing.
