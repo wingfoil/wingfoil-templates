@@ -218,17 +218,19 @@ branch's name come from git and from the event (`repository.default_branch`). A 
 the comparison of the pull request's head with the first workflow's `head_sha` says `identical` or
 `behind`, and that of the integration branch with it says `ahead` or `diverged`. A gate's run takes
 the pull requests of its commit as the forge lists them, open, of this repository, their head that
-commit; of more than one, the one into the integration branch, then the lowest number. The item's
-id, here from the title alone, is compared with the projection's full one as the merge gate compares
-two: equal, or one the other's prefix up to a `-`. The pull request's base is not read otherwise:
-one into another branch is heard the same way.
+commit; of more than one, the one into the integration branch, then the lowest number. The item is
+read as the merge gate reads it, from the title, then from the `Implements:` line. Its id may be the
+short one there, so it is compared with the projection's full one as the merge gate compares two:
+equal, or one the other's prefix up to a `-`. The pull request's base is not read otherwise: one
+into another branch is heard the same way.
 
 **D6. `receive`.** Its folders are under `RUNNER_TEMP`: two worktrees of the checkout, detached, one
 at the integration branch, for `dna.yaml`, and one at the pull request's head, made only once check
 5 passed. A head with no merge base with the integration branch fails check 5, as if it changed
-every protected file; `git merge-base` exiting otherwise than 0 or 1 is exit 2. A try is: fetch both
-branches, the drops, the checks in §6.4's order, the line written with a temporary index
-(`GIT_INDEX_FILE`), `commit-tree` and the push. Three tries.
+every protected file, with a reply of its own; `git merge-base` exiting otherwise than 0 or 1 is
+exit 2. The id's form is checked with check 6; the README names it. A try is: fetch both branches,
+the drops, the checks in §6.4's order, the line written with a temporary index (`GIT_INDEX_FILE`),
+`commit-tree` and the push. Three tries.
 
 **D7. What is posted.** The first line is the mark; then, when there is one, `### Command` with what
 it is for, "for a POSIX shell (sh, bash, zsh)", where it is run, and the command in its block; then
@@ -244,7 +246,8 @@ a state `^[a-z][a-z0-9-]{0,39}$`; a state of another form is written `an unknown
 the forge's own, which the script checks to start with the server's address and to hold no space or
 control character. Every other value (a file's name, a line of the ledger, a name) is never in the
 sentence: it follows it in a block, under "From the repository, not to be run:", made as spec-005
-§6.6 says.
+§6.6 says. A list (files, rules' lines, threads left out) shows its first 20 entries, each cut to
+200 characters, then `and <n> more`.
 
 The fixed replies, each holding this text (`…` a value, by that rule):
 
@@ -255,6 +258,8 @@ The fixed replies, each holding this text (`…` a value, by that rule):
 | the login | `The trust file names another login for this account.` |
 | the email | `The trust file's email for this account is not a member of dna.yaml.` |
 | protected files | `This pull request changes a protected file, so nothing is handled on it.` and the files in the block |
+| no common history | `This branch shares no history with the integration branch, so nothing is handled on it.` |
+| the id's form | `The item's id holds a character the listener does not accept, so nothing is handled on it.` |
 | no such item | `No item … at the head of this pull request.` |
 | parked | `The pull request is parked. /wf resume lifts the pause.` |
 | the state | `The item is at …, where no agent answers.` |
@@ -279,11 +284,12 @@ Until block (d), `/wf status` and `/wf next` get `/wf … is not available yet.`
 **D8. `publish`.** `run` hands over `RUNNER_TEMP/conversation-run/run.bundle`, made by `git bundle
 create <file> <B>..HEAD`. `run`'s result other than `success` gets the text of a failed run. After a
 success, these are rule 1, posted as `Rule 1: …`: the file absent, not plain, over 50 MiB, not
-starting with `# v2 git bundle` or `# v3 git bundle`, refused by either fetch, or with a `HEAD` that
-is not a commit (`git cat-file -t`). In the first clone `refs/heads/base` is set to `B`, fetched
-from the forge when the checkout no longer has it, before the second is cloned from the first over
-`file://`; the bundle's `HEAD` is then fetched as `refs/run/head` into the first and from there into
-the second. So `fsckObjects` judges the run's objects alone, not the project's history.
+starting with `# v2 git bundle` or `# v3 git bundle`, refused by either fetch, with a `HEAD` that is
+not a commit (`git cat-file -t`), or with a `HEAD` equal to `B`. In the first clone
+`refs/heads/base` is set to `B`, fetched from the forge when the checkout no longer has it, before
+the second is cloned from the first over `file://`; the bundle's `HEAD` is then fetched as
+`refs/run/head` into the first and from there into the second. So `fsckObjects` judges the run's
+objects alone, not the project's history.
 
 The checks read raw commit objects (`git cat-file`), `diff-tree --raw -z` and blobs as bytes. The
 rules run in order and all their failures are named, but: a failure of 1 or 2 ends the check, and 13
@@ -293,17 +299,19 @@ runs only when the others pass.
 key at two spaces is a type, and its `path:` at four a plain or quoted scalar. A type without one,
 and a tab, an anchor, an alias, a tag or a flow mapping on a type's own line or its `path:` line, is
 a fault; what is deeper is not read. The reader is written in block (b): `/wf bug` and `/wf dl` read
-the types with it, and `receive` runs it before it launches an agent, so that the fault is found
-before the run.
+the types with it, and `receive` runs it before it writes a line in the ledger, so that the fault is
+found before the comment is recorded.
 
 **D9. The projection.** Whoever writes it first fetches the branch and makes check 5 of spec-005
 §6.4 on the commit it is to be read at, `publish` included; only then is that commit checked out.
 Its first line after the mark is the script's, `Read at <commit, 40 digits>, for <item id>.`, which
 `filter` reads, and its last `Read on <time>.`. What comes from the repository (steps, roles, names,
 the pause's reason) is in one block, under "As WingFoil reads it:". It is written anew each time,
-whole. A phase that is not `^[a-z0-9][a-z0-9-]{0,46}$` gets no label, and the block still shows it.
-A label is created with the colour `ededed` and one description, by which nothing is decided. The
-same content, without the projection's mark, answers `/wf status`; `/wf next` gives the steps alone.
+whole. On a pull request that fails check 5 the first and last lines stay, with the id as the pull
+request gives it, and between them that sentence alone. A phase that is not
+`^[a-z0-9][a-z0-9-]{0,46}$` gets no label, and the block still shows it. A label is created with the
+colour `ededed` and one description, by which nothing is decided. The same content, without the
+projection's mark, answers `/wf status`; `/wf next` gives the steps alone.
 
 **D10. The examples and the preset.** `base-only` is Petrel Atlas on `main`; `with-kanban` Kittiwake
 Rides on `trunk`, `wip_in_review` 2; `with-scrum` Guillemot Ledger on `main`: the merge pack's own
@@ -330,3 +338,10 @@ fictional projects, with this pack added.
   spec-005 and waits for the approver: a command's limit in bytes, and what an approve's or a
   `memory add`'s text becomes when it is too long. A re-review of D3 … D9 (`engine-practice` rule
   6).
+- 2026-12-29: re-review of `f8229f37`: approve after amendments; no blocker or major, two medium
+  (how `filter` reads the item; a long or empty text of `/wf bug` and `/wf dl`, which WingFoil
+  cannot name a file after), six minor (lists with no limit, a bundle with no commit, the reply for
+  a branch with no common history, the projection on a pull request that fails check 5, when
+  `memory.yaml` is read, an id of another form). Applied in the commit that records this note, but
+  for the second, part of the change of spec-005 §6.5 put to the approver (criterion 11). No further
+  re-review of the Design, by the reviewer's own word.
