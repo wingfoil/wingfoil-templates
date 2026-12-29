@@ -129,6 +129,20 @@ describe('a comment\'s forms (spec-005 §6.3)', { concurrency: CONCURRENCY }, ()
     'a mention in an item\'s paragraph that a tab indents': `- a\n\n\t${at} please`,
     'a mention after a > too far in to quote': `a\n    > ${at} please`,
     'a mention between two backticks two items part': `- a \` b\n- ${at} please \` c`,
+    'a mention in an item\'s second paragraph, a tab after the marker':
+      `-\tfirst\n\n\t${at} please`,
+    'a mention in a numbered item\'s second paragraph, a tab after the marker':
+      `1.\tfirst\n\n\t${at} please`,
+    'a mention after a paragraph that holds a <!-- never closed':
+      `Use <!-- here.\n\n${at} please`,
+    'a mention after an item that holds a <!-- never closed': `- see <!-- x\n- ${at} please`,
+    'a mention on an indented line under === with no title': `===\n    ${at} why?`,
+    'a mention under a marker with spaces after it and no text': `1.   \n    ${at} please`,
+    'a mention between two backticks a heading\'s end parts': `# a \` b\n${at} \` c`,
+    'a mention after a code block that its item\'s end closes': `- \`\`\`\n${at} why?`,
+    'a mention less than four spaces into an item whose marker is alone': `-\n     ${at} why?`,
+    'a mention in the outer item, after a code block of the inner one':
+      `- - \`\`\`\n  ${at} why?`,
     'a command': '/wf bug a text',
     'a command alone': '/wf',
     'a command with an unknown verb': '/wf dance',
@@ -169,6 +183,23 @@ describe('a comment\'s forms (spec-005 §6.3)', { concurrency: CONCURRENCY }, ()
       `Hello.\n\`\`\`\ncode\n\`\`\`\n    ${at} why?`,
     'a quoted line in a list item': `- > ${at} why?`,
     'a quoted line in a numbered item': `1. > ${at} why?`,
+    'an indented code block in an item, two tabs after the marker': `-\t\t${at} why?`,
+    'a code block in an item, a tab after the marker': `-\t~~~\n\t${at} why?\n\t~~~`,
+    'a quoted line in an item, a tab after the marker': `-\t> ${at} why?`,
+    'an HTML comment that starts its line, never closed': `<!-- a note\n\n${at} why?`,
+    'an HTML comment inside a sentence, closed on the next line':
+      `Hello <!-- a note\n${at} why? --> there.`,
+    'a code span after a <!-- never closed': `Use <!-- here, \`${at} why\` there.`,
+    'an indented code block right after a title underlined with ===':
+      `Title\n===\n    ${at} why?`,
+    'an indented code block right after an HTML comment': `<!-- x -->\n    ${at} why?`,
+    'a code block that a tab indents, right after a rule of asterisks': `* * *\n\t${at} why?`,
+    'an indented code block after an item whose code block its end closes':
+      `1.   a\n     \`\`\`\n    ${at} why?`,
+    'an indented code block on its item\'s own line': `-     ${at} why?`,
+    'an indented code block after an item with no text': `  1. \n \t${at} why?`,
+    'an indented code block in an item right after a paragraph': `a\n-     ${at} why?`,
+    'a code span after another': `\` \` \` ${at} why \``,
     'a command\'s word and a line break': '/wf\npark a reason',
     'a command\'s word and a tab': '/wf\tpark a reason',
     'a command not at the first character': ' /wf park a reason',
@@ -210,6 +241,7 @@ describe('a comment\'s text takes no time to speak of', { concurrency: CONCURREN
     ['HTML comments, each closed', filled('<!-- a --> ` ', LONG)],
     ['lists in lists, then lines under them',
       `${filled('- ', LIMIT / 2)}a\n${filled('a\n\n', LIMIT / 2)}`],
+    ['lists in lists on one long line', `${filled('- ', LONG / 4)}a`],
   ];
   for (const [name, body] of texts) {
     it(name, async () => {

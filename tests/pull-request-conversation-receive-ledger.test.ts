@@ -4,19 +4,20 @@
 // the task's Design, D3, D4, D6, D7). The checks in their order are in
 // pull-request-conversation-receive.test.ts.
 import { strict as assert } from 'node:assert';
-import { chmodSync, existsSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import {
-  AGENT, answered, ASK, CLI, CONCURRENCY, DEV, dropped, ended, gitAt, gitFed, jsonl, launched, LEAD,
-  ledgerPath, member, refused, replyOn, said, SERVER, source, STRANGER, TASK, trust, TRUNK,
-  withWorld,
+  AGENT, answered, ASK, CLI, CONCURRENCY, DEV, dropped, element, elementPath, ended, gitAt, gitFed,
+  jsonl, launched, LEAD, ledgerPath, member, refused, replyOn, said, SERVER, source, STRANGER, TASK,
+  trust, TRUNK, withWorld,
 } from './support/conversation-project';
 import type { JobRun, World, WorldOptions } from './support/conversation-project';
 import { issueCommentEvent } from './support/fake-forge-events';
 import type { FakeThread } from './support/fake-forge';
 
+const EDITED = 'This was edited, or can no longer be read, so it is not handled. Write a new one.';
 const RECORDED = 'This is already recorded in the ledger and is not handled again.';
 /** A pull request that names its item by the short id alone. */
 const SHORT: WorldOptions = { title: 'task-001: the first item', body: '' };
@@ -54,6 +55,28 @@ describe('the ledger is the item\'s own (§6.4, D6)', { concurrency: CONCURRENCY
       });
     });
   }
+
+  /** A comment recorded in the ledger at `path`, then edited, its event as it was: the answer. */
+  async function recordedThenEdited(world: World, path: string, text: string): Promise<void> {
+    const comment = world.comment(ASK);
+    const payload = issueCommentEvent(world.forge, comment.id);
+    const head = await pushed(world, { [path]: jsonl([said('comment', comment.id, ASK)]) });
+    world.forge.editComment(comment.id, { body: 'Else.', editor: LEAD });
+    await refused(world, await world.onComment(comment, {}, payload), head, source(comment), text);
+  }
+
+  for (const [name, title] of [['the full id', TASK], ['the short id', 'task-001'],
+    ['an id cut inside its slug', 'task-001-first-it']] as const) {
+    it(`from ${name}, recorded then edited is said to be recorded`, async () => {
+      await withWorld({ title: `${title}: the first item`, body: '' },
+        (world) => recordedThenEdited(world, world.ledger, RECORDED));
+    });
+  }
+
+  it('task-001 does not take the ledger of a task-0011, before the edit is seen', async () => {
+    await withWorld(SHORT,
+      (world) => recordedThenEdited(world, ledgerPath('task-0011-other-item'), EDITED));
+  });
 
   it('of an item whose id goes on with this one\'s, nothing is copied and no pause counts',
     async () => {
@@ -258,6 +281,57 @@ describe('what the files there may not change', { concurrency: CONCURRENCY }, ()
     } }, async (world) => {
       const head = await world.head();
       await launched(world, await world.onComment(world.comment(ASK)), head, 'reviewer');
+    });
+  });
+
+  /** The item's file, with a line `ident` would write otherwise, under attributes of its own. */
+  const under = (attributes: string): WorldOptions => ({ files: {
+    '.gitattributes': `docs/memory/task/*.md ${attributes}\n`,
+    [elementPath(TASK)]: `${element(TASK, 'in-review')}\n$Id$\n`,
+  } });
+  /** WingFoil read the item in a folder that holds the bytes committed at `head`. */
+  async function readAsCommitted(world: World, job: JobRun, head: string): Promise<void> {
+    const folders = new Set(job.calls.filter(({ program, args }) =>
+      program === 'wingfoil' && args[0] === 'memory').map(({ cwd }) => cwd));
+    assert.ok(folders.size > 0, 'WingFoil read the item');
+    const committed = await world.at('show', `${head}:${elementPath(TASK)}`);
+    for (const folder of folders) {
+      assert.equal(readFileSync(join(folder, elementPath(TASK)), 'utf8'), committed);
+    }
+  }
+
+  it('the branch\'s ident and eol: the item\'s bytes are those committed', async () => {
+    await withWorld(under('ident eol=crlf'), async (world) => {
+      const head = await world.head();
+      const job = await world.onComment(world.comment(ASK));
+      await launched(world, job, head, 'reviewer');
+      await readAsCommitted(world, job, head);
+    });
+  });
+
+  it('the branch\'s filter: it never runs, and the item\'s bytes are those committed', async () => {
+    await withWorld(under('filter=fixture'), async (world) => {
+      const head = await world.head();
+      const ran = join(world.dir, 'ran');
+      const job = await world.onComment(world.comment(ASK), { prepare: async (workspace) => {
+        await gitAt(join(workspace, 'repository'), 'config', 'filter.fixture.smudge',
+          `echo ran >> '${ran}'; cat; echo 'A line more.'`);
+      } });
+      await launched(world, job, head, 'reviewer');
+      assert.ok(!existsSync(ran), 'the filter ran');
+      await readAsCommitted(world, job, head);
+    });
+  });
+
+  it('a checkout with no .git/info folder is handled as any other', async () => {
+    await withWorld({}, async (world) => {
+      const head = await world.head();
+      const job = await world.onComment(world.comment(ASK), { prepare: async (workspace) => {
+        const folder = join(workspace, 'repository');
+        rmSync(join(folder, '.git', 'info'), { recursive: true, force: true });
+        assert.equal((await gitAt(folder, 'status', '--porcelain')).trim(), '');
+      } });
+      await launched(world, job, head, 'reviewer');
     });
   });
 

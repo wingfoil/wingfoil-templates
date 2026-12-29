@@ -984,6 +984,8 @@ describe('a fault, and the environment (§3.3, §4, D3)', { concurrency: CONCURR
     ['has its path anchored', '  task:\n    path: &where docs/memory/task/{id}.md\n'],
     ['has its path tagged', '  task:\n    path: !!str docs/memory/task/{id}.md\n'],
     ['has null for its path', '  task:\n    path: null\n'],
+    ['has Null for its path', '  task:\n    path: Null\n'],
+    ['has NULL for its path', '  task:\n    path: NULL\n'],
     ['has ~ for its path', '  task:\n    path: ~\n'],
   ];
   for (const [name, text] of memories) {
