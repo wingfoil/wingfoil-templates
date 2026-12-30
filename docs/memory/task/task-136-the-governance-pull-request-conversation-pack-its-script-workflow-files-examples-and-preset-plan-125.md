@@ -169,7 +169,8 @@ names a missing one.
   it is not there; `publish` downloads it with `actions/download-artifact` 8.0.2
   (`9000827ccba6bdab643e8b6fd33ac0654aef8333`) into `${{ runner.temp }}/conversation-run`, only when
   `run` succeeded, and goes on when the download fails or takes over 3 minutes: rule 1 then refuses.
-- `timeout-minutes`: `filter` 5, `receive` 15, `run` 60 and marked, `publish` 15.
+- `timeout-minutes`: `filter` 5, `receive` 15, `run` 60 and marked, `publish` 25: the download's 3
+  and the check's 8 leave the rest for the set-up, the checkouts, the push and the comment.
 
 **D3. The script's interface.** `node pull-request-conversation.mjs <filter|receive|run|publish>`.
 It reads only its environment and the event's file, never its arguments beyond the subcommand. Exit
@@ -316,8 +317,8 @@ not a commit (`git cat-file -t`), or with a `HEAD` equal to `B`. In the first cl
 `B`, fetched from the forge when the checkout no longer has it, before the second is cloned from the
 first over `file://`; the bundle's `HEAD` is then fetched as `refs/run/head` into the first and from
 there into the second. So `fsckObjects` judges the run's objects alone, not the project's history.
-The first is cloned from the checkout, which no object of the run ever enters; the push starts from
-the second, to the address of the checkout's `origin`. No program of the script's reads
+The first is cloned from the checkout, which no object of the run enters before the push; the push
+starts from the second, to the address of the checkout's `origin`. No program of the script's reads
 `refs/replace/`.
 
 The item's own element (rule 8) is the file `wingfoil memory history <id>` names at `B`, or a `.md`
@@ -344,11 +345,13 @@ or `Rule 1, <commit>: it holds a text too large to read.`
 
 **The check's own process:** the script takes and checks the commits in a second process of its own,
 without the forge's token, and ends it, with SIGKILL, after 8 minutes; the programs that process
-starts end by then too, each with the time that is left. That process ending in any way but with an
-answer or with failed rules, for want of time or of memory included, is a failure of `publish`
-before its push. The first process alone builds the reject, before it starts the other, and alone
-pushes and posts. The second is the script itself with the subcommand `check`, which no workflow
-calls: it reads what it is given on its input and answers in JSON on its output; its exit is D3's.
+starts end by then too, each with the time that is left; what git itself started may go on, without
+the token, until GitHub ends the job, and `publish` does not wait for it. That process ending in any
+way but with an answer or with failed rules, for want of time or of memory included, is a failure of
+`publish` before its push. The first process alone builds the reject, before it starts the other,
+and alone pushes and posts. The second is the script itself with the subcommand `check`, which no
+workflow calls: it reads what it is given on its input and answers in JSON on its output; its exit
+is D3's.
 
 **A failure of `publish` before its push,** of whatever kind, a push the forge refuses while the
 branch is still at `B` included: when a reject is due and can be built, one comment with the mark
@@ -591,3 +594,10 @@ fictional projects, with this pack added.
   fault, exit 1.
 - 2026-12-30: block (c), the build of that part: `run` 110, `check` 126, `check-ledger` 77,
   `publish` 37 and `pack` 173, all pass.
+- 2026-12-30: block (c), short review (dl-017) of `88f820c0` to `77730e33`: approve after
+  amendments, with no further re-review; no blocker or major, one medium (the last job's 15 minutes
+  do not hold the download's 3 and the check's 8), two minor (five behaviours with no test; what git
+  starts may outlive the check), three nits. D2 and D8 amended in the commit that records this note.
+  Six of its 20 mutations ran, all killed; the others run once the five cases are there.
+- 2026-12-30: not taken, a nit: a push that lands, whose answer is lost, and a branch then forced
+  elsewhere, is answered with rule 14, two rare events together.
