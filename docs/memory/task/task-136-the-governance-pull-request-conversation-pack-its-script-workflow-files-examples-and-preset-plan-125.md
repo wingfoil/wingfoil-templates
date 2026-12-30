@@ -135,8 +135,10 @@ files of their own, so that the shards share them:
 | `tests/pull-request-conversation-receive-ledger.test.ts` | b | how the ledger is found, the refs, the output `left`, what stops `receive` before its push |
 | `tests/pull-request-conversation-commands.test.ts` | b | the commands, their quoting, the texts posted |
 | `tests/pull-request-conversation-run.test.ts` | c | `run`, and `publish` around it |
-| `tests/pull-request-conversation-check.test.ts` | c | the rules of §9 |
+| `tests/pull-request-conversation-check.test.ts` | c | rules 1 … 9 of §9 |
+| `tests/pull-request-conversation-check-ledger.test.ts` | c | rules 10 … 14, a discarded run's reply |
 | `tests/pull-request-conversation-projection.test.ts` | d | the projection and the labels |
+| `tests/support/conversation-check.ts` | c | the projects and cases the two files on §9 share |
 | `tests/support/conversation-project.ts` | b | the fixture: a composed project, its origin, the forge, the jobs' environment |
 
 The fixture project is composed once for a file, from the `with-kanban` example, and copied for each
@@ -165,7 +167,7 @@ names a missing one.
   (`cf430e030ddbb5b0abf93d22962f4752f3646cd9`), as `conversation-run`, kept one day, an error when
   it is not there; `publish` downloads it with `actions/download-artifact` 8.0.2
   (`9000827ccba6bdab643e8b6fd33ac0654aef8333`) into `${{ runner.temp }}/conversation-run`, only when
-  `run` succeeded, and goes on when the download fails: rule 1 then refuses.
+  `run` succeeded, and goes on when the download fails or takes over 3 minutes: rule 1 then refuses.
 - `timeout-minutes`: `filter` 5, `receive` 15, `run` 60 and marked, `publish` 15.
 
 **D3. The script's interface.** `node pull-request-conversation.mjs <filter|receive|run|publish>`.
@@ -191,6 +193,7 @@ the stop ends with the step.
 | `GH_TOKEN` | `filter` | GitHub's default token |
 | `WINGFOIL_FORGE_TOKEN` | `receive`, `publish` | the forge's token |
 | `WINGFOIL_AGENT_CREDENTIAL` | `run` | the agent's credential |
+| `CONVERSATION_CHECK_SECONDS` | the tests | the time the check's process has; unset, 480 |
 | `CONVERSATION_WINGFOIL_CLI` | the tests | the CLI's JavaScript entry, as the gate's `GATE_WINGFOIL_CLI`; unset, `wingfoil` on `PATH` |
 
 - **`filter`'s outputs:** `number`, `kind`, `source`, all empty on a drop; and `login`, `branch`,
@@ -296,6 +299,8 @@ The fixed replies, each holding this text (`…` a value, by that rule):
 | the run failed | `The agent's run did not finish well, so nothing of it was pushed. It is recorded; write again to ask again.` with the run's link |
 | refused | `The run was discarded: nothing of it was pushed. The comment stays recorded.`, a line for each rule, `Rule <n>, <commit>: ` and the rule's own words, the files in the block; when rule 11 fails for want of a line, also `No answer was written.` |
 | the branch moved | the same, with `Rule 14: the branch moved during the run.` |
+| `publish` failed, a reject due | `The run could not be checked or pushed: the job failed. The comment stays recorded.` with the run's link |
+| the push's outcome unknown, a reject due | `It is not known whether the run's commits were pushed: the job failed. The comment stays recorded.` with the run's link |
 | a thread left out | `Left out, edited by someone other than its author: <link>` |
 | a text cut | `Cut here; whole in the ledger: <link>` |
 
@@ -321,26 +326,45 @@ included, to the closing line; as WingFoil reads it, a `---` right after the ope
 close it; with none, it is the whole file. A submodule in an element's place, before or after, fails
 rule 9. A ledger or a run log whose mode changes is not only added to. An answer with nothing but
 spaces and characters of `Cc` and `Cf` is empty. A run whose files git cannot write at `H`, though
-it can at `B`, fails rule 13, and the reply says so. When a run is not pushed and the item's branch
-is gone, the command names `B`. When `agent list --past` fails at `H`, it is read at `B` too: a
-failure there is the project's, exit 1.
+it can at `B`, fails rule 13, and the reply says so. When `agent list --past` fails at `H`, it is
+read at `B` too: a failure there is the project's, exit 1.
 
-**The limits of rule 1:** a run hands over at most 100 commits; the names of all the files of each
-commit, as `git ls-tree -r -z --name-only` gives them, take at most 64 MiB; a commit's object, a
-ledger, a run log or an element the check reads takes at most 64 MiB. `git ls-tree` runs before `git
-diff-tree`, since it writes as it reads and stops at the limit, while the other gathers all first
-and a tree that repeats itself would fill the memory. Past a limit the check ends there: `Rule 1:
-the run handed over more than 100 commits.`, `Rule 1, <commit>: it holds too many files.` or `Rule
-1, <commit>: it holds a text too large to read.`
+**The limits of rule 1:** a run hands over at most 100 commits, counted before anything else is read
+of them; the names of all the files and folders of each commit, as `git ls-tree -r -t -z
+--name-only` gives them, take at most 64 MiB, and so does what `git diff-tree` says of it; a
+commit's object takes at most 1 MiB; a ledger, a run log or an element the check reads, at most 16
+MiB. `-t` is needed: without it, folders that hold only empty folders are walked without end and
+print nothing. `git ls-tree` runs before `git diff-tree`, since it writes as it reads and stops at
+the limit, while the other gathers all first and a tree that repeats itself would fill the memory.
+`receive` holds the ledger to the same limit, before it records anything: `The item's ledger cannot
+be read: it is over 16 MiB.` Past a limit the check ends there: `Rule 1: the run handed over more
+than 100 commits.`, `Rule 1, <commit>: it holds too many files.` or `Rule 1, <commit>: it holds a
+text too large to read.`
+
+**The check's own process:** the script takes and checks the commits in a second process of its own,
+without the forge's token, and ends it, with SIGKILL, after 8 minutes; the programs that process
+starts end by then too, each with the time that is left. That process ending in any way but with an
+answer or with failed rules, for want of time or of memory included, is a failure of `publish`
+before its push. The first process alone builds the reject, before it starts the other, and alone
+pushes and posts. The second is the script itself with the subcommand `check`, which no workflow
+calls: it reads what it is given on its input and answers in JSON on its output; its exit is D3's.
 
 **A failure of `publish` before its push,** of whatever kind, a push the forge refuses while the
 branch is still at `B` included: when a reject is due and can be built, one comment with the mark
 `reply` holds it, then `The run could not be checked or pushed: the job failed. The comment stays
 recorded.` and the run's link, then the threads left out; the job ends with the failure's own exit.
-The command names the branch's commit, or `B` when it cannot be read. With no reject due, or once
-the commits are pushed, nothing is posted. When the push's answer is lost and the branch is already
-at `H`, the run is pushed. A job that GitHub ends, by its time limit or for want of memory, still
-posts nothing: the limits above keep a run from it as far as they can.
+A mention's reject comes from `receive`'s output, so it needs neither `B` nor the ledger. With no
+reject due, or once the commits are known to be pushed, nothing is posted.
+
+**After a push that did not succeed** the branch is read again. At `H`, or at a commit that descends
+from `H` (the branch is fetched to tell), the run is pushed, and the reply is the answer's. At `B`,
+the forge refused it. At any other commit, or with no branch, it is rule 14. When the branch cannot
+be read or fetched, it is a failure whose sentence is `It is not known whether the run's commits
+were pushed: the job failed. The comment stays recorded.`
+
+In every reply the command names the branch's commit, or `B` when the branch is gone or cannot be
+read: that reading alone never makes `publish` fail. A step before the script's that fails, or a job
+that GitHub ends, still posts nothing: the limits and the check's own process keep a run from it.
 
 A reply has one comment: the command first, then the script's words, then one block of a text the
 script did not write, the only part that is cut. Beside a command near its limit the script's own
@@ -548,3 +572,11 @@ fictional projects, with this pack added.
   the name of a file git cannot write, which the reply does not show.
 - 2026-12-30: the approver's ruling: spec-005 §4, §8, §9 and §11 amended on `main` (`eb5d12ff`), and
   D8 with it in the commit that records this note.
+- 2026-12-30: block (c), the re-review's survivors closed in `dd9e4a64`, each case seen red by a
+  mutation outside the branch; `check` split in two files.
+- 2026-12-30: independent review (dl-017) of `eb5d12ff` and `62ed79ae`: approve after amendments;
+  on D8 three major (`git ls-tree -r` walks folders nested without end and prints nothing; the
+  limits still let a run outlast the job or fill the memory; a pushed run said not pushed), one
+  medium on D2 (the download's time), and on spec-005 its own note. All applied in the commit that
+  records this note but the first 20 files of a rule: the check's own process bounds that memory. A
+  short re-review with the code.
