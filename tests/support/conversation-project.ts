@@ -473,7 +473,8 @@ export class World {
   }
 
   private async job(step: StepRead, event: NodeJS.ProcessEnv, extra: NodeJS.ProcessEnv,
-    { prepare, without, merged = false }: JobOptions, ref?: string): Promise<JobRun> {
+    { prepare, without, git: instead = '', merged = false }: JobOptions, ref?: string):
+  Promise<JobRun> {
     this.jobs += 1;
     const dir = join(this.dir, `job-${this.jobs}`);
     const [workspace, temp, home, bin, log] = ['workspace', 'temp', 'home', 'bin', 'log']
@@ -490,7 +491,7 @@ export class World {
     const git = real.split(delimiter).map((each) => join(each, 'git'))
       .find((each) => existsSync(each));
     assert.ok(git !== undefined, 'git is on PATH');
-    wrapper(bin, log, 'git', `exec ${quoted(git)} "$@"`);
+    wrapper(bin, log, 'git', `${instead}\nexec ${quoted(git)} "$@"`);
     wrapper(bin, log, 'wingfoil',
       `[ "$1 $2" = 'agent execute' ] && export ${WITHIN_AGENT}=yes\n`
       + `exec ${quoted(process.execPath)} ${quoted(CLI)} "$@"`);
@@ -679,6 +680,8 @@ export interface JobOptions {
   prepare?: (workspace: string, temp: string) => Promise<void> | void;
   /** A program the job's machine does not have. */
   without?: 'git' | 'gh' | 'wingfoil';
+  /** Shell lines `git` starts with on that machine, its arguments in "$@": to make one fail. */
+  git?: string;
   /** Its two outputs together, as the job's log has them, in `stdout`. */
   merged?: boolean;
 }

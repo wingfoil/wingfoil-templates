@@ -2,7 +2,8 @@
 // (spec-005 §4, §6.5, §6.6, §8; the task's Design, D3, D4, D6 … D8). `run` launches the fake agent
 // through the pinned `wingfoil agent execute`; `publish` is given what `run` left, or commits
 // written byte for byte. The fourteen rules of the push check, one by one, are in
-// pull-request-conversation-check.test.ts; the projection waits for block (d).
+// pull-request-conversation-check.test.ts and pull-request-conversation-check-ledger.test.ts; the
+// projection waits for block (d).
 import { strict as assert } from 'node:assert';
 import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -778,38 +779,50 @@ describe('publish: its processes, its log and what stops it (§4, D3, D4)',
       return { job: await hands.published(options, change), head: hands.head };
     }
 
-    it('the token is in gh and in the fetches and pushes that reach the forge alone',
-      () => working.use(async (asked) => {
-        const { job, head } = await good(asked, { env: { GITHUB_TOKEN: FORGE_TOKEN,
-          GH_TOKEN: FORGE_TOKEN, WINGFOIL_AGENT_CREDENTIAL: CREDENTIAL } });
-        await pushed(asked, job, head);
-        const seen = new Set<string>();
-        for (const { program, args, env } of job.calls) {
-          const words = args.join(' ');
-          assert.ok(!words.includes(FORGE_TOKEN), `${program}: an argument`);
-          const holding = Object.keys(env).filter((key) => env[key]?.includes(FORGE_TOKEN));
-          const transfer = program === 'git' && ['fetch', 'push', 'clone', 'ls-remote']
-            .some((each) => args.includes(each));
-          const local = /run\.bundle|file:\/\//.test(words) || args.includes('clone');
-          if (program === 'gh') assert.deepEqual(holding, ['GH_TOKEN']);
-          else if (args.includes('push')) assert.deepEqual(holding, ['WINGFOIL_FORGE_TOKEN']);
-          else if (!transfer || local) assert.deepEqual(holding, [], `${program} ${words}`);
-          if (holding.includes('WINGFOIL_FORGE_TOKEN')) {
-            assert.ok(args.includes('push') || args.includes('fetch'), words);
-            assert.equal(env['GIT_TERMINAL_PROMPT'], '0');
-            assert.ok(args.includes('gc.auto=0') && args.includes('maintenance.auto=false'), words);
+    for (const outcome of ['pushed', 'the branch moved'] as const) {
+      it(`the token is in gh and in the git that reaches the forge alone: ${outcome}`,
+        () => working.use(async (asked) => {
+          const hasMoved = outcome !== 'pushed';
+          if (hasMoved) {
+            const person = await asked.hands().commit({ files: { 'src/person.txt': 'A.\n' },
+              author: AS_PERSON });
+            await asked.world.push(`${person}:refs/heads/${BRANCH}`);
           }
-          assert.ok(!Object.values(env).some((value) => value.includes(CREDENTIAL)), program);
-          assert.equal(env['GIT_LFS_SKIP_SMUDGE'], '1', program);
-          seen.add(program);
-          if (args.includes('push')) seen.add('push');
-        }
-        for (const each of ['gh', 'git', 'wingfoil', 'push']) assert.ok(seen.has(each), each);
-        for (const folder of ['workspace', 'temp', 'home']) {
-          assert.deepEqual(filesWith(join(job.temp, '..', folder), FORGE_TOKEN), [], folder);
-        }
-        assert.ok(!(job.stdout + job.stderr).includes(FORGE_TOKEN));
-      }));
+          const { job, head } = await good(asked, { env: { GITHUB_TOKEN: FORGE_TOKEN,
+            GH_TOKEN: FORGE_TOKEN, WINGFOIL_AGENT_CREDENTIAL: CREDENTIAL } });
+          if (hasMoved) assert.ok(replyOn(asked.world, asked.source).includes(MOVED));
+          else await pushed(asked, job, head);
+          const seen = new Set<string>();
+          for (const { program, args, env } of job.calls) {
+            const words = args.join(' ');
+            assert.ok(!words.includes(FORGE_TOKEN), `${program}: an argument`);
+            const holding = Object.keys(env).filter((key) => env[key]?.includes(FORGE_TOKEN));
+            const transfer = program === 'git' && ['fetch', 'push', 'clone', 'ls-remote']
+              .some((each) => args.includes(each));
+            const local = /run\.bundle|file:\/\//.test(words) || args.includes('clone');
+            if (program === 'gh') assert.deepEqual(holding, ['GH_TOKEN']);
+            else if (args.includes('push') || args.includes('ls-remote')) {
+              assert.deepEqual(holding, ['WINGFOIL_FORGE_TOKEN'], words);
+            } else if (!transfer || local) assert.deepEqual(holding, [], `${program} ${words}`);
+            if (holding.includes('WINGFOIL_FORGE_TOKEN')) {
+              assert.ok(['fetch', 'push', 'ls-remote'].some((each) => args.includes(each)), words);
+              assert.equal(env['GIT_TERMINAL_PROMPT'], '0');
+              assert.ok(args.includes('gc.auto=0') && args.includes('maintenance.auto=false'),
+                words);
+            }
+            assert.ok(!Object.values(env).some((value) => value.includes(CREDENTIAL)), program);
+            assert.equal(env['GIT_LFS_SKIP_SMUDGE'], '1', program);
+            seen.add(program);
+            for (const each of ['push', 'ls-remote']) if (args.includes(each)) seen.add(each);
+          }
+          for (const each of ['gh', 'git', 'wingfoil', 'push',
+            ...(hasMoved ? ['ls-remote'] : [])]) assert.ok(seen.has(each), each);
+          for (const folder of ['workspace', 'temp', 'home']) {
+            assert.deepEqual(filesWith(join(job.temp, '..', folder), FORGE_TOKEN), [], folder);
+          }
+          assert.ok(!(job.stdout + job.stderr).includes(FORGE_TOKEN));
+        }));
+    }
 
     it('every fetch takes no tag and no submodule, the bundle\'s too', () => working.use(
       async (asked) => {
