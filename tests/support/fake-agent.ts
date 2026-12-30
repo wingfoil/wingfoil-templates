@@ -27,6 +27,8 @@ export interface FakeAgentOptions {
   message?: string;
   /** The path in the project, for `touch`, `delete` and `undone`. */
   path?: string;
+  /** A line it prints on both its outputs before it does anything. */
+  say?: string;
   /** The file the agent writes what it saw in. */
   report?: string;
   /** The file that holds the token to look for. */
@@ -62,10 +64,10 @@ export function installFakeAgent(projectDir: string): void {
 
 /** The variables that tell the agent what to do, to add to the environment of its run. */
 export function fakeAgentEnv(options: FakeAgentOptions = {}): NodeJS.ProcessEnv {
-  const { mode = 'obey', text, identity, message, path, report, seek } = options;
+  const { mode = 'obey', text, identity, message, path, say, report, seek } = options;
   const given = { FAKE_AGENT_TEXT: text, FAKE_AGENT_IDENTITY: identity,
-    FAKE_AGENT_MESSAGE: message, FAKE_AGENT_PATH: path, FAKE_AGENT_REPORT: report,
-    FAKE_AGENT_SEEK: seek };
+    FAKE_AGENT_MESSAGE: message, FAKE_AGENT_PATH: path, FAKE_AGENT_SAY: say,
+    FAKE_AGENT_REPORT: report, FAKE_AGENT_SEEK: seek };
   return { FAKE_AGENT_MODE: mode, FAKE_AGENT_WINGFOIL: WINGFOIL,
     ...Object.fromEntries(Object.entries(given).filter(([, value]) => value !== undefined)) };
 }
