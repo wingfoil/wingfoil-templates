@@ -359,9 +359,10 @@ approver's approval are answered.
 - **When `receive` or `publish` itself fails,** nothing more is posted: the job's failure is in the
   run's page. What was pushed stays, and the next event rewrites the projection; an answer pushed
   and not posted is read in the ledger. The member comments again; the README says so. One
-  exception: when a reject is due (§6.5) and can be built, a failure of `publish` before the run's
-  commits are pushed, a push the forge refuses included, still posts it, with a fixed sentence and
-  the run's link; the job still fails.
+  exception: when a reject is due (§6.5) and can be built, a failure of `publish`'s script before
+  the run's commits are known to be pushed, a push the forge refuses included, still posts it, with
+  a fixed sentence and the run's link; the job still fails. A step before the script's that fails,
+  or a job that GitHub ends, posts nothing.
 
 ## 9. The push check
 
@@ -452,7 +453,7 @@ Stated in the pack's README, each with what a project can do:
   or keep them in an environment limited to protected branches.
 - **The Actions cache:** no job of the listener uses it (§4), but `run` executes the branch's code
   in a run of the default branch, and that code may write a cache the project's other workflows
-  read. A workflow that holds secrets or publishes should restore none.
+  read. A workflow that holds secrets or publishes should restore no cache.
 - **A run cancelled:** whoever can push a branch can also cancel a run or delete a comment. A
   comment with no reply and no line in the ledger was not handled. A review is also lost, with no
   reply, when the branch is rewritten before `filter` reads it.
@@ -520,8 +521,10 @@ fake agent:
   one, for a review and for a mention; an approve's reason reduced to the link; and a text of `/wf
   bug` and of `/wf dl` at 200 characters, over 200, and with no ASCII letter or digit;
 - the projection on a pull request that changes a protected file;
-- a run with too many commits, or with a commit of too many files, refused by rule 1; a due reject
-  posted when the run cannot be checked and when the forge refuses the push, the job failed;
+- a run with too many commits, with a commit of too many files or of folders nested without end, or
+  with a text too large, refused by rule 1; a due reject posted when the run cannot be checked, when
+  its check takes too long and when the forge refuses the push, the job failed; with no reject due,
+  nothing posted; a push whose answer is lost, the branch at the run's commit, past it or not read;
 - the token absent from every argument, from git's configuration and from WingFoil's environment; a
   retry on a repository that needs a credential to fetch;
 - the ledger, or its folder, as a link; its push refused once, and three times (§7.3);
@@ -576,3 +579,7 @@ conversation from the comment to the merge.
   names `git ls-remote`; §11 names the Actions cache; §13 gains the cases. Before, what the agent
   handed over could end `publish` with an error, and the reject was lost. The cache's risk is
   reasoned, not tried.
+- 2026-12-30: independent review (dl-017) of `eb5d12ff`: approve after amendments; no blocker or
+  major on this text, one medium (§8's exception holds for the script alone, and until the push is
+  known to be done), one minor (the cases of §13), one nit, all applied with the reviewer's text in
+  the commit that records this note. No re-review, by the reviewer's own word.
