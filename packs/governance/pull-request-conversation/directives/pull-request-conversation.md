@@ -79,8 +79,9 @@ A push of the listener's between the approver's `memory approve` and its push wo
 fail. So the approver:
 
 1. writes `/wf park <reason>` on the pull request;
-2. waits until the projection (the listener's comment that shows the item's state) shows the pull
-   request parked and no run under way;
+2. waits for the reply to it, then until the projection (the one comment the listener keeps up to
+   date, not a reply to `/wf status`) shows, read after that reply, the pull request parked and no
+   run under way;
 3. takes the item's branch into a clone;
 4. approves there, and pushes.
 

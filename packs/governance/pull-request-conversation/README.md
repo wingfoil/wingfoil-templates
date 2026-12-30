@@ -126,10 +126,12 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
   The labels `wf:<phase>` go with it: the listener adds and removes any label that starts with
   `wf:`, so keep none of your own there. It decides nothing. It says what WingFoil reads on the
   branch: a step nobody recorded still shows, and a workflow started on the integration branch shows
-  once that branch is merged into the item's.
+  once that branch is merged into the item's. On a pull request that changes a protected file it
+  says only that, and has no `wf:` label. A label the listener creates stays in the repository.
 - **To approve**, write `/wf park` first, wait until the projection shows the pull request parked
-  and no run under way, take the branch in, approve and push. An approve whose push is refused is
-  dropped and given again on the new head, never merged or rebased.
+  and no run under way (read after the reply to your `/wf park`; a reply to `/wf status` looks the
+  same and is never updated), take the branch in, approve and push. An approve whose push is refused
+  is dropped and given again on the new head, never merged or rebased.
 
 ### What is not heard, and what gets no reply
 
@@ -151,20 +153,27 @@ These get a reply that says why, and are not handled:
 And in general:
 - A comment that waits gets no reply until its turn. GitHub does not keep the comments' order, and
   cancels a run past the hundred waiting.
-- A run is never tried again by itself, and one started again by hand does nothing. When a job of
-  the listener's fails, nothing more is posted: the failure is in the run's page, an answer already
-  pushed is in the ledger. Comment again. Only a reject that is due is still posted, when it is the
-  script of the last job that fails.
+- A run is never tried again by itself, and one started again by hand does nothing. When the
+  agent's run fails, a reply says so. When another job of the listener's fails, it answers nothing
+  more: the failure is in the run's page, an answer already pushed is in the ledger. Comment again.
+  When it is the script of the last job that fails, a reject that is due is still posted, and the
+  projection still updated.
 - A run that breaks a rule is discarded whole, and the reply names the rule. So is one during which
   somebody pushes to the branch: that commit wins. The request stays recorded; comment again.
-- A run is refused when it hands over more than 100 commits, or a commit with more than 64 MiB of
-  file names, or when a commit's message is over 1 MiB, or a ledger, a run log or an element over 16
-  MiB. Its check has 8 minutes, the time to copy the repository's history twice included: on a very
-  large repository it may not be enough, and no answer is then pushed.
+- A run is refused when it hands over more than 50 MiB, more than 100 commits, or a commit with more
+  than 64 MiB of file names, or when a commit's message and headers are over 1 MiB, or a ledger, a
+  run log or an element over 16 MiB. Its check has 8 minutes, the time to copy the repository's
+  history twice included: on a very large repository it may not be enough, and no answer is then
+  pushed.
 - A pull request with a merge conflict: a review on it starts no workflow, and the merge gate does
   not run. A comment is heard; solve the conflict first.
-- A run that is cancelled still shows as under way until the next event: its link tells. When the
-  projection cannot be written, the reply stays, and the failure is in the run's page.
+- A run whose last job ends before it updates the projection, cancelled or not, still shows as
+  under way until the next event: its link tells, and `/wf status` updates it. When the projection
+  cannot be written, the reply stays, the failure is in the run's page, and the comment may be an
+  older one: its first line names the commit, its last the time. Reading a very large project may
+  take more than the 5 minutes it has.
+- Keep one open pull request for each item's branch: the projection of a second one does not show a
+  run started from the first.
 - After the merge the projection and the labels are not updated.
 
 ### What it writes in the repository
@@ -173,14 +182,16 @@ And in general:
 pause. The text and the author's login, account id and email stay in the repository's history, which
 on a public repository anyone can read. The ledger is a record for the reader and the agent's input,
 never a proof of who said what: whoever can push the branch can write a line by hand. The comment at
-the line's `url` is the proof.
+the line's `url` is the proof. Beside it, `docs/runs/<item>.jsonl` holds WingFoil's log of the
+agent's runs.
 
 After the approve the listener commits nothing to the item's branch, its ledger included, since the
 merge gate would fail.
 
 The agent's commits are not signed: a signed one is refused. Its `name` and `email` in `dna.yaml`
 neither start nor end with a space, a quote or one of `.,:;<>\`, nor hold `<` or `>` anywhere: git
-drops these from a commit's author, so every run would be refused. WingFoil reads the pointers of
+drops these from a commit's author (the full stop in some versions only), so every run would be
+refused. WingFoil reads the pointers of
 Git LFS as they are, since the listener downloads no file of it; a file the agent adds is committed
 as it is, never through Git LFS. The run's page holds what the agent wrote: run no command from it.
 
@@ -191,7 +202,8 @@ as it is, never through Git LFS. The run's page holds what the agent wrote: run 
   credential of its own, limited and revocable.
 - **The default branch.** Whoever can push to the default branch can change the listener.
 - **The listener's comments.** Whoever can push a branch can edit or delete anyone's comments, the
-  listener's included. `/wf status`, or a new review, gives a fresh one.
+  listener's included. `/wf status`, or a new review, gives a fresh one. A projection somebody else
+  edited stays as it was edited, and a new one is written below it.
 - **The project's own CI** runs what the agent pushed at `in-progress` before a person reads it.
   Workflows that run on item branches should have no secret, or keep it in an environment limited to
   protected branches.

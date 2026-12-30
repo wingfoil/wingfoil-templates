@@ -39,8 +39,10 @@ const LAUNCHES = { 'in-progress': 'developer', 'in-review': 'reviewer' };
 const FALLBACK = 'product-owner';
 /** The approved state of each type of item (spec-005 §2). */
 const APPROVED = { task: 'approved', bug: 'resolved' };
-/** The seconds WingFoil has to read the workflows: the queue waits for it. */
-const STATUS_SECONDS = 300;
+/** The seconds git and WingFoil have to read the projection (the tests set fewer). */
+const STATUS_SECONDS = Number(process.env['CONVERSATION_PROJECTION_SECONDS'] || 300);
+/** The seconds the forge has to take the projection and its labels. */
+const WRITE_SECONDS = 60;
 /** The labels the listener keeps, and the phases that give one. */
 const LABEL = 'wf:';
 const PHASE = /^[a-z0-9][a-z0-9-]{0,46}$/;
@@ -165,8 +167,19 @@ function writeOutputs(outputs) {
 
 // --- the programs
 
-/** When every program must have ended, in the check's own process alone. */
+/** When every program must have ended: in the check's own process, and for the projection. */
 let deadline;
+
+/** `act`, whose programs together have `seconds`. */
+function within(seconds, act) {
+  const before = deadline;
+  deadline = Date.now() + seconds * 1000;
+  try {
+    return act();
+  } finally {
+    deadline = before;
+  }
+}
 
 /** A program run to its end, with no shell and without the job's secrets but those in `more`. */
 function run(program, args, { cwd, input = '', more = {}, without = [], stdio, most = BUFFER,
@@ -1271,7 +1284,8 @@ function attempt(site, event, { number, kind, source }) {
   if (asked?.command !== undefined) {
     const { command } = asked;
     if (command === 'status' || command === 'next') {
-      const reading = readStatus(tree, { id, state, head, lines: ledger.lines });
+      const reading = within(STATUS_SECONDS, () =>
+        readStatus(tree, { id, state, head, lines: ledger.lines }));
       return { reply: command === 'status' ? statusOf(site, reading) : nextOf(reading) };
     }
     if (command === 'bug' || command === 'dl') {
@@ -1393,8 +1407,7 @@ function sayOf(error) {
 
 /** What WingFoil says of the item in `tree`, `head` checked out. */
 function readStatus(tree, { id, state, head, lines }) {
-  const { status, document } = wingfoil(tree, ['workflow', 'status', '--format', 'json'],
-    { timeout: STATUS_SECONDS * 1000 });
+  const { status, document } = wingfoil(tree, ['workflow', 'status', '--format', 'json']);
   if (status !== 0 || !isObject(document)) throw new Fault('WingFoil cannot read the workflows');
   const list = (value) => Array.isArray(value) ? value.filter(isObject) : [];
   const isItem = (element) => isObject(element) && element.id === id && element.type === typeOf(id);
@@ -1424,6 +1437,9 @@ const NO_STEP = 'No open run of a workflow has a step on this item. One started 
 const blockOf = (lines, after = 'Cut here.') => lines.length === 0 ? undefined
   : { title: 'As WingFoil reads it:', text: lines.join('\n'), after };
 
+const workingLine = (working) => working === undefined ? 'No agent\'s run is under way.'
+  : `The agent is working: ${working.link}, since ${working.since}.`;
+
 /** The projection's content, but its mark: `/wf status` answers with it. */
 function statusOf(site, reading, working) {
   const { id, state, head, steps, owed, isApproved, pause } = reading;
@@ -1431,8 +1447,7 @@ function statusOf(site, reading, working) {
     oneLine(`Approval owed by: ${names.join(', ') || 'nobody holds the approver\'s role'}`))),
   ...(pause === undefined ? [] : [oneLine(`Parked: ${pause.text}`)])];
   return { parts: [readAtLine(head, id), `The item is at ${stateName(state)}.`,
-    working === undefined ? 'No agent\'s run is under way.'
-      : `The agent is working: ${working.link}, since ${working.since}.`,
+    workingLine(working),
     ...(isApproved ? ['The merge pack\'s gate and merge come next. No approval is owed before the '
       + 'merge.'] : []),
     ...(pause === undefined ? [] : ['The pull request is parked.']),
@@ -1448,14 +1463,39 @@ const nextOf = (reading) => reading.steps.length === 0 ? { parts: [NO_STEP] }
 
 /** The projection of a pull request at the commit its branch is at now, and its labels. */
 function project(site, number, defaultBranch, isLaunch = false) {
+  const working = isLaunch ? { link: runLink(site), since: timeNow() } : undefined;
+  const { head, content, phases, fault } = within(STATUS_SECONDS, () =>
+    readProjection(site, number, { defaultBranch, working }));
+  within(WRITE_SECONDS, () => {
+    const mark = markOf('projection', `pull-request:${number}`);
+    const body = commentOf(mark, content.parts, content.block, content.tail);
+    const found = projectionIn(site, readList(site, number, 'comments'), number);
+    if (found === undefined) {
+      postBody(site, number, body);
+    } else {
+      const result = forge(site, ['--method', 'PATCH',
+        `repos/{owner}/{repo}/issues/comments/${found.fullDatabaseId}`], { body });
+      if (!result.ok) throw forgeFault('the projection was not written', result);
+    }
+    // The labels stay as they are when the steps are not known.
+    if (fault !== undefined) throw fault;
+    keepLabels(site, number, phases);
+  });
+  say(`the projection is at ${head}`);
+}
+
+/** What the projection says, and the phases of the item's steps; `fault` when it is not read. */
+function readProjection(site, number, { defaultBranch, working }) {
   const { folder } = site;
   refuseShallow(folder);
   const pull = readPull(site, number, defaultBranch);
-  if (branchNow(site, pull.headRefName) === undefined) throw new Drop('the branch is gone');
-  const [trunk, head] = fetchBranches(site, [site.trunk, pull.headRefName]);
-  let content;
-  let phases = [];
+  let head;
   try {
+    head = branchNow(site, pull.headRefName);
+    if (head === undefined) throw new Drop('the branch is gone');
+    // The branch may have moved since.
+    const [trunk, now] = fetchBranches(site, [site.trunk, pull.headRefName]);
+    head = now;
     // Before WingFoil reads anything at the head (check 5 of §6.4).
     refuseProtected(folder, trunk, head);
     const tree = worktree(site, head);
@@ -1470,34 +1510,29 @@ function project(site, number, defaultBranch, isLaunch = false) {
       [unread] = error.parts;
     }
     const reading = readStatus(tree, { id, state, head, lines });
-    phases = reading.steps.map(({ phase }) => phase);
-    content = statusOf(site, reading,
-      isLaunch ? { link: runLink(site), since: timeNow() } : undefined);
+    const content = statusOf(site, reading, working);
     if (unread !== undefined) content.parts.push(unread);
+    return { head, content, phases: reading.steps.map(({ phase }) => phase) };
   } catch (error) {
-    if (!(error instanceof Refusal)) throw error;
-    content = { parts: [readAtLine(head, pull.item), error.parts[0]], tail: [readOnLine()] };
+    if (error instanceof Refusal) {
+      return { head, phases: [], content: { parts: [readAtLine(head, pull.item), error.parts[0]],
+        tail: [readOnLine()] } };
+    }
+    if (!(error instanceof Fault || error instanceof EnvironmentFault)) throw error;
+    // An older reading must not stand for this one; `filter` still hears the merge gate for it.
+    return { head, phases: [], fault: error, content: { parts: [
+      `Not read${head === undefined ? '' : ` at ${head}`}, for ${pull.item}.`, workingLine(working),
+      'The item, its steps and its pause cannot be read at this commit.'], tail: [readOnLine()] } };
   }
-  const mark = markOf('projection', `pull-request:${number}`);
-  const body = commentOf(mark, content.parts, content.block, content.tail);
-  const found = projectionIn(site, readList(site, number, 'comments'), number);
-  if (found === undefined) {
-    postBody(site, number, body);
-  } else {
-    const result = forge(site, ['--method', 'PATCH',
-      `repos/{owner}/{repo}/issues/comments/${found.fullDatabaseId}`], { body });
-    if (!result.ok) throw forgeFault('the projection was not written', result);
-  }
-  keepLabels(site, number, phases);
-  say(`the projection is at ${head}`);
 }
 
 /** The pull request's `wf:` labels made those of `phases`; no other is touched. */
 function keepLabels(site, number, phases) {
   const labels = `repos/{owner}/{repo}/issues/${number}/labels`;
-  const change = (what, args, sent) => {
+  // `done` is GitHub's refusal of what somebody else has done meanwhile.
+  const change = (what, args, { sent, done } = {}) => {
     const result = forge(site, args, sent);
-    if (!result.ok) throw forgeFault(what, result);
+    if (!result.ok && String(result.answer?.status) !== done) throw forgeFault(what, result);
   };
   const has = pagesOf(site, 'the pull request\'s labels', `issues/${number}/labels`)
     .map(({ name }) => name);
@@ -1508,15 +1543,17 @@ function keepLabels(site, number, phases) {
     const known = forge(site, [`${path}/${encodeURIComponent(name)}`]);
     if (!known.ok) {
       if (String(known.answer?.status) !== '404') throw forgeFault('a label', known);
-      change('a label was not created', ['--method', 'POST', path], { name, color: 'ededed',
-        description: 'Kept by the pull request conversation: nothing is decided by it' });
+      change('a label was not created', ['--method', 'POST', path], { done: '422',
+        sent: { name, color: 'ededed',
+          description: 'Kept by the pull request conversation: nothing is decided by it' } });
     }
-    change('a label was not added', ['--method', 'POST', labels], { labels: [name] });
+    change('a label was not added', ['--method', 'POST', labels],
+      { sent: { labels: [name] } });
   }
   for (const name of has.filter((each) => each.toLowerCase().startsWith(LABEL)
     && !wanted.some((one) => sameText(one, each)))) {
     change('a label was not removed', ['--method', 'DELETE',
-      `${labels}/${encodeURIComponent(name)}`]);
+      `${labels}/${encodeURIComponent(name)}`], { done: '404' });
   }
 }
 
