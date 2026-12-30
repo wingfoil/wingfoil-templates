@@ -2,8 +2,8 @@ import { strict as assert } from 'node:assert';
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
-  chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync,
-  renameSync, rmSync, symlinkSync, writeFileSync,
+  chmodSync, closeSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync,
+  readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync,
 } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
@@ -45,6 +45,9 @@ export const CONCURRENCY = Math.min(8, availableParallelism());
 
 export const REPOSITORY = 'example-owner/example-repo';
 export const SERVER = 'https://github.example';
+/** The run each job is of, and its page. */
+const RUN_ID = '1001';
+export const RUN_LINK = `${SERVER}/${REPOSITORY}/actions/runs/${RUN_ID}`;
 /** The integration branch, the default one and the item's. */
 export const TRUNK = 'trunk';
 export const BRANCH = 'item/first';
@@ -68,6 +71,11 @@ export const AGENT = { name: 'Kittiwake Agent', email: 'agent@example.com' };
 /** Tokens of this run's own: GitHub's default one, and the listener's account's. */
 export const DEFAULT_TOKEN = `fixture-default-${randomBytes(12).toString('hex')}`;
 export const FORGE_TOKEN = `fixture-forge-${randomBytes(12).toString('hex')}`;
+/** The agent's credential, of this run's own too, and the name the project gives it. */
+export const CREDENTIAL = `fixture-agent-${randomBytes(12).toString('hex')}`;
+export const CREDENTIAL_NAME = 'FIXTURE_AGENT_KEY';
+/** The variable each process `wingfoil agent execute` starts has, the agent's own included. */
+export const WITHIN_AGENT = 'FIXTURE_WITHIN_AGENT';
 
 export const member = (account: FakeAccount, more: Doc = {}): Doc =>
   ({ login: account.login, id: account.id, email: EMAILS[account.login], ...more });
@@ -101,9 +109,23 @@ export interface Run {
   stderr: string;
 }
 
+/** A program run to its end with both its outputs in one file, in the order they were written. */
+function runMerged(program: string, args: string[],
+  options: { cwd: string; env: NodeJS.ProcessEnv; log: string }): Promise<Run> {
+  return new Promise((resolve, reject) => {
+    const log = openSync(options.log, 'w');
+    const child = spawn(program, args, { cwd: options.cwd, env: options.env, timeout: 120_000,
+      stdio: ['ignore', log, log] });
+    closeSync(log);
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, stdout: readFileSync(options.log, 'utf8'),
+      stderr: '' }));
+  });
+}
+
 /** A program run to its end without holding the other cases up. */
 export function run(program: string, args: string[],
-  options: { cwd: string; env: NodeJS.ProcessEnv; input?: string }): Promise<Run> {
+  options: { cwd: string; env: NodeJS.ProcessEnv; input?: string | Buffer }): Promise<Run> {
   return new Promise((resolve, reject) => {
     const child = spawn(program, args, { cwd: options.cwd, env: options.env, timeout: 120_000 });
     const out: Buffer[] = [];
@@ -182,7 +204,7 @@ const PERSON: NodeJS.ProcessEnv = { ...isolatedGitEnv('/dev/null'),
   GIT_AUTHOR_NAME: 'Kittiwake Developer', GIT_AUTHOR_EMAIL: EMAILS[DEV.login],
   GIT_COMMITTER_NAME: 'Kittiwake Developer', GIT_COMMITTER_EMAIL: EMAILS[DEV.login] };
 
-async function gitIn(cwd: string, args: string[], input?: string): Promise<string> {
+async function gitIn(cwd: string, args: string[], input?: string | Buffer): Promise<string> {
   const result = await run('git', args,
     { cwd, env: PERSON, ...(input === undefined ? {} : { input }) });
   assert.equal(result.status, 0, `git ${args.join(' ').slice(0, 200)}: ${result.stderr}`);
@@ -275,6 +297,18 @@ function stepOf(name: string, job: string, values: Record<string, string>): Step
 
 /** What `receive` is told to handle, by `filter`'s outputs. */
 export interface Heard { number: number; kind: 'comment' | 'review' | 'gate'; source: string }
+
+/** What `receive` hands on: its outputs, beside what it was told to handle. */
+export interface Launch extends Heard {
+  commit: string;
+  headBranch: string;
+  item: string;
+  state: string;
+  role: string;
+  agent: string;
+  reject: string;
+  left: string;
+}
 
 /** A job of the workflow, ended. */
 export interface JobRun extends Run {
@@ -432,13 +466,14 @@ export class World {
   }
 
   /** A checkout as `actions/checkout` leaves it with the full history: no credential, the tags. */
-  private async checkout(path: string, url: string): Promise<void> {
+  private async checkout(path: string, url: string, ref?: string): Promise<void> {
     await gitIn(this.dir, ['clone', '--quiet', '--branch', 'main', this.origin, path]);
     await gitIn(path, ['remote', 'set-url', 'origin', url]);
+    if (ref !== undefined) await gitIn(path, ['checkout', '--quiet', '--detach', ref]);
   }
 
   private async job(step: StepRead, event: NodeJS.ProcessEnv, extra: NodeJS.ProcessEnv,
-    { prepare, without }: JobOptions): Promise<JobRun> {
+    { prepare, without, merged = false }: JobOptions, ref?: string): Promise<JobRun> {
     this.jobs += 1;
     const dir = join(this.dir, `job-${this.jobs}`);
     const [workspace, temp, home, bin, log] = ['workspace', 'temp', 'home', 'bin', 'log']
@@ -448,15 +483,17 @@ export class World {
       : (await this.started()).url}`;
     await this.checkout(join(workspace, 'listener'), url);
     if (!step.run.trim().endsWith(' filter')) {
-      await this.checkout(join(workspace, 'repository'), url);
+      await this.checkout(join(workspace, 'repository'), url, ref);
     }
-    await prepare?.(workspace);
+    await prepare?.(workspace, temp);
     const real = process.env['PATH'] ?? '';
     const git = real.split(delimiter).map((each) => join(each, 'git'))
       .find((each) => existsSync(each));
     assert.ok(git !== undefined, 'git is on PATH');
     wrapper(bin, log, 'git', `exec ${quoted(git)} "$@"`);
-    wrapper(bin, log, 'wingfoil', `exec ${quoted(process.execPath)} ${quoted(CLI)} "$@"`);
+    wrapper(bin, log, 'wingfoil',
+      `[ "$1 $2" = 'agent execute' ] && export ${WITHIN_AGENT}=yes\n`
+      + `exec ${quoted(process.execPath)} ${quoted(CLI)} "$@"`);
     // The forge's own programs are not the script's: they run with the PATH the tests have.
     wrapper(bin, log, 'gh',
       `PATH=${quoted(real)} exec ${quoted(join(this.forge.bin, 'gh'))} "$@"`);
@@ -467,13 +504,16 @@ export class World {
       .filter(([key]) => !/^(GIT_|GH_|GITHUB_|CONVERSATION_|WINGFOIL_|HOME$)/.test(key)));
     const output = join(temp, 'output');
     writeFileSync(output, '');
-    const result = await run('bash', ['-e', '-c', step.run], { cwd: workspace, env: {
-      ...base, HOME: home, GIT_CONFIG_NOSYSTEM: '1',
+    const env = { ...base, HOME: home, GIT_CONFIG_NOSYSTEM: '1',
       PATH: path.join(delimiter),
       GITHUB_ACTIONS: 'true', GITHUB_OUTPUT: output, GITHUB_SERVER_URL: SERVER,
-      GITHUB_RUN_ID: '1001', RUNNER_TEMP: temp, ...event, ...step.env, ...extra } });
+      GITHUB_RUN_ID: RUN_ID, RUNNER_TEMP: temp, ...event, ...step.env, ...extra };
+    const args = ['-e', '-c', step.run];
+    const result = merged
+      ? await runMerged('bash', args, { cwd: workspace, env, log: join(dir, 'merged') })
+      : await run('bash', args, { cwd: workspace, env });
     // Until the block that writes it, the skeleton refuses: no case may take that for its own.
-    assert.doesNotMatch(result.stderr, /is not written yet: it refuses/,
+    assert.doesNotMatch(result.stdout + result.stderr, /is not written yet: it refuses/,
       'the subcommand is written');
     const outputs = new Map(readFileSync(output, 'utf8').split('\n').filter(Boolean)
       .map((line) => {
@@ -510,6 +550,51 @@ export class World {
       'inputs.kind': heard.kind, 'inputs.source': heard.source,
       'secrets.WINGFOIL_FORGE_TOKEN': FORGE_TOKEN });
     return this.job(step, this.event(name, payload, attempt), env, options);
+  }
+
+  /** What the jobs after `receive` are given of its outputs and of the listener's inputs. */
+  private handed(launch: Launch): Record<string, string> {
+    const outputs = { commit: launch.commit, head_branch: launch.headBranch, item: launch.item,
+      state: launch.state, role: launch.role, agent: launch.agent, reject: launch.reject,
+      left: launch.left };
+    return { 'inputs.login': LISTENER.login, 'inputs.branch': TRUNK,
+      'inputs.number': `${launch.number}`, 'inputs.kind': launch.kind,
+      'inputs.source': launch.source, 'inputs.credential_name': CREDENTIAL_NAME,
+      'secrets.WINGFOIL_FORGE_TOKEN': FORGE_TOKEN,
+      'secrets.WINGFOIL_AGENT_CREDENTIAL': CREDENTIAL,
+      ...Object.fromEntries(Object.entries(outputs).map(([name, value]) =>
+        [`needs.receive.outputs.${name}`, value])) };
+  }
+
+  /** The caller's event, which GitHub gives the called workflow's jobs too. */
+  private called(launch: Launch, attempt: number): NodeJS.ProcessEnv {
+    const id = Number(launch.source);
+    return launch.kind === 'review'
+      ? this.event('workflow_run', reviewRunEvent(this.forge, id), attempt)
+      : this.event('issue_comment', issueCommentEvent(this.forge, id), attempt);
+  }
+
+  /** `run`, in a checkout of the commit `receive` pushed. */
+  run(launch: Launch, options: JobOptions = {}): Promise<JobRun> {
+    const step = stepOf('pull-request-conversation-run.yml', 'run', this.handed(launch));
+    return this.job(step, this.called(launch, options.attempt ?? 1), options.env ?? {}, options,
+      launch.commit);
+  }
+
+  /** `publish`, after a `run` that ended with `result`: `bundle` is the artifact's one file. */
+  publish(launch: Launch, { bundle, result = 'success', ...options }: PublishOptions = {}):
+  Promise<JobRun> {
+    const step = stepOf('pull-request-conversation-run.yml', 'publish',
+      { ...this.handed(launch), 'needs.run.result': result });
+    const prepare = async (workspace: string, temp: string): Promise<void> => {
+      if (bundle !== undefined) {
+        mkdirSync(join(temp, 'conversation-run'));
+        copyFileSync(bundle, join(temp, 'conversation-run', 'run.bundle'));
+      }
+      await options.prepare?.(workspace, temp);
+    };
+    return this.job(step, this.called(launch, options.attempt ?? 1), options.env ?? {},
+      { ...options, prepare });
   }
 
   // --- what members write, and the job each starts
@@ -590,10 +675,17 @@ export interface JobOptions {
   /** Variables that replace the step's; one undefined is absent. */
   env?: NodeJS.ProcessEnv;
   attempt?: number;
-  /** A change of the checkouts before the step runs. */
-  prepare?: (workspace: string) => Promise<void>;
+  /** A change of the checkouts, or of `RUNNER_TEMP`, before the step runs. */
+  prepare?: (workspace: string, temp: string) => Promise<void> | void;
   /** A program the job's machine does not have. */
   without?: 'git' | 'gh' | 'wingfoil';
+  /** Its two outputs together, as the job's log has them, in `stdout`. */
+  merged?: boolean;
+}
+
+export interface PublishOptions extends JobOptions {
+  bundle?: string;
+  result?: string;
 }
 
 /** Run `body` on a world of its own, removed at the end. */
@@ -610,8 +702,8 @@ Promise<void> {
 /** git in any folder, as a person. */
 export const gitAt = (dir: string, ...args: string[]): Promise<string> => gitIn(dir, args);
 /** The same, given a text on its input. */
-export const gitFed = (dir: string, input: string, ...args: string[]): Promise<string> =>
-  gitIn(dir, args, input);
+export const gitFed = (dir: string, input: string | Buffer, ...args: string[]):
+Promise<string> => gitIn(dir, args, input);
 
 // ---------------------------------------------------------------------------------------------
 // What a job did

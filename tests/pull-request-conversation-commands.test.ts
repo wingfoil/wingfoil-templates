@@ -2,11 +2,7 @@
 // task's Design, D7): the commands, a mention's ready reject, the approver's approval, their
 // quoting run through the shells of this machine, their limits, and the texts posted around them.
 import { strict as assert } from 'node:assert';
-import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 
 import {
   AGENT, blocksOf, BRANCH, CONCURRENCY, DEV, elementPath, element, ended, LEAD, LISTENER, member,
@@ -14,54 +10,12 @@ import {
 } from './support/conversation-project';
 import type { JobRun, World, WorldOptions } from './support/conversation-project';
 import type { FakeComment, FakeReview, FakeThread } from './support/fake-forge';
+import { commandOf, pasted, SHELL_WORDS, SHELLS } from './support/shells';
 
-const SHELL_WORDS = 'for a POSIX shell (sh, bash, zsh)';
 const TRUNK_PLACE = 'in a clone of the integration branch';
 const BRANCH_PLACE = 'in a clone of the item\'s branch';
 const COMMAND = `wingfoil memory approve ${TASK} --reason=`;
 const source = (comment: FakeComment): string => `comment:${comment.id}`;
-
-// ---------------------------------------------------------------------------------------------
-// The shells
-
-const SHELLS = ['sh', 'bash', 'zsh'].filter((name) =>
-  spawnSync(name, ['-c', 'exit 0']).status === 0);
-const bin = mkdtempSync(join(tmpdir(), 'conversation-shell-'));
-before(() => {
-  const stub = join(bin, 'wingfoil');
-  writeFileSync(stub, '#!/bin/sh\nprintf \'%s\\0\' "$@"\n');
-  chmodSync(stub, 0o755);
-});
-after(() => { rmSync(bin, { recursive: true, force: true }); });
-
-/** What `wingfoil` is given by a command pasted in each shell: the same in all of them. */
-function pasted(command: string): string[] {
-  assert.doesNotMatch(command, /[\r\n]/, 'one line');
-  const seen = SHELLS.map((shell) => {
-    const cwd = mkdtempSync(join(bin, 'cwd-'));
-    // On its input, as a paste is: a command near the limit is no argument of the shell's own.
-    const result = spawnSync(shell, [], { cwd, input: `${command}\n`, encoding: 'utf8',
-      env: { PATH: [bin, process.env['PATH'] ?? ''].join(delimiter), HOME: cwd } });
-    assert.equal(result.status, 0, `${shell}: ${result.stderr}`);
-    assert.equal(result.stderr, '', shell);
-    return result.stdout.split('\0').slice(0, -1);
-  });
-  for (const each of seen) assert.deepEqual(each, seen[0]);
-  return seen[0] ?? [];
-}
-
-/** The command of a reply: under its heading, for a POSIX shell, before the script's words. */
-function commandOf(reply: string, place: string): string {
-  const { blocks, words } = blocksOf(reply);
-  assert.ok(reply.trimStart().startsWith('### Command\n'), reply.slice(0, 200));
-  assert.ok(words.includes(SHELL_WORDS), words);
-  assert.ok(words.includes(place), words);
-  const [block] = blocks;
-  assert.ok(block !== undefined, 'a block');
-  const longest = Math.max(0, ...(block.text.match(/`+/g) ?? []).map((run) => run.length));
-  assert.ok(block.fence > longest, 'the fence is longer than any run inside');
-  return block.text;
-}
 
 /** A comment answered by the script alone: one reply that holds `text`, nothing else done. */
 async function answeredWith(world: World, body: string, text: string): Promise<string> {

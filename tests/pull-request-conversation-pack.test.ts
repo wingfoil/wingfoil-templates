@@ -818,26 +818,14 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
           assert.deepEqual(own.filter((key) => !listed.includes(key)), []);
         });
 
-        if (['filter', 'receive'].includes(name)) {
-          it('its command, run with no environment, names what is missing: exit 2', () => {
-            read(SCRIPT);
-            const step = stepOf(name, 'subcommand');
-            const { status, output } = runStep(runText(step));
-            assert.equal(status, 2, output);
-            const missing = [...Object.keys(environmentOf(name, step)), 'GITHUB_EVENT_NAME',
-              'GITHUB_EVENT_PATH', 'GITHUB_REPOSITORY', 'GITHUB_OUTPUT', 'GITHUB_SERVER_URL'];
-            assert.ok(missing.some((key) => new RegExp(`\\b${key}\\b`).test(output)), output);
-          });
-          return;
-        }
-
-        // The skeleton: block (c) replaces this case as each subcommand is written.
-        it('its command, run as written with the skeleton, refuses with exit 1', () => {
+        it('its command, run with no environment, names what is missing: exit 2', () => {
           read(SCRIPT);
           const step = stepOf(name, 'subcommand');
-          const { status, output } = runStep(runText(step), environmentOf(name, step));
-          assert.equal(status, 1, output);
-          assert.match(output, /refus|not (yet )?(available|implemented|written)/i);
+          const { status, output } = runStep(runText(step));
+          assert.equal(status, 2, output);
+          const missing = [...Object.keys(environmentOf(name, step)), 'GITHUB_EVENT_NAME',
+            'GITHUB_EVENT_PATH', 'GITHUB_REPOSITORY', 'GITHUB_OUTPUT', 'GITHUB_SERVER_URL'];
+          assert.ok(missing.some((key) => new RegExp(`\\b${key}\\b`).test(output)), output);
         });
       });
     }
