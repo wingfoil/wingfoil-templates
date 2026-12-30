@@ -37,13 +37,17 @@ export interface Shown {
 
 const TIME = '\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z';
 
-/** Taken apart from `text`, a comment without its mark; `verb` starts its first line. */
+/**
+ * Taken apart from `text`, a comment without its mark; `verb` starts its first line, and only one
+ * not read may name no commit.
+ */
 export function shownIn(text: string, verb: 'Read' | 'Not read' = 'Read'): Shown {
   const { blocks, words } = blocksOf(text);
   const lines = words.split('\n').filter((line) => line.trim() !== '');
-  const [, commit = '', item = ''] = new RegExp(`^${verb} at ([0-9a-f]{40}), for (\\S+)\\.$`)
+  const place = verb === 'Read' ? ' at ([0-9a-f]{40})' : '(?: at ([0-9a-f]{40}))?';
+  const [, commit = '', item = ''] = new RegExp(`^${verb}${place}, for (\\S+)\\.$`)
     .exec(lines[0] ?? '') ?? [];
-  assert.notEqual(commit, '', `its first line: ${text.slice(0, 1000)}`);
+  assert.notEqual(item, '', `its first line: ${text.slice(0, 1000)}`);
   const [, time = ''] = new RegExp(`^Read on (${TIME})\\.$`).exec(lines.at(-1) ?? '') ?? [];
   assert.notEqual(time, '', `its last line: ${text.slice(-1000)}`);
   assert.ok(text.trimEnd().endsWith(lines.at(-1) ?? ''), 'nothing after its last line');
@@ -83,11 +87,13 @@ export const UNREAD = 'The item, its steps and its pause cannot be read at this 
 
 /**
  * The projection says that the branch's commit cannot be read, and nothing of the item; the
- * agent is at work when `since` is given, the time of the launch.
+ * agent is at work when `since` is given, the time of the launch. It names no commit when git
+ * cannot give one, and the item by the id the pull request gives.
  */
-export async function unread(world: World, since?: number): Promise<void> {
+export async function unread(world: World, { since, isKnown = true, item = world.item }:
+{ since?: number; isKnown?: boolean; item?: string } = {}): Promise<void> {
   const shown = shownIn(bodyOf(world), 'Not read');
-  assert.deepEqual([shown.commit, shown.item], [await world.head(), world.item]);
+  assert.deepEqual([shown.commit, shown.item], [isKnown ? await world.head() : '', item]);
   assert.deepEqual([shown.said.slice(1), shown.lines], [[UNREAD], []], shown.said.join('\n'));
   if (since === undefined) assert.equal(shown.said[0], IDLE);
   else isWorking(shown, since);

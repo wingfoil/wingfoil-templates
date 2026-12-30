@@ -26,28 +26,37 @@ const failed = (job: JobRun): void => {
   assert.ok([1, 2].includes(job.status ?? 0), `exit ${job.status}: ${job.stderr}`);
 };
 /** The same comment and no other, its commit said not to be read, the labels as they were. */
-async function saysUnread(world: World, id: number, since?: number): Promise<void> {
+async function saysUnread(world: World, id: number,
+  how: Parameters<typeof unread>[1] = {}): Promise<void> {
   assert.equal(theProjection(world).id, id);
-  await unread(world, since);
+  await unread(world, how);
   assert.deepEqual(labelsOf(world), [...OLD_LABELS].sort());
+}
+
+/** An older reading: the item parked, no run under way. Its comment's id. */
+async function parkedBefore(world: World): Promise<number> {
+  world.forge.labelPull(world.pull, OLD_LABELS);
+  return world.comment(`${projectionMark(world)}\n\nRead at ${await world.head()}, for ${TASK}.`
+    + `\n\n${at('in-progress')}\n\n${IDLE}\n\n${PARKED}\n\n${OLD_TIME}`, LISTENER).id;
 }
 
 describe('a commit that cannot be read (D9)', { concurrency: CONCURRENCY }, () => {
   const git = (command: string): JobOptions =>
     ({ git: `case " $* " in *' ${command} '*) exit 128;; esac` });
-  const causes: [string, (world: World) => JobOptions][] = [
+  const causes: [string, (world: World) => JobOptions, boolean?][] = [
     ['WingFoil gives no open run', (world) => wingfoil(noStatus(world))],
     ['WingFoil gives no history', (world) => wingfoil(noHistory(world))],
     ['git cannot fetch it', () => git('fetch')],
     ['git cannot write its files', () => git('worktree add')],
+    ['git cannot give the commit', () => git('ls-remote'), false],
   ];
-  for (const [name, cause] of causes) {
+  for (const [name, cause, isKnown = true] of causes) {
     it(`the merge gate's completion: said, the job fails, and it is heard again: ${name}`, () =>
       withWorld({}, async (world) => {
         const { id } = seeded(world);
         failed(await world.onGate(cause(world)));
         assert.deepEqual(world.posted(), []);
-        await saysUnread(world, id);
+        await saysUnread(world, id, { isKnown });
         const again = await world.filter('workflow_run', world.gate());
         ended(again);
         assert.deepEqual(['number', 'kind', 'source'].map(again.output),
@@ -57,6 +66,13 @@ describe('a commit that cannot be read (D9)', { concurrency: CONCURRENCY }, () =
       }));
   }
 
+  it('the item by the id the pull request gives, a short one', () => withWorld(
+    { title: 'task-001: the first item', body: '' }, async (world) => {
+      const { id } = seeded(world);
+      failed(await world.onGate(wingfoil(noStatus(world))));
+      await saysUnread(world, id, { item: 'task-001' });
+    }));
+
   it('written anew where there was none', () => withWorld({}, async (world) => {
     failed(await world.onGate(wingfoil(noStatus(world))));
     await unread(world);
@@ -65,14 +81,12 @@ describe('a commit that cannot be read (D9)', { concurrency: CONCURRENCY }, () =
 
   it('at a launch: the run under way, no older reading left, exit 0', () => withWorld(NEW_LABEL,
     async (world) => {
-      world.forge.labelPull(world.pull, OLD_LABELS);
+      const id = await parkedBefore(world);
       const parent = await world.head();
-      const { id } = world.comment(`${projectionMark(world)}\n\nRead at ${parent}, for ${TASK}.`
-        + `\n\n${at('in-progress')}\n\n${IDLE}\n\n${PARKED}\n\n${OLD_TIME}`, LISTENER);
       const since = Date.now();
       const job = await world.onComment(world.comment(ASK), wingfoil(noStatus(world)));
       await launched(world, job, parent, 'developer');
-      await saysUnread(world, id, since);
+      await saysUnread(world, id, { since });
       const log = (job.stdout + job.stderr).split('\n')
         .filter((line) => line !== '' && !line.includes('recorded comment'));
       assert.ok(log.length > 0, 'the log says so');
@@ -114,17 +128,17 @@ describe('its time over (D9)', { concurrency: CONCURRENCY }, () => {
   const lateWingfoil = (world: World): JobOptions => ({ env: {
     CONVERSATION_PROJECTION_SECONDS: '10', CONVERSATION_WINGFOIL_CLI: lateStatus(world) } });
 
-  for (const [program, options] of [['WingFoil', lateWingfoil],
-    ['git ls-remote', () => lateGit]] as const) {
+  for (const [program, options, isKnown] of [['WingFoil', lateWingfoil, true],
+    ['git ls-remote', () => lateGit, false]] as const) {
     it(`${program}, at a launch: the line is pushed, the run launched, exit 0`, () => withWorld(
       { state: 'in-progress' }, async (world) => {
-        const { id } = seeded(world);
+        const id = await parkedBefore(world);
         const parent = await world.head();
         const since = Date.now();
         const job = await inTime(() => world.onComment(world.comment(ASK), options(world)));
         await launched(world, job, parent, 'developer');
         assert.equal((await world.lines()).length, 1);
-        if (program === 'WingFoil') await saysUnread(world, id, since);
+        await saysUnread(world, id, { since, isKnown });
       }));
 
     it(`${program}, at the end of a run that failed: its reply is posted, the job fails`, () =>
@@ -132,7 +146,7 @@ describe('its time over (D9)', { concurrency: CONCURRENCY }, () => {
         const { id } = seeded(asked.world);
         failed(await inTime(() => asked.publish({ result: 'failure', ...options(asked.world) })));
         assert.ok(replyOn(asked.world, asked.source).includes(NOT_RUN));
-        if (program === 'WingFoil') await saysUnread(asked.world, id);
+        await saysUnread(asked.world, id, { isKnown });
       }));
   }
 
@@ -148,10 +162,12 @@ describe('its time over (D9)', { concurrency: CONCURRENCY }, () => {
 
   it('git ls-remote, after a failure of the job\'s own: its exit 1 kept', () => withAsked(REJECTS,
     async (asked) => {
-      const { id } = asked.world.review('CHANGES_REQUESTED', 'Another.');
+      const { id } = seeded(asked.world);
+      const other = asked.world.review('CHANGES_REQUESTED', 'Another.');
       ended(await inTime(() => asked.publish({ result: 'failure', ...lateGit },
-        { source: String(id) })), 1);
+        { source: String(other.id) })), 1);
       assert.deepEqual(asked.world.posted(), []);
+      await saysUnread(asked.world, id, { isKnown: false });
     }));
 });
 
