@@ -357,12 +357,12 @@ approver's approval are answered.
   run is tried again by itself. An agent that ends well and writes no answer is refused by rule 11,
   and the reply says that no answer was written.
 - **When `receive` or `publish` itself fails,** nothing more is posted: the job's failure is in the
-  run's page. What was pushed stays, and the next event rewrites the projection; an answer pushed
-  and not posted is read in the ledger. The member comments again; the README says so. One
-  exception: when a reject is due (§6.5) and can be built, a failure of `publish`'s script before
-  the run's commits are known to be pushed, a push the forge refuses included, still posts it, with
-  a fixed sentence and the run's link; the job still fails. A step before the script's that fails,
-  or a job that GitHub ends, posts nothing.
+  run's page. What was pushed stays, and the next event rewrites the projection (`publish`'s script
+  writes it even when it fails, if it can); an answer pushed and not posted is read in the ledger.
+  The member comments again; the README says so. One exception: when a reject is due (§6.5) and can
+  be built, a failure of `publish`'s script before the run's commits are known to be pushed, a push
+  the forge refuses included, still posts it, with a fixed sentence and the run's link; the job
+  still fails. A step before the script's that fails, or a job that GitHub ends, posts nothing.
 
 ## 9. The push check
 
@@ -583,3 +583,6 @@ conversation from the comment to the merge.
   major on this text, one medium (§8's exception holds for the script alone, and until the push is
   known to be done), one minor (the cases of §13), one nit, all applied with the reviewer's text in
   the commit that records this note. No re-review, by the reviewer's own word.
+- 2026-12-30: amended while `approved`, on the approver's ruling of 2026-12-30 (plan-125, found by
+  the review of task-136's block (d), whose text it is): §8 says that `publish`'s script writes the
+  projection even when it fails, as §10 allows. Wording only: no rule and no case of §13 changes.
