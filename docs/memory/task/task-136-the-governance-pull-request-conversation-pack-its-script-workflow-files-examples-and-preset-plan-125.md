@@ -205,7 +205,7 @@ the stop ends with the step.
 environment built for it: `clean`, without `GH_TOKEN`, `GITHUB_TOKEN`, `WINGFOIL_FORGE_TOKEN` and
 `WINGFOIL_AGENT_CREDENTIAL`, by default; the agent's has not `GITHUB_OUTPUT`, `GITHUB_ENV`,
 `GITHUB_PATH`, `GITHUB_STATE` and `GITHUB_STEP_SUMMARY` either. `gh` gets the token as `GH_TOKEN`,
-with `GH_REPO`. A `git fetch` or `git push` that reaches the forge gets it as
+with `GH_REPO`. A `git fetch`, `git push` or `git ls-remote` that reaches the forge gets it as
 `WINGFOIL_FORGE_TOKEN`, with `GIT_TERMINAL_PROMPT=0` and, as arguments, `-c credential.helper=` and
 `-c credential.helper=!f() { echo username=x-access-token; echo "password=$WINGFOIL_FORGE_TOKEN"; };
 f`: the argument names the variable, never its value. The remote's address is the checkout's
@@ -520,3 +520,13 @@ fictional projects, with this pack added.
   `pack` 173, all pass. The tester's readings, taken: an answer of invisible characters alone fails
   rule 11 without `No answer was written.`; a file git cannot write counts at `H` alone; a run log
   created executable is let through, since only a change of its mode is not an addition.
+- 2026-12-30: block (c), re-review of `b13202ef` to `18558a5c`: approve after amendments, with no
+  further re-review; no blocker, major or medium, two minor, two nits. D4 amended in the commit
+  that records this note: `git ls-remote` holds the token too, which spec-005 §4 does not name, so
+  its wording goes to the approver with the rest. Of 24 mutants, 17 killed and six real survivors,
+  whose cases the tester writes with those of the approver's ruling: a decoy branch, a refused
+  `ls-remote`, `memory history` that fails, the sentence on a file git cannot write, a second
+  worktree that fails, a vertical tab or a form feed before a trailer; and the token on a run
+  whose branch moved.
+- 2026-12-30: not taken, both nits: an answer of signs that only look empty (U+3164, U+2800), and
+  the name of a file git cannot write, which the reply does not show.
