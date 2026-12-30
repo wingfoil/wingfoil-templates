@@ -150,7 +150,12 @@ And in general:
   cancels a run past the hundred waiting.
 - A run is never tried again by itself, and one started again by hand does nothing. When a job of
   the listener's fails, nothing more is posted: the failure is in the run's page, an answer already
-  pushed is in the ledger. Comment again.
+  pushed is in the ledger. Comment again. Only a reject that is due is still posted, when it is the
+  script of the last job that fails.
+- A run is refused when it hands over more than 100 commits, or a commit with more than 64 MiB of
+  file names, or when a commit's message is over 1 MiB, or a ledger, a run log or an element over 16
+  MiB. Its check has 8 minutes, the time to copy the repository's history twice included: on a very
+  large repository it may not be enough, and no answer is then pushed.
 - A pull request with a merge conflict: a review on it starts no workflow, and the merge gate does
   not run. A comment is heard; solve the conflict first.
 - After the merge the projection and the labels are not updated.
@@ -183,6 +188,9 @@ as it is, never through Git LFS. The run's page holds what the agent wrote: run 
 - **The project's own CI** runs what the agent pushed at `in-progress` before a person reads it.
   Workflows that run on item branches should have no secret, or keep it in an environment limited to
   protected branches.
+- **The Actions cache.** The listener uses none, but the agent's job runs the branch's code in a run
+  of the default branch, and that code may write a cache your other workflows read. A workflow that
+  holds secrets or publishes should restore no cache.
 - **A run or a comment lost.** Whoever can push a branch can cancel a run or fill a pull request's
   queue, and anyone who can comment can start the listener's first job, which uses the project's
   runners. A comment with no reply and no line in the ledger was not handled.
