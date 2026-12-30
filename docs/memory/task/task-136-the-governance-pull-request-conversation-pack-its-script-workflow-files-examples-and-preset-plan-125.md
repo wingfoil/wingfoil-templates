@@ -323,8 +323,24 @@ rule 9. A ledger or a run log whose mode changes is not only added to. An answer
 spaces and characters of `Cc` and `Cf` is empty. A run whose files git cannot write at `H`, though
 it can at `B`, fails rule 13, and the reply says so. When a run is not pushed and the item's branch
 is gone, the command names `B`. When `agent list --past` fails at `H`, it is read at `B` too: a
-failure there is the project's, exit 1. A push the forge refuses while the branch is still at `B` is
-no rule's: exit 2, with nothing posted.
+failure there is the project's, exit 1.
+
+**The limits of rule 1:** a run hands over at most 100 commits; the names of all the files of each
+commit, as `git ls-tree -r -z --name-only` gives them, take at most 64 MiB; a commit's object, a
+ledger, a run log or an element the check reads takes at most 64 MiB. `git ls-tree` runs before `git
+diff-tree`, since it writes as it reads and stops at the limit, while the other gathers all first
+and a tree that repeats itself would fill the memory. Past a limit the check ends there: `Rule 1:
+the run handed over more than 100 commits.`, `Rule 1, <commit>: it holds too many files.` or `Rule
+1, <commit>: it holds a text too large to read.`
+
+**A failure of `publish` before its push,** of whatever kind, a push the forge refuses while the
+branch is still at `B` included: when a reject is due and can be built, one comment with the mark
+`reply` holds it, then `The run could not be checked or pushed: the job failed. The comment stays
+recorded.` and the run's link, then the threads left out; the job ends with the failure's own exit.
+The command names the branch's commit, or `B` when it cannot be read. With no reject due, or once
+the commits are pushed, nothing is posted. When the push's answer is lost and the branch is already
+at `H`, the run is pushed. A job that GitHub ends, by its time limit or for want of memory, still
+posts nothing: the limits above keep a run from it as far as they can.
 
 A reply has one comment: the command first, then the script's words, then one block of a text the
 script did not write, the only part that is cut. Beside a command near its limit the script's own
@@ -530,3 +546,5 @@ fictional projects, with this pack added.
   whose branch moved.
 - 2026-12-30: not taken, both nits: an answer of signs that only look empty (U+3164, U+2800), and
   the name of a file git cannot write, which the reply does not show.
+- 2026-12-30: the approver's ruling: spec-005 §4, §8, §9 and §11 amended on `main` (`eb5d12ff`), and
+  D8 with it in the commit that records this note.
