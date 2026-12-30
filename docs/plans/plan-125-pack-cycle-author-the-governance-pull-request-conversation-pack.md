@@ -268,6 +268,9 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   spec-005 §6.5 limits a command by the forge's length alone (point 7). Put to the approver in chat
   the same day, with the change proposed: "Come raccomandi". §6.5 and §13 amended on `main`
   (`14d253a6`), to be read again for dl-020 at the close. The task started on its branch.
+- 2026-12-29: `main` pushed by the approver at `b0bb986f`; CI 52530981542 `success`, the longest job
+  19 min 52 s, the shards' step times 2075 s and 1752 s, 15.6% apart; the last ten runs' sums
+  16882 s and 16544 s, 2.0% apart, within the 20%. Pages 52530981507 `success`.
 - **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
   (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29); task-136 `pending →
   backlog` (2026-12-29); open, its other two, then the same three for the evidence's task.

@@ -106,10 +106,10 @@ again.
 - **Machines:** GitHub's hosted runners alone, each job on its own. No job uses a cache: Node.js and
   WingFoil are installed before any checkout, with `setup-node`'s `package-manager-cache: false`.
 - **The token's reach inside a job:** every checkout has `persist-credentials: false`. The script
-  gives the forge's token only to its calls to the forge and to the `git fetch` and `git push` that
-  reach it, through that process's environment, never in an argument or in git's configuration.
-  WingFoil and every other git command run without it, and an error text of WingFoil's is never
-  posted.
+  gives the forge's token only to its calls to the forge and to the `git fetch`, `git push` and `git
+  ls-remote` that reach it, through that process's environment, never in an argument or in git's
+  configuration. WingFoil and every other git command run without it, and an error text of
+  WingFoil's is never posted.
 - `receive` and `publish` run the script of the default branch. The pull request's tree is data for
   git and for the pinned WingFoil CLI, which is installed outside it; nothing in the tree is
   installed or run, and the script never writes through it (§7.3).
@@ -358,7 +358,10 @@ approver's approval are answered.
   and the reply says that no answer was written.
 - **When `receive` or `publish` itself fails,** nothing more is posted: the job's failure is in the
   run's page. What was pushed stays, and the next event rewrites the projection; an answer pushed
-  and not posted is read in the ledger. The member comments again; the README says so.
+  and not posted is read in the ledger. The member comments again; the README says so. One
+  exception: when a reject is due (§6.5) and can be built, a failure of `publish` before the run's
+  commits are pushed, a push the forge refuses included, still posts it, with a fixed sentence and
+  the run's link; the job still fails.
 
 ## 9. The push check
 
@@ -373,7 +376,7 @@ true.
 
 | # | Rule | Why |
 |---|---|---|
-| 1 | `run` succeeded and handed over at least one commit | an agent that failed did not finish its work |
+| 1 | `run` succeeded and handed over at least one commit, within the limits the script states on the commits' number and size | an agent that failed did not finish its work; a run too large to read would end `publish` before it answers |
 | 2 | `H` descends from `B` | history already on the forge is not rewritten |
 | 3 | each commit has one parent, and no header but `tree`, `parent`, `author` and `committer`, each once | a merge brings in content no rule reads; an `encoding` header makes git show another text than the object holds. So a signed commit is refused too: the README says that the agent's commits are not signed |
 | 4 | each commit's author and committer, name and email, are the agent's as `dna.yaml` gives them at `B`, read from the commit object, never through `.mailmap` | WingFoil takes an approval's author from git's identity |
@@ -447,6 +450,9 @@ Stated in the pack's README, each with what a project can do:
 - **The project's own CI** runs what the agent pushed at `in-progress` before a person reads it,
   with whatever secrets those workflows have. Workflows that run on item branches should have none,
   or keep them in an environment limited to protected branches.
+- **The Actions cache:** no job of the listener uses it (§4), but `run` executes the branch's code
+  in a run of the default branch, and that code may write a cache the project's other workflows
+  read. A workflow that holds secrets or publishes should restore none.
 - **A run cancelled:** whoever can push a branch can also cancel a run or delete a comment. A
   comment with no reply and no line in the ledger was not handled. A review is also lost, with no
   reply, when the branch is rewritten before `filter` reads it.
@@ -514,6 +520,8 @@ fake agent:
   one, for a review and for a mention; an approve's reason reduced to the link; and a text of `/wf
   bug` and of `/wf dl` at 200 characters, over 200, and with no ASCII letter or digit;
 - the projection on a pull request that changes a protected file;
+- a run with too many commits, or with a commit of too many files, refused by rule 1; a due reject
+  posted when the run cannot be checked and when the forge refuses the push, the job failed;
 - the token absent from every argument, from git's configuration and from WingFoil's environment; a
   retry on a repository that needs a credential to fetch;
 - the ledger, or its folder, as a link; its push refused once, and three times (§7.3);
@@ -562,3 +570,9 @@ conversation from the comment to the merge.
   major, one medium (how characters are counted and which form of the text is measured), four minor,
   one nit, all applied with the reviewer's text in the commit that records this note. No re-review,
   by the reviewer's own word.
+- 2026-12-30: amended while `approved`, on the approver's ruling of 2026-12-30 (plan-125, found by
+  the review of task-136's block (c)): §8 lets `publish` post a due reject when it fails before its
+  push, which §6.5 asked and §8 forbade; rule 1 of §9 takes the script's limits on the commits; §4
+  names `git ls-remote`; §11 names the Actions cache; §13 gains the cases. Before, what the agent
+  handed over could end `publish` with an error, and the reject was lost. The cache's risk is
+  reasoned, not tried.
