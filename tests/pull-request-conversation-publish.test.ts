@@ -28,6 +28,8 @@ const UNKNOWN = 'It is not known whether the run\'s commits were pushed: the job
   + 'comment stays recorded.';
 /** A mention's reject, as `receive` hands it on. */
 const REJECT = `wingfoil memory reject ${TASK} --reason='[src/work.txt:3] why? (a link)'`;
+/** A run log of one good record, too large. */
+const LARGE_LOG = runRecord(TASK).replace('"notes":"none"', `"notes":"${'x'.repeat(16 * MIB)}"`);
 const DUE: Partial<Launch> = { reject: REJECT };
 
 /** What the machine's `git` does in place of a command, or before it. */
@@ -60,11 +62,20 @@ function failed(asked: Asked, job: JobRun, status: number, at: string,
 }
 
 describe('rule 1: the limits of a run (D8)', { concurrency: CONCURRENCY }, () => {
-  /** Discarded for rule 1 alone, in seconds, by `line`; the due reject posted with it. */
-  function past(name: string, make: (hands: Handover) => Promise<unknown>, line: string): void {
+  /**
+   * Discarded for rule 1 alone, in seconds, by `line`, which names the last commit `make` makes;
+   * the due reject posted with it. When it is `followed`, a good commit comes after that one.
+   */
+  function past(name: string, make: (hands: Handover) => Promise<unknown>, line: string,
+    followed = false): void {
     it(`refused: ${name}`, () => reviewed.use(async (asked) => {
       const hands = asked.hands();
       await make(hands);
+      const { head } = hands;
+      if (followed) {
+        await hands.commit({ tree: (await gitAt(asked.world.work, 'rev-parse',
+          `${hands.commits[0]}^{tree}`)).trim() });
+      }
       const bundle = await hands.bundle();
       const start = performance.now();
       const job = await asked.publish({ bundle }, DUE);
@@ -72,7 +83,7 @@ describe('rule 1: the limits of a run (D8)', { concurrency: CONCURRENCY }, () =>
       ended(job);
       const reply = dueReply(asked, asked.base);
       assert.ok(reply.includes(DISCARDED), reply);
-      const found = line.replace('<commit>', hands.head);
+      const found = line.replace('<commit>', head);
       assert.ok(blocksOf(reply).words.split('\n').includes(found), reply);
       assert.deepEqual(failuresIn(reply).map(({ rule }) => rule), [1]);
       assert.equal(await asked.world.head(), asked.base);
@@ -136,6 +147,9 @@ describe('rule 1: the limits of a run (D8)', { concurrency: CONCURRENCY }, () =>
   within('a commit\'s object of 1 MiB', sized(MIB));
   past('a commit\'s object a byte over 1 MiB', sized(MIB + 1), TEXT);
 
+  past('a commit\'s object too large, a good commit after it', sized(MIB + 1), TEXT, true);
+  past('names over 64 MiB, a good commit after them', repeated(100, 40, 'folder'), FILES, true);
+
   const answerOf = (size: number) => async (hands: Handover): Promise<void> => {
     const { ledgerText, answerLine } = { ledgerText: hands.asked.ledgerText,
       answerLine: (text: string) => hands.asked.answerLine({ text }) };
@@ -146,8 +160,7 @@ describe('rule 1: the limits of a run (D8)', { concurrency: CONCURRENCY }, () =>
   past('a ledger a byte over 16 MiB', answerOf(16 * MIB + 1), TEXT);
   past('a run log over 16 MiB', async (hands) => {
     await hands.answer();
-    await hands.commit(file(LOG, runRecord(TASK).replace('"notes":"none"',
-      `"notes":"${'x'.repeat(16 * MIB)}"`)));
+    await hands.commit(file(LOG, LARGE_LOG));
   }, TEXT);
 
   it('refused: an element over 16 MiB, at in-progress', () => working.use(async (asked) => {
@@ -231,6 +244,35 @@ describe('the check in a process of its own (D8)', { concurrency: CONCURRENCY },
       () => working.use(async (asked) => { await untouched(asked, await late(asked, {}), 2); }));
   }
 
+  it('does not end itself: killed at its time, a reject due posted, exit 2', () => reviewed.use(
+    async (asked) => {
+      const ids = join(asked.world.dir, 'hangs-itself');
+      // Read by each Node.js before its script: the check's alone stops there, whatever asks it to.
+      const first = join(asked.world.dir, 'hangs-itself.cjs');
+      writeFileSync(first, [
+        'if (/conversation\\.mjs$/.test(process.argv[1]) && process.argv[2] === "check") {',
+        `  require("node:fs").writeFileSync(${JSON.stringify(ids)}, process.pid + "\\n");`,
+        '  process.on("SIGTERM", () => undefined);',
+        `  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ${HANGS * 1000});`,
+        '}', ''].join('\n'));
+      const start = performance.now();
+      const { job } = await good(asked, { env: { CONVERSATION_CHECK_SECONDS: '2',
+        NODE_OPTIONS: `--require=${first}` } }, DUE);
+      const seconds = (performance.now() - start) / 1000;
+      assert.ok(seconds < HANGS - 5, `${seconds.toFixed(1)} s`);
+      failed(asked, job, 2, asked.base);
+      assert.deepEqual(await left(ids), [], 'still running');
+      assert.equal(await asked.world.head(), asked.base);
+    }));
+
+  it('git ended by a signal is a failure, never a rule that passes: exit 2, nothing pushed', () =>
+    working.use(async (asked) => {
+      const { job } = await good(asked,
+        { git: git({ 'merge-base --is-ancestor': 'kill -KILL $$' }) });
+      assert.ok(job.calls.some(({ args }) => args.includes('--is-ancestor')), 'it was asked');
+      await untouched(asked, job, 2);
+    }));
+
   /** `git clone` ends the process that asked for it, when that is the check's own. */
   const ENDED = git({ clone: 'if tr \'\\0\' \' \' < /proc/$PPID/cmdline | grep -q \' check $\'; '
     + 'then kill -KILL $PPID; exit 1; fi' });
@@ -257,13 +299,16 @@ describe('the check in a process of its own (D8)', { concurrency: CONCURRENCY },
 });
 
 describe('a failure before the push (§8, D8)', { concurrency: CONCURRENCY }, () => {
-  it('run logs unreadable before the run, a review: its reject posted, exit 1', () => withAsked(
-    { kind: 'review', text: 'Not yet.', records: 'not JSON\n' }, async (asked) => {
-      const { job } = await good(asked, {});
-      failed(asked, job, 1, asked.base,
-        { reject: `wingfoil memory reject ${TASK} --reason='Not yet.'` });
-      assert.equal(await asked.world.head(), asked.base);
-    }));
+  for (const [name, records] of [['unreadable', 'not JSON\n'],
+    ['over 16 MiB', LARGE_LOG]] as const) {
+    it(`run logs ${name} before the run, a review: its reject posted, exit 1`, () => withAsked(
+      { kind: 'review', text: 'Not yet.', records }, async (asked) => {
+        const { job } = await good(asked, {});
+        failed(asked, job, 1, asked.base,
+          { reject: `wingfoil memory reject ${TASK} --reason='Not yet.'` });
+        assert.equal(await asked.world.head(), asked.base);
+      }));
+  }
 
   const refusedPush = (change: Partial<Launch>, body: (asked: Asked, job: JobRun) =>
   Promise<void> | void) => (): Promise<void> => withAsked({}, async (asked) => {

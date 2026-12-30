@@ -756,6 +756,29 @@ describe('a ledger that is not to be trusted (§7.3)', { concurrency: CONCURRENC
     });
   });
 
+  it('its own line counts: a ledger that fits with it, and one a byte longer', async () => {
+    const most = 16 * 1024 * 1024;
+    // Of `size` bytes, in one good line.
+    const ledgerOf = (size: number): string => {
+      const around = jsonl([said('comment', 11, '')]).length;
+      return jsonl([said('comment', 11, 'x'.repeat(size - around))]);
+    };
+    let added = 0;
+    await withWorld({ ledger: ledgerOf(1000) }, async (world) => {
+      ended(await world.onComment(world.comment(ASK)));
+      added = Buffer.byteLength(await world.at('show', `${BRANCH}:${world.ledger}`)) - 1000;
+    });
+    assert.ok(added > 0);
+    await withWorld({ ledger: ledgerOf(most - added) }, async (world) => {
+      const parent = await world.head();
+      await launched(world, await world.onComment(world.comment(ASK)), parent, 'reviewer');
+      assert.equal(Number(await world.at('cat-file', '-s', `${BRANCH}:${world.ledger}`)), most);
+    });
+    await withWorld({ ledger: ledgerOf(most - added + 1) }, async (world) => {
+      await refusedComment(world, 'The item\'s ledger cannot be read: it is over 16 MiB.');
+    });
+  });
+
   it('refused, by its number: a last line with no line break', async () => {
     await withWorld({ ledger: `${jsonl([good])}${JSON.stringify(good)}` }, async (world) => {
       await refusedComment(world, 'The item\'s ledger cannot be read: line 2.');

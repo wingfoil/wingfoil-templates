@@ -262,7 +262,7 @@ const JOBS: Record<string, JobCase> = {
     permissions: { contents: 'read' },
     environment: 'wingfoil-forge',
     token: ['WINGFOIL_FORGE_TOKEN', 'secrets.WINGFOIL_FORGE_TOKEN'],
-    timeout: 15,
+    timeout: 25,
     needs: ['receive', 'run'],
     terms: ['always()', FIRST_ATTEMPT, LAUNCHED],
     env: {
