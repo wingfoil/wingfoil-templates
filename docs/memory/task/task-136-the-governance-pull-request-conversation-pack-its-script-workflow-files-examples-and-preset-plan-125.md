@@ -306,7 +306,20 @@ not a commit (`git cat-file -t`), or with a `HEAD` equal to `B`. In the first cl
 `refs/heads/base` is set to `B`, fetched from the forge when the checkout no longer has it, before
 the second is cloned from the first over `file://`; the bundle's `HEAD` is then fetched as
 `refs/run/head` into the first and from there into the second. So `fsckObjects` judges the run's
-objects alone, not the project's history.
+objects alone, not the project's history. The first is cloned from the checkout, which no object of
+the run ever enters; the push starts from the second, to the address of the checkout's `origin`. No
+program of the script's reads `refs/replace/`.
+
+The item's own element (rule 8) is the `.md` file, in a folder WingFoil scans, whose frontmatter at
+`B` has the item's id, as WingFoil finds it, or whose name is the id's. A frontmatter goes to its
+first closing line, or is the whole file when it has none. When `agent list --past` fails at `H`, it
+is read at `B` too: a failure there is the project's, exit 1. A push the forge refuses while the
+branch is still at `B` is no rule's: exit 2, with nothing posted.
+
+A reply has one comment: the command first, then the script's words, then one block of a text the
+script did not write, the only part that is cut. Beside a command near its limit the script's own
+lists show less than 20 entries. In the agent's text a line break of any form becomes LF and a tab
+four spaces.
 
 The checks read raw commit objects (`git cat-file`), `diff-tree --raw -z` and blobs as bytes. The
 rules run in order and all their failures are named, but: a failure of 1 or 2 ends the check, and 13
@@ -464,3 +477,18 @@ fictional projects, with this pack added.
   `receive-ledger` 33, `commands` 74, `pack` 173). The reviewer wrote the corrections of the
   comment's reading and of the ledger's search, and nobody else has reviewed them: the review of the
   whole reads those lines, and `!filter` in `info/attributes`.
+- 2026-12-30: block (c), the red (dl-058 T5), `c875dfcb` (the fake agent says a line on both its
+  outputs, contract test first) and `51c80350`: `npm run build`, then `node --test
+  dist/tests/pull-request-conversation-<name>.test.js`: 259 fail, each because the subcommand is not
+  written (`run` 100 of 102, `check` 157 of 157, `pack` 2 of 173); the two that pass are the second
+  attempt, which does nothing already.
+- 2026-12-30: the tester's readings, taken: a failed or discarded run is answered with the mark
+  `reply`, a good one with `answer`, in one comment with the ready reject; the threads left out are
+  named whatever the outcome; each rule's line but those of 1 and 14 names its commit; the
+  credential is in the agent's environment under the project's name alone.
+- 2026-12-30: found by the tester, open in spec-005 and read so: an agent that does nothing still
+  leaves WingFoil's record of the run, so its run is refused by rule 11, for want of an answer; a
+  push refused for another reason than a moved branch, and run logs unreadable at `B` (D8); an
+  agent's name that git writes otherwise (the README says so); a pull request closed or retargeted
+  during the run is not read again, since the push goes to the item's branch by its lease.
+- 2026-12-30: block (c), the build: 432 of 432 pass in `run` (102), `check` (157) and `pack` (173).
