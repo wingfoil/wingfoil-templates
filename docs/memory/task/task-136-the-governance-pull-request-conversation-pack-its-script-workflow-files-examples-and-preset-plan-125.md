@@ -399,14 +399,16 @@ request gives it, and between them that sentence alone. A phase that is not
 colour `ededed` and one description, by which nothing is decided. The same content, without the
 projection's mark, answers `/wf status`; `/wf next` gives the steps alone.
 
-**What it reads.** `wingfoil workflow status --format json` in a worktree of that commit, with 300
-seconds at most. The item's steps are the entries of each `open[].frontier` whose `scope.element`
-has the item's type and id. An approval owed is an entry of `pendingApprovals` whose
-`awaiting.elements` holds the item, by the names of `awaiting.routedTo`, or the item among
-`ungated`, by the names of `ungatedRoutedTo`; an entry with no name says `nobody holds the
-approver's role`. No email is ever shown. The state is `memory history`'s, as check 6 reads it; at
-`approved` for a task and `resolved` for a bug the comment says `The merge pack's gate and merge
-come next. No approval is owed before the merge.` and names no approval.
+**What it reads.** `wingfoil workflow status --format json` in a worktree of that commit. The whole
+reading, git's and WingFoil's, has 300 seconds at most, or those of
+`CONVERSATION_PROJECTION_SECONDS`, which the tests alone set, and the writing of the comment and its
+labels 60. The item's steps are the entries of each `open[].frontier` whose `scope.element` has the
+item's type and id. An approval owed is an entry of `pendingApprovals` whose `awaiting.elements`
+holds the item, by the names of `awaiting.routedTo`, or the item among `ungated`, by the names of
+`ungatedRoutedTo`; an entry with no name says `nobody holds the approver's role`. No email is ever
+shown. The state is `memory history`'s, as check 6 reads it; at `approved` for a task and `resolved`
+for a bug the comment says `The merge pack's gate and merge come next. No approval is owed before
+the merge.` and names no approval.
 
 **Its text,** after the first line: `The item is at <state>.`; then `The agent is working: <link of
 the run>, since <time>.` or `No agent's run is under way.`; then, at the approved state, its
@@ -424,10 +426,13 @@ added.
 **When.** `receive`, launching a run: after its line is pushed, with the run under way, its link
 `GITHUB_RUN_ID`'s and its start the time of writing. `receive`, launching none, after its reply;
 `publish`, after its reply, at the branch's commit as it is then, also when it ends with a failure.
-A dropped event updates nothing, nor does a branch that is gone. A projection that cannot be written
-never stops a launch and never takes back a reply: at a launch it is said in the log alone;
-elsewhere the job ends with that failure, unless it already ends with another. The comment is
-written before the labels.
+A dropped event updates nothing, nor does a branch that is gone. When WingFoil or git cannot read
+the commit, the comment holds `Not read at <commit>, for <item id>.`, the sentence on the run, `The
+item, its steps and its pause cannot be read at this commit.` and the last line, so that no older
+reading stands for this one; the labels stay as they are, and it counts as not written. A projection
+that cannot be written never stops a launch and never takes back a reply: at a launch it is said in
+the log alone; elsewhere the job ends with that failure, unless it already ends with another. The
+comment is written before the labels.
 
 **The merge gate's completion.** `filter` hears a `workflow_run` named `pull-request-gate`,
 completed, whose `event` is `pull_request` and whose `head_repository` is this repository, and gives
@@ -442,8 +447,8 @@ changed in place, else a new one is written. The labels wanted are `wf:<phase>` 
 each once. Names are compared without regard to case, as GitHub does. One the pull request lacks is
 added, created first when the repository lacks it; each label of the pull request that starts with
 `wf:`, without regard to case, and is not wanted is removed from it, never deleted from the
-repository. No other is touched. On a pull request that changes a protected file all its `wf:`
-labels are removed.
+repository. No other is touched. A label somebody else creates or removes meanwhile is no failure.
+On a pull request that changes a protected file all its `wf:` labels are removed.
 
 **D10. The examples and the preset.** `base-only` is Petrel Atlas on `main`; `with-kanban` Kittiwake
 Rides on `trunk`, `wip_in_review` 2; `with-scrum` Guillemot Ledger on `main`: the merge pack's own
