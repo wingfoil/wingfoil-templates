@@ -102,6 +102,13 @@ describe('the commands\' forms (§6.3, §6.5)', { concurrency: CONCURRENCY }, ()
     });
   }
 
+  it('/wf bug with exactly 200 characters', async () => {
+    await withWorld({}, async (world) => {
+      const reply = await answeredWith(world, `/wf bug ${'a'.repeat(200)}`, '### Command');
+      assert.equal(pasted(commandOf(reply, TRUNK_PLACE)).at(-1), `--title=${'a'.repeat(200)}`);
+    });
+  });
+
   it('/wf dl is answered at any state, with no agent, by any member', async () => {
     await withWorld({ state: 'done', dna: (dna) => { dna.team.agents = []; } }, async (world) => {
       commandOf(await answeredWith(world, '/wf dl a text', '### Command'), TRUNK_PLACE);

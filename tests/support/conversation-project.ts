@@ -690,22 +690,43 @@ export class World {
 
   /** From now on each GraphQL answer has its data and `errors` beside it, and `gh` exits 1. */
   answerInPart(errors: Doc[]): void {
+    this.aroundForge('const answer = whole();',
+      'if (!args.includes("graphql") || answer.status !== 0) return answer;',
+      'return { status: 1, stdout: JSON.stringify({ ...JSON.parse(answer.stdout),',
+      `  errors: ${JSON.stringify(errors)} }) };`);
+  }
+
+  /**
+   * From now on `gh` answers with what `lines`, a function's, return: its exit status and what it
+   * prints. `args` are its arguments, and `whole()` is the same call made to the true fake.
+   */
+  aroundForge(...lines: string[]): void {
     const gh = join(this.forge.bin, 'gh');
     renameSync(gh, `${gh}-whole`);
     writeFileSync(gh, `#!${process.execPath}\n${[
       'const { spawnSync } = require("node:child_process");',
+      'const { existsSync, readFileSync, writeFileSync } = require("node:fs");',
       'const args = process.argv.slice(2);',
-      `const whole = spawnSync(${JSON.stringify(`${gh}-whole`)}, args,`,
-      '  { stdio: ["inherit", "pipe", "inherit"], maxBuffer: 2 ** 28 });',
-      'if (!args.includes("graphql") || whole.status !== 0) {',
-      '  process.stdout.write(whole.stdout);',
-      '  process.exitCode = whole.status;',
-      '} else {',
-      '  const answer = JSON.parse(whole.stdout);',
-      `  process.stdout.write(JSON.stringify({ ...answer, errors: ${JSON.stringify(errors)} }));`,
-      '  process.exitCode = 1;',
-      '}', ''].join('\n')}`);
+      'const input = args.includes("--input") ? readFileSync(0) : "";',
+      `const whole = () => spawnSync(${JSON.stringify(`${gh}-whole`)}, args,`,
+      '  { input, stdio: ["pipe", "pipe", "inherit"], maxBuffer: 2 ** 28 });',
+      'const { status, stdout } = (() => {', ...lines.map((line) => `  ${line}`), '})();',
+      'process.stdout.write(stdout);', 'process.exitCode = status;', ''].join('\n')}`);
     chmodSync(gh, 0o755);
+  }
+
+  /**
+   * Somebody else makes the first call of `method` on a path that starts so, just before the
+   * script does; whether that happened.
+   */
+  doneJustBefore(method: 'POST' | 'DELETE', path: string): () => boolean {
+    const done = join(this.dir, 'done-just-before');
+    this.aroundForge(`const done = ${JSON.stringify(done)};`,
+      `const isIt = args.includes(${JSON.stringify(method)})`,
+      `  && args.some((each) => each.startsWith(${JSON.stringify(path)}));`,
+      'if (isIt && !existsSync(done)) writeFileSync(done, String(whole().status));',
+      'return whole();');
+    return () => existsSync(done) && readFileSync(done, 'utf8') === '0';
   }
 
   async dispose(): Promise<void> {

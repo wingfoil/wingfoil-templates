@@ -15,7 +15,7 @@ import {
 } from './support/conversation-project';
 import type { JobOptions, JobRun, World, WorldOptions } from './support/conversation-project';
 import {
-  at, brought, FLOW, IDLE, isWorking, KEPT_LABELS, labelsOf, noStatus, PARKED,
+  at, brought, FLOW, IDLE, isWorking, KEPT_LABELS, labelsOf, PARKED,
   projected, projectionMark, PROTECTED_CHANGED, seeded, started, theProjection, bodyOf,
   unchanged,
 } from './support/conversation-projection';
@@ -55,24 +55,19 @@ describe('receive, launching a run (§10)', { concurrency: CONCURRENCY }, () => 
     assert.deepEqual(labelsOf(world), KEPT_LABELS);
   }));
 
-  const failures: [string, (world: World) => JobOptions][] = [
-    ['its comment is refused', (world) => {
-      world.forge.fail('comment.create', 'always');
-      return {};
-    }],
+  const failures: [string, (world: World) => void][] = [
+    ['its comment is refused', (world) => { world.forge.fail('comment.create', 'always'); }],
     ['a label is refused', (world) => {
       world.forge.fail('label.create', 'always');
       world.forge.fail('label.add', 'always');
-      return {};
     }],
-    ['WingFoil gives no open run (a stand-in)', (world) =>
-      ({ env: { CONVERSATION_WINGFOIL_CLI: noStatus(world) } })],
   ];
   for (const [name, fail] of failures) {
     it(`a projection that cannot be written stops no launch, and the log says so: ${name}`, () =>
       withWorld(NEW_LABEL, async (world) => {
         const parent = await world.head();
-        const job = await world.onComment(world.comment(ASK), fail(world));
+        fail(world);
+        const job = await world.onComment(world.comment(ASK));
         await launched(world, job, parent, 'developer');
         const log = (job.stdout + job.stderr).split('\n')
           .filter((line) => line !== '' && !line.includes('recorded comment'));
@@ -150,24 +145,19 @@ describe('receive, launching none (§10)', { concurrency: CONCURRENCY }, () => {
     }));
   }
 
-  const failures: [string, (world: World) => JobOptions, boolean][] = [
-    ['a label is refused', (world) => {
-      world.forge.fail('label.remove', 'always');
-      return {};
-    }, true],
+  const failures: [string, (world: World) => void, boolean][] = [
+    ['a label is refused', (world) => { world.forge.fail('label.remove', 'always'); }, true],
     ['its comment is refused', (world) => {
       world.forge.fail('comment.update', 'always');
-      return {};
     }, false],
-    ['WingFoil gives no open run (a stand-in)', (world) =>
-      ({ env: { CONVERSATION_WINGFOIL_CLI: noStatus(world) } }), false],
   ];
   for (const [name, fail, isWritten] of failures) {
     it(`a projection that cannot be written: the reply stays, the job fails: ${name}`, () =>
       withWorld({ state: 'backlog' }, async (world) => {
         const comment = seeded(world);
         const asked = world.comment(ASK);
-        const job = await world.onComment(asked, fail(world));
+        fail(world);
+        const job = await world.onComment(asked);
         assert.ok([1, 2].includes(job.status ?? 0), `exit ${job.status}: ${job.stderr}`);
         assert.ok(replyOn(world, source(asked)).includes(at('backlog').slice(0, -1)));
         assert.equal(theProjection(world).body !== comment.body, isWritten,
@@ -465,6 +455,16 @@ describe('filter, on the merge gate\'s completion (§6.1)', { concurrency: CONCU
     }));
   }
 
+  it('dropped, and the forge never asked: a run that starts, one at no commit', () => withWorld({},
+    async (world) => {
+      const inBranch = changed(world, { head_sha: `refs/heads/${BRANCH}` });
+      for (const payload of [{ ...world.gate(), action: 'requested' }, inBranch]) {
+        const job = await filtered(world, payload);
+        dropped(job);
+        assert.ok(job.calls.every(({ program }) => program !== 'gh'));
+      }
+    }));
+
   it('dropped: no open pull request at its commit', () => withWorld({}, async (world) => {
     const payload = world.gate();
     await world.commit({ 'src/more.txt': 'A.\n' });
@@ -544,6 +544,20 @@ describe('filter, on the merge gate\'s completion (§6.1)', { concurrency: CONCU
       heard(await filtered(world, changed(world, { head_sha: head })), one, head);
     }));
 
+  it('the lowest of several, wherever the forge lists it', () => withWorld({}, async (world) => {
+    const head = await world.head();
+    await world.at('update-ref', 'refs/heads/item/second', head);
+    const higher = world.forge.addPull({ title: `${BUG}: another`, body: '', base: TRUNK,
+      head: 'item/second', author: DEV }).number;
+    assert.ok(higher > world.pull);
+    world.aroundForge('const { status, stdout } = whole();',
+      'if (status !== 0 || !args.some((each) => /[/]commits[/].*[/]pulls/.test(each))) {',
+      '  return { status, stdout };', '}',
+      'const pulls = JSON.parse(stdout).sort((one, other) => other.number - one.number);',
+      'return { status: pulls.length === 2 ? 0 : 1, stdout: JSON.stringify(pulls) };');
+    heard(await filtered(world), world.pull, head);
+  }));
+
   it('exit 2: the forge does not give the commit\'s pull requests', () => withWorld({},
     async (world) => {
       const payload = world.gate();
@@ -584,6 +598,13 @@ describe('receive, on the merge gate\'s completion (§10)', { concurrency: CONCU
         if (sentence === LEDGER_LOST) assert.ok(!shown.said.includes(PARKED));
       }));
   }
+
+  it('exit 2, nothing written: told of something that is no commit', () => withWorld({},
+    async (world) => {
+      const comment = seeded(world);
+      ended(await world.onGate({}, 'x'), 2);
+      unchanged(world, comment);
+    }));
 
   it('at the branch\'s head as it is then, not at the run\'s commit', () => withWorld({},
     async (world) => {

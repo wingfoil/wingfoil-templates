@@ -37,12 +37,12 @@ export interface Shown {
 
 const TIME = '\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z';
 
-/** Taken apart from `text`, a comment without its mark. */
-export function shownIn(text: string): Shown {
+/** Taken apart from `text`, a comment without its mark; `verb` starts its first line. */
+export function shownIn(text: string, verb: 'Read' | 'Not read' = 'Read'): Shown {
   const { blocks, words } = blocksOf(text);
   const lines = words.split('\n').filter((line) => line.trim() !== '');
-  const [, commit = '', item = ''] = /^Read at ([0-9a-f]{40}), for (\S+)\.$/.exec(lines[0] ?? '')
-    ?? [];
+  const [, commit = '', item = ''] = new RegExp(`^${verb} at ([0-9a-f]{40}), for (\\S+)\\.$`)
+    .exec(lines[0] ?? '') ?? [];
   assert.notEqual(commit, '', `its first line: ${text.slice(0, 1000)}`);
   const [, time = ''] = new RegExp(`^Read on (${TIME})\\.$`).exec(lines.at(-1) ?? '') ?? [];
   assert.notEqual(time, '', `its last line: ${text.slice(-1000)}`);
@@ -76,6 +76,21 @@ export async function projected(world: World, comment?: FakeComment): Promise<Sh
   const shown = shownIn(bodyOf(world, comment));
   assert.equal(shown.commit, await world.head(), 'read at the branch\'s commit');
   return shown;
+}
+
+/** What it says of a commit WingFoil or git cannot read. */
+export const UNREAD = 'The item, its steps and its pause cannot be read at this commit.';
+
+/**
+ * The projection says that the branch's commit cannot be read, and nothing of the item; the
+ * agent is at work when `since` is given, the time of the launch.
+ */
+export async function unread(world: World, since?: number): Promise<void> {
+  const shown = shownIn(bodyOf(world), 'Not read');
+  assert.deepEqual([shown.commit, shown.item], [await world.head(), world.item]);
+  assert.deepEqual([shown.said.slice(1), shown.lines], [[UNREAD], []], shown.said.join('\n'));
+  if (since === undefined) assert.equal(shown.said[0], IDLE);
+  else isWorking(shown, since);
 }
 
 /** The sentence that names the run under way, and nothing else of the kind. */
@@ -180,3 +195,20 @@ export function reading(world: World, name: string, ...lines: string[]): string 
 /** A WingFoil that cannot give the open runs. */
 export const noStatus = (world: World): string =>
   reading(world, 'no-status', '  process.exit(1);');
+
+/** A WingFoil that cannot give an item's history. */
+export function noHistory(world: World): string {
+  const cli = join(world.dir, 'no-history.cjs');
+  writeFileSync(cli, ['const args = process.argv.slice(2);',
+    'if (args[0] === "memory" && args[1] === "history") process.exit(1);',
+    'const { spawnSync } = require("node:child_process");',
+    `process.exitCode = spawnSync(process.execPath, [${JSON.stringify(CLI)}, ...args],`,
+    '  { stdio: "inherit" }).status;', ''].join('\n'));
+  return cli;
+}
+
+/** The seconds a program that hangs takes, and a job must not. */
+export const HANGS = 90;
+/** A WingFoil that gives the open runs too late. */
+export const lateStatus = (world: World): string => reading(world, 'late-status',
+  `  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ${HANGS * 1000});`);

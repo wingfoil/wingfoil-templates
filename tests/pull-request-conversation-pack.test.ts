@@ -8,9 +8,12 @@ import { spawnSync } from 'node:child_process';
 import {
   copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
+
+import { parse } from 'yaml';
 
 import { loadCatalog } from '../src/catalog';
 import { composeDocuments } from '../src/compose-documents';
@@ -971,6 +974,26 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
 
     it('the trust file is of format 1 and names nobody', () => {
       assert.deepEqual(JSON.parse(read(TRUST)), { format: 1, members: [] });
+    });
+  });
+
+  describe('what the README gives as facts of the script and of WingFoil', () => {
+    it('the check of a run has 8 minutes', () => {
+      const [, seconds] = /^const CHECK_SECONDS = ([0-9]+);$/m.exec(read(SCRIPT)) ?? [];
+      assert.equal(seconds, '480');
+      assert.match(read('README.md').replace(/\s+/g, ' '), /\bIts check has 8 minutes\b/);
+    });
+
+    it('the pinned WingFoil\'s built-in adapters need a terminal, the two of them', () => {
+      const path = join(REPO_ROOT, 'node_modules', 'wingfoil', 'dist', 'storage',
+        'builtin-adapters.js');
+      const { BUILTIN_ADAPTERS: adapters } = createRequire(__filename)(path) as
+        { BUILTIN_ADAPTERS: { name: string; content: string }[] };
+      assert.deepEqual(adapters.map(({ name }) => name), ['claude-code', 'codex-cli']);
+      for (const { name, content } of adapters) {
+        const { launch } = parse(content) as { launch: { interactive: { terminal: string } } };
+        assert.equal(launch.interactive.terminal, 'required', name);
+      }
     });
   });
 

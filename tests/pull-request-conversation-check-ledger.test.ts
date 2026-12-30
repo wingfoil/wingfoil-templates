@@ -2,7 +2,7 @@
 // ledger, its run log and its branch, and the reply of a discarded run (the task's Design, D7, D8).
 // The cases are made as in pull-request-conversation-check.test.ts, which holds rules 1 to 9.
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 
@@ -10,8 +10,8 @@ import {
   ELEMENT, file, LEDGER, ledgerCase, LOG, passes, PROTECTED, refuses, reviewed, untouched, working,
 } from './support/conversation-check';
 import {
-  blocksOf, BRANCH, CONCURRENCY, element, ended, gitAt, jsonl, ledgerPath, OTHER, replyOn, said,
-  TASK,
+  blocksOf, BRANCH, CLI, CONCURRENCY, element, ended, gitAt, jsonl, ledgerPath, OTHER, replyOn,
+  said, TASK,
 } from './support/conversation-project';
 import type { JobRun } from './support/conversation-project';
 import {
@@ -231,6 +231,39 @@ esac` });
       await discarded(asked, job, 7);
       assert.deepEqual(job.calls.filter(({ program, args }) =>
         program === 'wingfoil' && args.includes('list')), []);
+    }));
+
+  it('no hook runs, of the git that WingFoil calls either (a stand-in)', () => working.use(
+    async (asked) => {
+      const ran = join(asked.world.dir, 'hook-ran');
+      const listed = join(asked.world.dir, 'listed');
+      // The pinned one only reads objects as it lists: this one writes a ref first, a stand-in.
+      const cli = join(asked.world.dir, 'writes-a-ref.cjs');
+      writeFileSync(cli, ['const { spawnSync } = require("node:child_process");',
+        'const args = process.argv.slice(2);',
+        'if (args.join(" ").startsWith("agent list")) {',
+        '  const git = spawnSync("git", ["update-ref", "refs/listed", "HEAD"]);',
+        `  require("node:fs").writeFileSync(${JSON.stringify(listed)}, String(git.status));`, '}',
+        `process.exitCode = spawnSync(process.execPath, [${JSON.stringify(CLI)}, ...args],`,
+        '  { stdio: "inherit" }).status;', ''].join('\n'));
+      const hands = asked.hands();
+      await hands.answer();
+      await hands.record();
+      const job = await hands.published({ env: { CONVERSATION_WINGFOIL_CLI: cli },
+        prepare: (_workspace, temp) => {
+          // The machine's own hooks: every repository has them, a clone made as it checks too.
+          const [home, hooks] = [join(temp, '..', 'home'), join(temp, '..', 'hooks')];
+          mkdirSync(hooks);
+          for (const name of ['post-checkout', 'post-index-change', 'reference-transaction',
+            'pre-push']) {
+            writeFileSync(join(hooks, name), `#!/bin/sh\necho ${name} >> '${ran}'\n`);
+            chmodSync(join(hooks, name), 0o755);
+          }
+          writeFileSync(join(home, '.gitconfig'), `[core]\n\thooksPath = ${hooks}\n`);
+        } });
+      await pushed(asked, job, hands.head);
+      assert.equal(readFileSync(listed, 'utf8'), '0', 'the stand-in wrote its ref');
+      assert.ok(!existsSync(ran), existsSync(ran) ? readFileSync(ran, 'utf8') : '');
     }));
 
   it('WingFoil reads it at H, with agent list --past', () => working.use(async (asked) => {

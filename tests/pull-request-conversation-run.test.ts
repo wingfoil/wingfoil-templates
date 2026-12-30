@@ -363,6 +363,17 @@ describe('from run to publish, as one hands to the other', { concurrency: CONCUR
       }));
   }
 
+  for (const name of [',Kittiwake Agent', 'Kittiwake Agent,']) {
+    it(`an agent named "${name}", whose comma git drops: its run is refused, rule 4`, () =>
+      withAsked({ state: 'in-progress', dna: (dna) => {
+        dna.team.agents = dna.team.agents.map((agent) => ({ ...agent, name }));
+      } }, async (asked) => {
+        const ran = await runs(asked, {}, {}, { agent: name });
+        ended(ran);
+        await discarded(asked, await asked.publish({ bundle: bundleOf(ran) }), 4);
+      }));
+  }
+
   it('an agent that does nothing: nothing is pushed, and it is said', () => working.use(
     async (asked) => {
       const ran = await runs(asked, { mode: 'nothing' });

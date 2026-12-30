@@ -8,7 +8,8 @@ import { describe, it } from 'node:test';
 
 import {
   blocksOf, BUG, CONCURRENCY, DEV, element, elementPath, ended, FORGE_TOKEN, gitAt, LEAD, LISTENER,
-  mark, member, OTHER, replyOn, said, source, STRANGER, TASK, TRUNK, trust, withWorld,
+  mark, member, OTHER, replyOn, REPOSITORY, said, SERVER, source, STRANGER, TASK,
+  TRUNK, trust, withWorld,
 } from './support/conversation-project';
 import type { JobOptions, World, WorldOptions } from './support/conversation-project';
 import {
@@ -40,6 +41,8 @@ async function status(world: World, options?: JobOptions): Promise<{ reply: stri
 interface Case {
   name: string;
   options: WorldOptions;
+  /** Lines that change what WingFoil gives, a stand-in's. */
+  change?: string[];
   said: string[];
   lines?: string[];
   labels?: string[];
@@ -81,6 +84,16 @@ const cases: Case[] = [
   { name: 'a task at in-progress, another\'s approval not in a run', options: {
     state: 'in-progress', files: { [elementPath(OTHER)]: element(OTHER, 'in-review') } },
   said: [at('in-progress'), IDLE, NO_STEP] },
+  { name: 'the item second of two an approval of a run awaits (a stand-in)',
+  options: { workflows: FLOW, ...built(TASK) },
+  change: ['  document.pendingApprovals[0].awaiting.elements.unshift('
+    + `{ type: "task", id: ${JSON.stringify(OTHER)} });`], said: [at('in-review'), IDLE],
+  lines: [step('work-item', 'approve', 'approver'), OWED], labels: ['wf:approve'] },
+  { name: 'a step whose role WingFoil gives as null (a stand-in)', options: { state: 'in-progress',
+    workflows: FLOW, ...started('item-flow') },
+  change: ['  document.open[0].frontier.forEach((each) => { each.role = null; });'],
+  said: [at('in-progress'), IDLE], lines: [step('work-item', 'build', 'none')],
+  labels: ['wf:build'] },
   { name: 'parked, with its reason', options: { ledger: [said('pause', 11, 'Waiting for a word.')],
     ...started('pull-request-loop') }, said: [at('in-review'), IDLE, PARKED],
   lines: [OPEN, OWED, 'Parked: Waiting for a word.'], labels: ['wf:open'] },
@@ -93,10 +106,11 @@ const cases: Case[] = [
 ];
 
 describe('what the projection says (D9), and /wf status', { concurrency: CONCURRENCY }, () => {
-  for (const { name, options, said: words, lines = [], labels = [] } of cases) {
+  for (const { name, options, change, said: words, lines = [], labels = [] } of cases) {
     it(name, () => withWorld(options, async (world) => {
       const head = await world.head();
-      const { reply, shown } = await status(world);
+      const { reply, shown } = await status(world, change === undefined ? {}
+        : { env: { CONVERSATION_WINGFOIL_CLI: reading(world, 'changed', ...change) } });
       assert.equal(shown.item, world.item);
       assert.deepEqual(shown.said, words);
       // Which run comes first is WingFoil's to say; the steps come before the rest.
@@ -127,6 +141,33 @@ describe('what the projection says (D9), and /wf status', { concurrency: CONCURR
   it('the pull request gives the item\'s id cut short: its full one is named', () => withWorld(
     { title: 'task-001: the first item', body: '' }, async (world) => {
       assert.equal((await status(world)).shown.item, TASK);
+    }));
+
+  // At a state a gate of memory.yaml waits on, WingFoil has the item among the ungated.
+  const others: [string, string, [string, boolean][]][] = [
+    ['a task', TASK, [['pending', true], ['backlog', false]]],
+    ['a bug', BUG, [['draft', false], ['open', true], ['triaged', true], ['planned', true],
+      ['in-progress', false], ['closed', false]]],
+  ];
+  for (const [name, item, states] of others) {
+    it(`${name} at each other state, no open run`, () => withWorld({ item },
+      async (world) => {
+        for (const [state, isOwed] of states) {
+          await world.commit({ [elementPath(item)]: element(item, state) });
+          await world.push();
+          ended(await world.onGate());
+          const shown = await projected(world);
+          assert.deepEqual([shown.said, shown.lines],
+            [[at(state), IDLE, NO_STEP], isOwed ? [OWED] : []]);
+        }
+      }));
+  }
+
+  it('the ledger is the item\'s, whose id the pull request gives cut short', () => withWorld(
+    { title: 'task-001: the first item', body: '', ledger: [said('pause', 11, 'A reason.')] },
+    async (world) => {
+      ended(await world.onGate());
+      assert.ok((await projected(world)).said.includes(PARKED));
     }));
 
   it('a run started on the integration branch shows once that branch is merged', () => withWorld(
@@ -284,6 +325,14 @@ describe('what the script did not write (§6.6)', { concurrency: CONCURRENCY }, 
         [OPEN, OWED]);
     }));
 
+  it('a reason cut: the link to its own line of the ledger', () => withWorld({ ledger: [
+    said('comment', 10, 'One.'), said('pause', 11, '`x '.repeat(21_800))] }, async (world) => {
+    ended(await world.onGate());
+    const shown = await projected(world);
+    assert.ok(shown.said.includes('Cut here; the pause\'s reason is whole in the ledger: '
+      + `${SERVER}/${REPOSITORY}/blob/${shown.commit}/${world.ledger}#L2`), shown.said.join('\n'));
+  }));
+
   it('a state of another form stands in no sentence', () => withWorld({ state: 'in-review',
     memory: (text) => text.replaceAll('in-review', 'In_Review'),
     files: { [elementPath(TASK)]: element(TASK, 'In_Review') } }, async (world) => {
@@ -396,6 +445,13 @@ describe('the labels (§10)', { concurrency: CONCURRENCY }, () => {
     assert.deepEqual(labelsOf(world), ['WF:Approve', 'wf:Open']);
     assert.deepEqual(world.forge.labels(), before, 'none created');
   }));
+
+  it('any label that starts so goes, whatever its case and its other characters', () => withWorld(
+    {}, async (world) => {
+      world.forge.labelPull(world.pull, ['WF:Old', 'wf:a/b', 'wf:100%', 'wf:?x#y', 'area']);
+      ended(await world.onGate());
+      assert.deepEqual(labelsOf(world), ['area']);
+    }));
 
   it('one the repository has by an account\'s hand, with its own colour, is used', () => withWorld(
     { state: 'in-progress', workflows: FLOW, ...started('item-flow') }, async (world) => {
