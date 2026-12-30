@@ -286,7 +286,7 @@ const STEP_KEYS: Record<string, string[]> = {
   repository: ['uses', 'with'],
   subcommand: ['env', 'run'],
   upload: ['uses', 'with'],
-  download: ['continue-on-error', 'if', 'uses', 'with'],
+  download: ['continue-on-error', 'if', 'timeout-minutes', 'uses', 'with'],
 };
 const HOSTED = /^ubuntu-(latest|[0-9]{2}\.[0-9]{2})$/;
 const INSTALL = 'npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"';
@@ -870,6 +870,7 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       assert.deepEqual(rest, { name: 'conversation-run' });
       assert.equal(bare(step.if), "needs.run.result == 'success'");
       assert.equal(step['continue-on-error'], true);
+      assert.equal(record(step, 'step')['timeout-minutes'], 3);
       const kinds = stepsOf(jobOf(RUN, 'publish')).map(kindOf);
       assert.ok(kinds.indexOf('download') < kinds.indexOf('subcommand'), 'before the subcommand');
     });

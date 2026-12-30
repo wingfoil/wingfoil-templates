@@ -491,7 +491,7 @@ export class World {
     const git = real.split(delimiter).map((each) => join(each, 'git'))
       .find((each) => existsSync(each));
     assert.ok(git !== undefined, 'git is on PATH');
-    wrapper(bin, log, 'git', `${instead}\nexec ${quoted(git)} "$@"`);
+    wrapper(bin, log, 'git', `real=${quoted(git)}\n${instead}\nexec "$real" "$@"`);
     wrapper(bin, log, 'wingfoil',
       `[ "$1 $2" = 'agent execute' ] && export ${WITHIN_AGENT}=yes\n`
       + `exec ${quoted(process.execPath)} ${quoted(CLI)} "$@"`);
@@ -680,7 +680,10 @@ export interface JobOptions {
   prepare?: (workspace: string, temp: string) => Promise<void> | void;
   /** A program the job's machine does not have. */
   without?: 'git' | 'gh' | 'wingfoil';
-  /** Shell lines `git` starts with on that machine, its arguments in "$@": to make one fail. */
+  /**
+   * Shell lines `git` starts with on that machine, its arguments in "$@" and the true one in $real:
+   * to make one fail, or hang.
+   */
   git?: string;
   /** Its two outputs together, as the job's log has them, in `stdout`. */
   merged?: boolean;

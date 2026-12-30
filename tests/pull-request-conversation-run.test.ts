@@ -6,7 +6,7 @@
 // projection waits for block (d).
 import { strict as assert } from 'node:assert';
 import { Buffer } from 'node:buffer';
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -22,7 +22,7 @@ import type {
 } from './support/conversation-project';
 import {
   AGENT_TEXT, AS_PERSON, Asked, DISCARDED, discarded, failuresIn, MOVED, Pool, pushed, runLog,
-  under, withAsked,
+  shallow, under, withAsked,
 } from './support/conversation-run';
 import type { AskedOptions } from './support/conversation-run';
 import { fakeAgentEnv } from './support/fake-agent';
@@ -320,18 +320,6 @@ describe('run: what stops it (D3)', { concurrency: CONCURRENCY }, () => {
     notLaunched(await runs(asked, {}, { attempt: 2 }), 0);
   }));
 });
-
-/** The job's checkout of the repository as a clone of one commit. */
-const shallow = (world: World) => async (workspace: string): Promise<void> => {
-  const folder = join(workspace, 'repository');
-  const url = (await gitAt(folder, 'remote', 'get-url', 'origin')).trim();
-  const head = (await gitAt(folder, 'rev-parse', 'HEAD')).trim();
-  rmSync(folder, { recursive: true });
-  await gitAt(workspace, 'clone', '--quiet', '--depth', '1', '--no-single-branch',
-    `file://${world.origin}`, folder);
-  await gitAt(folder, 'remote', 'set-url', 'origin', url);
-  await gitAt(folder, 'checkout', '--quiet', '--detach', head);
-};
 
 describe('from run to publish, as one hands to the other', { concurrency: CONCURRENCY }, () => {
   for (const [state, role] of [['in-progress', 'developer'], ['in-review', 'reviewer']] as const) {

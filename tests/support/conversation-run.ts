@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
-  AGENT, ASK, blocksOf, BRANCH, element, elementPath, ended, gitFed, jsonl, mark, OTHER, replyOn,
-  run, said, TASK, World,
+  AGENT, ASK, blocksOf, BRANCH, element, elementPath, ended, gitAt, gitFed, jsonl, mark, OTHER,
+  replyOn, run, said, TASK, World,
 } from './conversation-project';
 import type { Block, JobRun, Launch, PublishOptions, WorldOptions } from './conversation-project';
 import type { FakePull } from './fake-forge';
@@ -306,8 +306,9 @@ export function failuresIn(reply: string): Failure[] {
   return lines.map((line) => {
     const [, rule, commit] = /^Rule (\d+)(?:, ([0-9a-f]{40}))?: \S/.exec(line) ?? [];
     assert.ok(rule !== undefined, `a rule's line: ${line}`);
-    // Rule 1 and rule 14 are the run's, each other one names its commit (D7, D8).
-    assert.equal(commit === undefined, ['1', '14'].includes(rule), line);
+    // Rule 14 is the run's, rule 1 too but for a commit past a limit; each other one names its
+    // commit (D7, D8).
+    if (rule !== '1') assert.equal(commit === undefined, rule === '14', line);
     return { rule: Number(rule), ...(commit === undefined ? {} : { commit }) };
   });
 }
@@ -327,3 +328,27 @@ export async function discarded(asked: Asked, job: JobRun, ...rules: number[]): 
 
 /** An element other than the item. */
 export const ANOTHER = { path: elementPath(OTHER), text: element(OTHER, 'backlog') };
+
+/** The job's checkout of the repository as a clone of one commit. */
+export const shallow = (world: World) => async (workspace: string): Promise<void> => {
+  const folder = join(workspace, 'repository');
+  const url = (await gitAt(folder, 'remote', 'get-url', 'origin')).trim();
+  const head = (await gitAt(folder, 'rev-parse', 'HEAD')).trim();
+  rmSync(folder, { recursive: true });
+  await gitAt(workspace, 'clone', '--quiet', '--depth', '1', '--no-single-branch',
+    `file://${world.origin}`, folder);
+  await gitAt(folder, 'remote', 'set-url', 'origin', url);
+  await gitAt(folder, 'checkout', '--quiet', '--detach', head);
+};
+
+/** The job's checkout made again from the branches as they are: it holds nothing else. */
+export const clonedAgain = (asked: Asked) => async (workspace: string): Promise<void> => {
+  const { origin } = asked.world;
+  // Through the transport, which brings what the branches reach alone.
+  const folder = join(workspace, 'repository');
+  const url = (await gitAt(folder, 'remote', 'get-url', 'origin')).trim();
+  rmSync(folder, { recursive: true });
+  await gitAt(workspace, 'clone', '--quiet', '--branch', 'main', `file://${origin}`, folder);
+  await gitAt(folder, 'remote', 'set-url', 'origin', url);
+  await assert.rejects(gitAt(folder, 'cat-file', '-e', `${asked.base}^{commit}`));
+};

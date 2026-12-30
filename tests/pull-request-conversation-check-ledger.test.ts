@@ -2,7 +2,7 @@
 // ledger, its run log and its branch, and the reply of a discarded run (the task's Design, D7, D8).
 // The cases are made as in pull-request-conversation-check.test.ts, which holds rules 1 to 9.
 import { strict as assert } from 'node:assert';
-import { readFileSync, rmSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 
@@ -15,8 +15,8 @@ import {
 } from './support/conversation-project';
 import type { JobRun } from './support/conversation-project';
 import {
-  ANOTHER, AS_PERSON, discarded, failuresIn, FROM_REPOSITORY, MOVED, Pool, pushed, runLog,
-  runRecord, under, withAsked,
+  ANOTHER, AS_PERSON, clonedAgain, discarded, failuresIn, FROM_REPOSITORY, MOVED, Pool, pushed,
+  runLog, runRecord, under, withAsked,
 } from './support/conversation-run';
 import type { Asked } from './support/conversation-run';
 
@@ -312,16 +312,7 @@ describe('rule 14: the branch is still there', { concurrency: CONCURRENCY }, () 
       await hands.answer();
       const back = (await world.at('rev-parse', `${asked.base}^`)).trim();
       await world.at('update-ref', `refs/heads/${BRANCH}`, back);
-      const job = await hands.published({ prepare: async (workspace) => {
-        // A clone through the transport, which brings what the branches reach alone.
-        const folder = join(workspace, 'repository');
-        const url = (await gitAt(folder, 'remote', 'get-url', 'origin')).trim();
-        rmSync(folder, { recursive: true });
-        await gitAt(workspace, 'clone', '--quiet', '--branch', 'main', `file://${world.origin}`,
-          folder);
-        await gitAt(folder, 'remote', 'set-url', 'origin', url);
-        await assert.rejects(gitAt(folder, 'cat-file', '-e', `${asked.base}^{commit}`));
-      } });
+      const job = await hands.published({ prepare: clonedAgain(asked) });
       await moved(asked, job, back);
     }));
 

@@ -749,6 +749,13 @@ describe('a ledger that is not to be trusted (§7.3)', { concurrency: CONCURRENC
     });
   }
 
+  it('refused, nothing recorded: over 16 MiB', async () => {
+    const large = said('comment', 11, 'x'.repeat(16 * 1024 * 1024));
+    await withWorld({ ledger: [large] }, async (world) => {
+      await refusedComment(world, 'The item\'s ledger cannot be read: it is over 16 MiB.');
+    });
+  });
+
   it('refused, by its number: a last line with no line break', async () => {
     await withWorld({ ledger: `${jsonl([good])}${JSON.stringify(good)}` }, async (world) => {
       await refusedComment(world, 'The item\'s ledger cannot be read: line 2.');
