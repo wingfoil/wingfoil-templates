@@ -397,6 +397,47 @@ request gives it, and between them that sentence alone. A phase that is not
 colour `ededed` and one description, by which nothing is decided. The same content, without the
 projection's mark, answers `/wf status`; `/wf next` gives the steps alone.
 
+**What it reads.** `wingfoil workflow status --format json` in a worktree of that commit. The item's
+steps are the entries of each `open[].frontier` whose `scope.element` has the item's type and id. An
+approval owed is an entry of `pendingApprovals` whose `awaiting.elements` holds the item, by the
+names of `awaiting.routedTo`, or the item among `ungated`, by the names of `ungatedRoutedTo`; an
+entry with no name says `nobody holds the approver's role`. No email is ever shown. The state is
+`memory history`'s, as check 6 reads it; at `approved` for a task and `resolved` for a bug the
+comment says `The merge pack's gate and merge come next. No approval is owed before the merge.` and
+names no approval.
+
+**Its text,** after the first line: `The item is at <state>.`; then `The agent is working: <link of
+the run>, since <time>.` or `No agent's run is under way.`; then `The pull request is parked.` when
+it is; then, with no step, `No open run of a workflow has a step on this item. One started on the
+integration branch shows once that branch is merged into this one.`; then the block, a line for each
+step, `Step: <workflow> › <phase>, role <role>`, for each approval owed, `Approval owed by:
+<names>`, and for the pause, `Parked: <reason>`; then the last line. `/wf status` gives all but the
+mark; `/wf next` the block's `Step:` lines or the sentence for none. A reply's block that is too
+long is cut with `Cut here.`
+
+**When.** `receive`, launching a run: after its line is pushed, with the run under way, its link
+`GITHUB_RUN_ID`'s and its start the time of writing. `receive`, launching none, after its reply;
+`publish`, after its reply, at the branch's commit as it is then, also when it ends with a failure.
+A dropped event updates nothing, nor does a branch that is gone. A projection that cannot be written
+never stops a launch and never takes back a reply: at a launch it is said in the log alone;
+elsewhere the job ends with that failure, unless it already ends with another. The comment is
+written before the labels.
+
+**The merge gate's completion.** `filter` hears a `workflow_run` named `pull-request-gate`,
+completed, whose `event` is `pull_request` and whose `head_repository` is this repository, and gives
+the kind `gate` with the run's commit as the source; it drops it when the pull request's projection
+already names that commit and that item. `receive` reads the pull request again, writes the
+projection at the head as it is then, and nothing else: no reply, no line, no launch, whatever it
+finds; a pull request it would drop is dropped.
+
+**The comment and the labels.** The projection is the first comment with the mark `<!--
+wingfoil-conversation: projection pull-request:<number> -->` that counts by spec-005 §6.6; it is
+changed in place, else a new one is written. The labels wanted are `wf:<phase>` of the item's steps,
+each once. Names are compared without regard to case, as GitHub does. One the pull request lacks is
+added, created first when the repository lacks it; each label of the pull request that starts with
+`wf:` and is not wanted is removed from it, never deleted from the repository. No other is touched.
+On a pull request that changes a protected file all its `wf:` labels are removed.
+
 **D10. The examples and the preset.** `base-only` is Petrel Atlas on `main`; `with-kanban` Kittiwake
 Rides on `trunk`, `wip_in_review` 2; `with-scrum` Guillemot Ledger on `main`: the merge pack's own
 fictional projects, with this pack added.
@@ -601,3 +642,8 @@ fictional projects, with this pack added.
   Six of its 20 mutations ran, all killed; the others run once the five cases are there.
 - 2026-12-30: not taken, a nit: a push that lands, whose answer is lost, and a branch then forced
   elsewhere, is answered with rule 14, two rare events together.
+- 2026-12-30: block (c) closed (criterion 8): `573bd532` holds the five missing cases, each seen red
+  by a mutation; of the short review's 20 mutations, all are killed (six by the reviewer's runs,
+  nine by its script run again on `573bd532`, five by the tester's own of the same change).
+- 2026-12-30: block (d): D9 made exact before its red, from WingFoil 0.3.2's own types (`scope`,
+  `awaiting`, `ungatedRoutedTo`); its review comes with the block's.
