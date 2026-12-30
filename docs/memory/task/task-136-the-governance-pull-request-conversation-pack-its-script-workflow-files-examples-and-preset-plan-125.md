@@ -175,8 +175,9 @@ It reads only its environment and the event's file, never its arguments beyond t
 be read, the agent's error, no commit). 2: the environment (a variable, a secret, a program, git,
 the forge, a shallow clone). It prints its own words, ids and SHAs, never a text of the forge's or
 the repository's, which GitHub could read as a command of the log; `run` prints
-`::stop-commands::<random token>` before the agent starts and `::<token>::` after, and between the
-two the log is the agent's.
+`::stop-commands::<random token>` before the agent starts, and never the token's end mark: what the
+agent leaves running could write after it. GitHub's runner reads the commands of each step anew, so
+the stop ends with the step.
 
 | Variable | Read by | Is |
 |---|---|---|
@@ -202,13 +203,15 @@ two the log is the agent's.
 
 **D4. The processes.** One function runs a program with an argument array, no shell, in an
 environment built for it: `clean`, without `GH_TOKEN`, `GITHUB_TOKEN`, `WINGFOIL_FORGE_TOKEN` and
-`WINGFOIL_AGENT_CREDENTIAL`, by default. `gh` gets the token as `GH_TOKEN`, with `GH_REPO`. A `git
-fetch` or `git push` that reaches the forge gets it as `WINGFOIL_FORGE_TOKEN`, with
-`GIT_TERMINAL_PROMPT=0` and, as arguments, `-c credential.helper=` and `-c credential.helper=!f() {
-echo username=x-access-token; echo "password=$WINGFOIL_FORGE_TOKEN"; }; f`: the argument names the
-variable, never its value. The remote's address is the checkout's `origin`. Every process gets
-`GIT_LFS_SKIP_SMUDGE=1`: GitHub's runners have Git LFS, which would otherwise read its server's
-address from the branch. The README says that WingFoil reads the LFS pointers as they are.
+`WINGFOIL_AGENT_CREDENTIAL`, by default; the agent's has not `GITHUB_OUTPUT`, `GITHUB_ENV`,
+`GITHUB_PATH`, `GITHUB_STATE` and `GITHUB_STEP_SUMMARY` either. `gh` gets the token as `GH_TOKEN`,
+with `GH_REPO`. A `git fetch` or `git push` that reaches the forge gets it as
+`WINGFOIL_FORGE_TOKEN`, with `GIT_TERMINAL_PROMPT=0` and, as arguments, `-c credential.helper=` and
+`-c credential.helper=!f() { echo username=x-access-token; echo "password=$WINGFOIL_FORGE_TOKEN"; };
+f`: the argument names the variable, never its value. The remote's address is the checkout's
+`origin`. Every process gets `GIT_LFS_SKIP_SMUDGE=1`: GitHub's runners have Git LFS, which would
+otherwise read its server's address from the branch. The README says that WingFoil reads the LFS
+pointers as they are.
 
 Every ref is written in full (`refs/remotes/origin/<branch>`, `refs/heads/<branch>`) and resolved
 once to a commit; from there the script uses the commit alone, in git and in the forge's
@@ -303,18 +306,23 @@ create <file> <B>..HEAD`. `run`'s result other than `success` gets the text of a
 success, these are rule 1, posted as `Rule 1: …`: the file absent, not plain, over 50 MiB, not
 starting with `# v2 git bundle` or `# v3 git bundle`, refused by either fetch, with a `HEAD` that is
 not a commit (`git cat-file -t`), or with a `HEAD` equal to `B`. In the first clone
-`refs/heads/base` is set to `B`, fetched from the forge when the checkout no longer has it, before
-the second is cloned from the first over `file://`; the bundle's `HEAD` is then fetched as
-`refs/run/head` into the first and from there into the second. So `fsckObjects` judges the run's
-objects alone, not the project's history. The first is cloned from the checkout, which no object of
-the run ever enters; the push starts from the second, to the address of the checkout's `origin`. No
-program of the script's reads `refs/replace/`.
+`refs/heads/wingfoil-conversation-base`, which no default branch stands in the way of, is set to
+`B`, fetched from the forge when the checkout no longer has it, before the second is cloned from the
+first over `file://`; the bundle's `HEAD` is then fetched as `refs/run/head` into the first and from
+there into the second. So `fsckObjects` judges the run's objects alone, not the project's history.
+The first is cloned from the checkout, which no object of the run ever enters; the push starts from
+the second, to the address of the checkout's `origin`. No program of the script's reads
+`refs/replace/`.
 
-The item's own element (rule 8) is the `.md` file, in a folder WingFoil scans, whose frontmatter at
-`B` has the item's id, as WingFoil finds it, or whose name is the id's. A frontmatter goes to its
-first closing line, or is the whole file when it has none. When `agent list --past` fails at `H`, it
-is read at `B` too: a failure there is the project's, exit 1. A push the forge refuses while the
-branch is still at `B` is no rule's: exit 2, with nothing posted.
+The item's own element (rule 8) is the file `wingfoil memory history <id>` names at `B`, or a `.md`
+file, in a folder WingFoil scans, whose name is the id's. A frontmatter starts after its opening
+line and goes to the first closing line after that, or is the whole file when it has none. A
+submodule in an element's place, before or after, fails rule 9. A ledger or a run log whose mode
+changes is not only added to. An answer with nothing but spaces and characters of `Cc` and `Cf` is
+empty. A run whose files git cannot write at `H`, though it can at `B`, fails rule 13. When the
+item's branch cannot be read after the run is discarded, the command names `B`. When `agent list
+--past` fails at `H`, it is read at `B` too: a failure there is the project's, exit 1. A push the
+forge refuses while the branch is still at `B` is no rule's: exit 2, with nothing posted.
 
 A reply has one comment: the command first, then the script's words, then one block of a text the
 script did not write, the only part that is cut. Beside a command near its limit the script's own
@@ -492,3 +500,13 @@ fictional projects, with this pack added.
   agent's name that git writes otherwise (the README says so); a pull request closed or retargeted
   during the run is not read again, since the push goes to the item's branch by its lease.
 - 2026-12-30: block (c), the build: 432 of 432 pass in `run` (102), `check` (157) and `pack` (173).
+- 2026-12-30: block (c), independent review of `4d30a5db` to `b13202ef`: approve after amendments;
+  no blocker, one major (what the agent hands over can end `publish` with an error, and a due reject
+  is then never posted), three medium (a frontmatter that opens with two `---` lines; a file name
+  git cannot write; 64 mutants: 42 killed, 22 survivors, 18 of them real), five minor, four nits.
+  D3, D4 and D8 amended in the commit that records this note.
+- 2026-12-30: the major one waits for the approver, since spec-005 §8 says that nothing more is
+  posted when `publish` itself fails, and §6.5 that the reject is posted whatever the run's outcome;
+  so do the limits on a run's commits and files, which rule 1 does not name. The rest does not
+  depend on it. That the stop of the log's commands ends with the step was read in the source of
+  GitHub's runner (`Handler.cs`: a command manager for each step), not tried there.
