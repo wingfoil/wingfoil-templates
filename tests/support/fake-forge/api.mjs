@@ -124,7 +124,7 @@ function pullNumbered(pulls, text, page) {
 }
 
 /** One page of a list: 30 entries, up to 100 with `per_page`. */
-function paged(list, query) {
+export function paged(list, query) {
   const count = (name, otherwise) => {
     const value = Number(query.get(name) ?? otherwise);
     return Number.isInteger(value) && value > 0 ? value : otherwise;
@@ -132,6 +132,15 @@ function paged(list, query) {
   const size = Math.min(count('per_page', 30), 100);
   const page = count('page', 1);
   return list.slice((page - 1) * size, page * size);
+}
+
+/** Refuse a query's name the fake does not serve: a page's alone, where the call has `pages`. */
+export function checkPages(query, path, pages = true) {
+  for (const key of query.keys()) {
+    if (!pages || !['per_page', 'page'].includes(key)) {
+      throw new Refusal(`fake forge: unsupported: the query's ${key}, in gh api ${path}`);
+    }
+  }
 }
 
 /** The changes from `from` to `to`, file by file; a renamed file is one removed and one added. */
@@ -369,11 +378,7 @@ export function callApi(args, account) {
   if (method === 'GET') {
     for (const [key, value] of Object.entries(sent)) query.set(key, String(value));
   }
-  for (const key of query.keys()) {
-    if (!call.pages || !['per_page', 'page'].includes(key)) {
-      throw new Refusal(`fake forge: unsupported: the query's ${key}, in gh api ${path}`);
-    }
-  }
+  checkPages(query, path, call.pages);
   if (method !== 'GET') writer(account);
   failWhenAsked(call.operation);
   const answer = call.run({ match: call.match.map(decoded), query, sent, account, fullName });

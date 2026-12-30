@@ -1048,6 +1048,23 @@ describe('the fake forge\'s conversation: the writes', () => {
     }
   }));
 
+  it('a commit\'s pull requests are given in the same pages', () => withWorld((world) => {
+    const number = world.open();
+    const commit = world.tip('feature/one');
+    // One stored as it is, under other numbers: only their count matters here.
+    const first = world.forge.readPull(number);
+    const all = Array.from({ length: 33 }, (_, index) => number + index);
+    for (const each of all.slice(1)) world.forge.writePull({ ...first, number: each });
+    const page = (query: string): Json[] =>
+      asArray(world.api(`${API}/commits/${commit}/pulls${query}`), query)
+        .map((each) => at(each, 'number'));
+    assert.deepEqual(page(''), all.slice(0, 30));
+    assert.deepEqual(page('?page=2'), all.slice(30));
+    assert.deepEqual(page('?per_page=100'), all);
+    assert.deepEqual(page('?per_page=2&page=3'), all.slice(4, 6));
+    assert.deepEqual(page('?per_page=100&page=2'), []);
+  }));
+
   it('a query\'s parameter it does not serve is refused by name, in every call',
     () => withListener((world) => {
       const number = world.open();

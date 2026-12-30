@@ -3,7 +3,7 @@
 // - `gh pr create --base <b> --head <h> --title <t> --body-file <f>`;
 // - `gh pr view <n> --json <fields>`;
 // - `gh pr merge <n> --merge` (`--squash` and `--rebase` refused: the repository disallows them);
-// - `gh api repos/{owner}/{repo}/commits/<sha>/pulls [--jq '.[].number']`;
+// - `gh api repos/{owner}/{repo}/commits/<sha>/pulls[?per_page=<n>&page=<n>] [--jq '.[].number']`;
 // and, for governance/pull-request-conversation (task-135), the calls of `gh api` api.mjs serves.
 // It reads its environment: FAKE_FORGE_STATE and FAKE_FORGE_CONTROL (store.mjs),
 // FAKE_FORGE_REPOSITORY (the repository it acts on, GitHub's remote), GH_REPO (`owner/repo`,
@@ -16,8 +16,9 @@ import console from 'node:console';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';
+import { URLSearchParams } from 'node:url';
 
-import { callApi, readInputs } from './api.mjs';
+import { callApi, checkPages, paged, readInputs } from './api.mjs';
 import { MERGE_DATE, restPull } from './rest.mjs';
 import {
   asked, brought, commitOf, commitStore, failWhenAsked, git, gitRun, headOf, isFork, labels, lock, logCall,
@@ -191,13 +192,16 @@ function merge(args) {
 /** A commit's pull requests, the merge gate's lookup; any other path is api.mjs's. */
 function api(args, account) {
   const [path, ...rest] = args;
-  const match = PULLS_PATH.exec(path ?? '');
+  const [route = '', search = ''] = (path ?? '').split('?');
+  const match = PULLS_PATH.exec(route);
   if (match === null) return callApi(args, account);
   let jq;
   if (rest.length > 0) {
     jq = options(rest, ['--jq'])['--jq'];
     if (jq !== '.[].number') throw unsupported();
   }
+  const query = new URLSearchParams(search);
+  checkPages(query, path);
   failWhenAsked('commit.pulls');
   const { owner, name, fullName } = repository();
   const literal = match[1] === '{owner}' && match[2] === '{repo}';
@@ -209,9 +213,9 @@ function api(args, account) {
   const sha = commitOf(match[3]);
   if (sha === null) throw missing;
   // GitHub does not name a fork's open pull request here (task-135's recording).
-  const pulls = refreshed()
+  const pulls = paged(refreshed()
     .filter((pull) => (pull.mergeCommit === sha || pull.commits.includes(sha))
-      && !(pull.state === 'OPEN' && isFork(pull)));
+      && !(pull.state === 'OPEN' && isFork(pull))), query);
   if (jq !== undefined) {
     process.stdout.write(pulls.map((pull) => `${pull.number}\n`).join(''));
     return;
