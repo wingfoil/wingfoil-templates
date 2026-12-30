@@ -9,10 +9,14 @@
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import console from 'node:console';
-import { createHash } from 'node:crypto';
-import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { createHash, randomBytes } from 'node:crypto';
+import {
+  appendFileSync, closeSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync,
+  writeFileSync,
+} from 'node:fs';
+import { dirname, join, posix, resolve } from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { TextDecoder } from 'node:util';
 
 const PREFIX = 'pull-request-conversation: ';
@@ -42,6 +46,11 @@ const LONGEST_THREAD = 500;
 const SHOWN = 20;
 const SHOWN_LENGTH = 200;
 const TRIES = 3;
+/** What the forge takes in a comment, and what `publish` takes from `run`. */
+const LONGEST_COMMENT = 65_536;
+const LARGEST_BUNDLE = 50 * 1024 * 1024;
+/** The folder, under `RUNNER_TEMP`, and the one file `run` hands over. */
+const HANDED = ['conversation-run', 'run.bundle'];
 
 /** The variables no program gets but the one it is for. */
 const SECRETS = ['GH_TOKEN', 'GITHUB_TOKEN', 'GH_ENTERPRISE_TOKEN', 'GITHUB_ENTERPRISE_TOKEN',
@@ -136,11 +145,11 @@ function writeOutputs(outputs) {
 // --- the programs
 
 /** A program run to its end, with no shell and without the job's secrets but those in `more`. */
-function run(program, args, { cwd, input, more = {} }) {
-  const env = { ...process.env, GIT_LFS_SKIP_SMUDGE: '1' };
+function run(program, args, { cwd, input = '', more = {}, stdio }) {
+  const env = { ...process.env, GIT_LFS_SKIP_SMUDGE: '1', GIT_NO_REPLACE_OBJECTS: '1' };
   for (const name of SECRETS) delete env[name];
-  const result = spawnSync(program, args, { cwd, input: input ?? '', maxBuffer: BUFFER,
-    env: { ...env, ...more } });
+  const result = spawnSync(program, args, { cwd, maxBuffer: BUFFER, env: { ...env, ...more },
+    ...(stdio === undefined ? { input } : { stdio }) });
   if (result.error !== undefined) {
     throw new EnvironmentFault(`${program} cannot run: ${String(result.error.code)}`);
   }
@@ -207,12 +216,17 @@ function query(site, what, text, variables) {
   return result.answer.data;
 }
 
+/** The WingFoil CLI in `folder`. */
+function wingfoilRun(folder, args, options = {}) {
+  const cli = process.env['CONVERSATION_WINGFOIL_CLI'];
+  return cli !== undefined && cli !== ''
+    ? run(process.execPath, [cli, ...args], { cwd: folder, ...options })
+    : run('wingfoil', args, { cwd: folder, ...options });
+}
+
 /** WingFoil in `folder`: its exit status and its JSON, which a failure prints on stderr. */
 function wingfoil(folder, args) {
-  const cli = process.env['CONVERSATION_WINGFOIL_CLI'];
-  const result = cli !== undefined && cli !== ''
-    ? run(process.execPath, [cli, ...args], { cwd: folder })
-    : run('wingfoil', args, { cwd: folder });
+  const result = wingfoilRun(folder, args);
   let document;
   try {
     document = JSON.parse((result.status === 0 ? result.stdout : result.stderr).toString('utf8'));
@@ -250,16 +264,20 @@ function commitAt(folder, ref) {
  * The branches' commits, fetched into refs of the script's own: under `refs/remotes/origin/`, a
  * branch named `HEAD` would be written through the checkout's symbolic ref into another's.
  */
-function fetchBranches(site, branches) {
+const fetchBranches = (site, branches) =>
+  fetchOwn(site, branches.map((name) => `refs/heads/${name}`));
+
+/** The same, of any names the forge serves, a commit's own included. */
+function fetchOwn(site, names) {
   const own = (index) => `refs/conversation/${index}`;
-  const refs = branches.map((name, index) => `+refs/heads/${name}:${own(index)}`);
+  const refs = names.map((name, index) => `+${name}:${own(index)}`);
   // No `refmap`: the remote's own would write under `refs/remotes/origin/` as well.
   const result = gitForge(site, ['fetch', '--quiet', '--no-tags', '--no-recurse-submodules',
     '--refmap=', 'origin', ...refs]);
   if (result.status !== 0) {
     throw new EnvironmentFault(`git fetch failed (exit ${String(result.status)})`);
   }
-  return branches.map((_, index) => commitAt(site.folder, own(index)));
+  return names.map((_, index) => commitAt(site.folder, own(index)));
 }
 
 /** The entry at `path` in a commit, or undefined: its mode, its type and its object. */
@@ -279,15 +297,16 @@ function differing(folder, from, to) {
     '--ignore-submodules=none', '-z', from, to, '--']);
 }
 
-/**
- * A commit's files in a folder of their own, for WingFoil to read: their bytes as git holds them,
- * whatever the commit's own `.gitattributes` asks.
- */
-function worktree(site, commit) {
-  const attributes = resolve(site.folder,
-    git(site.folder, ['rev-parse', '--git-path', 'info/attributes']));
+/** From here on git writes files as it holds them, whatever a commit's `.gitattributes` asks. */
+function ignoreAttributes(folder) {
+  const attributes = resolve(folder, git(folder, ['rev-parse', '--git-path', 'info/attributes']));
   mkdirSync(dirname(attributes), { recursive: true });
   writeFileSync(attributes, '* !filter !working-tree-encoding !ident !text !eol !crlf\n');
+}
+
+/** A commit's files in a folder of their own, for WingFoil to read, their bytes as git's. */
+function worktree(site, commit) {
+  ignoreAttributes(site.folder);
   const folder = join(mkdtempSync(join(required('RUNNER_TEMP'), 'conversation-tree-')), 'tree');
   git(site.folder, ['worktree', 'add', '--quiet', '--detach', folder, commit]);
   return folder;
@@ -411,6 +430,12 @@ function readTypes(folder, commit) {
 /** One line, without its control and format characters: what enters a command, or a list. */
 function oneLine(text) {
   return text.replace(/[\r\n\u2028\u2029\t]/g, ' ').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '');
+}
+
+/** Several lines, without their other control and format characters: what is posted in a block. */
+function manyLines(text) {
+  return text.toWellFormed().replace(/\r\n|[\r\u2028\u2029]/g, '\n').replaceAll('\t', '    ')
+    .replace(/[^\P{Cc}\n]|\p{Cf}/gu, '');
 }
 
 /** The first `most` characters, no pair cut in two. */
@@ -717,8 +742,10 @@ function isMarked(site, comments, source) {
 const markOf = (kind, source) => `<!-- wingfoil-conversation: ${kind} ${source} -->`;
 
 /** A comment of the listener's on the pull request, in reply to an event. */
-function post(site, number, kind, source, parts) {
-  const body = [markOf(kind, source), ...parts].join('\n\n');
+const post = (site, number, kind, source, parts) =>
+  postBody(site, number, [markOf(kind, source), ...parts].join('\n\n'));
+
+function postBody(site, number, body) {
   const result = forge(site, ['--method', 'POST', `repos/{owner}/{repo}/issues/${number}/comments`],
     { body });
   if (!result.ok) throw forgeFault('a reply was not posted', result);
@@ -908,10 +935,10 @@ function commitLine(site, { parent, id, ledger, line, agent }) {
     GIT_COMMITTER_NAME: agent.name, GIT_COMMITTER_EMAIL: agent.email } });
 }
 
-/** Push `commit` over `parent`: false when the branch has moved. */
+/** Push `commit` over `parent`: false when the branch has moved, or the forge refuses the push. */
 function pushOver(site, branch, parent, commit) {
   const result = gitForge(site, ['push', '--porcelain', '--no-recurse-submodules',
-    `--force-with-lease=refs/heads/${branch}:${parent}`, 'origin',
+    `--force-with-lease=refs/heads/${branch}:${parent}`, site.remote ?? 'origin',
     `${commit}:refs/heads/${branch}`]);
   if (result.status === 0) return true;
   if (/^!\t/m.test(result.stdout.toString('utf8'))) return false;
@@ -987,14 +1014,17 @@ function readItem(folder, ref) {
   return { id: document.id, state: document.entries.at(-1)?.to };
 }
 
+/** The agent a role launches: the first with an email and an adapter that executes it. */
+const agentOf = (role, dna) => dna.agents.find((each) => isText(each.name) && isText(each.email)
+  && isText(each.adapter) && hasRole(each.executes_as, role));
+
 /** Checks 9 and 10: the role the state launches, and the first agent that can execute it. */
 function agentFor(state, dna) {
   if (!Object.hasOwn(LAUNCHES, String(state))) {
     throw new Refusal(`The item is at ${stateName(state)}, where no agent answers.`);
   }
   const role = dna.roles.includes(LAUNCHES[state]) ? LAUNCHES[state] : FALLBACK;
-  const agent = dna.agents.find((each) => isText(each.name) && isText(each.email)
-    && isText(each.adapter) && hasRole(each.executes_as, role));
+  const agent = agentOf(role, dna);
   if (agent === undefined) {
     throw new Refusal('No agent of dna.yaml with an email and an adapter executes the role '
       + `${role}.`);
@@ -1059,7 +1089,7 @@ function answerApproval(site, { review, url, id, state, head, runs }) {
     throw new Refusal(`The item is at ${stateName(state)}, so there is nothing to approve.`);
   }
   const own = [`${CONVERSATIONS}/${id}.jsonl`,
-    ...runs.map((folder) => `${folder.replace(/^\.\/|\/+$/g, '')}/${id}.jsonl`)];
+    ...runs.map((folder) => posix.join(folder, `${id}.jsonl`))];
   const commit = String(review.commit?.oid);
   const known = COMMIT.test(commit) && gitRun(site.folder,
     ['cat-file', '-e', `${commit}^{commit}`]).status === 0;
@@ -1183,12 +1213,15 @@ function attempt(site, event, { number, kind, source }) {
     : { reply: [recording === 'pause' ? 'Parked.' : 'Resumed.'] };
 }
 
-/** The threads left out, by their links: the first ones, then how many more. */
-function leftOut(links) {
-  const shown = links.slice(0, SHOWN)
-    .map((url) => `Left out, edited by someone other than its author: ${url}`);
-  return links.length > SHOWN ? [...shown, `and ${links.length - SHOWN} more`] : shown;
+/** The first ones of a list of lines, then how many more. */
+function firstOf(lines, most = SHOWN, more = 0) {
+  const rest = Math.max(0, lines.length - most) + more;
+  return [...lines.slice(0, most), ...(rest > 0 ? [`and ${rest} more`] : [])];
 }
+
+/** The threads left out, by their links. */
+const leftOut = (links, most, more) => firstOf(links.map((url) =>
+  `Left out, edited by someone other than its author: ${url}`), most, more);
 
 function receive() {
   const site = settings('WINGFOIL_FORGE_TOKEN');
@@ -1222,10 +1255,432 @@ function receive() {
   return {};
 }
 
+// --- run
+
+/** What `receive` handed on, its form checked again. */
+function handedOn(name, form) {
+  const value = required(name);
+  if (!form.test(value)) throw new EnvironmentFault(`${name} is not of its form`);
+  return value;
+}
+
+/** `run`: the agent launched on the commit `receive` pushed, and its commits in a bundle. */
+function launch() {
+  const credential = required('WINGFOIL_AGENT_CREDENTIAL');
+  const variable = handedOn('CONVERSATION_CREDENTIAL_NAME', /^[A-Z_][A-Z0-9_]*$/);
+  const base = handedOn('CONVERSATION_COMMIT', COMMIT);
+  const id = handedOn('CONVERSATION_ITEM', ID);
+  const role = required('CONVERSATION_ROLE');
+  const name = required('CONVERSATION_AGENT');
+  const folder = resolve(required('CONVERSATION_REPOSITORY'));
+  const temp = required('RUNNER_TEMP');
+  refuseShallow(folder);
+  if (commitAt(folder, 'HEAD') !== base) {
+    throw new EnvironmentFault('the checkout is not at CONVERSATION_COMMIT');
+  }
+  // The checkout followed the branch's .gitattributes: every file is written again without them.
+  ignoreAttributes(folder);
+  git(folder, ['read-tree', '--empty']);
+  git(folder, ['reset', '--quiet', '--hard', base]);
+  const agent = readDna(folder).agents.find((each) => each.name === name && isText(each.email));
+  if (agent === undefined) throw new Fault('dna.yaml has no agent of that name with an email');
+  git(folder, ['config', 'user.name', agent.name]);
+  git(folder, ['config', 'user.email', agent.email]);
+
+  // Between the two marks GitHub reads no command in the log: it is the agent's.
+  const token = randomBytes(24).toString('hex');
+  console.log(`::stop-commands::${token}`);
+  let status;
+  try {
+    ({ status } = wingfoilRun(folder, ['agent', 'execute', '--element', `${typeOf(id)}:${id}`,
+      '--role', role, '--agent', agent.name],
+    { more: { [variable]: credential }, stdio: ['ignore', 'inherit', 'inherit'] }));
+  } finally {
+    // On a line of its own, whatever the agent wrote last.
+    console.log(`\n::${token}::`);
+  }
+  if (status !== 0) throw new Fault('the agent\'s run ended with an error');
+  const head = commitAt(folder, 'HEAD');
+  if (head === base) throw new Fault('the agent committed nothing');
+  const [place, file] = HANDED;
+  mkdirSync(join(temp, place), { recursive: true });
+  git(folder, ['bundle', 'create', '--quiet', join(temp, place, file), `${base}..HEAD`]);
+  say(`handed over the commits up to ${head}`);
+  return {};
+}
+
+const typeOf = (id) => id.slice(0, id.indexOf('-'));
+
+// --- publish: the push check (spec-005 §9)
+
+/** What a reply says of a failed rule; rules 1 and 14 have their own words. */
+const RULES = {
+  2: 'it does not descend from the commit the run started from.',
+  3: 'it has not one parent, or it has a header other than tree, parent, author and committer.',
+  4: 'its author or its committer is not the agent, as dna.yaml names it.',
+  5: 'its message holds a subject or a line that only WingFoil writes.',
+  6: 'it adds or changes something that is not a plain file.',
+  7: 'it touches a protected file.',
+  8: 'it touches the item\'s own element.',
+  9: 'it adds, removes or renames an element\'s file, or changes its frontmatter.',
+  10: 'at in-review it touches more than the item\'s ledger and run log.',
+  11: 'the ledger does not gain one answer to this comment or review, and nothing else.',
+  12: 'it touches another item\'s ledger or run log.',
+  13: 'the item\'s run log does not gain at most one record that WingFoil reads.',
+};
+
+/** The run's outcome when it is discarded: the rules' lines, and the files they name. */
+class Discard extends Error {
+  constructor(lines, files = [], notes = []) {
+    super('the run is discarded');
+    this.lines = lines;
+    this.files = files;
+    this.notes = notes;
+  }
+}
+
+/** Rule 1's file, read without following a link. */
+function checkHanded(path) {
+  const refuse = (why) => { throw new Discard([`Rule 1: ${why}`]); };
+  const found = lstatSync(path, { throwIfNoEntry: false });
+  if (found === undefined || !found.isFile()) refuse('the run handed over no plain file.');
+  if (found.size > LARGEST_BUNDLE) refuse('what the run handed over is over 50 MiB.');
+  const start = Buffer.alloc(16);
+  const file = openSync(path, 'r');
+  try {
+    readSync(file, start, 0, start.length, 0);
+  } finally {
+    closeSync(file);
+  }
+  if (!/^# v[23] git bundle\n/.test(start.toString('latin1'))) {
+    refuse('what the run handed over is not a git bundle.');
+  }
+}
+
+/**
+ * The run's commits in a bare clone of their own, never in the checkout: its folder, and `H`. git
+ * checks no object it takes from a bundle, so they go through a first clone, and from there, over
+ * file://, into the second, which checks them.
+ */
+function takeCommits(site, base) {
+  const path = join(required('RUNNER_TEMP'), ...HANDED);
+  checkHanded(path);
+  const refuse = (why) => { throw new Discard([`Rule 1: ${why}`]); };
+  const place = mkdtempSync(join(required('RUNNER_TEMP'), 'conversation-check-'));
+  const [first, second] = ['first', 'second'].map((name) => join(place, name));
+  git(place, ['clone', '--quiet', '--bare', '--no-tags', '--template=', site.folder, first]);
+  git(first, ['update-ref', 'refs/heads/base', base]);
+  const between = pathToFileURL(first).href;
+  git(place, ['clone', '--quiet', '--bare', '--no-tags', '--template=', between, second]);
+  const fetch = (folder, from, ref) => gitRun(folder, ['-c', 'fetch.fsckObjects=true', 'fetch',
+    '--quiet', '--no-tags', '--no-recurse-submodules', from, `${ref}:refs/run/head`]).status === 0;
+  if (!fetch(first, path, 'HEAD')) refuse('git cannot take the commits the run handed over.');
+  if (git(first, ['cat-file', '-t', 'refs/run/head']) !== 'commit') {
+    refuse('what the run handed over is not a commit.');
+  }
+  if (!fetch(second, between, 'refs/run/head')) refuse('git refuses an object of the run\'s.');
+  const head = commitAt(second, 'refs/run/head');
+  if (head === base) refuse('the run handed over no commit.');
+  return { folder: second, head };
+}
+
+/** A commit as its object holds it: its headers, its parents, its identities, its message. */
+function readCommit(folder, commit) {
+  const text = gitBytes(folder, ['cat-file', 'commit', commit]).toString('utf8');
+  const end = text.indexOf('\n\n');
+  const headers = (end < 0 ? text : text.slice(0, end)).split('\n').filter((line) => line !== '')
+    .map((line) => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]);
+  const all = (name) => headers.filter(([key]) => key === name).map(([, value]) => value);
+  return { names: headers.map(([key]) => key), parents: all('parent'), authors: all('author'),
+    committers: all('committer'), message: end < 0 ? '' : text.slice(end + 2) };
+}
+
+/** What a commit changes: each path, with its mode and its object before and after. */
+function changesOf(folder, from, to) {
+  const found = entries(folder, ['diff-tree', '-r', '--raw', '--no-abbrev', '--no-renames',
+    '--ignore-submodules=none', '-z', from, to, '--']);
+  return Array.from({ length: found.length / 2 }, (_, index) => {
+    const [, mode, before, after, status] = found[index * 2].split(' ');
+    return { path: found[index * 2 + 1], mode, before, after, status };
+  });
+}
+
+/** Rule 5: `isRecord` is a commit of the run log alone, where WingFoil writes its version. */
+function speaksAsWingfoil(message, isRecord) {
+  if (/^\s*(?:wf\(|workflow:)/i.test(message)) return true;
+  const text = isRecord ? message.replace(/^WingFoil-Version:.*$/gm, '') : message;
+  return /^\s*(?:Approver:|Reason:|WingFoil-)/im.test(text);
+}
+
+/**
+ * A text's frontmatter, as bytes in latin1: to its closing line, or the whole text when it has
+ * none. WingFoil never reads one past that line, so what is after it is the element's body.
+ */
+function frontmatterOf(folder, object) {
+  const text = blobAt(folder, object).toString('latin1');
+  if (!/^(?:\xef\xbb\xbf|\s)*---/.test(text)) return '';
+  const close = /\n---[ \t]*(?:\r?\n|$)/.exec(text);
+  return close === null ? text : text.slice(0, close.index + close[0].length);
+}
+
+/** Whether `added` is one line, ended. */
+const isOneLine = (added) => added.length > 0 && added.indexOf(0x0a) === added.length - 1;
+
+/** The agent's answer to `source` in the one line a commit adds, or undefined. */
+function answerIn(added, source) {
+  if (!isOneLine(added)) return undefined;
+  let lines;
+  try {
+    lines = parseLedger(added);
+  } catch (error) {
+    if (error instanceof Refusal) return undefined;
+    throw error;
+  }
+  const [line] = lines;
+  return line.kind === 'answer' && line.answers === source && line.text !== '' ? line.text
+    : undefined;
+}
+
+/**
+ * Rules 2 to 13 on every commit after `base`, each on its own: the answer's text. All the rules
+ * that fail are named, but a failure of 2 ends the check, and 13 is read when the others pass.
+ */
+function checkCommits(site, { folder, head }, { base, id, state, role, source }) {
+  const failures = [];
+  const files = new Map();
+  const fail = (rule, commit, paths = []) => {
+    if (!failures.some((each) => each.rule === rule && each.commit === commit)) {
+      failures.push({ rule, commit });
+    }
+    files.set(rule, [...files.get(rule) ?? [], ...paths]);
+  };
+  const end = (...notes) => {
+    if (failures.length === 0) return;
+    // A stable sort: a rule's commits stay in their order.
+    failures.sort((one, other) => one.rule - other.rule);
+    throw new Discard(failures.map(({ rule, commit }) => `Rule ${rule}, ${commit}: ${RULES[rule]}`),
+      [...new Set([...files.keys()].sort((one, other) => one - other)
+        .flatMap((rule) => files.get(rule)))], notes);
+  };
+  const isAncestor = gitRun(folder, ['merge-base', '--is-ancestor', base, head]).status;
+  if (isAncestor > 1) throw new EnvironmentFault('git merge-base failed');
+  if (isAncestor === 1) fail(2, head);
+  end();
+
+  const types = readTypes(folder, base);
+  const dna = readDna(worktree({ folder }, base));
+  const agent = agentOf(role, dna);
+  if (agent === undefined) throw new Fault('dna.yaml has no agent for the role');
+  const scanned = [...types.values()].map((path) => posix.dirname(posix.normalize(
+    `${path.split('{', 1)[0]}x`))).filter((each) => each !== '.');
+  const isElement = (path) => path.endsWith('.md')
+    && scanned.some((each) => path.startsWith(`${each}/`));
+  const isOwnElement = (path) => {
+    if (!isElement(path)) return false;
+    if (posix.basename(path) === `${id}.md`) return true;
+    const entry = entryAt(folder, base, path);
+    const named = new RegExp(`^id:[ \\t]*["']?${id}["']?[ \\t\\r]*$`, 'm');
+    return entry !== undefined && isPlain(entry)
+      && named.test(frontmatterOf(folder, entry.object));
+  };
+  const ledger = `${CONVERSATIONS}/${id}.jsonl`;
+  const logs = dna.runs.map((each) => posix.join(each, `${id}.jsonl`));
+  const own = [ledger, ...logs];
+  /** A file, or a folder in a file's place, among the ledgers and the run logs. */
+  const isAnothers = (path) => !own.includes(path) && own.some((each) => {
+    const start = each.slice(0, each.length - `${id}.jsonl`.length);
+    return path.startsWith(start) && path.slice(start.length).split('/', 1)[0].endsWith('.jsonl');
+  });
+
+  // The two files that are only added to: what each held, and what the run added to it.
+  const readAt = (path) => {
+    const entry = entryAt(folder, base, path);
+    return entry === undefined || !isPlain(entry) ? Buffer.alloc(0) : blobAt(folder, entry.object);
+  };
+  const held = new Map(own.map((path) => [path, readAt(path)]));
+  const addedTo = ({ path, mode, after }) => {
+    const before = held.get(path);
+    const now = isPlain({ mode }) ? blobAt(folder, after) : undefined;
+    if (now === undefined || !now.subarray(0, before.length).equals(before)) return undefined;
+    held.set(path, now);
+    return now.subarray(before.length);
+  };
+  let answer;
+  let records = 0;
+  const badLogs = [];
+
+  // What a commit with no parent is compared with.
+  const nothing = git(folder, ['hash-object', '-t', 'tree', '--stdin']);
+  const commits = git(folder, ['rev-list', '--reverse', '--topo-order', `${base}..${head}`])
+    .split('\n');
+  for (const commit of commits) {
+    const { names, parents, authors, committers, message } = readCommit(folder, commit);
+    const changes = changesOf(folder, parents[0] ?? nothing, commit);
+    const touched = (test) => changes.filter(test).map(({ path }) => path);
+    const failOn = (rule, paths) => { if (paths.length > 0) fail(rule, commit, paths); };
+    if (names.join(' ') !== 'tree parent author committer') fail(3, commit);
+    const who = `${agent.name} <${agent.email}> `;
+    if (![...authors, ...committers].every((each) => each.startsWith(who)
+      && /^[0-9]+ [+-][0-9]{4}$/.test(each.slice(who.length)))) fail(4, commit);
+    if (speaksAsWingfoil(message, changes.length > 0
+      && changes.every(({ path }) => logs.includes(path)))) fail(5, commit);
+    failOn(6, touched((each) => each.status !== 'D' && !isPlain(each)));
+    failOn(7, touched(({ path }) => isProtected(path)));
+    failOn(8, touched(({ path }) => isOwnElement(path)));
+    failOn(9, touched(({ path, mode, before, after, status }) => isElement(path)
+      && (status === 'A' || status === 'D' || mode === '160000'
+        || frontmatterOf(folder, before) !== frontmatterOf(folder, after))));
+    if (state === 'in-review') failOn(10, touched(({ path }) => !own.includes(path)));
+    for (const change of changes) {
+      if (change.path === ledger) {
+        const added = addedTo(change);
+        const text = added === undefined ? undefined : answerIn(added, source);
+        if (added?.length === 0) continue;
+        if (text === undefined || answer !== undefined) fail(11, commit);
+        answer ??= text;
+      } else if (logs.includes(change.path)) {
+        const added = addedTo(change);
+        if (added?.length === 0) continue;
+        if (added === undefined || !isOneLine(added) || records > 0) badLogs.push(commit);
+        records += 1;
+      }
+    }
+    failOn(12, touched(({ path }) => isAnothers(path)));
+  }
+  const isUnanswered = answer === undefined && !files.has(11);
+  if (isUnanswered) fail(11, head);
+  end(...(isUnanswered ? ['No answer was written.'] : []));
+
+  // 13. Read last: WingFoil reads the run's commit checked out.
+  for (const commit of badLogs) fail(13, commit);
+  if (logs.some((path) => entryAt(folder, head, path)?.type === 'tree')) fail(13, head);
+  end();
+  const canList = (commit) => wingfoilRun(worktree({ folder }, commit),
+    ['agent', 'list', '--past']).status === 0;
+  if (!canList(head)) {
+    if (!canList(base)) throw new Fault('WingFoil cannot read the run logs the run started from');
+    fail(13, head);
+  }
+  end();
+  return answer;
+}
+
+// --- publish: the answer
+
+/**
+ * A comment the forge can hold: its first parts, then one text the script did not write, under its
+ * title, cut where it must be with `after` saying so; undefined when the parts alone are too long.
+ */
+function commentOf(mark, parts, block) {
+  const build = (shown) => [mark, ...parts, ...(block === undefined ? []
+    : [`${block.title}\n\n${fenced(shown)}`, ...(shown === block.text ? [] : [block.after])])]
+    .join('\n\n');
+  const fitsWith = (shown) => build(shown).length <= LONGEST_COMMENT;
+  if (block === undefined) return fitsWith('') ? build('') : undefined;
+  if (block.text.length <= LONGEST_COMMENT && fitsWith(block.text)) return build(block.text);
+  if (!fitsWith('')) return undefined;
+  let [most, over] = [0, Math.min(block.text.length, LONGEST_COMMENT)];
+  while (over - most > 1) {
+    const middle = Math.floor((most + over) / 2);
+    if (fitsWith(cut(block.text, middle))) most = middle;
+    else over = middle;
+  }
+  return build(cut(block.text, most));
+}
+
+/** The reject a "changes requested" is due, or the one `receive` made for a mention, or none. */
+function dueReject(site, { base, id, kind, number, state }) {
+  if (state !== 'in-review') return '';
+  if (kind !== 'review') return process.env['CONVERSATION_REJECT'] ?? '';
+  const line = readLedger(site.folder, base, id).lines.at(-1);
+  if (line?.kind !== 'review' || String(line.id) !== number) {
+    throw new Fault('the ledger does not end with the review the run is for');
+  }
+  return rejectCommand(id, { text: line.text, url: line.url, threads: line.threads,
+    last: line.url });
+}
+
+/** The run checked and pushed, or why nothing of it was: what the reply says. */
+function settle(site, given) {
+  const { base, branch, id, result } = given;
+  const ledger = `${CONVERSATIONS}/${id}.jsonl`;
+  if (result !== 'success') {
+    return { kind: 'reply', words: () => ['The agent\'s run did not finish well, so nothing of it '
+      + 'was pushed. It is recorded; write again to ask again.', link(site,
+      `${site.server}/${site.fullName}/actions/runs/${required('GITHUB_RUN_ID')}`)] };
+  }
+  const discarded = ({ lines, files, notes }) => ({ kind: 'reply',
+    words: (most) => ['The run was discarded: nothing of it was pushed. The comment stays '
+      + 'recorded.', ...firstOf(lines, most), ...notes],
+    ...(files.length === 0 ? {} : { block: { title: 'From the repository, not to be run:',
+      text: firstOf(files.map((path) => cut(oneLine(path), SHOWN_LENGTH))).join('\n'),
+      after: 'Cut here.' } }) });
+  try {
+    const taken = takeCommits(site, base);
+    const answer = checkCommits(site, taken, given);
+    const forgeSite = { ...site, folder: taken.folder,
+      remote: git(site.folder, ['remote', 'get-url', 'origin']) };
+    if (!pushOver(forgeSite, branch, base, taken.head)) {
+      const [now] = fetchBranches(site, [branch]);
+      if (now === base) throw new EnvironmentFault('the forge refuses the listener\'s push');
+      throw new Discard(['Rule 14: the branch moved during the run.']);
+    }
+    say(`pushed the run's commits up to ${taken.head}`);
+    const at = readLedger(site.folder, base, id).lines.length + 1;
+    return { kind: 'answer', head: taken.head, words: () => [], block: {
+      title: 'The agent\'s text, posted as it is, not to be run:', text: manyLines(answer),
+      after: `Cut here; whole in the ledger: ${link(site,
+        `${site.server}/${site.fullName}/blob/${taken.head}/${ledger}#L${at}`)}` } };
+  } catch (error) {
+    if (!(error instanceof Discard)) throw error;
+    say('the run is discarded');
+    return discarded(error);
+  }
+}
+
+function publish() {
+  const site = settings('WINGFOIL_FORGE_TOKEN');
+  const number = digits('CONVERSATION_NUMBER', 2 ** 31 - 1);
+  const kind = handedOn('CONVERSATION_KIND', /^(?:comment|review)$/);
+  const id = digits('CONVERSATION_SOURCE', Number.MAX_SAFE_INTEGER);
+  const source = `${kind}:${id}`;
+  const given = { base: handedOn('CONVERSATION_COMMIT', COMMIT), source,
+    branch: required('CONVERSATION_HEAD_BRANCH'), id: handedOn('CONVERSATION_ITEM', ID),
+    state: handedOn('CONVERSATION_STATE', /^in-(?:progress|review)$/),
+    role: required('CONVERSATION_ROLE'), result: required('CONVERSATION_RUN_RESULT') };
+  const left = (process.env['CONVERSATION_LEFT'] ?? '').split(' ').filter((each) => each !== '');
+  const more = /^\+[0-9]+$/.test(left.at(-1) ?? '') ? Number(left.pop()) : 0;
+  refuseShallow(site.folder);
+  const { base } = given;
+  if (gitRun(site.folder, ['cat-file', '-e', `${base}^{commit}`]).status !== 0) {
+    fetchOwn(site, [base]);
+  }
+  try {
+    const command = dueReject(site, { ...given, kind, number: id });
+    const { kind: answers, head, words, block } = settle(site, given);
+    const parts = command === '' ? [] : [commandPart('It rejects the item',
+      `in a clone of the item's branch, on ${head ?? fetchBranches(site, [given.branch])[0]}`,
+      command)];
+    let body;
+    // A command is never cut: beside a long one, the script's own lists show less.
+    for (let most = SHOWN; body === undefined && most >= 0; most -= 5) {
+      body = commentOf(markOf(answers, source), [...parts, ...words(most),
+        ...leftOut(left.map((url) => link(site, url)), most, more)], block);
+    }
+    if (body === undefined) throw new Fault('the reply is longer than the forge takes');
+    postBody(site, number, body);
+  } catch (error) {
+    if (error instanceof Refusal) throw new Fault('the item\'s ledger cannot be read');
+    throw error;
+  }
+  say(`answered ${source}`);
+  return {};
+}
+
 // --- the start
 
 /** The subcommands, one for each job: each gives its outputs. */
-const SUBCOMMANDS = { filter, receive, run: undefined, publish: undefined };
+const SUBCOMMANDS = { filter, receive, run: launch, publish };
 
 function main() {
   const [subcommand] = process.argv.slice(2);
@@ -1236,9 +1691,7 @@ function main() {
     say('a second attempt does nothing: comment again');
     return;
   }
-  const work = SUBCOMMANDS[subcommand];
-  if (work === undefined) throw new Fault(`${subcommand} is not written yet: it refuses`);
-  writeOutputs(work());
+  writeOutputs(SUBCOMMANDS[subcommand]());
 }
 
 try {
