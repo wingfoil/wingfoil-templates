@@ -167,9 +167,10 @@ After the approve the listener commits nothing to the item's branch, its ledger 
 merge gate would fail.
 
 The agent's commits are not signed: a signed one is refused. Its `name` and `email` in `dna.yaml`
-neither start nor end with a space, a quote or one of `.,:;<>\`: git drops these from a commit's
-author, so every run would be refused. WingFoil reads the pointers of Git LFS as they are, since the
-listener downloads no file of it.
+neither start nor end with a space, a quote or one of `.,:;<>\`, nor hold `<` or `>` anywhere: git
+drops these from a commit's author, so every run would be refused. WingFoil reads the pointers of
+Git LFS as they are, since the listener downloads no file of it; a file the agent adds is committed
+as it is, never through Git LFS. The run's page holds what the agent wrote: run no command from it.
 
 ### What it does not protect
 
