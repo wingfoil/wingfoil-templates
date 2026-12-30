@@ -13,7 +13,7 @@ import {
 import type { JobRun, WorldOptions } from './support/conversation-project';
 import type { FakeReview } from './support/fake-forge';
 import {
-  gateRunEvent, issueCommentEvent, plainIssueCommentEvent, reviewRunEvent,
+  issueCommentEvent, plainIssueCommentEvent, reviewRunEvent,
 } from './support/fake-forge-events';
 import type { EventPayload } from './support/fake-forge-events';
 
@@ -360,12 +360,6 @@ describe('the drops of the author and of the pull request (§6.1)', { concurrenc
         });
       });
     }
-
-    it('the merge gate\'s completion, until the projection is written (block (d))', async () => {
-      await withWorld({}, async (world) => {
-        drop(await world.filter('workflow_run', gateRunEvent(world.forge, world.pull)));
-      });
-    });
   });
 
 describe('a review (§6.2)', { concurrency: CONCURRENCY }, () => {

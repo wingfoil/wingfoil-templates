@@ -832,9 +832,15 @@ describe('publish: its processes, its log and what stops it (§4, D3, D4)',
       const folder = checkoutOf(job);
       assert.equal(await gitAt(folder, 'status', '--porcelain'), '');
       assert.equal((await gitAt(folder, 'symbolic-ref', 'HEAD')).trim(), 'refs/heads/main');
-      await assert.rejects(gitAt(folder, 'cat-file', '-e', `${head}^{commit}`),
-        'no agent\'s commit in it');
       assert.equal(output(job), '');
+    }));
+
+    it('a discarded run\'s commits never reach the checkout', () => working.use(async (asked) => {
+      const hands = asked.hands();
+      await hands.answer({ '.github/new.yml': 'A.\n' });
+      const job = await hands.published();
+      await discarded(asked, job, 7);
+      await assert.rejects(gitAt(checkoutOf(job), 'cat-file', '-e', `${hands.head}^{commit}`));
     }));
 
     it('prints no text of the forge\'s or of the agent\'s', () => working.use(async (asked) => {

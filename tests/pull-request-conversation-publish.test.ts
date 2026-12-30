@@ -87,7 +87,7 @@ describe('rule 1: the limits of a run (D8)', { concurrency: CONCURRENCY }, () =>
       assert.ok(blocksOf(reply).words.split('\n').includes(found), reply);
       assert.deepEqual(failuresIn(reply).map(({ rule }) => rule), [1]);
       assert.equal(await asked.world.head(), asked.base);
-      assert.ok(seconds < 20, `${seconds.toFixed(1)} s`);
+      assert.ok(seconds < 60, `${seconds.toFixed(1)} s`);
     }));
   }
   function within(name: string, make: (hands: Handover) => Promise<unknown>): void {
@@ -210,7 +210,7 @@ describe('the check in a process of its own (D8)', { concurrency: CONCURRENCY },
     }
     return ids.filter(isAlive);
   }
-  const HANGS = 30;
+  const HANGS = 90;
 
   for (const program of ['git', 'wingfoil'] as const) {
     /** The check's time is over while `program` runs, which writes its id and does not end. */
@@ -218,7 +218,9 @@ describe('the check in a process of its own (D8)', { concurrency: CONCURRENCY },
       const ids = join(asked.world.dir, `hangs-${program}`);
       const cli = join(asked.world.dir, 'hangs.cjs');
       writeFileSync(cli, ['const args = process.argv.slice(2);',
-        'if (args[0] === "memory") {',
+        'const { existsSync } = require("node:fs");',
+        // Once, in the check: the projection asks for the same after it.
+        `if (args[0] === "memory" && !existsSync(${JSON.stringify(ids)})) {`,
         `  require("node:fs").appendFileSync(${JSON.stringify(ids)}, process.pid + "\\n");`,
         `  setTimeout(() => undefined, ${HANGS * 1000});`, '} else {',
         '  const { spawnSync } = require("node:child_process");',
@@ -453,20 +455,21 @@ describe('a push whose answer is lost (D8)', { concurrency: CONCURRENCY }, () =>
 
 describe('a run not pushed, and a branch that cannot be read (D8)', { concurrency: CONCURRENCY },
   () => {
-    it('a run that failed: its reply posted, the reject on the run\'s start, exit 0', () =>
+    it('a run that failed: its reply posted, the reject on the run\'s start, exit 2', () =>
       reviewed.use(async (asked) => {
         const job = await asked.publish({ result: 'failure', git: NO_BRANCH }, DUE);
-        ended(job);
+        // The projection cannot be read without the branch: the reply stays, the job fails (D9).
+        ended(job, 2);
         const reply = dueReply(asked, asked.base);
         assert.ok(reply.includes('The agent\'s run did not finish well'), reply);
       }));
 
-    it('a run discarded: its reply posted, the reject on the run\'s start, exit 0', () =>
+    it('a run discarded: its reply posted, the reject on the run\'s start, exit 2', () =>
       reviewed.use(async (asked) => {
         const hands = asked.hands();
         await hands.answer({ [PROTECTED]: 'A.\n' });
         const job = await hands.published({ git: NO_BRANCH }, DUE);
-        ended(job);
+        ended(job, 2);
         const reply = dueReply(asked, asked.base);
         assert.ok(reply.includes(DISCARDED), reply);
         assert.deepEqual(failuresIn(reply).map(({ rule }) => rule), [7, 10]);

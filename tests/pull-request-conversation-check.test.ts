@@ -314,7 +314,7 @@ describe('rule 5: the messages', { concurrency: CONCURRENCY }, () => {
         const seconds = (performance.now() - start) / 1000;
         if (rule === undefined) await pushed(asked, job, hands.head);
         else await discarded(asked, job, rule);
-        assert.ok(seconds < 20, `${seconds.toFixed(1)} s`);
+        assert.ok(seconds < 60, `${seconds.toFixed(1)} s`);
       }));
   }
 

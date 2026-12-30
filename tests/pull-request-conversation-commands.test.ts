@@ -42,9 +42,6 @@ describe('the commands\' forms (§6.3, §6.5)', { concurrency: CONCURRENCY }, ()
     ['no verb', '/wf', UNKNOWN],
     ['a verb in capitals', '/wf PARK a reason', UNKNOWN],
     ['an unknown verb that is a property of every object', '/wf constructor', UNKNOWN],
-    ['/wf status, until the projection is written', '/wf status',
-      '/wf status is not available yet.'],
-    ['/wf next, until the projection is written', '/wf next', '/wf next is not available yet.'],
     ['/wf bug with no text', '/wf bug', needs('bug')],
     ['/wf dl with spaces alone', '/wf dl  \t ', needs('dl')],
     ['/wf bug with no ASCII letter or digit', '/wf bug \u00e8\u00e9 \u4e2d\u6587!', needs('bug')],
@@ -75,13 +72,16 @@ describe('the commands\' forms (§6.3, §6.5)', { concurrency: CONCURRENCY }, ()
     });
   }
 
-  for (const [verb, type] of [['bug', 'bug'], ['dl', 'decision-log']] as const) {
+  for (const [verb, type, ingest] of [['bug', 'bug', 'decision-log-ingest'],
+    ['dl', 'decision-log', 'bug-ingest']] as const) {
     it(`/wf ${verb} where memory.yaml declares no ${type}`, async () => {
       await withWorld({ memory: (text) => {
         const cut = text.replace(new RegExp(`\n  ${type}:\n(?: {4}.*\n)+`), '\n');
         assert.notEqual(cut, text);
         return cut;
-      } }, async (world) => {
+        // Nor any workflow over that type: WingFoil reads the open runs for the projection.
+      }, trunk: { '.wingfoil/workflows.yaml': 'format: 1\nversion: 1\ninclude:\n'
+        + `  - workflows/built-in/${ingest}.yaml\n` } }, async (world) => {
         const reply = await answeredWith(world, `/wf ${verb} a text`,
           `This project has no type ${type}.`);
         assert.doesNotMatch(reply, /### Command/);

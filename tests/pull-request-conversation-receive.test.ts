@@ -15,7 +15,7 @@ import {
   SERVER, sha256, source, STRANGER, TASK, trust, TRUNK, withWorld,
 } from './support/conversation-project';
 import type { JobRun, World, WorldOptions } from './support/conversation-project';
-import { gateRunEvent, issueCommentEvent, reviewRunEvent } from './support/fake-forge-events';
+import { issueCommentEvent, reviewRunEvent } from './support/fake-forge-events';
 import type { FakeComment } from './support/fake-forge';
 
 const EDITED = 'This was edited, or can no longer be read, so it is not handled. Write a new one.';
@@ -855,7 +855,7 @@ describe('the push (§7.3)', { concurrency: CONCURRENCY }, () => {
 });
 
 describe('the token and the refs (§4, D4)', { concurrency: CONCURRENCY }, () => {
-  it('is in no argument, no file and no process but gh and the fetches and pushes', async () => {
+  it('is in no argument, no file and no process but gh and git to reach the forge', async () => {
     await withWorld({}, async (world) => {
       const job = await world.onComment(world.comment(ASK),
         { env: { GITHUB_TOKEN: FORGE_TOKEN } });
@@ -864,14 +864,14 @@ describe('the token and the refs (§4, D4)', { concurrency: CONCURRENCY }, () =>
       for (const { program, args, env } of job.calls) {
         assert.ok(!args.join('\n').includes(FORGE_TOKEN), `${program}: an argument`);
         const holding = Object.keys(env).filter((key) => env[key]?.includes(FORGE_TOKEN));
-        const reaches = program === 'git' && args.some((each) => each === 'fetch'
-          || each === 'push');
+        const verb = program === 'git' ? args.find((each) =>
+          ['fetch', 'push', 'ls-remote'].includes(each)) : undefined;
+        const reaches = verb !== undefined;
         assert.deepEqual(holding, program === 'gh' ? ['GH_TOKEN']
           : reaches ? ['WINGFOIL_FORGE_TOKEN'] : [], `${program} ${args.join(' ')}`);
         assert.equal(env['GIT_LFS_SKIP_SMUDGE'], '1', program);
         if (reaches) assert.equal(env['GIT_TERMINAL_PROMPT'], '0');
-        seen.add(reaches ? args.find((each) => each === 'fetch' || each === 'push') ?? ''
-          : program);
+        seen.add(verb ?? program);
       }
       for (const each of ['gh', 'git', 'wingfoil', 'fetch', 'push']) {
         assert.ok(seen.has(each), each);
@@ -954,15 +954,6 @@ describe('a fault, and the environment (§3.3, §4, D3)', { concurrency: CONCURR
       });
     });
   }
-
-  it('the merge gate\'s completion does nothing, until block (d)', async () => {
-    await withWorld({}, async (world) => {
-      const head = await world.head();
-      await dropped(world, await world.receive('workflow_run',
-        gateRunEvent(world.forge, world.pull),
-        { number: world.pull, kind: 'gate', source: head }), head);
-    });
-  });
 
   it('exit 2: a token the forge refuses', async () => {
     await withWorld({}, async (world) => {

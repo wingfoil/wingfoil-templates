@@ -18,7 +18,7 @@ import { loadYamlFile } from '../../src/yaml-load';
 import { installFakeAgent } from './fake-agent';
 import { FakeForge } from './fake-forge';
 import type { FakeAccount, FakeComment, FakeReview } from './fake-forge';
-import { issueCommentEvent, reviewRunEvent, writeEvent } from './fake-forge-events';
+import { gateRunEvent, issueCommentEvent, reviewRunEvent, writeEvent } from './fake-forge-events';
 import type { EventPayload } from './fake-forge-events';
 import { startRemote } from './fake-remote';
 import type { FakeRemote } from './fake-remote';
@@ -328,6 +328,8 @@ export interface WorldOptions {
   /** Changes of the integration branch before the item's branch leaves it. */
   dna?: (dna: { team: { members: Doc[]; agents: Doc[]; roles: Doc[] }; paths: Doc }) => void;
   memory?: (text: string) => string;
+  /** Workflows the project declares beside its own: each one's file, by its name. */
+  workflows?: Record<string, string>;
   trust?: Doc | string;
   trunk?: Record<string, string>;
   /** Files of the item's branch, beside the item and its work; null removes one. */
@@ -369,7 +371,8 @@ export class World {
   }
 
   private async build(): Promise<void> {
-    const { dna, memory, trust: trusted, trunk = {}, files = {}, ledger, branch } = this.options;
+    const { dna, memory, trust: trusted, trunk = {}, files = {}, ledger, branch, workflows = {},
+    } = this.options;
     if (dna !== undefined) {
       const path = join(this.work, '.wingfoil', 'dna.yaml');
       const document = parse(readFileSync(path, 'utf8')) as Parameters<typeof dna>[0];
@@ -380,8 +383,9 @@ export class World {
       const path = join(this.work, '.wingfoil', 'memory.yaml');
       writeFileSync(path, memory(readFileSync(path, 'utf8')));
     }
-    const own = { ...trunk, ...(trusted === undefined ? {} : { '.github/wingfoil-members.json':
-      typeof trusted === 'string' ? trusted : JSON.stringify(trusted) }) };
+    const own = { ...trunk, ...this.declared(workflows), ...(trusted === undefined ? {}
+      : { '.github/wingfoil-members.json': typeof trusted === 'string' ? trusted
+        : JSON.stringify(trusted) }) };
     if (dna !== undefined || memory !== undefined || Object.keys(own).length > 0) {
       await this.commit(own, 'the project\'s own settings');
     }
@@ -402,7 +406,26 @@ export class World {
       head: BRANCH, author: DEV }).number;
   }
 
+  /** The files that declare `workflows`. */
+  private declared(workflows: Record<string, string>): Record<string, string> {
+    const names = Object.keys(workflows);
+    if (names.length === 0) return {};
+    const index = '.wingfoil/workflows.yaml';
+    const place = (name: string): string => `workflows/custom/${name}.yaml`;
+    return { [index]: readFileSync(join(this.work, index), 'utf8')
+      + names.map((name) => `  - ${place(name)}\n`).join(''),
+    ...Object.fromEntries(Object.entries(workflows).map(([name, text]) =>
+      [`.wingfoil/${place(name)}`, text])) };
+  }
+
   // --- what people do in the repository
+
+  /** WingFoil in the person's clone, on the branch it is on. */
+  async wingfoil(...args: string[]): Promise<string> {
+    const result = await run(process.execPath, [CLI, ...args], { cwd: this.work, env: PERSON });
+    assert.equal(result.status, 0, `wingfoil ${args.join(' ')}: ${result.stderr}`);
+    return result.stdout;
+  }
 
   git(...args: string[]): Promise<string> {
     return gitIn(this.work, args);
@@ -446,8 +469,17 @@ export class World {
     return text.split('\n').slice(0, -1).map((line) => JSON.parse(line) as Doc);
   }
 
-  /** The listener's own comments, oldest first. */
+  /** The listener's own comments, oldest first, but for the projection. */
   posted(): FakeComment[] {
+    return this.own().filter(({ body }) => !isProjection(body));
+  }
+
+  /** Those that start as a projection does, whichever pull request's. */
+  projections(): FakeComment[] {
+    return this.own().filter(({ body }) => isProjection(body));
+  }
+
+  private own(): FakeComment[] {
     return (this.forge.readPull(this.pull).comments ?? [])
       .filter((comment) => comment.author?.id === LISTENER.id && !comment.deleted);
   }
@@ -628,6 +660,17 @@ export class World {
       { number: this.pull, kind: 'review', source: String(review.id) }, options);
   }
 
+  /** The merge gate's completion, on the commit its pull request is at. */
+  gate(): EventPayload {
+    return gateRunEvent(this.forge, this.pull);
+  }
+
+  /** `receive`, on the completion of the merge gate at `commit`. */
+  async onGate(options?: JobOptions, commit?: string): Promise<JobRun> {
+    return this.receive('workflow_run', this.gate(),
+      { number: this.pull, kind: 'gate', source: commit ?? await this.head() }, options);
+  }
+
   /** The next push finds the branch moved to `commit`, which the origin already holds. */
   moveOnPush(commit: string): void {
     const hook = join(this.origin, 'hooks', 'pre-receive');
@@ -723,6 +766,9 @@ export const source = (comment: FakeComment): string => `comment:${comment.id}`;
 export const mark = (kind: string, source: string): string =>
   `<!-- wingfoil-conversation: ${kind} ${source} -->`;
 
+const isProjection = (body: string): boolean =>
+  body.startsWith('<!-- wingfoil-conversation: projection ');
+
 /** Its job ended well; what it printed comes with a failure. */
 export function ended(job: JobRun, status = 0): void {
   assert.equal(job.status, status, `exit ${job.status}: ${job.stderr}`);
@@ -769,10 +815,10 @@ export async function nothingLaunched(world: World, job: JobRun, head: string): 
   assert.equal(await world.head(), head, 'nothing pushed');
 }
 
-/** Dropped: no reply, no launch, no line. */
+/** Dropped: no reply, no launch, no line, no projection. */
 export async function dropped(world: World, job: JobRun, head: string): Promise<void> {
   await nothingLaunched(world, job, head);
-  assert.deepEqual(world.posted(), []);
+  assert.deepEqual([...world.posted(), ...world.projections()], []);
 }
 
 /** A fixed reply that holds `text`, and nothing else done. */
