@@ -984,6 +984,11 @@ describe('governance/pull-request-conversation, its structure (task-136, block a
       assert.match(read('README.md').replace(/\s+/g, ' '), /\bIts check has 8 minutes\b/);
     });
 
+    it('the reading of the projection has 5 minutes', () => {
+      assert.match(read(SCRIPT), /^const STATUS_SECONDS = (?:.*\|\| )?300\)?;$/m);
+      assert.match(read('README.md').replace(/\s+/g, ' '), /\bthe 5 minutes it has\b/);
+    });
+
     it('the pinned WingFoil\'s built-in adapters need a terminal, the two of them', () => {
       const path = join(REPO_ROOT, 'node_modules', 'wingfoil', 'dist', 'storage',
         'builtin-adapters.js');

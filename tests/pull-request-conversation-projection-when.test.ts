@@ -44,6 +44,23 @@ describe('receive, launching a run (§10)', { concurrency: CONCURRENCY }, () => 
       assert.deepEqual(labelsOf(world), ['wf:build']);
     }));
 
+  it('another pull request of the same branch does not show that run', () => withWorld(NEW_LABEL,
+    async (world) => {
+      const parent = await world.head();
+      await launched(world, await world.onComment(world.comment(ASK)), parent, 'developer');
+      const first = theProjection(world);
+      const other = world.forge.addPull({ title: `${TASK}: the same`, body: '', base: 'main',
+        head: BRANCH, author: DEV }).number;
+      const head = await world.head();
+      ended(await world.receive('workflow_run', world.gate(),
+        { number: other, kind: 'gate', source: head }));
+      const bodies = (world.forge.readPull(other).comments ?? []).map(({ body }) => body);
+      assert.equal(bodies.length, 1);
+      assert.ok(bodies[0]?.includes(`Read at ${head}, for ${TASK}.`), bodies[0]);
+      assert.ok(bodies[0]?.includes(IDLE), bodies[0]);
+      assert.equal(theProjection(world).body, first.body, 'the first says it still');
+    }));
+
   it('a review\'s run too, the comment changed in place', () => withWorld({}, async (world) => {
     const comment = seeded(world);
     const before = Date.now();
