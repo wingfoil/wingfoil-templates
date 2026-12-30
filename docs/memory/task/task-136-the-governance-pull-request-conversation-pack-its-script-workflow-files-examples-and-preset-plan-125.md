@@ -137,6 +137,7 @@ files of their own, so that the shards share them:
 | `tests/pull-request-conversation-run.test.ts` | c | `run`, and `publish` around it |
 | `tests/pull-request-conversation-check.test.ts` | c | rules 1 … 9 of §9 |
 | `tests/pull-request-conversation-check-ledger.test.ts` | c | rules 10 … 14, a discarded run's reply |
+| `tests/pull-request-conversation-publish.test.ts` | c | rule 1's limits, a failure of `publish`, a push whose answer is lost |
 | `tests/pull-request-conversation-projection.test.ts` | d | the projection and the labels |
 | `tests/support/conversation-check.ts` | c | the projects and cases the two files on §9 share |
 | `tests/support/conversation-project.ts` | b | the fixture: a composed project, its origin, the forge, the jobs' environment |
@@ -336,10 +337,10 @@ commit's object takes at most 1 MiB; a ledger, a run log or an element the check
 MiB. `-t` is needed: without it, folders that hold only empty folders are walked without end and
 print nothing. `git ls-tree` runs before `git diff-tree`, since it writes as it reads and stops at
 the limit, while the other gathers all first and a tree that repeats itself would fill the memory.
-`receive` holds the ledger to the same limit, before it records anything: `The item's ledger cannot
-be read: it is over 16 MiB.` Past a limit the check ends there: `Rule 1: the run handed over more
-than 100 commits.`, `Rule 1, <commit>: it holds too many files.` or `Rule 1, <commit>: it holds a
-text too large to read.`
+`receive` holds the ledger, its own new line included, to the same limit, before it records
+anything: `The item's ledger cannot be read: it is over 16 MiB.` Past a limit the check ends there:
+`Rule 1: the run handed over more than 100 commits.`, `Rule 1, <commit>: it holds too many files.`
+or `Rule 1, <commit>: it holds a text too large to read.`
 
 **The check's own process:** the script takes and checks the commits in a second process of its own,
 without the forge's token, and ends it, with SIGKILL, after 8 minutes; the programs that process
@@ -580,3 +581,13 @@ fictional projects, with this pack added.
   medium on D2 (the download's time), and on spec-005 its own note. All applied in the commit that
   records this note but the first 20 files of a rule: the check's own process bounds that memory. A
   short re-review with the code.
+- 2026-12-30: block (c), the red of the limits and of what follows a failure (dl-058 T5),
+  `36b41e09`: 32 fail (`publish`, a new file, 29 of 37; `receive` 1 of 135; `pack` 2 of 173). The
+  tester's readings, taken: a limit is inclusive, and only rule 1 is named past it; a missing
+  `wingfoil` and a shallow clone are failures like the others; a review's reject cannot be built
+  when `B` cannot be fetched, so nothing is posted. The check's programs end by the first process's
+  clock, as the tester found needed on a loaded machine. Taken from its question: `receive` counts
+  its own line in the ledger's limit; a ledger or a run log over the limit at `B` is the project's
+  fault, exit 1.
+- 2026-12-30: block (c), the build of that part: `run` 110, `check` 126, `check-ledger` 77,
+  `publish` 37 and `pack` 173, all pass.
