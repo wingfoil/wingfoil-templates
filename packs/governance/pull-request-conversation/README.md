@@ -167,11 +167,11 @@ And in general:
   pushed.
 - A pull request with a merge conflict: a review on it starts no workflow, and the merge gate does
   not run. A comment is heard; solve the conflict first.
-- A run whose last job ends before it updates the projection, cancelled or not, still shows as
-  under way until the next event: its link tells, and `/wf status` updates it. When the projection
-  cannot be written, the reply stays, the failure is in the run's page, and the comment may be an
-  older one: its first line names the commit, its last the time. Reading a very large project may
-  take more than the 5 minutes it has.
+- A run whose last job ends before it updates the projection, cancelled or not, still shows as under
+  way until the next comment, review or push: its link tells, and `/wf status` updates it. When the
+  projection cannot be written, the reply stays, the failure is in the run's page, and the comment
+  may be an older one: its first line names the commit, its last the time. Reading a very large
+  project may take more than the 5 minutes it has.
 - Keep one open pull request for each item's branch: the projection of a second one does not show a
   run started from the first.
 - After the merge the projection and the labels are not updated.
