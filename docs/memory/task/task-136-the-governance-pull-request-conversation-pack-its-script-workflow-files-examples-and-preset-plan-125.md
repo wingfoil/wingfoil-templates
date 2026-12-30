@@ -140,7 +140,8 @@ files of their own, so that the shards share them:
 | `tests/pull-request-conversation-publish.test.ts` | c | rule 1's limits, a failure of `publish`, a push whose answer is lost |
 | `tests/pull-request-conversation-projection.test.ts` | d | the projection's text, `/wf status`, `/wf next`, the comment, the labels |
 | `tests/pull-request-conversation-projection-when.test.ts` | d | when it is written, its failures, protected files, the merge gate's completion |
-| `tests/support/conversation-projection.ts` | d | what the two files share |
+| `tests/pull-request-conversation-projection-fails.test.ts` | d | a commit that cannot be read, the time limits, the label races |
+| `tests/support/conversation-projection.ts` | d | what these files share |
 | `tests/support/conversation-check.ts` | c | the projects and cases the two files on §9 share |
 | `tests/support/conversation-project.ts` | b | the fixture: a composed project, its origin, the forge, the jobs' environment |
 
@@ -427,7 +428,8 @@ added.
 `GITHUB_RUN_ID`'s and its start the time of writing. `receive`, launching none, after its reply;
 `publish`, after its reply, at the branch's commit as it is then, also when it ends with a failure.
 A dropped event updates nothing, nor does a branch that is gone. When WingFoil or git cannot read
-the commit, the comment holds `Not read at <commit>, for <item id>.`, the sentence on the run, `The
+the commit, the comment holds `Not read at <commit>, for <item id>.` (the id as the pull request
+gives it; `Not read, for <item id>.` when git cannot give the commit), the sentence on the run, `The
 item, its steps and its pause cannot be read at this commit.` and the last line, so that no older
 reading stands for this one; the labels stay as they are, and it counts as not written. A projection
 that cannot be written never stops a launch and never takes back a reply: at a launch it is said in
@@ -678,3 +680,252 @@ fictional projects, with this pack added.
 - 2026-12-30: block (d), the build: `projection` 44, `projection-when` 77, `publish` 42, `filter`
   157, `commands` 72, `receive` 135, `receive-ledger` 33, `run` 111, `check` 126, `check-ledger` 77
   and `pack` 173, all pass. The README read again whole: four limits added.
+- 2026-12-30: block (d), independent review (dl-017) of `c982eefc..a24f8425`: approve after
+  amendments; no blocker or major, three medium, six minor, two nits; 45 mutants, 24 killed, 7 with
+  no effect. Applied, D9 amended with them: a commit that cannot be read is said so in place of an
+  older reading, which could say parked and no run while one was under way; the reading and the
+  writing have a time limit, since a hang at a launch lost the launch; two label races are no
+  failure; the README and the directive say how to tell the projection from a reply. Its wording for
+  spec-005 §8 is ruled by the approver and applied on `main` (2026-12-30).
+- 2026-12-30: the amendments' red: `bed66480` (16 red in the new `projection-fails`, for what D9
+  asks; the reviewer's surviving mutants and the tables' rows with no test now have a case), then
+  the commit the review's gap asked: when git cannot give the commit, the comment says `Not read,
+  for <item id>.` Two cases of `projection-when` ("WingFoil gives no open run (a stand-in)")
+  asserted that nothing is written: they are replaced there. The build: `projection` 51,
+  `projection-when` 79, `projection-fails` 20, `publish` 42, `filter` 157, `commands` 73, `receive`
+  135, `receive-ledger` 33, `run` 113, `check` 126, `check-ledger` 78, `pack` 176, all pass.
+- 2026-12-30: the two tables of criteria 6 and 7, written by the tester, each cited name checked by
+  a script, follow.
+
+In both tables a test is `file` "case": the file is `tests/pull-request-conversation-<file>.test.ts`
+and the case a fragment of its name, or of the table that gives it. "words" after a case of `pack`
+says that it reads the README's words alone, not the behaviour.
+The files: `filter`, `receive`, `receive-ledger`, `commands`, `run`, `publish`, `check`,
+`check-ledger`, `projection`, `projection-when`, `projection-fails` and `pack`; any other is given
+by its path.
+
+### Criterion 7: what holds each case of spec-005
+
+| Case | Held by |
+|---|---|
+| **§6.1, the drops** | |
+| a comment not on a pull request | `filter` "a comment that is not on a pull request" |
+| the listener's own comments and reviews | `filter` "the listener's own comment and review" |
+| who the trust file does not name | `filter` "an account the trust file does not name", "an account with a member's login and another id" |
+| a comment that asks nothing | `filter` "a comment that asks nothing" |
+| a closed pull request | `filter` "a closed pull request" |
+| a head in another repository; a review's event that names the base one | `filter` "a fork's pull request, its review's event naming the base repository" |
+| a head that is the integration or the default branch | `filter` "a pull request whose head is" |
+| no item, or two | `filter` "no item", "two items" |
+| the gate's run: not a `pull_request` one, or another repository's | `projection-when` "a run that is not of a pull request", "a run of another repository's head" |
+| the gate's run: no open pull request at its commit | `projection-when` "dropped: no open pull request at its commit" |
+| the gate's run: the projection names that commit and that item | `projection-when` "dropped: the projection names that commit and that item" |
+| **§6.4, the checks of `receive`** | |
+| the drops, read again | `receive` "the drops, read again (§6.4)" |
+| 1, an approval is the approver's | `receive` "1: an approval by another member is dropped" |
+| 2, not handled before | `receive` "2: one the listener has marked is dropped", "2: recorded with no mark is said so" |
+| 3, not edited | `receive` "3: edited, within a second too, or deleted", "3: a review edited" |
+| 4, the login and the email | `receive` "4: the trust file's login is another's", "4: the trust file's email is no member's" |
+| 5, no protected file | `receive` "5: the pull request changes", "5: of two merge bases", "5: no common history" |
+| 6, the item and its state | `receive` "6: no such item at the head", "6: an id of another form" |
+| 7, a command and an approval are answered | `receive` "7 before 8: a command while parked", "7 before 9: a command at a state with no role"; `commands` "while parked, and with no agent" |
+| 8, not parked | `receive` "8: parked: a mention and a review are not recorded" |
+| 9, the state launches a role | `receive` "or the product-owner where there is none", "launches nothing" |
+| 10, an agent for the role, its email no member's | `receive` "10: no agent that", "10: an agent's email that is a member's" |
+| 11, a text or an open thread | `receive` "11: a review with neither text nor open thread" |
+| their order | `receive` "their order: of two that fail, the first answers" |
+| **§9, the rules** | |
+| 1, handed over, within the limits | `check` "rule 1: what was handed over"; `publish` "rule 1: the limits of a run (D8)"; `run` "publish: a run that did not succeed (§8)" |
+| 2, descends from the start | `check` "rule 2: it descends from the commit receive pushed" |
+| 3, one parent, four headers | `check` "rule 3: one parent, and four headers" |
+| 4, the agent's identity | `check` "rule 4: the agent's identity" |
+| 5, the messages | `check` "rule 5: the messages" |
+| 6, plain files | `check` "rule 6: plain files alone" |
+| 7, no protected file | `check` "rule 7: no protected file" |
+| 8, the item's own element | `check` "rule 8: the item's own element" |
+| 9, the elements' files and frontmatters | `check` "rule 9: the elements' files and frontmatters" |
+| 10, at `in-review`, the ledger and the run log | `check-ledger` "rule 10: at in-review" |
+| 11, one answer | `check-ledger` "rule 11: one answer" |
+| 12, no other item's ledger or run log | `check-ledger` "rule 12: no other item's ledger or run log" |
+| 13, the run log | `check-ledger` "rule 13: the run log" |
+| 14, the branch is still there | `check-ledger` "rule 14: the branch is still there" |
+| **§13, the other offline cases** | |
+| a forged run name | `filter` "dropped: a run name with", "dropped: a run of another branch" |
+| the forms of a mention and of a command | `filter` "a comment's forms (spec-005 §6.3)"; `commands` "the commands' forms (§6.3, §6.5)" |
+| the quoting through a shell | `commands` "the quoting (§6.5), run through each shell", "the shells the quoting is run through" |
+| a change undone by the next commit | `check` "refused: one added and removed by the next commit"; `check-ledger` "a file changed and put back" |
+| a message that imitates WingFoil's | `check` "an operation of WingFoil's", "submitted as WingFoil would: rules 5, 8 and 9" |
+| a malformed tree; a `HEAD` that is a tag | `check` "a tree with .. in it", "a tree with one name twice", "a HEAD that is a tag" |
+| an artifact with a script and a git configuration | `check` "the rest of the artifact is ignored: a script, a configuration, hooks" |
+| a good run whose run log `agent execute` committed | `run` "a good run at" |
+| each command's refusals | `commands` "a fixed reply, and nothing written", "where memory.yaml declares no" |
+| changes requested: a text and no thread | `receive` "11: a review with a text alone"; `run` "a text with no thread, and threads with no text" |
+| changes requested: neither | `receive` "11: a review with neither text nor open thread" |
+| changes requested: its run fails | `run` "publish: the ready reject, whatever the outcome (§6.5)" |
+| a review superseded by the other kind | `filter` "followed by the same member's" |
+| a review replayed by a forged run name | `filter` "dropped: one the listener has marked, for a reply and for an answer" |
+| an approval on an older content | `commands` "asks for a new review", "another file" |
+| the trust file unlisted, twice, invalid | `filter` "an account the trust file does not name", "names an id twice", "names an email twice", "is not JSON" |
+| no agent for the role | `receive` "10: no agent that" |
+| no answer written | `check-ledger` "refused, and said so: no answer"; `run` "an agent that breaks" |
+| a run past its time limit | `run` "nothing is pushed, whatever the bundle holds" (the job's result given); GitHub ending the job: the first release's live run |
+| a missing secret | `filter`, `receive`, `run` "missing or empty"; `pack` "its command, run with no environment, names what is missing: exit 2" |
+| a gate's completion already projected | `projection-when` "dropped: the projection names that commit and that item" |
+| a gate's completion on an outdated commit | `projection-when` "dropped: no open pull request at its commit", "at the branch's head as it is then, not at the run's commit" |
+| a gate's completion from a fork at the same commit | `projection-when` "dropped: a fork's pull request alone at that commit" |
+| another tool's label untouched | `projection` "those that hold are created with one look; the others of wf: go, no other does" |
+| an `encoding` header; blank lines first; a lone CR | `check` "an encoding header", "blank lines before the subject", "a trailer after a lone CR" |
+| closed, retargeted or renamed while it waited | `receive` "the pull request was closed", "a pull request retargeted is handled the same way", "the item is the one the pull request names now" |
+| a review dismissed while it waited | `receive` "dropped: a review dismissed, or superseded, while it waited" |
+| an answer pushed and not posted, its review replayed | `run` "an answer pushed and not posted: its review again gets the link to it" |
+| `/wf park` with no agent, or with a member's email | `receive` "/wf park and /wf resume are refused too", "for a mention and for /wf park" |
+| a malformed ledger met by `/wf status` | `projection` "a ledger that cannot be read: the reply says so, and the projection" |
+| a listener's comment edited by someone else | `receive` "2: a mark of a member's, or edited by someone else, counts for nothing"; `projection` "one another account edited no longer counts" |
+| Markdown, a mention, a fence in the agent's text | `run` "publish: the agent's text shows as plain text (§6.6, D7)" |
+| threads past 500 characters | `commands` "each text cut to 500 characters, before it is quoted"; `run` "a thread's text cut to 500 characters" |
+| over the limit in characters alone, in bytes alone | `commands` "60001 characters", "100001 bytes"; `run` "60001 characters", "100001 bytes, fewer characters" |
+| a review's reject reduced to links, then to one | `run` "too long: the review's link, then its threads'", "too long with its links too: the review's link alone" |
+| a mention's reject reduced to links, then to one | `commands` "alone: the links of its threads, all of them", "too long with its links too: the pull request's link alone" |
+| an approve's reason reduced to the link | `commands` "gives the review's link" |
+| `/wf bug` and `/wf dl`: over 200, no letter or digit | `commands` "/wf bug over 200 characters", "/wf dl over 200 characters", "/wf bug with no ASCII letter or digit", "/wf dl with no ASCII letter or digit" |
+| `/wf dl`: exactly 200 | `commands` "exactly 200 characters" |
+| `/wf bug`: exactly 200 | `commands` "/wf bug with exactly 200 characters" |
+| the projection on a protected file changed | `projection-when` "a pull request that changes a protected file (§10)" |
+| too many commits | `publish` "101 commits, before another rule reads them" |
+| too many files, folders nested without end, a text too large | `publish` "the names of its files over 64 MiB", "the names of folders that hold no file over 64 MiB", "a commit's object a byte over 1 MiB", "a ledger a byte over 16 MiB" |
+| a due reject, the run not checked | `publish` "no wingfoil on the machine, a reject due", "ended from outside, a reject due" |
+| a due reject, the check too long | `publish` "a reject due: posted, exit 2, nothing left running", "does not end itself: killed at its time" |
+| a due reject, the push refused | `publish` "a push the forge refuses, a reject due" |
+| no reject due, nothing posted | `publish` "no reject due: exit 2, nothing posted" |
+| a push whose answer is lost: at the commit, past it, not read | `publish` "the branch is at the run's last commit", "the branch is at a person's commit on top of it", "the branch cannot be read: not known" |
+| the token in no argument, configuration or WingFoil's environment | `receive` "is in no argument, no file and no process but gh and git to reach the forge"; `run` "the token is in gh and in the git that reaches the forge alone"; `filter` "the token goes to gh alone"; `publish` "has not the forge's token, nor has what it starts"; `projection-when` "its WingFoil never has the token" |
+| a retry where a fetch needs a credential | `receive` "it: recorded on the new head" (the remote asks for it: `tests/fake-remote.test.ts` "no token: a 401 that asks for Basic") |
+| the ledger or its folder a link | `receive` "the ledger is a link", "its folder is a link" |
+| its push refused once, three times | `receive` "refused once, the branch moved", "refused three times, the branch moved" |
+| the pause, its reason, its end | `commands` "the reason recorded, then lifted, each with its reply"; `receive` "8: parked"; `projection` "parked, with its reason", "no longer parked" |
+| the agent failing after it answered | `run` "the agent failed after it answered: nothing of it is pushed" |
+| the projection of a task, at each state an agent answers in and after | `projection` "a task at in-progress, one open run", "a task at in-review, no open run", "a task at approved: no approval is owed", "a task at done" |
+| the projection of a task, before | `projection` "a task at another state" (`draft`), "a task at each other state, no open run" (`pending`, `backlog`) |
+| the projection of a bug | `projection` "a bug at in-review, its own loop", "a bug at resolved", "a bug at each other state, no open run" |
+| with one, two and no open runs | `projection` "a task at in-progress, one open run", "a task at in-review, two open runs", "a task at approved, no open run" |
+| on a shallow clone | `projection-when` "a shallow clone: exit 2, WingFoil never asked, nothing written" |
+| a mark in the agent's answer, in a member's comment | `run` "in the agent's answer it marks nothing"; `receive` "2: a mark of a member's"; `projection` "a member's, a stranger's or a deleted account's with the mark does not count" |
+| a second attempt of each job | `filter` "does nothing at a second attempt"; `receive`, `run` "a second attempt does nothing" (twice in the last, for the jobs that follow); `pack` "stops at a second attempt, whatever else its condition says" |
+| the workflow files as data | `pack` "the workflow files: names, events and what the project sets", "the workflow files: the jobs", "the workflow files, read as an attacker would" |
+| the group and its queue; each secret passed on | `pack` "handle holds the pull request's queue", "handle passes each input from filter, and each secret by its name" |
+| **§13, the whole flow** | |
+| one conversation from the comment to the merge | the evidence's task (the merge gate and the merge pack's steps run after the approve), then the first release's live run |
+| the environments' refusal; the queue | the first release's live run: only GitHub has them |
+
+### Criterion 6: what holds each claim of the README
+
+| Claim | Held by |
+|---|---|
+| **When to use it** | |
+| a mention or a review that requests changes is recorded, answered in the state's role, checked, posted | `run` "the whole of it from receive, a review: recorded, run, pushed, answered"; `receive` "what receive records" |
+| at `in-progress` it may change the work, at `in-review` it only answers | `check-ledger` "the work, at in-progress", "the work changed" |
+| the forge decides nothing | `receive` "1: an approval by another member is dropped"; `commands` "the ready approve, its commit and where to run it; nothing is committed"; `check` "rule 9: the elements' files and frontmatters" |
+| it composes with `base` alone, or with `software` and Scrum or Kanban; the preset | `pack` "the examples and the preset"; `npm run validate` |
+| not for a personal account's repository | GitHub's documentation (plan-124 step 4); `pack` "a personal account's repository, for its token", words |
+| not for a private one on the free plan | GitHub's documentation; `pack` "a private repository on the free plan, which has no environments", words |
+| not for self-hosted runners nor Enterprise Server | GitHub's documentation; `pack` "self-hosted runners and GitHub Enterprise Server", words; "has its permissions, environment, time limit, needs and hosted runner" |
+| not for another forge | nothing to check: the script calls `gh` alone |
+| the checks are offline and do not cover the merge nor GitHub | `pack` "the checks run offline and do not cover GitHub yet", words; ends with the evidence's task and the first release's live run |
+| **Install and update** | |
+| `governance/pull-request-merge` 2.0.0 or later | `pack` "pack.yaml holds the fields of criterion 1", "names its foundation, the merge pack at ^2 and this pack at ^1" |
+| 1, a project's own directive of the same name is renamed first | an instruction for the reader |
+| 2, the composed files copied | the evidence's task (the adoption run) |
+| 3, the first agent with an email and an adapter for the role is launched; its email no member's | `receive` "10: the agent is the first with both", "10: an agent's email that is a member's" |
+| 3, the adapter needs no terminal, the built-in ones do | `tests/fake-agent.test.ts` "its adapter: custom, named fake, no terminal needed"; `pack` "the pinned WingFoil's built-in adapters need a terminal, the two of them" |
+| 4, the listener runs from the default branch, whatever the integration branch is | the probe (plan-124 step 2, `main`'s file) |
+| 4, who changes those files there reaches the secrets; code owners' review; a direct push skips it | GitHub's documentation; `pack` "both branches are protected, with a code owner's review of the four paths", words |
+| 5, the account and its token's permissions are enough | the probe, in part (its push starts the gate); the first release's live run |
+| 6, the environments refuse another branch | the probe; the first release's live run |
+| 6, the secrets' names; each reaches its own job alone | `pack` "a secret or GitHub's token is named only by handle and by the step that needs it", "gives its subcommand every variable the script reads, and its own secret" |
+| 7, each extra and its target | `pack` "names each extra with its target, in one item or row" |
+| 8, the four values, the two marks | `pack` "the listener's env holds the four values the project sets, the version exact", "run's time limit and its project step are marked" |
+| 9, the entry's form, the numeric id decides | `filter` "an account with a member's login and another id"; `receive` "4: the trust file's email is no member's" |
+| 9, nobody is heard until it has an entry | `filter` "a trust file with no member: nobody is heard"; `pack` "the trust file is of format 1 and names nobody" |
+| 9, read from the integration branch | `filter` "a tag named like the integration branch is not read for the trust file"; `receive-ledger` "a branch named HEAD: its own trust file lets nobody in" |
+| 10, 11, the files on both branches, the version recorded | the evidence's task (the adoption run) |
+| **How the members use it** | |
+| a mention, outside a quote and code; not in an inline comment | `filter` "a comment's forms (spec-005 §6.3)"; the inline comment: `pack` "the listener starts on a new comment and when the review's or the gate's file ends" |
+| a review that requests changes, with the open threads of the members | `receive` "a changes requested: its text and its open threads, on a bug too", "11: a review with neither text nor open thread" |
+| a review that only comments is not heard | `filter` "dropped: one that only comments, a mention in it included" |
+| a command starts the comment | `filter` "a command not at the first character", "a command on the second line" |
+| `/wf status` and `/wf next` | `projection` "what the projection says (D9), and /wf status", "/wf next (§6.5)" |
+| `/wf bug` (with `software`), `/wf dl` | `commands` "the ready memory add, where to run it and the link to cite", "where memory.yaml declares no" |
+| `/wf park`, `/wf resume` | `commands` "/wf park and /wf resume (§7.2)"; `receive` "8: parked" |
+| 200 characters at most, a letter or a digit | `commands` "exactly 200 characters", "/wf bug over 200 characters", "/wf dl with no ASCII letter or digit" |
+| the approver's approval gets the approve command | `commands` "the ready approve, its commit and where to run it" |
+| a review that requests changes gets the reject command | `run` "publish: the ready reject, whatever the outcome (§6.5)" |
+| too long, it holds links | `run` "too long: the review's link, then its threads'"; `commands` "gives the review's link", "alone: the links of its threads, all of them" |
+| the heading "Command"; the agent's text apart | `run` "a command of its own", "the script's own words" |
+| GitHub shows an edited comment as such | the probe (`lastEditedAt`); how the page shows it: GitHub's documentation |
+| the clone the comment names; the person's own WingFoil, no hook | `commands` "the ready approve, its commit and where to run it"; the rest a person's act: `pack` "with the person's own WingFoil and no hook, and never the agent's text", words |
+| the projection: one comment, in place, and what it shows | `projection` "written once, then changed in place, whole", "what the projection says (D9), and /wf status"; `projection-when` "after the line is pushed: the run under way" |
+| its labels, any other `wf:` one removed | `projection` "the labels (§10)" |
+| a pull request that changes a protected file: that alone, and no `wf:` label | `projection-when` "a pull request that changes a protected file (§10)" |
+| a label the listener creates stays in the repository | `projection` "those that hold are created with one look; the others of wf: go, no other does" |
+| it decides nothing | `projection` "nothing written in the ledger" (an assertion of each state's case) |
+| a step nobody recorded still shows | `projection` "a task at done, whose build nobody recorded" |
+| a workflow started on the integration branch shows once merged in | `projection` "a run started on the integration branch shows once that branch is merged" |
+| to approve: park, wait, take in, approve, push | the evidence's task; `pack` "to approve: park, wait for the projection", words |
+| read after the reply to `/wf park` | `projection-when` "the reply is there before the projection", "/wf park, its line pushed" |
+| a reply to `/wf status` looks the same, and is never updated | `projection` "what the projection says (D9), and /wf status", "its mark is this pull request's, on the first line" |
+| an approve whose push is refused is given again, never merged or rebased | `tests/pull-request-gate.test.ts` "with its content unchanged fails" (amended or rebased); merged by hand with the listener's commits: the evidence's task |
+| **What is not heard** | |
+| not in the trust file, whatever GitHub says | `filter` "an account the trust file does not name, whatever GitHub's own mark says"; the probe |
+| closed, a fork's, no item or two, the two branches | `filter` "the drops of the author and of the pull request (§6.1)" |
+| a review on a commit the branch no longer has, or rewritten before it is read | `filter` "dropped: a review on a commit the branch no longer has"; `receive` "dropped: a review whose commit left the branch while it waited" |
+| an approval by another member | `receive` "1: an approval by another member is dropped" |
+| an edited comment gets a reply | `receive` "3: edited, within a second too, or deleted" |
+| a protected file changed, or no shared history: a reply, commands and approvals too | `receive` "5: the pull request changes", "5: no common history" |
+| an id with another character | `receive` "6: an id of another form" |
+| a comment waits its turn | `pack` "handle holds the pull request's queue"; the probe; the first release's live run |
+| GitHub keeps no order | the probe |
+| a run past the hundred is cancelled | GitHub's documentation, not tried (spec-005 S5-O3): the first live run that meets it |
+| started again by hand it does nothing; never tried again by itself | `pack` "stops at a second attempt"; `run` "a second attempt does nothing", "exit 1: the agent ends with an error, after its answer" |
+| the agent's run fails: a reply says so | `run` "publish: a run that did not succeed (§8)" |
+| another job fails: nothing more answered, an answer pushed is in the ledger | `run` "exit 2: the reply cannot be posted; what was pushed stays"; `receive` "exit 2: the reply cannot be posted"; `publish` "no reject due: exit 2, nothing posted" |
+| the last job's script fails: a reject that is due is still posted | `publish` "a failure before the push (§8, D8)" |
+| ... and the projection still updated | `projection-when` "a failure of its own, exit", "the reply cannot be posted: the projection is written, exit 2" |
+| a broken rule discards the run whole, the reply names it | `check-ledger` "names every rule that failed, with its commit" |
+| somebody's push wins | `check-ledger` "rule 14: the branch is still there" |
+| the request stays recorded | `run` "the agent failed after it answered: nothing of it is pushed" |
+| the limits: 100 commits, 64 MiB of file names, 1 MiB of a commit's message and headers, 16 MiB | `publish` "rule 1: the limits of a run (D8)" |
+| the limit of what is handed over: 50 MiB | `check` "a bundle of" (49 passes, 51 is refused) |
+| past its time, no answer is pushed | `publish` "the check in a process of its own (D8)" |
+| that time is 8 minutes | `pack` "the check of a run has 8 minutes" |
+| a conflict: a review starts nothing, a comment is heard | the probe |
+| a conflict: the merge gate does not run | GitHub's documentation |
+| a run whose last job ends before it updates the projection shows as under way until the next event | the first release's live run: only GitHub ends a job so |
+| ... and `/wf status` updates it | `projection` "what the projection says (D9), and /wf status"; `projection-when` "after its reply, no agent at work" |
+| the projection not written: the reply stays, the failure is in the run's page | `projection-when` "a projection that cannot be written: the reply stays, the job fails", "a projection that cannot be written: the answer and what was pushed stay"; `projection-fails` "launching none: the reply stays, the job fails", "at the end of a run: the answer and what was pushed stay, the job fails" |
+| its first line names the commit, its last the time | `projection` "what the projection says (D9), and /wf status"; one not read: `projection-fails` "said, the job fails, and it is heard again", "the item by the id the pull request gives, a short one" |
+| its reading has 5 minutes, and past them it is not read | `pack` "the reading of the projection has 5 minutes"; `projection-fails` "its time over (D9)" (with a shorter time) |
+| the projection of a second pull request of a branch does not show the first one's run | `projection-when` "another pull request of the same branch does not show that run" |
+| not updated after the merge | `projection-when` "a pull request merged during the run is left as it is (§10)" |
+| **What it writes in the repository** | |
+| each request, answer and pause, with the text, login, id and email | `receive` "a mention: one line, one commit of the agent's, one launch"; `commands` "the reason recorded, then lifted"; `run` "a good run at" |
+| who can push can write a line by hand | `check-ledger` "a line of a member's" (refused in a run; a person's push is not checked); `pack` "the ledger is a record, never a proof", words |
+| beside it, `docs/runs/<item>.jsonl` holds WingFoil's log of the agent's runs | `run` "a good run at"; `check-ledger` "rule 13: the run log" |
+| after the approve nothing is committed | `receive` "launches nothing"; `commands` "/wf park at another state", "/wf resume at another state" |
+| the merge gate would fail on it | `tests/pull-request-gate.test.ts` "a run log committed after the approve fails, the message naming the file"; with a ledger's line: the evidence's task |
+| a signed commit is refused | `check` "a signed commit" |
+| the agent's name and email: what git drops from them, so every run would be refused | `run` "whose comma git drops: its run is refused, rule 4" (the comma alone: what git drops of the others is git's, and the full stop's changes with its version) |
+| Git LFS's pointers read as they are; an added file committed as it is | `receive-ledger` "the branch's filter: it never runs"; `run` "the agent finds the bytes committed, whatever .gitattributes asks" (filters in general: no case uses Git LFS) |
+| the run's page holds what the agent wrote | `run` "GitHub reads no command in the log from the agent's start on" |
+| **What it does not protect** | |
+| the credential: beside the branch's code; it can be sent out | `run` "to the agent's launch and to nothing else"; that it can leave is reasoned; `pack` "the credential: the branch's code runs beside it and can send it out", words |
+| who can push to the default branch can change the listener | the probe; `pack` "whoever can change the default branch can change the listener", words |
+| who can push can edit or delete the listener's comments | GitHub's documentation; `pack` "the listener's comments can be edited or deleted", words |
+| `/wf status` gives a fresh one | `projection` "one another account edited no longer counts", "one deleted is written anew" |
+| a projection somebody else edited stays so, a new one below it | `projection` "one another account edited no longer counts: a new one" |
+| ... or a new review, for a command | `receive` "11: a review with a text alone"; `commands` "the ready approve, its commit and where to run it" |
+| the project's CI runs what the agent pushed | the probe (a push with the account's token starts the gate) |
+| the listener uses no cache | `pack` "installs Node.js 22.21.0 with no cache" |
+| the branch's code may write a cache other workflows read | the first release's live run |
+| who can push can cancel a run or fill the queue | GitHub's documentation; `pack` "a run cancelled, a queue filled", words |
+| who can comment starts the first job | `pack` "the listener starts on a new comment"; the probe |
+| no reply and no line: not handled | `pack` "a comment with no trace not handled", words |
