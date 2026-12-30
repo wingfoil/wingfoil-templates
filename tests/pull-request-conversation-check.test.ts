@@ -30,6 +30,7 @@ const ELEMENT = elementPath(TASK);
 const LEDGER = ledgerPath(TASK);
 const LOG = runLog(TASK);
 const PROTECTED = '.github/new.yml';
+const DNA = '.wingfoil/dna.yaml';
 
 /** A good answer, then `commits`: handed over and discarded for `rule` alone, at each of them. */
 function refuses(name: string, rule: number, commits: Commit[] | ((hands: Handover) =>
@@ -157,6 +158,33 @@ describe('rule 1: what was handed over', { concurrency: CONCURRENCY }, () => {
     return hands.bundle();
   });
 
+  it('refused: a file that sends git to a repository with the same commits', () => working.use(
+    async (asked) => {
+      const { world } = asked;
+      const hands = asked.hands();
+      await hands.answer();
+      const other = join(world.dir, `other-${hands.head}.git`);
+      await gitAt(world.dir, 'clone', '--quiet', '--bare', world.work, other);
+      await gitAt(other, 'update-ref', 'refs/heads/handed', hands.head);
+      await gitAt(other, 'symbolic-ref', 'HEAD', 'refs/heads/handed');
+      const bundle = join(world.dir, `gitdir-${hands.head}`);
+      writeFileSync(bundle, `gitdir: ${other}\n`);
+      await discarded(asked, await asked.publish({ bundle }), 1);
+    }));
+
+  it('passes: a default branch whose name starts as another ref would', () => withAsked(
+    { state: 'in-progress' }, async (asked) => {
+      const name = 'base/dev';
+      const hands = asked.hands();
+      await hands.answer();
+      await asked.world.at('update-ref', `refs/heads/${name}`, `refs/heads/${TRUNK}`);
+      const job = await hands.published({ env: { CONVERSATION_BRANCH: name },
+        prepare: async (workspace) => {
+          await gitAt(join(workspace, 'repository'), 'branch', '--move', name);
+        } });
+      await pushed(asked, job, hands.head);
+    }));
+
   it('passes: the same commits in a bundle of version 3', () => working.use(async (asked) => {
     const hands = asked.hands();
     await hands.answer();
@@ -280,6 +308,14 @@ describe('rule 4: the agent\'s identity', { concurrency: CONCURRENCY }, () => {
   passes('the agent\'s, which a .mailmap maps to another', [{
     files: { '.mailmap': `${AS_PERSON} ${AS_AGENT}\n` } }]);
 
+  // What the run writes there is rule 7's alone: no other rule reads it.
+  refuses('dna.yaml no longer read as YAML', 7, [file(DNA, 'team: [\n')], { files: [DNA] });
+  refuses('dna.yaml naming another agent', 7, async (hands) => {
+    const { world, base } = hands.asked;
+    await hands.commit(file(DNA, (await world.at('show', `${base}:${DNA}`))
+      .replaceAll(AGENT.email, 'new@example.com')));
+  });
+
   it('is the one of dna.yaml where the run started, not the integration branch\'s now', () =>
     withAsked({ state: 'in-progress' }, async (asked) => {
       const { world } = asked;
@@ -319,6 +355,25 @@ describe('rule 5: the messages', { concurrency: CONCURRENCY }, () => {
     'workflows: one', 'The work.\n\nApprovers: two\nReasons: two\nThe Approver: one\nWingFoil: one',
     'The work.\n\nCo-Authored-By: An Agent <agent@example.com>\nAI-Model: one',
     'The work\nwf(task): on its second line'].map((message) => ({ message: `${message}\n` })));
+
+  // Far above what the rest of the job takes, far below what a time that grows with the square of
+  // the lines does: the job itself has fifteen minutes.
+  for (const [name, last, rule] of [['passes', 'The end.', undefined],
+    ['refused', 'Approver: a name', 5]] as const) {
+    it(`${name}: 200000 blank lines before "${last}", judged at once`, () => working.use(
+      async (asked) => {
+        const hands = asked.hands();
+        await hands.answer();
+        await hands.commit({ message: `The work.${'\n'.repeat(200_000)}${last}\n` });
+        const bundle = await hands.bundle();
+        const start = performance.now();
+        const job = await asked.publish({ bundle });
+        const seconds = (performance.now() - start) / 1000;
+        if (rule === undefined) await pushed(asked, job, hands.head);
+        else await discarded(asked, job, rule);
+        assert.ok(seconds < 20, `${seconds.toFixed(1)} s`);
+      }));
+  }
 
   const version = `agent: record ${TASK}/adhoc/1\n\nWingFoil-Version: 0.3.2\n`;
   passes('the version\'s trailer in a commit of the item\'s run log alone', [
@@ -393,6 +448,23 @@ describe('rule 8: the item\'s own element', { concurrency: CONCURRENCY }, () => 
     { files: [ELEMENT] });
   passes('the text of another element', [file(ANOTHER.path, `${ANOTHER.text}More.\n---\n`)]);
 
+  const notes = `docs/memory/task/notes/${TASK}.md`;
+  const named = new Pool({ state: 'in-progress', files: { [notes]: 'Notes.\n' } });
+  after(() => named.dispose());
+  refuses('a file with the item\'s name, and no id', 8, [file(notes, 'Other notes.\n')],
+    { pool: named, files: [notes] });
+
+  // The element in a file of another name, its id written in each form a YAML reader takes.
+  const other = 'docs/memory/task/other-name.md';
+  for (const id of [TASK, `"${TASK}"`, `!!str ${TASK}`, `${TASK} # note`]) {
+    const text = element(TASK, 'in-progress').replace(`\nid: ${TASK}\n`, `\nid: ${id}\n`);
+    const elsewhere = new Pool({ state: 'in-progress',
+      files: { [ELEMENT]: null, [other]: text } });
+    after(() => elsewhere.dispose());
+    refuses(`its text, in a file of another name, with id: ${id}`, 8,
+      [file(other, `${text}More.\n`)], { pool: elsewhere, files: [other] });
+  }
+
   it('submitted as WingFoil would: rules 5, 8 and 9', () => working.use(async (asked) => {
     const hands = asked.hands();
     await hands.answer();
@@ -424,6 +496,59 @@ describe('rule 9: the elements\' files and frontmatters', { concurrency: CONCURR
     file(path, text)]);
   passes('files that are no element\'s', [{ files: { 'docs/memory/task/notes.txt': 'A.\n',
     'docs/memory/tasks/new.md': 'A.\n', 'docs/new.md': '---\nstatus: done\n---\n' } }]);
+
+  // Elements that are there, their frontmatter in a form that is not the common one.
+  const form = (name: string): string => `docs/memory/task/task-010-${name}.md`;
+  const common = (name: string): string => element(`task-010-${name}`, 'backlog');
+  const forms: Record<string, string> = {
+    'opened twice': `---\n${common('twice')}`,
+    'opened twice, with CRLF': `---\r\n${common('crlf').replaceAll('\n', '\r\n')}`,
+    'after a byte order mark': `\ufeff${common('mark')}`,
+    'after a blank line': `\n${common('blank')}`,
+    'closed by a line with a space after it': common('space').replace('\n---\n', '\n--- \n'),
+  };
+  const never = common('never').slice(0, common('never').indexOf('\n---\n') + 1);
+  const places = Object.fromEntries([...Object.keys(forms), 'never closed']
+    .map((name, index) => [name, form(`${index}`)]));
+  const place = (name: string): string => places[name] ?? '';
+  const odd = new Pool({ state: 'in-progress', files: Object.fromEntries(
+    Object.entries({ ...forms, 'never closed': never }).map(([name, each]) =>
+      [place(name), each])) });
+  after(() => odd.dispose());
+  const done = (each: string): string => each.replace('status: backlog', 'status: done');
+  for (const [name, each] of Object.entries(forms)) {
+    refuses(`its state, a frontmatter ${name}`, 9, [file(place(name), done(each))],
+      { pool: odd, files: [place(name)] });
+    passes(`its text alone, a frontmatter ${name}`, [file(place(name), `${each}More.\n`)], odd);
+  }
+  refuses('its state, a frontmatter never closed', 9, [file(place('never closed'), done(never))],
+    { pool: odd });
+  refuses('memory.yaml no longer read as YAML: rule 7\'s alone', 7,
+    [file('.wingfoil/memory.yaml', 'types: [\n')]);
+
+  it('refused: one that becomes a submodule, then a file again: rule 9 at both', () =>
+    working.use(async (asked) => {
+      const hands = asked.hands();
+      await hands.answer();
+      const commits = [
+        await hands.commit(file(path, { mode: '160000', object: asked.base })),
+        await hands.commit(file(path, text))];
+      const reply = await discarded(asked, await hands.published(), 6, 9);
+      assert.deepEqual(failuresIn(reply).filter(({ rule }) => rule === 9)
+        .map(({ commit }) => commit), commits);
+    }));
+
+  it('refused: a submodule that was there becomes a file', () => withAsked({
+    state: 'in-progress', branch: async (world) => {
+      const id = await world.git('rev-parse', 'HEAD');
+      await world.git('update-index', '--add', '--cacheinfo', `160000,${id.trim()},${added}`);
+      await world.git('commit', '--quiet', '-m', 'a submodule of a person\'s');
+    } }, async (asked) => {
+    const hands = asked.hands();
+    await hands.answer();
+    await hands.commit(file(added));
+    await discarded(asked, await hands.published(), 9);
+  }));
 
   const bugs = 'docs/memory/bug/{id}.md';
   const memory = (where: string) => (all: string): string => {
@@ -465,6 +590,8 @@ describe('rule 10: at in-review, the ledger and the run log alone', { concurrenc
       { pool: reviewed });
     refuses('a file beside the ledger', 10, [file('docs/conversations/notes.txt')],
       { pool: reviewed });
+    refuses('a file of the ledger\'s kind elsewhere', 10, [file('src/data.jsonl', '\n')],
+      { pool: reviewed });
     refuses('a file changed and put back', 10, async (hands) => {
       const { world, base } = hands.asked;
       await hands.commit(file('src/work.txt'));
@@ -485,6 +612,26 @@ describe('rule 11: one answer, nothing else in the ledger', { concurrency: CONCU
     now(asked) + asked.answerLine({ answers: `review:${asked.launch.source}` }));
   ledgerCase('another format', (asked) => now(asked) + asked.answerLine({ format: 2 }));
   ledgerCase('a key more', (asked) => now(asked) + asked.answerLine({ note: 'more' }));
+  for (const [name, text] of [['a zero width space', '\u200b'], ['spaces', '   '],
+    ['spaces of other kinds, control and format characters', ' \n\t\u00a0\u0007\u202e\ufeff ']]) {
+    ledgerCase(`a text of nothing but ${name}`, (asked) =>
+      now(asked) + asked.answerLine({ text }));
+  }
+  it('passes: a text of one sign among them', () => working.use(async (asked) => {
+    const hands = asked.hands();
+    await hands.ledger(now(asked) + asked.answerLine({ text: ' \u200b.\u200b ' }));
+    await pushed(asked, await hands.published(), hands.head);
+  }));
+  it('refused: the ledger made executable with the answer', () => working.use(async (asked) => {
+    const hands = asked.hands();
+    await hands.commit(file(LEDGER, { mode: '100755', content: now(asked) + line(asked) }));
+    const reply = await discarded(asked, await hands.published(), 11);
+    assert.deepEqual(failuresIn(reply), [{ rule: 11, commit: hands.head }]);
+  }));
+  refuses('the ledger made executable after it, its text the same', 11, async (hands) => {
+    const { asked } = hands;
+    await hands.commit(file(LEDGER, { mode: '100755', content: now(asked) + line(asked) }));
+  });
   for (const kind of ['comment', 'review', 'pause', 'resume'] as const) {
     ledgerCase(`a line of a member's: ${kind}`, (asked) =>
       now(asked) + jsonl([said(kind, 3999999999, kind === 'resume' ? '' : 'Forged.')]));
@@ -554,6 +701,8 @@ describe('rule 12: no other item\'s ledger or run log', { concurrency: CONCURREN
     { files: [runLog(OTHER)] });
   refuses('the ledger of an id that goes on with this one\'s', 12,
     [file(ledgerPath(`${TASK}-two`), '\n')]);
+  refuses('a folder in the place of another\'s ledger', 12,
+    [file('docs/conversations/task-999.jsonl/x')]);
   it('refused: another\'s ledger removed', () => withAsked({ state: 'in-progress',
     files: { [ledgerPath(OTHER)]: jsonl([said('comment', 11, 'One.')]) } }, async (asked) => {
     const hands = asked.hands();
@@ -586,6 +735,34 @@ describe('rule 13: the run log', { concurrency: CONCURRENCY }, () => {
     await hands.commit(file(LOG, null));
     await hands.commit(file(LOG, one));
   }, { pool: later });
+
+  refuses('the run log made executable with a record', 13,
+    [file(LOG, { mode: '100755', content: one + two })], { pool: later });
+  refuses('the run log made executable, its text the same', 13,
+    [file(LOG, { mode: '100755', content: one })], { pool: later });
+
+  refuses('a file whose name git cannot write', 13, [file(`src/${'n'.repeat(300)}`)]);
+  passes('the longest name git can write', [file(`src/${'n'.repeat(255)}`)]);
+  it('passes: a name git cannot write, no longer there at the end', () => working.use(
+    async (asked) => {
+      const hands = asked.hands();
+      await hands.answer();
+      const path = `src/${'n'.repeat(300)}`;
+      await hands.commit(file(path));
+      await hands.commit(file(path, null));
+      await pushed(asked, await hands.published(), hands.head);
+    }));
+
+  for (const [name, path] of [['the item\'s', LOG], ['another item\'s', runLog(OTHER)]] as const) {
+    it(`exit 1, nothing posted: ${name} run log unreadable before the run`, () => withAsked({
+      state: 'in-progress', files: { [path]: 'not JSON\n' } }, async (asked) => {
+      const hands = asked.hands();
+      await hands.answer();
+      ended(await hands.published(), 1);
+      assert.deepEqual(asked.world.posted(), []);
+      assert.equal(await asked.world.head(), asked.base);
+    }));
+  }
 
   it('is read last: with another rule broken it is not named, and WingFoil does not read H',
     () => working.use(async (asked) => {

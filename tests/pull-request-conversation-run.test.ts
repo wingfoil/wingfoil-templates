@@ -8,6 +8,7 @@ import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import {
   AGENT, answered, ASK, blocksOf, BRANCH, BUG, CLI, CONCURRENCY, CREDENTIAL, CREDENTIAL_NAME, DEV,
@@ -19,7 +20,8 @@ import type {
   Call, JobOptions, JobRun, Launch, PublishOptions, World,
 } from './support/conversation-project';
 import {
-  AGENT_TEXT, AS_PERSON, Asked, DISCARDED, discarded, MOVED, Pool, pushed, runLog, under, withAsked,
+  AGENT_TEXT, AS_PERSON, Asked, DISCARDED, discarded, failuresIn, MOVED, Pool, pushed, runLog,
+  under, withAsked,
 } from './support/conversation-run';
 import type { AskedOptions } from './support/conversation-run';
 import { fakeAgentEnv } from './support/fake-agent';
@@ -50,6 +52,15 @@ async function headOf(job: JobRun): Promise<string> {
 }
 const executes = (job: JobRun): Call[] => job.calls.filter(({ program, args }) =>
   program === 'wingfoil' && args[0] === 'agent' && args[1] === 'execute');
+/** WingFoil, but for `agent execute`, which does `lines` in its place. */
+function executing({ world }: Asked, name: string, lines: string[]): string {
+  const cli = join(world.dir, `${name}.cjs`);
+  writeFileSync(cli, ['const { spawn, spawnSync } = require("node:child_process");',
+    'const args = process.argv.slice(2);', 'if (args[1] === "execute") {', ...lines, '} else {',
+    `  const ran = spawnSync(process.execPath, [${JSON.stringify(CLI)}, ...args],`,
+    '    { stdio: "inherit" });', '  process.exitCode = ran.status;', '}', ''].join('\n'));
+  return cli;
+}
 const output = (job: JobRun): string => readFileSync(join(job.temp, 'output'), 'utf8');
 
 describe('run: the agent and its commits (§8)', { concurrency: CONCURRENCY }, () => {
@@ -142,12 +153,7 @@ describe('run: the agent and its commits (§8)', { concurrency: CONCURRENCY }, (
 
   it('exit 1: no commit', () => working.use(async (asked) => {
     // WingFoil commits its record after any agent: a stand-in that ends well and commits nothing.
-    const cli = join(asked.world.dir, 'nothing.cjs');
-    writeFileSync(cli, ['const { spawnSync } = require("node:child_process");',
-      'const args = process.argv.slice(2);',
-      'if (args[1] !== "execute") {',
-      `  const ran = spawnSync(process.execPath, [${JSON.stringify(CLI)}, ...args],`,
-      '    { stdio: "inherit" });', '  process.exitCode = ran.status;', '}', ''].join('\n'));
+    const cli = executing(asked, 'nothing', []);
     const job = await runs(asked, {}, { env: { CONVERSATION_WINGFOIL_CLI: cli } });
     ended(job, 1);
     assert.ok(!existsSync(bundleOf(job)));
@@ -190,7 +196,7 @@ describe('run: what each process is given (§4, D4)', { concurrency: CONCURRENCY
   }
 
   for (const [mode, status] of [['obey', 0], ['fail', 1]] as const) {
-    it(`the log is the agent's between the two marks alone: ${mode}`, () => working.use(
+    it(`GitHub reads no command in the log from the agent's start on: ${mode}`, () => working.use(
       async (asked) => {
         const say = '::warning::zebra-words';
         const tokens = new Set<string>();
@@ -198,16 +204,13 @@ describe('run: what each process is given (§4, D4)', { concurrency: CONCURRENCY
           const job = await runs(asked, { mode, say }, { merged: true });
           ended(job, status);
           const lines = job.stdout.split('\n');
-          const from = lines.findIndex((line) => line.startsWith('::stop-commands::'));
-          const token = lines[from]?.slice('::stop-commands::'.length) ?? '';
-          assert.match(token, /^[A-Za-z0-9_-]{20,}$/, job.stdout);
-          const to = lines.indexOf(`::${token}::`);
+          const { from, token } = stopIn(lines);
           const said = lines.flatMap((line, index) => line === say ? [index] : []);
           assert.equal(said.length, 2, 'both the agent\'s outputs are in the log');
-          assert.ok(from < (said[0] ?? 0) && (said[1] ?? 0) < to, job.stdout);
-          const own = [...lines.slice(0, from), ...lines.slice(to + 1)];
+          assert.ok(said.every((index) => index > from), job.stdout);
+          const own = [...lines.slice(0, from), ...lines.slice((said[1] ?? 0) + 1)];
           assert.ok(own.every((line) => !line.startsWith('::')), own.join('\n'));
-          assert.doesNotMatch(own.join('\n'), /why this way|Kittiwake Agent/);
+          assert.doesNotMatch(lines.slice(0, from).join('\n'), /why this way|Kittiwake Agent/);
           for (const { args, env } of job.calls) {
             assert.ok(![...args, ...Object.values(env)].some((each) => each.includes(token)),
               'no process is told how to end it');
@@ -218,7 +221,48 @@ describe('run: what each process is given (§4, D4)', { concurrency: CONCURRENCY
         assert.equal(tokens.size, 2, 'a new one each time');
       }));
   }
+
+  it('nor in what the agent leaves running writes after it', () => working.use(async (asked) => {
+    const [go, wrote] = ['go', 'wrote'].map((name) => join(asked.world.dir, name)) as
+      [string, string];
+    // It writes once the job has ended, when the test says so: after all the job's own lines.
+    const cli = executing(asked, 'leaves', [
+      'spawnSync("git", ["commit", "--quiet", "--allow-empty", "-m", "the work"]);',
+      'spawn("sh", ["-c", \'for n in $(seq 600); do [ -e "$0" ] && break; sleep 0.05; done; \'',
+      '  + \'echo "::error::zebra"; : > "$1"\',',
+      `  ${JSON.stringify(go)}, ${JSON.stringify(wrote)}],`,
+      '{ detached: true, stdio: ["ignore", "inherit", "inherit"] }).unref();']);
+    const job = await runs(asked, {}, { merged: true, env: { CONVERSATION_WINGFOIL_CLI: cli } });
+    writeFileSync(go, '');
+    for (let tries = 0; !existsSync(wrote) && tries < 600; tries += 1) await delay(50);
+    assert.equal(job.status, 0, job.stdout);
+    const lines = readFileSync(join(job.temp, '..', 'merged'), 'utf8').split('\n');
+    assert.ok(lines.indexOf('::error::zebra') > stopIn(lines).from, lines.join('\n'));
+  }));
+
+  it('the agent has none of the files GitHub reads after a step', () => working.use(
+    async (asked) => {
+      const files = ['GITHUB_OUTPUT', 'GITHUB_ENV', 'GITHUB_PATH', 'GITHUB_STATE',
+        'GITHUB_STEP_SUMMARY'];
+      const job = await runs(asked, {}, { env: Object.fromEntries(files.map((name) =>
+        [name, join(asked.world.dir, name)])) });
+      ended(job);
+      const within = job.calls.filter(({ env }) => env[WITHIN_AGENT] !== undefined);
+      assert.ok(within.length > 0, 'the agent called git');
+      for (const { args, env } of [...executes(job), ...within]) {
+        assert.deepEqual(files.filter((name) => name in env), [], args.join(' '));
+      }
+    }));
 });
+
+/** Where the log stops being read, by a token no other line ends the stop with. */
+function stopIn(lines: string[]): { from: number; token: string } {
+  const from = lines.findIndex((line) => line.startsWith('::stop-commands::'));
+  const token = lines[from]?.slice('::stop-commands::'.length) ?? '';
+  assert.match(token, /^[A-Za-z0-9_-]{20,}$/, lines.join('\n'));
+  assert.equal(lines.filter((line) => line.includes(token)).length, 1, 'no end mark');
+  return { from, token };
+}
 
 describe('run: what stops it (D3)', { concurrency: CONCURRENCY }, () => {
   function notLaunched(job: JobRun, status: number): void {
@@ -262,6 +306,14 @@ describe('run: what stops it (D3)', { concurrency: CONCURRENCY }, () => {
     notLaunched(job, 2);
     assert.match(job.stderr, /shallow/);
   }));
+
+  it('exit 2: the checkout at another commit than the one receive pushed', () => working.use(
+    async (asked) => {
+      notLaunched(await runs(asked, {}, { prepare: async (workspace) => {
+        await gitAt(join(workspace, 'repository'), 'checkout', '--quiet', '--detach',
+          `${asked.base}^`);
+      } }), 2);
+    }));
 
   it('a second attempt does nothing', () => working.use(async (asked) => {
     notLaunched(await runs(asked, {}, { attempt: 2 }), 0);
@@ -503,6 +555,61 @@ describe('publish: the ready reject, whatever the outcome (§6.5)', { concurrenc
           });
       });
     }
+
+    for (const [name, rules, files] of [['alone', [14], {}],
+      ['by a run that is discarded too', [7, 10], { '.github/new.yml': 'A.\n' }]] as const) {
+      it(`the branch deleted during the run, ${name}: a review's, on the commit it had`,
+        () => asking.use(async (asked) => {
+          const hands = asked.hands();
+          await hands.answer(files);
+          await asked.world.at('update-ref', '-d', `refs/heads/${BRANCH}`);
+          const job = await hands.published();
+          ended(job);
+          const reply = replyOn(asked.world, asked.source);
+          assert.ok(reply.includes(DISCARDED), reply);
+          assert.deepEqual(failuresIn(reply).map(({ rule }) => rule), rules);
+          assert.equal(reply.includes(MOVED), name === 'alone');
+          assert.match(reasonOf(commandOf(reply, BRANCH_PLACE)), /^Not 'yet': /);
+          assert.ok(blocksOf(reply).words.includes(asked.base), 'the commit it is given on');
+          await assert.rejects(asked.world.head(), 'the branch is not made again');
+        }));
+    }
+
+    it('exit 1, nothing posted: the ledger ends with another review', () => asking.use(
+      async (asked) => {
+        const { world } = asked;
+        const review = world.review('CHANGES_REQUESTED', 'Another.');
+        const job = await asked.publish({ result: 'failure' }, { source: String(review.id) });
+        ended(job, 1);
+        assert.deepEqual(world.posted(), []);
+      }));
+
+    it('a command near its limit is whole: the lists beside it show less, and say so',
+      () => reviewed.use(async (asked) => {
+        const start = `wingfoil memory reject ${TASK} --reason='`;
+        const reject = `${start}${'x'.repeat(59_999 - start.length)}'`;
+        const links = Array.from({ length: 20 }, (_, index) =>
+          `${SERVER}/${REPOSITORY}/pull/1?of=${'a'.repeat(150)}#discussion_r${100 + index}`);
+        const hands = asked.hands();
+        await hands.answer();
+        for (let n = 0; n < 20; n += 1) await hands.commit({ author: AS_PERSON });
+        const job = await hands.published({}, { reject, left: links.join(' ') });
+        nothingLong(job);
+        const reply = await discarded(asked, job, 4);
+        assert.ok((asked.world.posted()[0]?.body.length ?? 0) <= 65_536);
+        assert.equal(commandOf(reply, BRANCH_PLACE), reject);
+        const lines = blocksOf(reply).words.split('\n').filter((line) => line !== '');
+        const shown = ['Rule 4, ', 'Left out, edited'].map((words) => {
+          const found = lines.flatMap((line, index) => line.startsWith(words) ? [index] : []);
+          if (found.length > 0 && found.length < 20) {
+            assert.equal(lines[(found.at(-1) ?? 0) + 1], `and ${20 - found.length} more`);
+          }
+          return found.length;
+        });
+        const more = lines.flatMap((line) => /^and (\d+) more$/.exec(line)?.[1] ?? []);
+        assert.equal([...shown, ...more.map(Number)].reduce((one, two) => one + two), 40);
+        assert.ok(shown.some((found) => found < 20), lines.join('\n'));
+      }));
 
     /** The reject of a review with this text and these threads, its run failed. */
     async function commandFor(options: AskedOptions,
