@@ -1822,6 +1822,8 @@ function publish() {
   } catch (error) {
     failure = error instanceof Refusal ? new Fault('the item\'s ledger cannot be read') : error;
     if (command === '') throw failure;
+    // Said now: were the comment to fail too, this one would never be told.
+    if (failure instanceof Fault || failure instanceof EnvironmentFault) say(failure.message);
     outcome = { kind: 'reply', words: () => [`${failure instanceof UnknownPush
       ? 'It is not known whether the run\'s commits were pushed'
       : 'The run could not be checked or pushed'}: the job failed. The comment stays recorded.`,

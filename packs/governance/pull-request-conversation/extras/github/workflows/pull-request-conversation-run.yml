@@ -133,7 +133,7 @@ jobs:
     needs: [receive, run]
     if: always() && github.run_attempt == 1 && needs.receive.outputs.launch == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     environment: wingfoil-forge
     permissions:
       contents: read
