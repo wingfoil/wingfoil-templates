@@ -123,7 +123,10 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
   apart and is never to be run.
 - **The projection** is one comment of the listener's, updated in place: the item's state, its open
   steps, who owes an approval, whether a run is under way, and whether the pull request is parked.
-  The labels `wf:<phase>` go with it. It decides nothing.
+  The labels `wf:<phase>` go with it: the listener adds and removes any label that starts with
+  `wf:`, so keep none of your own there. It decides nothing. It says what WingFoil reads on the
+  branch: a step nobody recorded still shows, and a workflow started on the integration branch shows
+  once that branch is merged into the item's.
 - **To approve**, write `/wf park` first, wait until the projection shows the pull request parked
   and no run under way, take the branch in, approve and push. An approve whose push is refused is
   dropped and given again on the new head, never merged or rebased.
@@ -152,12 +155,16 @@ And in general:
   the listener's fails, nothing more is posted: the failure is in the run's page, an answer already
   pushed is in the ledger. Comment again. Only a reject that is due is still posted, when it is the
   script of the last job that fails.
+- A run that breaks a rule is discarded whole, and the reply names the rule. So is one during which
+  somebody pushes to the branch: that commit wins. The request stays recorded; comment again.
 - A run is refused when it hands over more than 100 commits, or a commit with more than 64 MiB of
   file names, or when a commit's message is over 1 MiB, or a ledger, a run log or an element over 16
   MiB. Its check has 8 minutes, the time to copy the repository's history twice included: on a very
   large repository it may not be enough, and no answer is then pushed.
 - A pull request with a merge conflict: a review on it starts no workflow, and the merge gate does
   not run. A comment is heard; solve the conflict first.
+- A run that is cancelled still shows as under way until the next event: its link tells. When the
+  projection cannot be written, the reply stays, and the failure is in the run's page.
 - After the merge the projection and the labels are not updated.
 
 ### What it writes in the repository

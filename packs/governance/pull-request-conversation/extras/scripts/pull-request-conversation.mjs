@@ -37,6 +37,13 @@ const PROTECTED_FILES = ['scripts/pull-request-gate.mjs', 'scripts/pull-request-
 /** The states an agent answers at, and the role each launches where the project has it. */
 const LAUNCHES = { 'in-progress': 'developer', 'in-review': 'reviewer' };
 const FALLBACK = 'product-owner';
+/** The approved state of each type of item (spec-005 §2). */
+const APPROVED = { task: 'approved', bug: 'resolved' };
+/** The seconds WingFoil has to read the workflows: the queue waits for it. */
+const STATUS_SECONDS = 300;
+/** The labels the listener keeps, and the phases that give one. */
+const LABEL = 'wf:';
+const PHASE = /^[a-z0-9][a-z0-9-]{0,46}$/;
 
 /** A command's limits, quoting included, and a new element's title's. */
 const LONGEST = 60_000;
@@ -244,9 +251,17 @@ function wingfoilRun(folder, args, options = {}) {
     : run('wingfoil', args, { cwd: folder, ...options });
 }
 
+/** A line of an item's ledger, as the forge shows it at a commit. */
+const ledgerLink = (site, commit, id, line) => link(site,
+  `${site.server}/${site.fullName}/blob/${commit}/${CONVERSATIONS}/${id}.jsonl#L${line}`);
+
+/** WingFoil reading: the git it calls runs no hook either (`git status` writes the index). */
+const READING = { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'core.hooksPath',
+  GIT_CONFIG_VALUE_0: '/dev/null' };
+
 /** WingFoil in `folder`: its exit status and its JSON, which a failure prints on stderr. */
-function wingfoil(folder, args) {
-  const result = wingfoilRun(folder, args);
+function wingfoil(folder, args, options = {}) {
+  const result = wingfoilRun(folder, args, { more: READING, ...options });
   let document;
   try {
     document = JSON.parse((result.status === 0 ? result.stdout : result.stderr).toString('utf8'));
@@ -765,24 +780,44 @@ function readPull(site, number, defaultBranch) {
 
 const byAccount = (site, account) => isText(account?.login) && sameText(account.login, site.login);
 
-/** Whether the listener has marked an event as handled (spec-005 §6.6). */
-function isMarked(site, comments, source) {
-  const marks = ['reply', 'answer'].map((kind) => markOf(kind, source));
-  return comments.some((comment) => byAccount(site, comment.author)
-    && (comment.lastEditedAt === null || byAccount(site, comment.editor))
-    && marks.includes(comment.body.split(/\r?\n/, 1)[0]));
-}
+/** The first of the listener's own comments with one of `marks` (spec-005 §6.6). */
+const markedWith = (site, comments, marks) => comments.find((comment) =>
+  byAccount(site, comment.author)
+  && (comment.lastEditedAt === null || byAccount(site, comment.editor))
+  && marks.includes(comment.body.split(/\r?\n/, 1)[0]));
+
+/** Whether the listener has marked an event as handled. */
+const isMarked = (site, comments, source) => markedWith(site, comments,
+  ['reply', 'answer'].map((kind) => markOf(kind, source))) !== undefined;
+
+/** The projection's comment on a pull request, or undefined. */
+const projectionIn = (site, comments, number) => markedWith(site, comments,
+  [markOf('projection', `pull-request:${number}`)]);
 
 const markOf = (kind, source) => `<!-- wingfoil-conversation: ${kind} ${source} -->`;
 
 /** A comment of the listener's on the pull request, in reply to an event. */
-const post = (site, number, kind, source, parts) =>
-  postBody(site, number, [markOf(kind, source), ...parts].join('\n\n'));
+function post(site, number, kind, source, { parts, block, tail }) {
+  const body = commentOf(markOf(kind, source), parts, block, tail);
+  if (body === undefined) throw new Fault('the reply is longer than the forge takes');
+  postBody(site, number, body);
+}
 
 function postBody(site, number, body) {
   const result = forge(site, ['--method', 'POST', `repos/{owner}/{repo}/issues/${number}/comments`],
     { body });
   if (!result.ok) throw forgeFault('a reply was not posted', result);
+}
+
+/** A list of the forge's, whole, page by page. */
+function pagesOf(site, what, path) {
+  const found = [];
+  for (let page = 1; ; page += 1) {
+    const result = forge(site, [`repos/{owner}/{repo}/${path}?per_page=100&page=${page}`]);
+    if (!result.ok || !Array.isArray(result.answer)) throw forgeFault(what, result);
+    found.push(...result.answer);
+    if (result.answer.length < 100) return found;
+  }
 }
 
 /** How the forge compares two commits; null when it finds no common one, or not both. */
@@ -988,6 +1023,30 @@ function pushOver(site, branch, parent, commit) {
 
 // --- filter
 
+/** The merge gate's completion, for the projection alone: the pull request of its commit. */
+function gateHeard(site, event, defaultBranch) {
+  const given = event.workflow_run;
+  const commit = String(given.head_sha);
+  if (event.action !== 'completed' || given.event !== 'pull_request' || !COMMIT.test(commit)
+    || !sameText(given.head_repository?.full_name ?? '', site.fullName)) {
+    throw new Drop('the gate\'s run is not a pull request\'s of this repository');
+  }
+  const [found] = pagesOf(site, 'the commit\'s pull requests',
+    `commits/${commit}/pulls`).filter((pull) => pull.state === 'open'
+    && pull.head?.sha === commit && sameText(pull.head.repo?.full_name ?? '', site.fullName))
+    .sort((one, other) => Number(other.base?.ref === site.trunk)
+      - Number(one.base?.ref === site.trunk) || one.number - other.number);
+  if (found === undefined) throw new Drop('no open pull request has the gate\'s commit');
+  const number = String(found.number);
+  const pull = readPull(site, number, defaultBranch);
+  const said = projectionIn(site, readList(site, number, 'comments'), number);
+  const [, at, item] = /^Read at ([0-9a-f]{40}), for ([a-z0-9-]+)\.$/m.exec(said?.body ?? '') ?? [];
+  if (at === commit && sameItem(item, pull.item)) {
+    throw new Drop('the projection already names this commit and this item');
+  }
+  return { number, kind: 'gate', source: commit };
+}
+
 function filter() {
   const site = settings('GH_TOKEN');
   const name = required('GITHUB_EVENT_NAME');
@@ -1003,6 +1062,9 @@ function filter() {
     return { number, kind: 'comment', source: event.comment.id };
   }
   if (name !== 'workflow_run') throw new Drop('the event is not one the listener hears');
+  if (event.workflow_run?.name === 'pull-request-gate') {
+    return gateHeard(site, event, defaultBranch);
+  }
   if (event.workflow_run?.name !== 'pull-request-conversation-review') {
     throw new Drop('the run is not the first workflow\'s');
   }
@@ -1200,7 +1262,8 @@ function attempt(site, event, { number, kind, source }) {
   // 7. A command, or an approval.
   const url = link(site, written.url);
   if (isApproval) {
-    return { reply: answerApproval(site, { review, url, id, state, head, runs: dna().runs }) };
+    return { reply: { parts: answerApproval(site,
+      { review, url, id, state, head, runs: dna().runs }) } };
   }
   const parked = isParked(ledger.lines);
   let recording = isReview ? 'review' : 'comment';
@@ -1208,11 +1271,12 @@ function attempt(site, event, { number, kind, source }) {
   if (asked?.command !== undefined) {
     const { command } = asked;
     if (command === 'status' || command === 'next') {
-      throw new Refusal(`/wf ${command} is not available yet.`);
+      const reading = readStatus(tree, { id, state, head, lines: ledger.lines });
+      return { reply: command === 'status' ? statusOf(site, reading) : nextOf(reading) };
     }
     if (command === 'bug' || command === 'dl') {
-      return { reply: addCommand(command, command === 'bug' ? 'bug' : 'decision-log',
-        { text: asked.text, url, types }) };
+      return { reply: { parts: addCommand(command, command === 'bug' ? 'bug' : 'decision-log',
+        { text: asked.text, url, types }) } };
     }
     if (command !== 'park' && command !== 'resume') {
       throw new Refusal('Unknown command. The commands are: /wf status, /wf next, /wf bug, '
@@ -1255,7 +1319,7 @@ function attempt(site, event, { number, kind, source }) {
   if (!pushOver(site, pull.headRefName, head, commit)) return undefined;
   say(`recorded ${kind} ${source} at ${commit}`);
   return launches ? { outputs: { ...outputs, commit, launch: 'true' } }
-    : { reply: [recording === 'pause' ? 'Parked.' : 'Resumed.'] };
+    : { reply: { parts: [recording === 'pause' ? 'Parked.' : 'Resumed.'] } };
 }
 
 /** The first ones of a list of lines, then how many more. */
@@ -1272,7 +1336,12 @@ function receive() {
   const site = settings('WINGFOIL_FORGE_TOKEN');
   const kind = required('CONVERSATION_KIND');
   const number = digits('CONVERSATION_NUMBER', 2 ** 31 - 1);
-  if (kind === 'gate') throw new Drop('the projection is not written yet');
+  if (kind === 'gate') {
+    handedOn('CONVERSATION_SOURCE', COMMIT);
+    refuseShallow(site.folder);
+    project(site, number, readEvent().repository.default_branch);
+    return {};
+  }
   if (kind !== 'comment' && kind !== 'review') {
     throw new EnvironmentFault('CONVERSATION_KIND is not comment, review or gate');
   }
@@ -1288,16 +1357,167 @@ function receive() {
     for (let time = 0; time < TRIES && done === undefined; time += 1) {
       done = attempt(site, event, { number, kind, source });
     }
-    done ??= { reply: ['The line could not be pushed, three times: the branch moved, or the forge '
-      + 'refuses the listener\'s push. Nothing was run.'] };
+    done ??= { reply: { parts: ['The line could not be pushed, three times: the branch moved, or '
+      + 'the forge refuses the listener\'s push. Nothing was run.'] } };
   } catch (error) {
     if (!(error instanceof Refusal)) throw error;
-    done = { reply: error.parts };
+    done = { reply: { parts: error.parts } };
   }
-  if (done.outputs !== undefined) return done.outputs;
+  const defaultBranch = event.repository.default_branch;
+  if (done.outputs !== undefined) {
+    try {
+      project(site, number, defaultBranch, true);
+    } catch (error) {
+      // The request is recorded: a comment that cannot be written never stops its run.
+      sayOf(error);
+    }
+    return done.outputs;
+  }
   post(site, number, 'reply', `${kind}:${source}`, done.reply);
   say(`replied to ${kind} ${source}`);
+  try {
+    project(site, number, defaultBranch);
+  } catch (error) {
+    if (!(error instanceof Drop)) throw error;
+  }
   return {};
+}
+
+// --- the projection (spec-005 §10)
+
+/** What is said of an error that does not end the job by itself: never a text of the forge's. */
+function sayOf(error) {
+  const isOwn = [Drop, Fault, EnvironmentFault].some((kind) => error instanceof kind);
+  say(isOwn ? error.message : `unexpected ${error instanceof Error ? error.name : 'error'}`);
+}
+
+/** What WingFoil says of the item in `tree`, `head` checked out. */
+function readStatus(tree, { id, state, head, lines }) {
+  const { status, document } = wingfoil(tree, ['workflow', 'status', '--format', 'json'],
+    { timeout: STATUS_SECONDS * 1000 });
+  if (status !== 0 || !isObject(document)) throw new Fault('WingFoil cannot read the workflows');
+  const list = (value) => Array.isArray(value) ? value.filter(isObject) : [];
+  const isItem = (element) => isObject(element) && element.id === id && element.type === typeOf(id);
+  const steps = list(document.open).flatMap((run) => list(run.frontier))
+    .filter((step) => isItem(step.scope?.element));
+  const namesOf = (members) => list(members).map(({ name }) => name).filter(isText);
+  const owed = [
+    ...list(document.pendingApprovals).map(({ awaiting }) => awaiting)
+      .filter((awaiting) => list(awaiting?.elements).some(isItem))
+      .map((awaiting) => namesOf(awaiting.routedTo)),
+    ...list(document.ungated).filter(isItem).map(() => namesOf(document.ungatedRoutedTo)),
+  ];
+  const at = lines.findLastIndex((line) => line.kind === 'pause' || line.kind === 'resume');
+  const isPaused = lines[at]?.kind === 'pause';
+  return { id, state, head, steps, owed, isApproved: state === APPROVED[typeOf(id)],
+    pause: isPaused ? { text: lines[at].text, line: at + 1 } : undefined };
+}
+
+const readAtLine = (head, id) => `Read at ${head}, for ${id}.`;
+const readOnLine = () => `Read on ${timeNow()}.`;
+const timeNow = () => new Date().toISOString().replace(/\.[0-9]+Z$/, 'Z');
+
+const stepLines = ({ steps }) => steps.map((step) =>
+  oneLine(`Step: ${step.workflow} › ${step.phase}, role ${step.role ?? 'none'}`));
+const NO_STEP = 'No open run of a workflow has a step on this item. One started on the integration '
+  + 'branch shows once that branch is merged into this one.';
+const blockOf = (lines, after = 'Cut here.') => lines.length === 0 ? undefined
+  : { title: 'As WingFoil reads it:', text: lines.join('\n'), after };
+
+/** The projection's content, but its mark: `/wf status` answers with it. */
+function statusOf(site, reading, working) {
+  const { id, state, head, steps, owed, isApproved, pause } = reading;
+  const lines = [...stepLines(reading), ...(isApproved ? [] : owed.map((names) =>
+    oneLine(`Approval owed by: ${names.join(', ') || 'nobody holds the approver\'s role'}`))),
+  ...(pause === undefined ? [] : [oneLine(`Parked: ${pause.text}`)])];
+  return { parts: [readAtLine(head, id), `The item is at ${stateName(state)}.`,
+    working === undefined ? 'No agent\'s run is under way.'
+      : `The agent is working: ${working.link}, since ${working.since}.`,
+    ...(isApproved ? ['The merge pack\'s gate and merge come next. No approval is owed before the '
+      + 'merge.'] : []),
+    ...(pause === undefined ? [] : ['The pull request is parked.']),
+    ...(steps.length === 0 ? [NO_STEP] : [])], block: blockOf(lines, pause === undefined ? undefined
+    : `Cut here; the pause's reason is whole in the ledger: ${
+      ledgerLink(site, head, id, pause.line)}`),
+  tail: [readOnLine()] };
+}
+
+/** `/wf next`: the item's steps alone. */
+const nextOf = (reading) => reading.steps.length === 0 ? { parts: [NO_STEP] }
+  : { parts: [], block: blockOf(stepLines(reading)) };
+
+/** The projection of a pull request at the commit its branch is at now, and its labels. */
+function project(site, number, defaultBranch, isLaunch = false) {
+  const { folder } = site;
+  refuseShallow(folder);
+  const pull = readPull(site, number, defaultBranch);
+  if (branchNow(site, pull.headRefName) === undefined) throw new Drop('the branch is gone');
+  const [trunk, head] = fetchBranches(site, [site.trunk, pull.headRefName]);
+  let content;
+  let phases = [];
+  try {
+    // Before WingFoil reads anything at the head (check 5 of §6.4).
+    refuseProtected(folder, trunk, head);
+    const tree = worktree(site, head);
+    const { id, state } = readItem(tree, pull.item);
+    let lines = [];
+    let unread;
+    try {
+      ({ lines } = readLedger(folder, head, id));
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error;
+      // A ledger that cannot be read hides the pause, not the item's steps.
+      [unread] = error.parts;
+    }
+    const reading = readStatus(tree, { id, state, head, lines });
+    phases = reading.steps.map(({ phase }) => phase);
+    content = statusOf(site, reading,
+      isLaunch ? { link: runLink(site), since: timeNow() } : undefined);
+    if (unread !== undefined) content.parts.push(unread);
+  } catch (error) {
+    if (!(error instanceof Refusal)) throw error;
+    content = { parts: [readAtLine(head, pull.item), error.parts[0]], tail: [readOnLine()] };
+  }
+  const mark = markOf('projection', `pull-request:${number}`);
+  const body = commentOf(mark, content.parts, content.block, content.tail);
+  const found = projectionIn(site, readList(site, number, 'comments'), number);
+  if (found === undefined) {
+    postBody(site, number, body);
+  } else {
+    const result = forge(site, ['--method', 'PATCH',
+      `repos/{owner}/{repo}/issues/comments/${found.fullDatabaseId}`], { body });
+    if (!result.ok) throw forgeFault('the projection was not written', result);
+  }
+  keepLabels(site, number, phases);
+  say(`the projection is at ${head}`);
+}
+
+/** The pull request's `wf:` labels made those of `phases`; no other is touched. */
+function keepLabels(site, number, phases) {
+  const labels = `repos/{owner}/{repo}/issues/${number}/labels`;
+  const change = (what, args, sent) => {
+    const result = forge(site, args, sent);
+    if (!result.ok) throw forgeFault(what, result);
+  };
+  const has = pagesOf(site, 'the pull request\'s labels', `issues/${number}/labels`)
+    .map(({ name }) => name);
+  const wanted = [...new Set(phases.filter((phase) => typeof phase === 'string'
+    && PHASE.test(phase)))].map((phase) => `${LABEL}${phase}`);
+  for (const name of wanted.filter((each) => !has.some((one) => sameText(one, each)))) {
+    const path = `repos/{owner}/{repo}/labels`;
+    const known = forge(site, [`${path}/${encodeURIComponent(name)}`]);
+    if (!known.ok) {
+      if (String(known.answer?.status) !== '404') throw forgeFault('a label', known);
+      change('a label was not created', ['--method', 'POST', path], { name, color: 'ededed',
+        description: 'Kept by the pull request conversation: nothing is decided by it' });
+    }
+    change('a label was not added', ['--method', 'POST', labels], { labels: [name] });
+  }
+  for (const name of has.filter((each) => each.toLowerCase().startsWith(LABEL)
+    && !wanted.some((one) => sameText(one, each)))) {
+    change('a label was not removed', ['--method', 'DELETE',
+      `${labels}/${encodeURIComponent(name)}`]);
+  }
 }
 
 // --- run
@@ -1626,7 +1846,8 @@ function checkCommits({ folder, head }, { base, id, state, role, source }) {
   for (const commit of badLogs) fail(13, commit);
   if (logs.some((path) => entryAt(folder, head, path)?.type === 'tree')) fail(13, head);
   end();
-  const canList = (tree) => wingfoilRun(tree, ['agent', 'list', '--past']).status === 0;
+  const canList = (tree) => wingfoilRun(tree, ['agent', 'list', '--past'],
+    { more: READING }).status === 0;
   let tree;
   try {
     tree = worktree({ folder }, head);
@@ -1683,12 +1904,13 @@ function checked(site, given) {
 
 /**
  * A comment the forge can hold: its first parts, then one text the script did not write, under its
- * title, cut where it must be with `after` saying so; undefined when the parts alone are too long.
+ * title, cut where it must be with `after` saying so, then its last parts; undefined when the
+ * parts alone are too long.
  */
-function commentOf(mark, parts, block) {
+function commentOf(mark, parts, block, tail = []) {
   const build = (shown) => [mark, ...parts, ...(block === undefined ? []
-    : [`${block.title}\n\n${fenced(shown)}`, ...(shown === block.text ? [] : [block.after])])]
-    .join('\n\n');
+    : [`${block.title}\n\n${fenced(shown)}`, ...(shown === block.text ? [] : [block.after])]),
+  ...tail].join('\n\n');
   const fitsWith = (shown) => build(shown).length <= LONGEST_COMMENT;
   if (block === undefined) return fitsWith('') ? build('') : undefined;
   if (block.text.length <= LONGEST_COMMENT && fitsWith(block.text)) return build(block.text);
@@ -1765,8 +1987,7 @@ function settle(site, given) {
     say(`pushed the run's commits up to ${taken.head}`);
     return { kind: 'answer', now, words: () => [], block: {
       title: 'The agent\'s text, posted as it is, not to be run:', text: manyLines(taken.answer),
-      after: `Cut here; whole in the ledger: ${link(site, `${site.server}/${site.fullName}/blob/${
-        taken.head}/${CONVERSATIONS}/${id}.jsonl#L${at}`)}` } };
+      after: `Cut here; whole in the ledger: ${ledgerLink(site, taken.head, id, at)}` } };
   } catch (error) {
     if (!(error instanceof Discard)) throw error;
     say('the run is discarded');
@@ -1802,7 +2023,26 @@ function publish() {
     role: required('CONVERSATION_ROLE'), result: required('CONVERSATION_RUN_RESULT') };
   const left = (process.env['CONVERSATION_LEFT'] ?? '').split(' ').filter((each) => each !== '');
   const more = /^\+[0-9]+$/.test(left.at(-1) ?? '') ? Number(left.pop()) : 0;
-  const { base, id, state } = given;
+  let failure;
+  try {
+    answer(site, number, { kind, asked, given, left, more });
+  } catch (error) {
+    failure = error;
+  }
+  // The projection last, whatever became of the answer: the run is no longer under way.
+  try {
+    project(site, number, readEvent().repository.default_branch);
+  } catch (error) {
+    if (failure !== undefined) sayOf(error);
+    else if (!(error instanceof Drop)) failure = error;
+  }
+  if (failure !== undefined) throw failure;
+  return {};
+}
+
+/** The run checked, pushed and answered; a due reject posted whatever happens before the push. */
+function answer(site, number, { kind, asked, given, left, more }) {
+  const { base, id, state, source } = given;
 
   // A mention's reject is `receive`'s; a review's is read in `base`. Once there is one, it is
   // posted whatever happens before the run is known to be pushed.
@@ -1842,7 +2082,6 @@ function publish() {
   postBody(site, number, body);
   say(`answered ${source}`);
   if (failure !== undefined) throw failure;
-  return {};
 }
 
 // --- the start
