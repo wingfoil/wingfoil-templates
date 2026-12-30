@@ -315,14 +315,16 @@ the second, to the address of the checkout's `origin`. No program of the script'
 `refs/replace/`.
 
 The item's own element (rule 8) is the file `wingfoil memory history <id>` names at `B`, or a `.md`
-file, in a folder WingFoil scans, whose name is the id's. A frontmatter starts after its opening
-line and goes to the first closing line after that, or is the whole file when it has none. A
-submodule in an element's place, before or after, fails rule 9. A ledger or a run log whose mode
-changes is not only added to. An answer with nothing but spaces and characters of `Cc` and `Cf` is
-empty. A run whose files git cannot write at `H`, though it can at `B`, fails rule 13. When the
-item's branch cannot be read after the run is discarded, the command names `B`. When `agent list
---past` fails at `H`, it is read at `B` too: a failure there is the project's, exit 1. A push the
-forge refuses while the branch is still at `B` is no rule's: exit 2, with nothing posted.
+file, in a folder WingFoil scans, whose name is the id's; when WingFoil cannot tell it at `B`, the
+fault is the project's, exit 1. A frontmatter goes from its opening line, blank lines before it
+included, to the closing line; as WingFoil reads it, a `---` right after the opening line does not
+close it; with none, it is the whole file. A submodule in an element's place, before or after, fails
+rule 9. A ledger or a run log whose mode changes is not only added to. An answer with nothing but
+spaces and characters of `Cc` and `Cf` is empty. A run whose files git cannot write at `H`, though
+it can at `B`, fails rule 13, and the reply says so. When a run is not pushed and the item's branch
+is gone, the command names `B`. When `agent list --past` fails at `H`, it is read at `B` too: a
+failure there is the project's, exit 1. A push the forge refuses while the branch is still at `B` is
+no rule's: exit 2, with nothing posted.
 
 A reply has one comment: the command first, then the script's words, then one block of a text the
 script did not write, the only part that is cut. Beside a command near its limit the script's own
@@ -510,3 +512,11 @@ fictional projects, with this pack added.
   so do the limits on a run's commits and files, which rule 1 does not name. The rest does not
   depend on it. That the stop of the log's commands ends with the step was read in the source of
   GitHub's runner (`Handler.cs`: a command manager for each step), not tried there.
+- 2026-12-30: block (c), the red of the review's findings (dl-058 T5), `f8e68bb2`: 23 fail (`run` 6
+  of 109, `check` 17 of 197). One was not in the review: a state changed in a frontmatter that a
+  blank line comes before was pushed. The other new cases passed at once and close the survivors,
+  each seen red by a mutation outside the branch.
+- 2026-12-30: block (c), the corrections that do not wait for the approver: `run` 109, `check` 197,
+  `pack` 173, all pass. The tester's readings, taken: an answer of invisible characters alone fails
+  rule 11 without `No answer was written.`; a file git cannot write counts at `H` alone; a run log
+  created executable is let through, since only a change of its mode is not an addition.
