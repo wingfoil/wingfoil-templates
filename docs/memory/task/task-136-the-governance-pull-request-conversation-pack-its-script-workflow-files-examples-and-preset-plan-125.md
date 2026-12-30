@@ -138,7 +138,9 @@ files of their own, so that the shards share them:
 | `tests/pull-request-conversation-check.test.ts` | c | rules 1 … 9 of §9 |
 | `tests/pull-request-conversation-check-ledger.test.ts` | c | rules 10 … 14, a discarded run's reply |
 | `tests/pull-request-conversation-publish.test.ts` | c | rule 1's limits, a failure of `publish`, a push whose answer is lost |
-| `tests/pull-request-conversation-projection.test.ts` | d | the projection and the labels |
+| `tests/pull-request-conversation-projection.test.ts` | d | the projection's text, `/wf status`, `/wf next`, the comment, the labels |
+| `tests/pull-request-conversation-projection-when.test.ts` | d | when it is written, its failures, protected files, the merge gate's completion |
+| `tests/support/conversation-projection.ts` | d | what the two files share |
 | `tests/support/conversation-check.ts` | c | the projects and cases the two files on §9 share |
 | `tests/support/conversation-project.ts` | b | the fixture: a composed project, its origin, the forge, the jobs' environment |
 
@@ -397,23 +399,27 @@ request gives it, and between them that sentence alone. A phase that is not
 colour `ededed` and one description, by which nothing is decided. The same content, without the
 projection's mark, answers `/wf status`; `/wf next` gives the steps alone.
 
-**What it reads.** `wingfoil workflow status --format json` in a worktree of that commit. The item's
-steps are the entries of each `open[].frontier` whose `scope.element` has the item's type and id. An
-approval owed is an entry of `pendingApprovals` whose `awaiting.elements` holds the item, by the
-names of `awaiting.routedTo`, or the item among `ungated`, by the names of `ungatedRoutedTo`; an
-entry with no name says `nobody holds the approver's role`. No email is ever shown. The state is
-`memory history`'s, as check 6 reads it; at `approved` for a task and `resolved` for a bug the
-comment says `The merge pack's gate and merge come next. No approval is owed before the merge.` and
-names no approval.
+**What it reads.** `wingfoil workflow status --format json` in a worktree of that commit, with 300
+seconds at most. The item's steps are the entries of each `open[].frontier` whose `scope.element`
+has the item's type and id. An approval owed is an entry of `pendingApprovals` whose
+`awaiting.elements` holds the item, by the names of `awaiting.routedTo`, or the item among
+`ungated`, by the names of `ungatedRoutedTo`; an entry with no name says `nobody holds the
+approver's role`. No email is ever shown. The state is `memory history`'s, as check 6 reads it; at
+`approved` for a task and `resolved` for a bug the comment says `The merge pack's gate and merge
+come next. No approval is owed before the merge.` and names no approval.
 
 **Its text,** after the first line: `The item is at <state>.`; then `The agent is working: <link of
-the run>, since <time>.` or `No agent's run is under way.`; then `The pull request is parked.` when
-it is; then, with no step, `No open run of a workflow has a step on this item. One started on the
-integration branch shows once that branch is merged into this one.`; then the block, a line for each
-step, `Step: <workflow> › <phase>, role <role>`, for each approval owed, `Approval owed by:
-<names>`, and for the pause, `Parked: <reason>`; then the last line. `/wf status` gives all but the
-mark; `/wf next` the block's `Step:` lines or the sentence for none. A reply's block that is too
-long is cut with `Cut here.`
+the run>, since <time>.` or `No agent's run is under way.`; then, at the approved state, its
+sentence; then `The pull request is parked.` when it is; then, with no step, `No open run of a
+workflow has a step on this item. One started on the integration branch shows once that branch is
+merged into this one.`; then the block, a line for each step, `Step: <workflow> › <phase>, role
+<role>`, for each approval owed, `Approval owed by: <names>`, and for the pause, `Parked: <reason>`;
+then the last line. `/wf status` gives all but the mark; `/wf next` the block's `Step:` lines or the
+sentence for none. A block that is too long is cut with `Cut here.`, or, with a pause, `Cut here;
+the pause's reason is whole in the ledger: <link of its line>`. When check 5 or 6 fails, its
+sentence of D7 stands alone between the first and the last line, without the files, and the item has
+no step, so no label. A ledger that cannot be read hides the pause alone: its sentence of D7 is
+added.
 
 **When.** `receive`, launching a run: after its line is pushed, with the run under way, its link
 `GITHUB_RUN_ID`'s and its start the time of writing. `receive`, launching none, after its reply;
@@ -435,8 +441,9 @@ wingfoil-conversation: projection pull-request:<number> -->` that counts by spec
 changed in place, else a new one is written. The labels wanted are `wf:<phase>` of the item's steps,
 each once. Names are compared without regard to case, as GitHub does. One the pull request lacks is
 added, created first when the repository lacks it; each label of the pull request that starts with
-`wf:` and is not wanted is removed from it, never deleted from the repository. No other is touched.
-On a pull request that changes a protected file all its `wf:` labels are removed.
+`wf:`, without regard to case, and is not wanted is removed from it, never deleted from the
+repository. No other is touched. On a pull request that changes a protected file all its `wf:`
+labels are removed.
 
 **D10. The examples and the preset.** `base-only` is Petrel Atlas on `main`; `with-kanban` Kittiwake
 Rides on `trunk`, `wip_in_review` 2; `with-scrum` Guillemot Ledger on `main`: the merge pack's own
@@ -647,3 +654,22 @@ fictional projects, with this pack added.
   nine by its script run again on `573bd532`, five by the tester's own of the same change).
 - 2026-12-30: block (d): D9 made exact before its red, from WingFoil 0.3.2's own types (`scope`,
   `awaiting`, `ungatedRoutedTo`); its review comes with the block's.
+- 2026-12-30: block (d), the red (dl-058 T5): `8ec330ae` (the fake forge gives a commit's pull
+  requests in pages, as GitHub does, contract test first) and `a989323a`: 98 fail (`projection` 44
+  of 44, `projection-when` 52 of 77, `publish` 2 of 42). The 25 that pass at once guard drops and
+  "nothing changes" cases; 43 of the tester's 44 mutants were killed, and a case added for the last.
+- 2026-12-30: block (d), the cases of (b) and (c) it changes (criterion 4). Removed, their subject
+  now in the new files: `commands`, `/wf status` and `/wf next` "until the projection is written";
+  `filter` and `receive`, the merge gate's completion "until block (d)". Changed: `commands`, `/wf
+  bug` and `/wf dl` where the type is missing (a fixture WingFoil can read); `receive`, the token's
+  places (`git ls-remote` too); `run`, "leaves the checkout as it was" (a pushed commit is fetched
+  for the projection; beside it, a discarded run's never is); `publish`, a failed and a discarded
+  run whose branch cannot be read (exit 2, the reply still posted), the two hangs of WingFoil, and
+  the time bounds of `publish` and `check`.
+- 2026-12-30: block (d), the tester's questions, settled in D9 with no change of spec-005: check 6
+  failing is said as check 5 is; a ledger that cannot be read hides the pause alone; a cut pause
+  links to its line (§6.6); "that sentence" is D7's of the check that failed. WingFoil's `workflow
+  status` calls `git status`, which ran a hook of the checkout: its readings run none.
+- 2026-12-30: block (d), the build: `projection` 44, `projection-when` 77, `publish` 42, `filter`
+  157, `commands` 72, `receive` 135, `receive-ledger` 33, `run` 111, `check` 126, `check-ledger` 77
+  and `pack` 173, all pass. The README read again whole: four limits added.
