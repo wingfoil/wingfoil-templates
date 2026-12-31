@@ -3,33 +3,86 @@ id: plan-126-bug-ingest-the-js-yaml-and-minimatch-advisories-in-the-lockfiles
 type: plan
 title: "bug-ingest: the js-yaml and minimatch advisories in the lockfiles"
 status: draft
-workflow: ""
-phase: ""
+workflow: "bug-ingest"
+phase: "capture"
 tags: ["bug","tooling","dependencies"]
 ---
 
 ## Context
 
-<!-- Why this phase runs now, its preconditions, and what it produces. Keep it coherent with the
-     workflow definition's phases, roles and produces. A plan that opens a wave names the
-     tech-specs its work builds on and their errata not yet folded back; the wave starts after
-     their amendment, or after the approver rules it may start without (dl-020). -->
+The branch CI of task-136 (plan-125), run 52941928981 on `3883b220` (2026-12-31), is `failure`: both
+shard-1 jobs stop at "Audit every matrix release's lockfile" on a high advisory on `js-yaml`,
+published after `main`'s last run. task-136 changes no lockfile; every push, `main`'s included,
+meets the same failure until a fix is merged. The same run warns on the root's whole tree, for
+`js-yaml` and for `minimatch`. `repository-practice` rule 3: a red conclusion is reported when
+found, its response follows bug-003's and bug-004's precedent, and the warning asks a bug within a
+day. The approver asked on 2026-12-31 for the bug and the fix's plan, as plan-118 and plan-119
+(bug-020). `workflow start bug-ingest` leaves `workflow` and `phase` empty (F-038), so this plan was
+added with `memory add` and those fields edited by hand (`engine-practice` rule 1). It runs beside
+plan-125 (`active`), whose task-136 waits for the fix.
+
+**The inventory** (read on 2026-12-31 at `a8c5d416`, npm 11.6.2 on Node.js 22.21.0):
+- GHSA-2xrw-5p2q-h55j, "js-yaml: Uncontrolled Resource Consumption", high (CVSS 7.5), published
+  2026-12-30 21:02 UTC; `js-yaml` vulnerable `>=4.0.0 <4.3.3`, fixed in 4.3.3 (published on npm on
+  2026-12-06). `npm audit` exits 1 in the four matrix folders, `js-yaml` 4.3.2 in each, its only
+  finding there.
+- In the root, `npm audit` exits 1 on `js-yaml` 4.3.2 (through `wingfoil`), and on `minimatch`
+  11.0.12 and `@isaacs/nonrecursive-glob-match` 1.1.0 (through `eslint` and `typescript-eslint`),
+  under three moderate advisories published on 2026-12-30 and 2026-12-31: GHSA-p9q2-3w37-w9wr,
+  GHSA-69rp-mmxg-f33g and GHSA-x3pc-7mcg-p4r2; `minimatch` 11.0.25 is out of all three, and
+  `@isaacs/nonrecursive-glob-match` 1.1.11 of the one that names it. All are development
+  dependencies: `npm audit --omit=dev` exits 0.
+- The last green run of `main`, 52530981542 on `b0bb986f` (2026-12-29, before every one of these
+  publications), passed the same step.
+- No open bug and no recorded ruling covers these advisories; bug-018, on earlier `minimatch`
+  advisories, is closed.
+
+**No wave opens here** (dl-020): no tech-spec is built on.
+
+## Proposed outline
+
+1. **The run, on the engine:** this plan carries the `bug-ingest` run; bug-022 is added bound to it
+   (`memory add --type bug --workflow <this plan's id> --step bug-ingest.capture`), its body
+   committed, reviewed, and submitted (`draft → open`), completing `capture`; the approver's `memory
+   approve` (`open → triaged`) completes `triage`, a reject closing the bug; this plan then closes
+   by `memory submit` (W-21). Once triaged, `workflow status` lists bug-022 as ungated at `triaged`:
+   the register's row on that case covers it, its Source extended at the close.
+2. **One bug for both packages:** they are found by the same run, in the same root lockfile, and the
+   same command fixes them there; two bugs would ask eight more gates of the approver for one task.
+   `major` proposed, for the `js-yaml` part, as bug-017's and bug-020's (every CI run red, every
+   merge blocked until the fix); a tooling bug (`pack` empty). The fix is not chosen here.
+3. **The fix:** plan-127 (`tooling-change`), after the triage, with its tooling task.
+4. **The checks** (dl-017): this plan's, the bug's and plan-127's review, before this plan's
+   `submit`; the close review before this plan's `active → done`.
+5. **The pushes:** none of `main` is needed before the fix's merge, and any would be red on this
+   step; one made meanwhile is read for any other failure.
 
 ## Steps
 
-<!-- The ordered steps, with the role of each and the artifact it produces. -->
+On `main`. Before every commit, `repository-practice` rules 2 and 5; after every commit under
+`.wingfoil/`, `docs/memory/` or `docs/plans/`, `engine-practice` rule 9's reads. Files staged by
+name.
+
+1. **This plan and the bug:** this plan's body committed, the bug added bound to the run and its
+   body committed; both reviewed and amended; this plan submitted (`draft → active`), then the bug
+   (`draft → open`), completing `capture`.
+2. **`triage`:** the approver given the `memory approve` command (with `cd`, `--reason` and the full
+   id) or `memory reject`.
+3. **Close:** the close review; `memory submit` (this plan `active → done`, the run closed).
 
 ## Handoff
 
-<!-- What needs the approver and what the agent does alone; checkpoints and completion criteria.
-     Every element the plan creates, and the plan itself, gets an independent review before the
-     approver's gate (dl-017), and its record (dl-017 R3): the verdict, the count per severity, the
-     fixing commit, what was applied, or not and why. -->
+- **claude (developer of `capture`):** steps 1 and 3; never `memory approve` or `memory reject`. No
+  pull request.
+- **Reviewers (subagents):** the bug with this plan; the close. Each record: the verdict, the count
+  per severity, what was applied, or not and why (`engine-practice` rule 5).
+- **The approver:** triages the bug (`approve` or `reject`).
+- **Gates:** the triage (open).
+- **Done when:** the bug is triaged or closed, this plan `done`, the fix's plan named.
 
 ## Execution Notes
 
-<!-- Filled while the plan runs: deviations, blockers, decisions taken, WingFoil friction
-     (also recorded in docs/wingfoil-feedback/). At wave close: per tech-spec, the errata and
-     rulings recorded in the wave, and the element the approver names to fold them back, or the
-     ruling that none is needed (dl-020).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+<!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-31: the inventory's reads: `npm audit --package-lock-only` in the five folders, and with
+  `--omit=dev` in the root; `npm ls minimatch js-yaml`; `gh api advisories/<id>` for the four;
+  `npm view <package> time`; `gh run view 52941928981` and its annotations.
