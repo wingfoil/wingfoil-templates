@@ -40,7 +40,8 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 1. **Red** (recorded): on the branch before the fix, `npm audit` exits 1 in
    `src/matrix/wingfoil-0.2.2`, `-0.3.0`, `-0.3.1` and `-0.3.2`, naming `js-yaml` alone, and in the
    root, naming `js-yaml`, `minimatch` and `@isaacs/nonrecursive-glob-match`; the CI's first red
-   run, 52941928981, cited.
+   run, 52941928981, cited. Before the fix too, after `npm ci`, the lint's baseline: the files and
+   the problems counted from `npx --no-install eslint . --format json`.
 2. **The fix** (plan-127 points 1, 2): `node -v` 22.21.0 and `npm -v` 11.6.2 read first
    (`/usr/local/bin` first in `PATH`); `npm audit fix --package-lock-only --ignore-scripts` in the
    five folders. The fix commit's diff is the five `package-lock.json` files:
@@ -56,10 +57,11 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
    audit --omit=dev` in the root; `npm ls <package> --package-lock-only` shows only the moved
    version, of `js-yaml` in each folder and of the other three in the root; in the root, after `npm
    ci`, `npm audit signatures` verifies (its signatures and attestations counted) and, after `npm
-   run build`, `npm run check:pins` and `npm run lint` exit 0, the lint with as many files and
-   problems as before; each moved package's licence, publisher, provenance, publication date,
-   dependencies and engines read from the registry against the version it replaces, and its changes
-   from the release notes or the repository.
+   run build`, `npm run check:pins` and `npm run lint` exit 0, and `npx --no-install eslint .
+   --format json` lists the same files and as many problems as criterion 1's baseline; each moved
+   package's licence, publisher, provenance, publication date, dependencies and engines read from
+   the registry against the version it replaces, and its changes from the release notes or the
+   repository.
 4. **Checks on the frozen commit**, after the build review (point 5, dl-039): the branch CI
    `success`, its three audit steps `success` on both shard-1 jobs and no warning titled "npm audit
    of the whole root tree (dl-035)" in the annotations; every job's duration recorded, each under 22
@@ -84,3 +86,7 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2026-12-31: independent review of the body (dl-017, `b188da77`): approve after amendments; no
+  blocker or major, one medium (the lint's files need a baseline and a command that counts them),
+  applied in the commit that records this note. Re-review of criteria 1 and 3 (`engine-practice`
+  rule 6).
