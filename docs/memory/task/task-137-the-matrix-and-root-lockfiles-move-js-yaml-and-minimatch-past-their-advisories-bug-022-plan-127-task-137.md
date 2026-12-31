@@ -4,18 +4,78 @@ type: task
 title: "The matrix and root lockfiles move js-yaml and minimatch past their advisories (bug-022, plan-127 task-137)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery), plan-127 task-137
 depends_on: []
 tags: ["tooling","ci","dependencies"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-127's only task (outline points 1 … 7, the approver's OK of 2026-12-31), fixing bug-022
+(`major`, tooling, `planned` at `314c0599`): since the advisory GHSA-2xrw-5p2q-h55j on `js-yaml`
+(`<4.3.3`, high) was published on 2026-12-30, the CI's "Audit every matrix release's lockfile" step
+fails on every push (first red run 52941928981 on `3883b220`, task-136's branch; `main`'s last run,
+52530981542 on `b0bb986f`, is green and older than the advisory), and the root's whole-tree audit
+warns, on three moderate advisories on `minimatch` too. task-136 (plan-125) waits for it.
+
+What exists (`main` at `314c0599`):
+- `src/matrix/wingfoil-0.2.2/package-lock.json`, `-0.3.0`, `-0.3.1` and `-0.3.2`: `js-yaml` 4.3.2, a
+  runtime dependency of the pinned `wingfoil` (`^4.3.0` in 0.2.2, `^4.3.2` in the others).
+- The root `package-lock.json`, all `dev`: `js-yaml` 4.3.2 through `wingfoil`; `minimatch` 11.0.12,
+  `@isaacs/nonrecursive-glob-match` 1.1.0 and `brace-expansion` 5.1.4 through `eslint` and
+  `typescript-eslint`. `npm audit --omit=dev` passes (dl-035 A1).
+- On copies of the five folders, `npm audit fix --package-lock-only --ignore-scripts` with npm
+  11.6.2 on Node.js 22.21.0 moves what criterion 2 says and nothing else (plan-127 › The probe);
+  npm 10.9.x also drops `"peer": true` flags (bug-020 › Reproduction).
+- The CI's matrix cache is keyed by the matrix lockfiles (`ci.yml`), so a changed one installs its
+  release afresh.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+A lockfile-only change with no code: no test is written or changed (`tooling-delivery` › `red`
+records that it changes no test, so no tester invocation and no red commit); a test asserting a
+transitive version would duplicate `npm audit`, which needs the network, and go stale. The red and
+green are the commands' exit codes, recorded in the Execution Notes with their summary lines.
+
+1. **Red** (recorded): on the branch before the fix, `npm audit` exits 1 in
+   `src/matrix/wingfoil-0.2.2`, `-0.3.0`, `-0.3.1` and `-0.3.2`, naming `js-yaml` alone, and in the
+   root, naming `js-yaml`, `minimatch` and `@isaacs/nonrecursive-glob-match`; the CI's first red
+   run, 52941928981, cited.
+2. **The fix** (plan-127 points 1, 2): `node -v` 22.21.0 and `npm -v` 11.6.2 read first
+   (`/usr/local/bin` first in `PATH`); `npm audit fix --package-lock-only --ignore-scripts` in the
+   five folders. The fix commit's diff is the five `package-lock.json` files:
+   - in each matrix lockfile three lines (`version`, `resolved`, `integrity`), `js-yaml` to 4.3.3;
+   - in the root's, the same for `js-yaml` 4.3.3, `minimatch` 11.0.31, `brace-expansion` 5.1.6 and
+     `@isaacs/nonrecursive-glob-match` 1.1.14, and `minimatch`'s two dependency ranges.
+
+   A later version of one of the four, within its dependents' ranges, that `audit fix` picks is
+   recorded and reviewed under criterion 3. No `"peer"` or `"dev"` flag added or removed; every
+   `package.json`, the pinned `wingfoil` versions, `.wingfoil/` and `composition.yaml` unchanged.
+   Any other move goes to the approver (dl-019) before any other approach.
+3. **Green and adr-003's review** (points 3, 4): `npm audit` exits 0 in the five folders and `npm
+   audit --omit=dev` in the root; `npm ls <package> --package-lock-only` shows only the moved
+   version, of `js-yaml` in each folder and of the other three in the root; in the root, after `npm
+   ci`, `npm audit signatures` verifies (its signatures and attestations counted) and, after `npm
+   run build`, `npm run check:pins` and `npm run lint` exit 0, the lint with as many files and
+   problems as before; each moved package's licence, publisher, provenance, publication date,
+   dependencies and engines read from the registry against the version it replaces, and its changes
+   from the release notes or the repository.
+4. **Checks on the frozen commit**, after the build review (point 5, dl-039): the branch CI
+   `success`, its three audit steps `success` on both shard-1 jobs and no warning titled "npm audit
+   of the whole root tree (dl-035)" in the annotations; every job's duration recorded, each under 22
+   minutes, one over 25 to the approver; from a clean worktree on Node.js 22.21.0, after `npm ci`
+   and `npm run build`: `npm run validate:publication`, the golden tree in publication mode (`npm
+   run validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`) and
+   `npm run -s wingfoil -- workflow list`, each exit 0; the pre-commit hook passed on every commit
+   (dl-061).
+5. **Delivery and after the merge** (point 6): the branch `task/task-137-js-yaml-lockfiles` from
+   `main`, in a worktree of its own; the privacy check of the diff recorded (`repository-practice`
+   rule 2); on the approver's OK, `git merge --no-ff --no-commit`, `npm ci` and `npm run build` in
+   the main checkout, then `git commit`; `workflow list`, `lint` and `check:composition` exit 0; the
+   approver pushes `main`, read on origin with `git ls-remote`; `main`'s CI green with no audit
+   failure or warning, its run and every job's duration recorded in bug-022's and plan-127's notes,
+   and in plan-127's the two shards' times (`repository-practice` rule 3); then the close commit and
+   `approved → done`. The merge of `main` into task-136's branch is plan-125's.
 
 ## Design
 
@@ -23,9 +83,4 @@ tags: ["tooling","ci","dependencies"]
 
 ## Execution Notes
 
-<!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, or a pack task
-     that changes tests/, each red run: the command and its failing count (dl-018), each red
-     commit's subject test(<scope>): … red (task-<nnn>) and "Role: tester" trailer (dl-058 T3).
-     An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
-     ruling with its date; the Acceptance text stays as approved (dl-019).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+<!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
