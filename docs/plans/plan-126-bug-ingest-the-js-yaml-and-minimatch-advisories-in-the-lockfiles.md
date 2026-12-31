@@ -78,7 +78,7 @@ name.
 - **Reviewers (subagents):** the bug with this plan; the close. Each record: the verdict, the count
   per severity, what was applied, or not and why (`engine-practice` rule 5).
 - **The approver:** triages the bug (`approve` or `reject`).
-- **Gates:** the triage (open).
+- **Gates:** the triage (done, 2026-12-31).
 - **Done when:** the bug is triaged or closed, this plan `done`, the fix's plan named.
 
 ## Execution Notes
@@ -91,3 +91,15 @@ name.
   (dl-017, `18ac1b0f`) of this plan with bug-022 and plan-127: this plan, approve after amendments,
   one minor (the count of the gates), applied in the commit that records this note; bug-022,
   approve, no finding. No re-review: a fact (`engine-practice` rule 6).
+- 2026-12-31: step 1 done: this plan submitted (`d63eb0f0`), after its review as dl-017 R1 asks;
+  bug-022 submitted `draft → open` (`62d3984f`), completing `capture`. Step 2: triaged by the
+  approver as `major` (`10332aa0`, `open → triaged`), completing `triage`; the run listed `complete`
+  until this plan's close.
+- 2026-12-31: step 3, the close. bug-022 is already `planned` (`314c0599`), under plan-127; from
+  this plan's close until it is `closed`, `workflow status` lists it as ungated: the register's row
+  on that case, its Source extended with bug-022 in the commit that records this note. `workflow
+  status` read against `engine-practice` rule 9: plan-010's run and dl-007, its standing entries;
+  plan-127's open run, the `tooling-change` row; this plan's run, gone at `done`. Stage-close log:
+  gates done, the triage; none open. dl-020: no tech-spec touched. No push of `main` made by this
+  plan. The privacy check (`repository-practice` rule 2) of its commits: no local path, session or
+  private name. Next: plan-127.
