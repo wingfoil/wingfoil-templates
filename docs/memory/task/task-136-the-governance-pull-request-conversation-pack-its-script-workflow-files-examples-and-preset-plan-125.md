@@ -142,6 +142,8 @@ files of their own, so that the shards share them:
 | `tests/pull-request-conversation-projection-when.test.ts` | d | when it is written, its failures, protected files, the merge gate's completion |
 | `tests/pull-request-conversation-projection-fails.test.ts` | d | a commit that cannot be read, the time limits, the label races |
 | `tests/support/conversation-projection.ts` | d | what these files share |
+| `tests/support/conversation-run.ts` | c | what `run` and `publish` start from, and an agent's commits |
+| `tests/support/shells.ts` | b | the shells the quoting is run through |
 | `tests/support/conversation-check.ts` | c | the projects and cases the two files on §9 share |
 | `tests/support/conversation-project.ts` | b | the fixture: a composed project, its origin, the forge, the jobs' environment |
 
@@ -172,8 +174,9 @@ names a missing one.
   it is not there; `publish` downloads it with `actions/download-artifact` 8.0.2
   (`9000827ccba6bdab643e8b6fd33ac0654aef8333`) into `${{ runner.temp }}/conversation-run`, only when
   `run` succeeded, and goes on when the download fails or takes over 3 minutes: rule 1 then refuses.
-- `timeout-minutes`: `filter` 5, `receive` 15, `run` 60 and marked, `publish` 25: the download's 3
-  and the check's 8 leave the rest for the set-up, the checkouts, the push and the comment.
+- `timeout-minutes`: `filter` 5, `receive` 15, `run` 60 and marked, `publish` 25: the download's 3,
+  the check's 8 and the projection's 6 leave the rest for the set-up, the checkouts, the push and
+  the comment.
 
 **D3. The script's interface.** `node pull-request-conversation.mjs <filter|receive|run|publish>`.
 It reads only its environment and the event's file, never its arguments beyond the subcommand. Exit
@@ -199,6 +202,7 @@ the stop ends with the step.
 | `WINGFOIL_FORGE_TOKEN` | `receive`, `publish` | the forge's token |
 | `WINGFOIL_AGENT_CREDENTIAL` | `run` | the agent's credential |
 | `CONVERSATION_CHECK_SECONDS` | the tests | the time the check's process has; unset, 480 |
+| `CONVERSATION_PROJECTION_SECONDS` | the tests | the time the projection's reading has; unset, 300 |
 | `CONVERSATION_WINGFOIL_CLI` | the tests | the CLI's JavaScript entry, as the gate's `GATE_WINGFOIL_CLI`; unset, `wingfoil` on `PATH` |
 
 - **`filter`'s outputs:** `number`, `kind`, `source`, all empty on a drop; and `login`, `branch`,
@@ -698,6 +702,17 @@ fictional projects, with this pack added.
   approve; two minor, texts alone, applied in the commit that records this note. Of 15 mutants 10
   are killed; the others show no defect. More than 60 rows of the tables read against the cases
   they cite, one citation wrong. Block (d) is closed.
+- 2026-12-31: the red runs recorded with no command (`f8e68bb2`, `36b41e09`, `a989323a`,
+  `bed66480`) were run as the others, as the tester confirms: `npm run build`, then `node --test
+  dist/tests/pull-request-conversation-<name>.test.js` for each file named.
+- 2026-12-31: independent review (dl-017) of the whole, `main...5f36d946`: approve after amendments;
+  no blocker, no security finding; one major, the time the new tests add to the CI (criterion 12),
+  to be measured on the branch; five minor and three nits, applied, texts but for a name and two
+  comments of the script. Among them, the README gains a first trial, the replies that refuse and
+  the mention's reject, the directive a run's limits. No re-review, by the reviewer's own word. The
+  privacy of the diff and of the messages read: clean.
+- 2026-12-31: on `5f36d946`, in a clean clone: the whole suite, 3389 of 3389 pass; `npm run
+  validate`, 50 runs, 0 failed, no warning.
 - 2026-12-30: the two tables of criteria 6 and 7, written by the tester, each cited name checked by
   a script, follow.
 
@@ -933,3 +948,9 @@ by its path.
 | who can push can cancel a run or fill the queue | GitHub's documentation; `pack` "a run cancelled, a queue filled", words |
 | who can comment starts the first job | `pack` "the listener starts on a new comment"; the probe |
 | no reply and no line: not handled | `pack` "a comment with no trace not handled", words |
+| a mention with an open thread gets the reject command | `commands` "a mention's ready reject (§6.5)" |
+| an edited thread left out, named by its link | `run` "publish: the threads left out (§6.5, D3)" |
+| a reply while parked, at another state, or to an empty review | `receive` "8: parked", "launches nothing", "11: a review with neither text nor open thread" |
+| a reply to an approval at another state, or on older content | `commands` "nothing to approve", "asks for a new review" |
+| the first job has 5 minutes | `pack` "has its permissions, environment, time limit, needs and hosted runner" |
+| `/wf status` twice shows a wrong login | `projection` "a login that is not the token's account's" |
