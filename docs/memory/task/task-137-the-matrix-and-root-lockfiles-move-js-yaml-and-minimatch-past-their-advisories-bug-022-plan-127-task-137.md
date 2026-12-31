@@ -152,3 +152,15 @@ A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, n
   build is frozen at `0ee85047`.
 - 2026-12-31: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
   local path, session or private name.
+- 2026-12-31: checks on the frozen build (criterion 4), at `7b129ffb` (documentation only since
+  `0ee85047`). The branch CI, run 52965290380, `success`: `validate (22.12.0, 1)` 13 min 42 s,
+  `validate (22.21.0, 1)` 12 min 55 s, `validate (22.12.0, 2)` 12 min 50 s, `validate (22.21.0, 2)`
+  11 min 51 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job. dl-039's local list on Node.js 22.21.0, from the clean worktree after `npm
+  ci` and `npm run build`: `validate:publication` (42 runs, 0 failed), the golden tree in
+  publication mode (26 runs, 0 failed) and `workflow list`, each exit 0. A first run of the two
+  validations side by side had failed (21 of 42 and 13 of 26 runs): both were installing the
+  matrix's releases into the same `.cache/wingfoil-matrix`; with that cache removed and one after
+  the other, they pass. The pre-commit hook passed on every commit. Criteria 1 … 4 hold; 5 is the
+  delivery. SA-1 (`engine-practice` rule 8) may be cited: the evidence is green and the build
+  review has no open finding.
