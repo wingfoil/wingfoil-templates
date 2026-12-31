@@ -153,5 +153,6 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   applied in the commit that records this note. The outline is ready for the approver.
 - 2026-12-31: step 1 done: the approver's rulings recorded above; bug-022 `triaged → planned`
   (`314c0599`); `draft → active`.
-- 2026-12-31: step 2: task-137 added (`8669cf30`), a commit before this plan's `submit`: the hook
-  had refused the commit of the rulings for a line over 100 characters. Nothing else changed by it.
+- 2026-12-31: step 2: task-137 added (`8669cf30`), before the commit of the rulings (`9c594744`) and
+  this plan's `submit` (`6fc27859`): the hook had refused the commit of the rulings for a line over
+  100 characters. Nothing else changed by it.

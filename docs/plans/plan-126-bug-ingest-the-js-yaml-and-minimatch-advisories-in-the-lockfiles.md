@@ -95,11 +95,14 @@ name.
   bug-022 submitted `draft → open` (`62d3984f`), completing `capture`. Step 2: triaged by the
   approver as `major` (`10332aa0`, `open → triaged`), completing `triage`; the run listed `complete`
   until this plan's close.
-- 2026-12-31: step 3, the close. bug-022 is already `planned` (`314c0599`), under plan-127; from
-  this plan's close until it is `closed`, `workflow status` lists it as ungated: the register's row
-  on that case, its Source extended with bug-022 in the commit that records this note. `workflow
-  status` read against `engine-practice` rule 9: plan-010's run and dl-007, its standing entries;
-  plan-127's open run, the `tooling-change` row; this plan's run, gone at `done`. Stage-close log:
-  gates done, the triage; none open. dl-020: no tech-spec touched. No push of `main` made by this
-  plan. The privacy check (`repository-practice` rule 2) of its commits: no local path, session or
-  private name. Next: plan-127.
+- 2026-12-31: step 3, the close. bug-022 is already `planned` (`314c0599`), under plan-127;
+  `workflow status` lists it as ungated already, its run being `complete`, and will until it is
+  `closed`: the register's row on that case, its Source extended with bug-022 in the commit that
+  records this note. `workflow status` read against `engine-practice` rule 9: plan-010's run and
+  dl-007, its standing entries; plan-127's open run, the `tooling-change` row; this plan's run, gone
+  at `done`. Stage-close log: gates done, the triage; none open. dl-020: no tech-spec touched. No
+  push of `main` made by this plan. The privacy check (`repository-practice` rule 2) of its commits:
+  no local path, session or private name. Next: plan-127.
+- 2026-12-31: close review (dl-017, `b188da77`): approve after amendments; one minor (from when
+  bug-022 is listed as ungated), applied in the commit that records this note. No re-review: a fact
+  (`engine-practice` rule 6).
