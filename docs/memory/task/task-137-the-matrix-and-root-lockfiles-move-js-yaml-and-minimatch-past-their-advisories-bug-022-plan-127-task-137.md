@@ -82,7 +82,18 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, no test.
+1. **Red:** on `task/task-137-js-yaml-lockfiles`, from `main` at `8042655d`, in a worktree of its
+   own, after `npm ci`: `npm audit` in the four matrix folders and the root, and the lint's list of
+   files (criterion 1).
+2. **Fix:** with `node -v` and `npm -v` read, `npm audit fix --package-lock-only --ignore-scripts`
+   in the five folders; the diff read line by line (criterion 2). One commit, the five lockfiles
+   staged by name.
+3. **Green and adr-003:** `npm audit` and `npm ls` in the five folders; in the root `npm ci`, `npm
+   audit signatures`, `npm run build`, `check:pins`, `lint` and its list of files; the registry and
+   the packages' repositories read (criterion 3).
+4. **Checks:** the build review (dl-017); then, on the frozen commit, the branch's push, its CI, and
+   dl-039 R1's local list (criterion 4); the notes committed, `in-progress → in-review`.
 
 ## Execution Notes
 
@@ -93,3 +104,38 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
   rule 6).
 - 2026-12-31: re-review of criteria 1 and 3 at `c641d929`: approve; one nit (the list of files, not
   its count alone), applied in the commit that records this note.
+- 2026-12-31: `pending → backlog` by the approver (`d2d7c33c`), with bug-022 `planned → in-progress`
+  (`8042655d`); the one tooling task in progress, task-136 being a pack's, on its branch; `backlog →
+  in-progress` (`3448d03e`).
+- 2026-12-31: red (criterion 1), at `3448d03e`, npm 11.6.2 on Node.js 22.21.0, after `npm ci`: `npm
+  audit` exit 1, "1 high severity vulnerability" (`js-yaml`), in `src/matrix/wingfoil-0.2.2`,
+  `-0.3.0`, `-0.3.1` and `-0.3.2`; exit 1 in the root, "3 vulnerabilities (2 moderate, 1 high)"
+  (`js-yaml`, `minimatch`, `@isaacs/nonrecursive-glob-match`); the CI's first red run 52941928981.
+  The lint's baseline: 225 files, 0 problems. This task changes no test (`tooling-delivery` ›
+  `red`): no tester invocation, no red commit.
+- 2026-12-31: the fix (criterion 2), `0ee85047`: `node -v` 22.21.0, `npm -v` 11.6.2; `npm audit fix
+  --package-lock-only --ignore-scripts` exit 0 in the five folders; the diff is the five
+  `package-lock.json` files, three lines each in the matrix ones (`js-yaml` 4.3.2 → 4.3.3) and
+  fourteen in the root's: the same three, `minimatch` 11.0.12 → 11.0.31 with its two dependency
+  ranges, `brace-expansion` 5.1.4 → 5.1.6 and `@isaacs/nonrecursive-glob-match` 1.1.0 → 1.1.14, the
+  versions the plan expected. No flag, no `package.json` and nothing under `.wingfoil/` changed.
+- 2026-12-31: green (criterion 3), at `0ee85047`: `npm audit` exit 0 in the five folders, `npm audit
+  --omit=dev` exit 0 in the root ("found 0 vulnerabilities"); `npm ls --package-lock-only` shows
+  only `js-yaml@4.3.3` in each and only the moved version of the other three in the root. In the
+  root, after `npm ci`: `npm audit signatures` exit 0, 190 packages with verified signatures and 46
+  with verified attestations; after `npm run build`, `check:pins` and `lint` exit 0; the lint's list
+  is the same 225 files, 0 problems.
+- 2026-12-31: adr-003's review (criterion 3), from the registry, each against the version it
+  replaces, and from the packages' repositories. None has an install script.
+
+  | Package | Licence, engines, dependencies | Published | Publisher |
+  |---|---|---|---|
+  | `js-yaml` 4.3.3 | MIT, no engines, `argparse` `^2.0.1`: the same | 2026-12-06 | the maintainer's account, no provenance: the same |
+  | `minimatch` 11.0.31 | BlueOak-1.0.0, `20 \|\| >=22`: the same; the two ranges raised | 2026-12-29 | GitHub Actions with provenance: the same |
+  | `brace-expansion` 5.1.6 | MIT, `20 \|\| >=22`, `balanced-match` `^4.0.2`: the same | 2026-12-17 | GitHub Actions with provenance, the author's account before |
+  | `@isaacs/nonrecursive-glob-match` 1.1.14 | BlueOak-1.0.0, no dependencies: the same | 2026-12-28 | GitHub Actions with provenance, the author's account before |
+
+  `js-yaml` 4.3.3 is one commit, a limit on the length of an array key's string (`lib/loader.js`,
+  49 lines, with its test). The others are patch releases of fixes to matching and to the work one
+  pattern may cost, and of their build tools (their commits read by subject, not their code); none
+  names a breaking change.
