@@ -2,7 +2,7 @@
 id: bug-022-npm-audit-fails-on-js-yaml-4.3.2-ghsa-2xrw-5p2q-h55j-high-in-the-matrix-and-root-lockfiles-and-warns-on-minimatch-11.0.12-in-the-root
 type: bug
 title: "npm audit fails on js-yaml 4.3.2 (GHSA-2xrw-5p2q-h55j, high) in the matrix and root lockfiles, and warns on minimatch 11.0.12 in the root"
-status: draft
+status: open
 severity: "major"        # critical | major | minor
 pack: ""            # the pack element id, or empty for tooling
 tags: ["tooling","ci","dependencies"]
