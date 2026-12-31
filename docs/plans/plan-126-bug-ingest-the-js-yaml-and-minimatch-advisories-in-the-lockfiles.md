@@ -48,9 +48,10 @@ plan-125 (`active`), whose task-136 waits for the fix.
    by `memory submit` (W-21). Once triaged, `workflow status` lists bug-022 as ungated at `triaged`:
    the register's row on that case covers it, its Source extended at the close.
 2. **One bug for both packages:** they are found by the same run, in the same root lockfile, and the
-   same command fixes them there; two bugs would ask eight more gates of the approver for one task.
-   `major` proposed, for the `js-yaml` part, as bug-017's and bug-020's (every CI run red, every
-   merge blocked until the fix); a tooling bug (`pack` empty). The fix is not chosen here.
+   same command fixes them there; a second bug would ask five more gates of the approver for the
+   same task. `major` proposed, for the `js-yaml` part, as bug-017's and bug-020's (every CI run
+   red, every merge blocked until the fix); a tooling bug (`pack` empty). The fix is not chosen
+   here.
 3. **The fix:** plan-127 (`tooling-change`), after the triage, with its tooling task.
 4. **The checks** (dl-017): this plan's, the bug's and plan-127's review, before this plan's
    `submit`; the close review before this plan's `active → done`.
@@ -86,3 +87,7 @@ name.
 - 2026-12-31: the inventory's reads: `npm audit --package-lock-only` in the five folders, and with
   `--omit=dev` in the root; `npm ls minimatch js-yaml`; `gh api advisories/<id>` for the four;
   `npm view <package> time`; `gh run view 52941928981` and its annotations.
+- 2026-12-31: bug-022 added bound to the run (`b4f22e75`), its body `18ac1b0f`. Independent review
+  (dl-017, `18ac1b0f`) of this plan with bug-022 and plan-127: this plan, approve after amendments,
+  one minor (the count of the gates), applied in the commit that records this note; bug-022,
+  approve, no finding. No re-review: a fact (`engine-practice` rule 6).

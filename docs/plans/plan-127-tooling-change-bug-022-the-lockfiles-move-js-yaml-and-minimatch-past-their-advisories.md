@@ -44,13 +44,18 @@ plan-125; nothing pushed since.
    dependents' ranges, that `audit fix` picks at the build is recorded and reviewed under point 4,
    with no new ruling. Every `package.json` and the pinned `wingfoil` versions unchanged.
 2. **The versions:** `js-yaml` 4.3.3, the first fixed and the last of its line 4. For `minimatch`,
-   11.0.31, the one `audit fix` picks, not 11.0.25, the first out of the three advisories: six
-   releases followed it in four days, and pinning an older one by hand would leave the lockfile
-   away from what npm resolves. **The risk:** 11.0.31 was published on 2026-12-29 and its matcher
+   11.0.31, the one `audit fix` picks, not 11.0.25, the first out of the three advisories: it is
+   only four days older, npm resolves its matcher dependency to the same 1.1.14, and `audit fix`
+   does not pick it, so it would take a temporary edit of `package.json`. The six releases since are
+   mostly matching fixes. **The risk:** 11.0.31 was published on 2026-12-29 and its matcher
    dependency on 2026-12-28, so they have had little use; adr-003 sets no minimum age. Against it:
    they run only in the lint, on this repository's own files, from trusted publishers with
-   provenance attestations. The alternative is `js-yaml` alone in the root (`npm update js-yaml
-   --package-lock-only`), `minimatch` waiting under bug-022: the CI is green with it, and warns.
+   provenance attestations. `js-yaml` 4.3.3 has none: published on 2026-12-06 by the same
+   maintainer's account as 4.3.2, with the same licence and dependency. The alternative is `js-yaml`
+   alone in the root (`npm update js-yaml --package-lock-only`): the CI is green with it, and warns.
+   Its cost: bug-022's Expected and this plan's "Done when" ask a clean audit of the whole root
+   tree, so the approver would also rule that both are narrowed to `js-yaml`, with `minimatch` in a
+   `minor` bug of its own, fixed by a later plan.
 3. **Red and green, as task-133:** a lockfile-only change with no code, so no new test:
    `tooling-delivery` › `red` records that it changes no test, with no tester invocation and no red
    commit; the red is `npm audit`'s exit 1 in the five folders on the branch before the fix, the
@@ -70,8 +75,11 @@ plan-125; nothing pushed since.
    checkout (the root lockfile moved; the hook needs a fresh build), then `git commit`, `workflow
    list`, `lint` and `check:composition`; the approver pushes `main`, read on origin with `git
    ls-remote`; `main`'s CI green, its run and every job's duration recorded in bug-022's and this
-   plan's notes. Then `main` is merged into task-136's branch, under plan-125, and its CI gives the
-   first whole measure of the shard-1 jobs with that pack's tests (task-136's criterion 12).
+   plan's notes, and in this plan's the two shards' times, judged with the nine runs before
+   (`repository-practice` rule 3); a job over 22 minutes there adds its register row. Then `main` is
+   merged into task-136's branch, under plan-125, with `npm ci` and `npm run build` in its worktree,
+   and its CI gives the first whole measure of the shard-1 jobs with that pack's tests (task-136's
+   criterion 12).
 7. **The register's row due at the next `tooling-change` plan** (the command that computes the
    shards' balance, dl-065 R3) stays Open, its trigger unchanged, for the plan after this one: this
    one unblocks every merge, and that command is a change of its own.
@@ -81,7 +89,9 @@ before this plan's `submit`; `planned → in-progress` by the approver when the 
 `in-progress → in-review` by claude's `submit` when the task goes `in-review`; `in-review →
 resolved` by the approver with the task's approval; `resolved → closed` by the approver once
 `main`'s CI after the merge is green. `workflow status` lists it as ungated meanwhile: the
-register's row on that case covers it.
+register's row on that case covers it. The WIP limits hold with task-136 `in-progress` on its
+branch: it is a pack task, outside `tooling-delivery`'s limit of 1, and the two make `memory.yaml`'s
+2. Nothing is parked.
 
 Not in this plan: any other dependency update; a change to the CI's audit steps, their order or its
 shards; task-136's work.
@@ -123,3 +133,8 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-31: added with `memory add`; `workflow` and `phase` set by hand to `tooling-change` and
   `deliver` (F-038, `engine-practice` rule 1).
+- 2026-12-31: independent review of the outline (dl-017, `18ac1b0f`), the probe re-run: approve
+  after amendments; no blocker or major, two medium (what point 2's alternative costs; the shards'
+  times of `main`'s run), four minor (11.0.25's reasons, `js-yaml`'s publisher, the WIP limits,
+  task-136's worktree), all applied in the commit that records this note. The two medium change an
+  ask and a check: re-review of points 2, 5 and 6 (`engine-practice` rule 6).
