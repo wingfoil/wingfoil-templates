@@ -387,6 +387,22 @@ describe('the comment it is kept in (§6.6)', { concurrency: CONCURRENCY }, () =
       for (const other of others) assert.deepEqual(kept.find(({ id }) => id === other.id), other);
     }));
 
+  it('a login that is not the token\'s account\'s: /wf status twice, two replies and two of them',
+    () => withWorld({}, async (world) => {
+      const wrong = { env: { CONVERSATION_LOGIN: DEV.login } };
+      for (const time of [1, 2]) {
+        const asked = world.comment('/wf status');
+        const heard = await world.filterComment(asked, wrong);
+        ended(heard);
+        assert.equal(heard.output('source'), String(asked.id));
+        ended(await world.onComment(asked, wrong));
+        const reply = world.posted().at(-1)?.body ?? '';
+        assert.ok(reply.startsWith(mark('reply', source(asked))), reply);
+        assert.ok(reply.includes(at('in-review')), reply);
+        assert.deepEqual([world.posted().length, world.projections().length], [time, time]);
+      }
+    }));
+
   it('two of them: the first is changed, the second left', () => withWorld({}, async (world) => {
     const [first, second] = [byListener(world, old(world)), byListener(world, old(world))];
     ended(await world.onGate());

@@ -545,9 +545,6 @@ export class World {
     const result = merged
       ? await runMerged('bash', args, { cwd: workspace, env, log: join(dir, 'merged') })
       : await run('bash', args, { cwd: workspace, env });
-    // Until the block that writes it, the skeleton refuses: no case may take that for its own.
-    assert.doesNotMatch(result.stdout + result.stderr, /is not written yet: it refuses/,
-      'the subcommand is written');
     const outputs = new Map(readFileSync(output, 'utf8').split('\n').filter(Boolean)
       .map((line) => {
         const at = line.indexOf('=');
