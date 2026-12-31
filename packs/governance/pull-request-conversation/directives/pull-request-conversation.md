@@ -61,6 +61,8 @@ for the approver of that item.
 - A commit's subject never starts with `wf(` or `workflow:`, and no line of its message starts with
   `Approver:`, `Reason:` or `WingFoil-`, in any case and after any spaces. Other trailers, such as
   `Co-Authored-By:`, are allowed.
+- A run makes at most 100 commits, WingFoil's own of the run log included, and its commits take at
+  most 50 MiB in all.
 - A run that breaks one of these is discarded whole: nothing of it is pushed.
 
 With `software`, the role is `developer` at `in-progress` and `reviewer` at `in-review`; without it,

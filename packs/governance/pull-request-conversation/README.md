@@ -103,6 +103,12 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
 10. Bring the files to the integration branch and to the default branch, when they differ.
 11. Record the adopted version of `governance/pull-request-conversation` in the project's own
     Memory.
+12. Try it on an item's open pull request, as a member of the trust file: write `/wf status` twice.
+    Each gets a reply, and the projection stays one comment: a second one means that
+    `CONVERSATION_LOGIN` is not the login of the account whose token the listener has, which
+    nothing else tells. Then, on an item `in-progress` or `in-review`, mention the listener and wait
+    for the agent's answer. With no reply, read the listener's run in the Actions tab: its log says
+    what was dropped, or what is missing.
 
 ### How the members use it
 
@@ -115,8 +121,10 @@ included, with a WingFoil release in the pack's range (see its catalog entry):
   a decision-log; `/wf park <reason>` pauses the agent, `/wf resume` lifts the pause. The text of
   `/wf bug` and `/wf dl` is 200 characters at most and holds a letter a-z or a digit.
 - **The approver's own approval** at `in-review` is answered with the approve command, and a review
-  that requests changes with the reject command. A command that would be too long holds links in
-  place of the texts.
+  that requests changes with the reject command. A mention there, while a member's thread is open,
+  gets the reject command too, with those threads as its reason. A command that would be too long
+  holds links in place of the texts. A thread somebody other than its author edited is left out, and
+  named by its link.
 - **Run only the commands under the heading "Command"**, from a comment that GitHub does not show as
   edited, in the clone the comment names, and with WingFoil from an installation of your own, never
   the branch's `node_modules` and with no hook taken from the branch. The agent's text is shown
@@ -147,8 +155,11 @@ These get a reply that says why, and are not handled:
 - A comment edited before the listener reads it: write a new one.
 - Anything, commands and approvals included, on a pull request that changes `.wingfoil/`, `.github/`
   or the two scripts, or that shares no history with the integration branch.
-- An item whose id holds anything but `a-z`, `0-9` and `-`, such as a full stop, is not
-  handled.
+- Anything on an item whose id holds anything but `a-z`, `0-9` and `-`, such as a full stop.
+- A mention, or a review that requests changes, while the pull request is parked, or when the item
+  is neither `in-progress` nor `in-review`; a review with no text and no open thread of a member.
+- The approver's approval when the item is not `in-review`, or when the content changed after it:
+  give a new review of the current head.
 
 And in general:
 - A comment that waits gets no reply until its turn. GitHub does not keep the comments' order, and
@@ -164,7 +175,8 @@ And in general:
   than 64 MiB of file names, or when a commit's message and headers are over 1 MiB, or a ledger, a
   run log or an element over 16 MiB. Its check has 8 minutes, the time to copy the repository's
   history twice included: on a very large repository it may not be enough, and no answer is then
-  pushed.
+  pushed. The listener's first job has 5 minutes, the copy of the whole history included: past them
+  a comment is not heard, and gets no reply.
 - A pull request with a merge conflict: a review on it starts no workflow, and the merge gate does
   not run. A comment is heard; solve the conflict first.
 - A run whose last job ends before it updates the projection, cancelled or not, still shows as under
@@ -193,9 +205,11 @@ merge gate would fail.
 The agent's commits are not signed: a signed one is refused. Its `name` and `email` in `dna.yaml`
 neither start nor end with a space, a quote or one of `.,:;<>\`, nor hold `<` or `>` anywhere: git
 drops these from a commit's author (the full stop in some versions only), so every run would be
-refused. WingFoil reads the pointers of
-Git LFS as they are, since the listener downloads no file of it; a file the agent adds is committed
-as it is, never through Git LFS. The run's page holds what the agent wrote: run no command from it.
+refused.
+
+WingFoil reads the pointers of Git LFS as they are, since the listener downloads no file of it; a
+file the agent adds is committed as it is, never through Git LFS. The run's page holds what the
+agent wrote: run no command from it.
 
 ### What it does not protect
 

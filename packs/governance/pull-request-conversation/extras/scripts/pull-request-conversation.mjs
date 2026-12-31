@@ -443,8 +443,8 @@ function scalar(text) {
 }
 
 /**
- * Each Memory type's `path`, read strictly from `memory.yaml` (the task's Design, D8): under
- * `types:`, a type at two spaces and its `path:` at four. No WingFoil command gives them.
+ * Each Memory type's `path`, read strictly from `memory.yaml`: under `types:`, a type at two
+ * spaces and its `path:` at four. No WingFoil command gives them.
  */
 function readTypes(folder, commit) {
   const wrong = (line) => new Fault(`${MEMORY}: line ${line}: a type or its path is not in the `
@@ -516,7 +516,7 @@ function fenced(text) {
   return `${fence}\n${text}\n${fence}`;
 }
 
-/** Values of the repository's, never in a sentence of the script's (the task's Design, D7). */
+/** Values of the repository's, never in a sentence of the script's: one could forge a command. */
 function fromRepository(values) {
   const shown = values.slice(0, SHOWN).map((value) => cut(oneLine(value), SHOWN_LENGTH));
   if (values.length > SHOWN) shown.push(`and ${values.length - SHOWN} more`);
@@ -1824,7 +1824,7 @@ function checkCommits({ folder, head }, { base, id, state, role, source }) {
   // What a commit with no parent is compared with.
   const nothing = git(folder, ['hash-object', '-t', 'tree', '--stdin']);
   /** What `read` gives, or the end of the check when it is over a limit of rule 1. */
-  const within = (commit, why, read) => {
+  const inLimits = (commit, why, read) => {
     try {
       return read();
     } catch (error) {
@@ -1834,7 +1834,7 @@ function checkCommits({ folder, head }, { base, id, state, role, source }) {
   };
   const checkCommit = (commit) => {
     const { names, parents, authors, committers, message } = readCommit(folder, commit);
-    const changes = within(commit, 'it holds too many files.', () => {
+    const changes = inLimits(commit, 'it holds too many files.', () => {
       // ls-tree writes as it reads, and stops at the limit; diff-tree gathers all first. `-t`: a
       // folder that holds only folders would else be walked with nothing written.
       gitBytes(folder, ['ls-tree', '-r', '-t', '-z', '--name-only', commit],
@@ -1873,7 +1873,7 @@ function checkCommits({ folder, head }, { base, id, state, role, source }) {
     failOn(12, touched(({ path }) => isAnothers(path)));
   };
   for (const commit of commits) {
-    within(commit, 'it holds a text too large to read.', () => checkCommit(commit));
+    inLimits(commit, 'it holds a text too large to read.', () => checkCommit(commit));
   }
   const isUnanswered = answer === undefined && !files.has(11);
   if (isUnanswered) fail(11, head);
