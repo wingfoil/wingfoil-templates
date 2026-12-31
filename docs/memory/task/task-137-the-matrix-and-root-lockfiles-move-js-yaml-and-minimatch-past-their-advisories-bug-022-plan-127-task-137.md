@@ -40,8 +40,9 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
 1. **Red** (recorded): on the branch before the fix, `npm audit` exits 1 in
    `src/matrix/wingfoil-0.2.2`, `-0.3.0`, `-0.3.1` and `-0.3.2`, naming `js-yaml` alone, and in the
    root, naming `js-yaml`, `minimatch` and `@isaacs/nonrecursive-glob-match`; the CI's first red
-   run, 52941928981, cited. Before the fix too, after `npm ci`, the lint's baseline: the files and
-   the problems counted from `npx --no-install eslint . --format json`.
+   run, 52941928981, cited. Before the fix too, after `npm ci`, the lint's baseline: the list of
+   files, kept to compare with criterion 3's, its count and the problems' count, from `npx
+   --no-install eslint . --format json`.
 2. **The fix** (plan-127 points 1, 2): `node -v` 22.21.0 and `npm -v` 11.6.2 read first
    (`/usr/local/bin` first in `PATH`); `npm audit fix --package-lock-only --ignore-scripts` in the
    five folders. The fix commit's diff is the five `package-lock.json` files:
@@ -90,3 +91,5 @@ green are the commands' exit codes, recorded in the Execution Notes with their s
   blocker or major, one medium (the lint's files need a baseline and a command that counts them),
   applied in the commit that records this note. Re-review of criteria 1 and 3 (`engine-practice`
   rule 6).
+- 2026-12-31: re-review of criteria 1 and 3 at `c641d929`: approve; one nit (the list of files, not
+  its count alone), applied in the commit that records this note.
