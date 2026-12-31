@@ -53,9 +53,9 @@ plan-125; nothing pushed since.
    provenance attestations. `js-yaml` 4.3.3 has none: published on 2026-12-06 by the same
    maintainer's account as 4.3.2, with the same licence and dependency. The alternative is `js-yaml`
    alone in the root (`npm update js-yaml --package-lock-only`): the CI is green with it, and warns.
-   Its cost: bug-022's Expected and this plan's "Done when" ask a clean audit of the whole root
-   tree, so the approver would also rule that both are narrowed to `js-yaml`, with `minimatch` in a
-   `minor` bug of its own, fixed by a later plan.
+   Its cost: bug-022's Expected, point 5's "no audit warning" and this plan's "Done when" ask a
+   clean audit of the whole root tree, so the approver would also rule that the three are narrowed
+   to `js-yaml`, with `minimatch` in a `minor` bug of its own, fixed by a later plan.
 3. **Red and green, as task-133:** a lockfile-only change with no code, so no new test:
    `tooling-delivery` › `red` records that it changes no test, with no tester invocation and no red
    commit; the red is `npm audit`'s exit 1 in the five folders on the branch before the fix, the
@@ -138,3 +138,5 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   times of `main`'s run), four minor (11.0.25's reasons, `js-yaml`'s publisher, the WIP limits,
   task-136's worktree), all applied in the commit that records this note. The two medium change an
   ask and a check: re-review of points 2, 5 and 6 (`engine-practice` rule 6).
+- 2026-12-31: re-review of `03429464`: approve; one nit (point 5 named in the alternative's cost),
+  applied in the commit that records this note. The outline is ready for the approver.
