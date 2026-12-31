@@ -694,6 +694,10 @@ fictional projects, with this pack added.
   asserted that nothing is written: they are replaced there. The build: `projection` 51,
   `projection-when` 79, `projection-fails` 20, `publish` 42, `filter` 157, `commands` 73, `receive`
   135, `receive-ledger` 33, `run` 113, `check` 126, `check-ledger` 78, `pack` 176, all pass.
+- 2026-12-31: block (d), short re-review of `a24f8425..dfd78a27` and of spec-005 §8 as amended:
+  approve; two minor, texts alone, applied in the commit that records this note. Of 15 mutants 10
+  are killed; the others show no defect. More than 60 rows of the tables read against the cases
+  they cite, one citation wrong. Block (d) is closed.
 - 2026-12-30: the two tables of criteria 6 and 7, written by the tester, each cited name checked by
   a script, follow.
 
@@ -780,7 +784,7 @@ by its path.
 | an answer pushed and not posted, its review replayed | `run` "an answer pushed and not posted: its review again gets the link to it" |
 | `/wf park` with no agent, or with a member's email | `receive` "/wf park and /wf resume are refused too", "for a mention and for /wf park" |
 | a malformed ledger met by `/wf status` | `projection` "a ledger that cannot be read: the reply says so, and the projection" |
-| a listener's comment edited by someone else | `receive` "2: a mark of a member's, or edited by someone else, counts for nothing"; `projection` "one another account edited no longer counts" |
+| a listener's comment edited by someone else | `filter` "a mark counts from the listener alone, on the first line, never edited by others"; `projection` "one another account edited no longer counts" |
 | Markdown, a mention, a fence in the agent's text | `run` "publish: the agent's text shows as plain text (§6.6, D7)" |
 | threads past 500 characters | `commands` "each text cut to 500 characters, before it is quoted"; `run` "a thread's text cut to 500 characters" |
 | over the limit in characters alone, in bytes alone | `commands` "60001 characters", "100001 bytes"; `run` "60001 characters", "100001 bytes, fewer characters" |
