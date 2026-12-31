@@ -76,3 +76,7 @@ lockfiles change the CI's matrix cache key, so the next run installs the release
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
 - 2026-12-31: captured under plan-126 (`bug-ingest`), as the approver asked on 2026-12-31, found by
   task-136's branch CI (plan-125).
+- 2026-12-31: independent review (dl-017, `18ac1b0f`, with plan-126 and plan-127): approve, no
+  finding.
+- 2026-12-31: triaged by the approver as `major` (`10332aa0`), then `triaged → planned`
+  (`314c0599`), its fix in plan-127 (`tooling-change`).

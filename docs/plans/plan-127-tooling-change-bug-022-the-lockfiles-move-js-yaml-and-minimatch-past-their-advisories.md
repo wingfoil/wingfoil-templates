@@ -96,6 +96,15 @@ branch: it is a pack task, outside `tooling-delivery`'s limit of 1, and the two 
 Not in this plan: any other dependency update; a change to the CI's audit steps, their order or its
 shards; task-136's work.
 
+## The approver's rulings
+
+Given by the approver on 2026-12-31, in chat: "Come raccomandi", on the outline as reviewed
+(`a1469786`), with bug-022 moved `triaged → planned` (`314c0599`). Points 1 … 7 stand as proposed:
+`js-yaml` to 4.3.3 in the five lockfiles, and in the root `minimatch` to 11.0.31 with its two
+dependencies, by `npm audit fix` with npm 11.6.2, nothing else; the risk of versions two and three
+days old accepted; red and green by `npm audit`; adr-003's review; dl-039's checks with no local
+suite; the register's row on the shards' command left to the next `tooling-change` plan.
+
 ## Steps
 
 On `main` for the plan and the bug, on the task's branch for the fix. Before every commit,
@@ -124,7 +133,9 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   checks and notes; bug-022's `submit` to `in-review`; the reviews by an independent reviewer (a
   subagent with no part in the text). It never runs `memory approve` or `memory reject`: it gives
   the approver the commands, with `cd`, `--reason` and the full id. No pull request.
-- **Gates:** the outline's OK (open).
+- **Gates:** the outline's OK and bug-022's `planned` (done, 2026-12-31); open, the task's
+  `backlog`, approval and merge OK, bug-022's `in-progress`, `resolved` and `closed`, dl-020's
+  ruling.
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-022 `closed`, this plan `done`.
 
@@ -140,3 +151,7 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   ask and a check: re-review of points 2, 5 and 6 (`engine-practice` rule 6).
 - 2026-12-31: re-review of `03429464`: approve; one nit (point 5 named in the alternative's cost),
   applied in the commit that records this note. The outline is ready for the approver.
+- 2026-12-31: step 1 done: the approver's rulings recorded above; bug-022 `triaged → planned`
+  (`314c0599`); `draft → active`.
+- 2026-12-31: step 2: task-137 added (`8669cf30`), a commit before this plan's `submit`: the hook
+  had refused the commit of the rulings for a line over 100 characters. Nothing else changed by it.
