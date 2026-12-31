@@ -2,7 +2,7 @@
 id: plan-126-bug-ingest-the-js-yaml-and-minimatch-advisories-in-the-lockfiles
 type: plan
 title: "bug-ingest: the js-yaml and minimatch advisories in the lockfiles"
-status: draft
+status: active
 workflow: "bug-ingest"
 phase: "capture"
 tags: ["bug","tooling","dependencies"]
