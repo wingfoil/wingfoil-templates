@@ -135,7 +135,20 @@ A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, n
   | `brace-expansion` 5.1.6 | MIT, `20 \|\| >=22`, `balanced-match` `^4.0.2`: the same | 2026-12-17 | GitHub Actions with provenance, the author's account before |
   | `@isaacs/nonrecursive-glob-match` 1.1.14 | BlueOak-1.0.0, no dependencies: the same | 2026-12-28 | GitHub Actions with provenance, the author's account before |
 
-  `js-yaml` 4.3.3 is one commit, a limit on the length of an array key's string (`lib/loader.js`,
-  49 lines, with its test). The others are patch releases of fixes to matching and to the work one
-  pattern may cost, and of their build tools (their commits read by subject, not their code); none
-  names a breaking change.
+  `js-yaml` 4.3.3 is one fix and its release commit: an array key's string is cut at 20 items or 256
+  characters, and a binary key is refused (`lib/loader.js`, 49 lines added and 20 removed, with its
+  test). The others are patch releases of fixes to matching and to the work one pattern may cost,
+  and of their build tools (their commits read by subject, not their code); none names a breaking
+  change. `minimatch`'s main export is now a minified bundle (`index.min.js`) that holds
+  `brace-expansion`, `@isaacs/nonrecursive-glob-match` and `balanced-match`: ESLint runs those
+  copies, today the same versions as the lockfile's. A later advisory on one of the three is fixed
+  here only by a `minimatch` that bundles the fixed version, which `npm audit` does not check.
+- 2026-12-31: independent build review (dl-017) of `0ee85047`, at `09892f84`: approve after
+  amendments to the notes only; no blocker, major or medium, one minor (`minimatch`'s bundle) and
+  one nit (`js-yaml`'s fix), both on the note of adr-003's review and applied there in the commit
+  that records this note. Red and green reproduced; each tarball's hash equal to the lockfile's; the
+  packages' published code read against their tags, the minified bundles not rebuilt; no YAML of
+  this repository holds an array or binary key. No re-review: facts (`engine-practice` rule 6). The
+  build is frozen at `0ee85047`.
+- 2026-12-31: the privacy check (`repository-practice` rule 2) of the branch's diff and messages: no
+  local path, session or private name.
