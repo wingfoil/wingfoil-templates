@@ -179,3 +179,4 @@ of this section are committed with it, so that the red tests fail on behaviour.
   reviewer: no test skipped in silence. Red by the tester, `5f6f66b0` (2 of 30 failing, three cases
   already green named so); green `a4082d0d`, 30 of 30. A short re-review of `src/test-shard.ts` and
   its test (`engine-practice` rule 6).
+- 2027-01-01: re-review at `1f0655bc`: approve, no finding. The build is frozen at `a4082d0d`.
