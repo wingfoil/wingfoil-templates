@@ -80,6 +80,17 @@ function shardOf(value: string | undefined): number {
   return shard;
 }
 
+/**
+ * Refuses a NODE_OPTIONS with an option of the test runner, which could leave tests out of a green
+ * run (`--test-only`, `--test-name-pattern`). Node.js reads `_` as `-`, and takes quotes and
+ * backslashes away.
+ */
+function refuseTestOptions(value = ''): void {
+  if (/--(experimental[-_])?test/.test(value.replace(/["\\]/g, ''))) {
+    throw new Error(`NODE_OPTIONS holds an option of the test runner: ${value}`);
+  }
+}
+
 export interface ShardOptions {
   /** The repository, holding the built `dist/tests`. */
   cwd: string;
@@ -99,6 +110,7 @@ export async function runTestShard(options: ShardOptions): Promise<number> {
   let files: string[];
   try {
     const shard = shardOf(env['SHARD']);
+    refuseTestOptions(env['NODE_OPTIONS']);
     const deal = dealTests(testFiles(cwd), weights, SHARDS.length);
     files = (deal.shards[shard - 1] ?? []).map((name) => `${TESTS}/${name}`);
     const lines = [
@@ -112,12 +124,16 @@ export async function runTestShard(options: ShardOptions): Promise<number> {
   // With NODE_TEST_CONTEXT set, `node --test` runs no file and exits 0.
   const childEnv = { ...env };
   delete childEnv['NODE_TEST_CONTEXT'];
-  return new Promise((resolve) => {
-    const child = spawn(process.execPath, ['--test', ...files],
-      { cwd, env: childEnv, shell: false, stdio: 'inherit' });
-    child.once('error', (error) => { resolve(complain(error)); });
-    child.once('close', (code, signal) => {
-      resolve(code ?? complain(`node --test ended by ${signal ?? 'a signal'}`));
+  try {
+    return await new Promise<number>((resolve, reject) => {
+      const child = spawn(process.execPath, ['--test', ...files],
+        { cwd, env: childEnv, shell: false, stdio: 'inherit' });
+      child.once('error', reject);
+      child.once('close', (code, signal) => {
+        resolve(code ?? complain(`node --test ended by ${signal ?? 'a signal'}`));
+      });
     });
-  });
+  } catch (error) {
+    return complain(error); // it could not start: an `error` event, or a throw (E2BIG)
+  }
 }
