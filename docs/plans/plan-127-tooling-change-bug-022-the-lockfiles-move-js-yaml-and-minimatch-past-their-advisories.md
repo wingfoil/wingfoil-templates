@@ -134,8 +134,8 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   subagent with no part in the text). It never runs `memory approve` or `memory reject`: it gives
   the approver the commands, with `cd`, `--reason` and the full id. No pull request.
 - **Gates:** the outline's OK, bug-022's `planned`, `in-progress`, `resolved` and `closed`,
-  task-137's `backlog`, approval and merge OK (done, 2026-12-31 and 2027-01-01); dl-020's ruling and
-  the `minimatch` row (open).
+  task-137's `backlog`, approval and merge OK, dl-020's ruling and the `minimatch` row (done,
+  2026-12-31 and 2027-01-01).
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-022 `closed`, this plan `done`.
 
@@ -188,3 +188,7 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
 - 2027-01-01: independent review of the close (dl-017, `c20f85b9`): approve after amendments; one
   minor (the gates' two dates), applied in the commit that records this note. No re-review: a fact
   (`engine-practice` rule 6). Next: the approver's two rulings.
+- 2027-01-01: the approver's rulings at the close, in chat ("Come raccomandi"): dl-020, nothing to
+  fold back into a tech-spec; the `minimatch` row added to the register as proposed, in the commit
+  that records this note. The commits on `main` since `bff72b41` are not pushed: their push and its
+  CI are read by plan-128 (dl-038 C3). `active → done`.
