@@ -180,3 +180,28 @@ of this section are committed with it, so that the red tests fail on behaviour.
   already green named so); green `a4082d0d`, 30 of 30. A short re-review of `src/test-shard.ts` and
   its test (`engine-practice` rule 6).
 - 2027-01-01: re-review at `1f0655bc`: approve, no finding. The build is frozen at `a4082d0d`.
+- 2027-01-01: checks on the frozen build (criterion 7), at `7d4b50b2` (documentation only since
+  `a4082d0d`). The branch CI, run 53166499862, `success`: `validate (22.12.0, 1)` 9 min 55 s,
+  `(22.12.0, 2)` 8 min 0 s, `(22.12.0, 3)` 8 min 54 s, `(22.21.0, 1)` 12 min 37 s, `(22.21.0, 2)` 8
+  min 3 s, `(22.21.0, 3)` 10 min 45 s, each under 22 minutes, no annotation. The tests are all
+  there: on each Node.js version the shards print the 91 built files, each once, and run 812, 949
+  and 573 tests, 2334 in all: 2302 plus the 32 this task adds (`test-shard` 30, `ci-workflow` from
+  22 to 23, `intake-report` from 38 to 39), none skipped or cancelled. dl-039's local list on
+  Node.js 22.21.0, after `npm ci` and `npm run build`, one after the other: `validate:publication`
+  (42 runs, 0 failed), the golden tree in publication mode (26 runs, 0 failed), `workflow list`,
+  each exit 0. The rehearsal of `intake.yml`, run 53166504358, `success`: its six verify jobs 8 min
+  53 s … 11 min 20 s, the six legs read by `parseChecks`, the 17 checks `success` on both versions;
+  `rehearsal of 0.3.2 guided: 7 reasons`, as task-089's. The hooks passed on every commit.
+- 2027-01-01: the trial (criterion 8), `trial/task-138-with-task-136` at `2ebcd3c4`, run
+  53166504869, `success`: `validate (22.12.0, 1)` 16 min 31 s, `(22.12.0, 2)` 21 min 49 s,
+  `(22.12.0, 3)` 13 min 33 s, `(22.21.0, 1)` 16 min 27 s, `(22.21.0, 2)` 14 min 25 s, `(22.21.0, 3)`
+  15 min 2 s, each under 22 minutes; the 103 built files each once and 3422 tests (1094, 1069 and
+  1259) on each version, 3390 plus the 32. The branch and its worktree deleted, local and remote
+  (ruling E).
+- 2027-01-01: for the approver, before `in-review`. The criteria hold, with 11 seconds to spare on
+  one job. Its runner was slow (the same tests took 1.3 … 1.6 times the other version's), and shard
+  2 is the heaviest at any speed: in the trial the shards' times are 1938 s, 2138 s and 1673 s,
+  21.7% apart. Proposed: `bindings-exit` on shard 3 with `check:runs`, in place of shard 2 (a change
+  of criterion 1 and of plan-128 point 1's table, dl-019). On the trial's figures: 1938 s, 1971 s
+  and 1840 s, 6.6% apart, and the slow job about 20 min 7 s. Then red, green, a short review, the
+  checks and the trial again.
