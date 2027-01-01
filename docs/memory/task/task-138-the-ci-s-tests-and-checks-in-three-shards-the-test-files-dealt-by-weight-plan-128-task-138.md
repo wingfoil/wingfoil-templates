@@ -132,10 +132,10 @@ of this section are committed with it, so that the red tests fail on behaviour.
 
 **The releases each shard's checks select** (criterion 2), measured on Node.js 22.21.0 from an empty
 `.cache/wingfoil-matrix` in three worktrees: shard 1's install 0.3.0 and 0.3.2 (`validate`), then
-0.2.2 (the golden tree), and nothing more with `software-exit` and `feedback-exit`; the
-others, `scrum-exit`, `kanban-exit` and `bindings-exit` in one worktree and `check:runs` in another,
-0.3.0 and 0.3.2, whichever shard runs them. Shard
-1's hold all the others', so the cache it saves serves the three.
+0.2.2 (the golden tree), and nothing more with `software-exit` and `feedback-exit`; the others,
+`scrum-exit`, `kanban-exit` and `bindings-exit` in one worktree and `check:runs` in another, 0.3.0
+and 0.3.2, whichever shard runs them. Shard 1's hold all the others', so the cache it saves serves
+the three.
 
 **The red steps**, the tester's, before the code:
 1. `tests/test-shard.test.ts`, new: `dealTests`'s rules and `runTestShard`'s, over small trees in a
@@ -214,5 +214,12 @@ others, `scrum-exit`, `kanban-exit` and `bindings-exit` in one worktree and `che
   `intake-report` 9 of 39, all on `bindings-exit` still on shard 2); green `d6e44deb`, the four
   files 30, 23, 23 and 39 passing. Its review next, the checks and the second trial run beside it.
 - 2027-01-01: the branch was first pushed at the red `d4951bb8`, the green commit refused by the
-  hook for a line over 100 characters: its three runs (CI, trial, rehearsal) were cancelled and made
-  again.
+  hook for a line over 100 characters: its three runs (CI 53180286534, trial 53180292605, rehearsal
+  53180291863) failed on the red and are no evidence; they were made again on the green.
+- 2027-01-01: independent review of the move (dl-017), on the green's content before its commit: the
+  code right; the line over 100 characters, the runs on the red commit and a wrong hash in the note,
+  all already put right; two findings on the notes, applied here and in the Design.
+- 2027-01-01: correction to the proposal above: shard 2 is the heaviest by the sum of its two jobs,
+  not at any speed; in the trial's 22.21.0 jobs it is the shortest (865 s, against 987 s and 902 s).
+  On this branch's own run, without task-136, the move takes the shards from 29.5% to 37.2% apart
+  (1316 s, 826 s and 1252 s). To be told to the approver with the second trial's figures.
