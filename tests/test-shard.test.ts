@@ -154,12 +154,12 @@ function environment(shard: string | undefined, context: boolean): NodeJS.Proces
   return env;
 }
 
-/** Starts Node.js in the tree; `ran` is the files that ran in this start, sorted. */
-function start(dir: string, args: string[], env: NodeJS.ProcessEnv): Run {
+/** Starts Node.js in `from`; `ran` is the tree's files that ran in this start, sorted. */
+function start(dir: string, args: string[], env: NodeJS.ProcessEnv, from = dir): Run {
   const log = join(dir, 'ran');
   rmSync(log, { force: true });
   const { status, stdout, stderr } = spawnSync(process.execPath, args,
-    { cwd: dir, env, encoding: 'utf8', timeout: 60_000 });
+    { cwd: from, env, encoding: 'utf8', timeout: 60_000 });
   const ran = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : [];
   return { code: status, stdout, stderr, ran: byCodeUnit(ran) };
 }
@@ -172,18 +172,23 @@ interface Options {
   env?: Record<string, string>;
   /** In place of the calling process's `process.execPath`. */
   execPath?: string;
+  /** The directory of the calling process, when not the tree. */
+  from?: string;
+  /** The length of one more variable of the `env` given, made by the calling process. */
+  huge?: number;
 }
 
-const CALL = `const { dir, module, weights, env, execPath } = JSON.parse(process.argv[1]);
+const CALL = `const { dir, module, weights, env, execPath, huge } = JSON.parse(process.argv[1]);
+if (huge !== undefined) env.HUGE = 'x'.repeat(huge);
 if (execPath !== undefined) process.execPath = execPath;
 require(module).runTestShard({ cwd: dir, env: { ...process.env, ...env }, weights })
   .then((code) => { process.exitCode = code; });`;
 
 /** runTestShard in a process of its own, its exit code the one it resolves to. */
 function runShard(dir: string, shard: string | undefined, options: Options = {}): Run {
-  const { weights = {}, context = false, env = {}, execPath } = options;
-  const request = JSON.stringify({ dir, module: MODULE, weights, env, execPath });
-  return start(dir, ['-e', CALL, request], environment(shard, context));
+  const { weights = {}, context = false, env = {}, execPath, from, huge } = options;
+  const request = JSON.stringify({ dir, module: MODULE, weights, env, execPath, huge });
+  return start(dir, ['-e', CALL, request], environment(shard, context), from);
 }
 
 /** What a run printed: the lines before the header, the header, and the files it names. */
@@ -295,6 +300,50 @@ describe('the run of one shard (task-138)', () => {
     });
   });
 
+  it('exits 1, with a message and no raw stack, when the spawn itself throws', () => {
+    withTree(SIX, (dir) => {
+      // A variable of 4 MiB is over the system's bound: E2BIG, which spawn throws, not emits.
+      const run = runShard(dir, '1', { huge: 4 * 1024 * 1024 });
+      refused(run, 'an environment too long');
+      assert.doesNotMatch(run.stderr, /^\s+at /m, 'no stack');
+    });
+  });
+
+  it('refuses a NODE_OPTIONS holding an option of the test runner', () => {
+    // Most of them leave tests out with an exit of 0. Node.js reads `_` as `-`, and quotes.
+    withTree({ ...SIX, 'a.test.js': FAILS }, (dir) => {
+      for (const option of ['--test-name-pattern=zzz', '--test-skip-pattern=red', '--test-only',
+        '--test-shard=1/9', '--experimental-test-coverage', '--test_name_pattern=zzz',
+        '--test-name-pattern zzz', '"--test-skip-pattern=red"',
+        '--max-old-space-size=512 --test-only']) {
+        const run = runShard(dir, '1', { env: { NODE_OPTIONS: option } });
+        refused(run, option);
+        assert.match(run.stderr, /^test-shard: .*NODE_OPTIONS/m, option);
+      }
+    });
+  });
+
+  // Already green before the refusal of the test runner's options.
+  it('runs the files with a NODE_OPTIONS that holds none of them', () => {
+    withTree(SIX, (dir) => {
+      const run = runShard(dir, '1', { env: { NODE_OPTIONS: '--max-old-space-size=512' } });
+      assert.equal(run.code, 0, run.stderr);
+      assert.deepEqual(run.ran, ['a.test.js', 'd.test.js']);
+    });
+  });
+
+  // Already green: the command reads the directory it is given, not its process's.
+  it('runs the files of the directory given when it starts in another', () => {
+    withTree(SIX, (dir) => {
+      withTree({ ...SIX, 'a.test.js': FAILS }, (other) => {
+        const run = runShard(dir, '1', { from: other });
+        assert.equal(run.code, 0, run.stderr);
+        assert.deepEqual(run.ran, ['a.test.js', 'd.test.js']);
+        assert.ok(!existsSync(join(other, 'ran')), 'no file of the other directory ran');
+      });
+    });
+  });
+
   it('refuses a SHARD missing, or not one of the three in digits alone', () => {
     withTree(SIX, (dir) => {
       for (const shard of [undefined, '', '0', '4', '-1', '+1', '1.0', '1e0', ' 1', '1 ', '0x1',
@@ -331,6 +380,17 @@ describe('the run of one shard (task-138)', () => {
       assert.ok(runs.some((run) => run.ran.includes('p[1].test.js'))
         || runs.some((run) => run.code !== 0), 'the file ran, or a shard is red');
     });
+  });
+
+  // Already green: the command refuses every name `node --test` could read as a pattern.
+  it('refuses a test file whose name reads as a pattern', () => {
+    for (const name of ['p[1].test.js', 'p{1,2}.test.js', 'p*.test.js']) {
+      withTree({ ...SIX, [name]: PASSES }, (dir) => {
+        const run = runShard(dir, '1');
+        refused(run, name);
+        assert.ok(run.stderr.includes(name), run.stderr);
+      });
+    }
   });
 });
 
