@@ -164,6 +164,19 @@ set-up included. Two ways to deal the test files:
 Not in this plan: a change to a test of task-136; a slow test file split, such as `publish.test.ts`;
 `timeout-minutes`; the directive.
 
+## The approver's rulings
+
+Given by the approver on 2027-01-01, in chat: "Come raccomandi", on the outline as reviewed and
+re-reviewed (`bff5d6d6`). Points 1 … 7 stand as recommended:
+- **A:** three shards, the test files dealt by weight, the other checks as point 1's table;
+- **B:** the balance is the largest of the three sums less the smallest, at most 20% of the largest,
+  the rest of `repository-practice` rule 3 as it is, the count restarted at the task's merge;
+- **C:** a short `governance-evolution` plan after task-136's merge brings the directive in line;
+  until then ruling B is the authority;
+- **D:** the command that computes the balance comes after ruling C's plan;
+- **E:** a disposable branch merges the task's with task-136's, is pushed to read its CI and then
+  deleted, local and remote: this ruling is the approver's OK to both.
+
 ## Steps
 
 On `main` for the plan, on the task's branch for the change. Before every commit,
@@ -189,7 +202,7 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   the notes, the rehearsal's dispatch, the trial branch (ruling E); the tester and the reviewers are
   separate agents (dl-058, dl-017). It never runs `memory approve` or `memory reject`: it gives the
   approver the commands. No pull request.
-- **Gates:** the outline's OK (open); the task's gates (open).
+- **Gates:** the outline's OK, with the rulings A … E (done, 2027-01-01); the task's gates (open).
 - **Done when:** both workflows run three shards, each check once per Node.js version; `main`'s CI
   is green with every job under 22 minutes; task-136's branch, with `main` merged, has every job
   under 22 minutes, or the miss is with the approver; rulings C and D have their rows; the task and
@@ -214,3 +227,5 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   point 6's evidence, which the logs do not give today) and three minor (four shards by weight, the
   rehearsal's own failures, a line break), all applied with the review's texts in the commit that
   records this note. No further re-review, as the review says. Next: the approver's rulings A … E.
+- 2027-01-01: step 1 done: the outline ruled ("Come raccomandi", The approver's rulings); `draft →
+  active`.
