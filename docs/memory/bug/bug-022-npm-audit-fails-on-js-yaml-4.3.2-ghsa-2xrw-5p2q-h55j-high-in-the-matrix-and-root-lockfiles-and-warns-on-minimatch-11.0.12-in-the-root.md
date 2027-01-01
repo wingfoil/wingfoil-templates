@@ -88,3 +88,5 @@ lockfiles change the CI's matrix cache key, so the next run installs the release
   12 min 19 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
   annotation on any job; Pages 53117458875 `success`. The Expected holds. `resolved → closed` is the
   approver's.
+- 2027-01-01: `resolved → closed` by the approver (`a0c6eeaa`); `workflow status` lists this bug no
+  more.
