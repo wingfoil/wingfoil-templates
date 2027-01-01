@@ -2,7 +2,7 @@
 id: plan-127-tooling-change-bug-022-the-lockfiles-move-js-yaml-and-minimatch-past-their-advisories
 type: plan
 title: "tooling-change: bug-022, the lockfiles move js-yaml and minimatch past their advisories"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci","dependencies"]
