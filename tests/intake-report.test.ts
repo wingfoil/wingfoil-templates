@@ -25,8 +25,8 @@ const SUMS = [`${'a'.repeat(64)}  compat.yaml`];
 
 /** The three shards, and the checks 2 and 3 run besides the tests (task-138). */
 const THREE = [1, 2, 3];
-const SHARD_TWO_ONLY: readonly string[] = ['scrum-exit', 'kanban-exit', 'bindings-exit'];
-const SHARD_THREE_ONLY: readonly string[] = ['runs'];
+const SHARD_TWO_ONLY: readonly string[] = ['scrum-exit', 'kanban-exit'];
+const SHARD_THREE_ONLY: readonly string[] = ['bindings-exit', 'runs'];
 
 /** The one shard that runs a check other than `test`. */
 function shardOf(id: string): number {
@@ -241,7 +241,7 @@ describe('the checks per Node.js version, from three shards (task-089, task-138)
     assert.ok(line?.includes(', feedback-exit failure, '), line);
   });
 
-  it('reads three overlays from shard 2, runs from shard 3, lint from shard 1 (task-138)', () => {
+  it('reads two overlays from shard 2, bindings-exit and runs from 3 (task-138)', () => {
     for (const id of [...SHARD_TWO_ONLY, ...SHARD_THREE_ONLY, 'lint']) {
       const shard = shardOf(id);
       const line = nodeLine(report(input({ legs: sixWith(shard, red(shard, id)) })).markdown,
@@ -300,7 +300,7 @@ describe('the shard of each check (task-124, task-138)', () => {
     assert.deepEqual([...SHARDS], THREE);
   });
 
-  it('maps test to every shard, three overlays to 2, runs to 3, every other check to 1', () => {
+  it('maps test to every shard, two overlays to 2, one and runs to 3, the rest to 1', () => {
     const expected = Object.fromEntries(CHECK_IDS.map((id) =>
       [id, id === 'test' ? THREE : [shardOf(id)]]));
     assert.deepEqual({ ...CHECK_SHARDS }, expected);
@@ -309,8 +309,8 @@ describe('the shard of each check (task-124, task-138)', () => {
   it('lists the checks of each shard in CHECK_IDS\'s order', () => {
     const given = checksOf as (shard: number) => string[];
     assert.deepEqual(given(1), idsOf(1));
-    assert.deepEqual(given(2), ['test', 'scrum-exit', 'kanban-exit', 'bindings-exit']);
-    assert.deepEqual(given(3), ['test', 'runs']);
+    assert.deepEqual(given(2), ['test', 'scrum-exit', 'kanban-exit']);
+    assert.deepEqual(given(3), ['test', 'bindings-exit', 'runs']);
   });
 });
 
@@ -349,7 +349,7 @@ describe('the checks of a verify leg (task-081)', () => {
     }
   });
 
-  // Already green before task-138: a shard 3 is refused for now whatever its checks.
+  // Already green before task-138: a shard 3 was refused whatever its checks.
   it('refuses a leg without a shard, a shard not of SHARDS, a shard 2 with shard 1\'s checks',
     () => {
       const good = JSON.parse(legText('22.12.0')) as Record<string, unknown>;

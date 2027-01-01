@@ -35,8 +35,8 @@ function job(name: string): Job {
 }
 
 /** The checks shards 2 and 3 run besides the tests, as ci.yml runs them (task-138). */
-const SHARD_TWO_ONLY: readonly string[] = ['scrum-exit', 'kanban-exit', 'bindings-exit'];
-const SHARD_THREE_ONLY: readonly string[] = ['runs'];
+const SHARD_TWO_ONLY: readonly string[] = ['scrum-exit', 'kanban-exit'];
+const SHARD_THREE_ONLY: readonly string[] = ['bindings-exit', 'runs'];
 
 /** The one shard that runs a check other than `test`. */
 function shardOf(id: string): number {
@@ -312,7 +312,7 @@ describe('the verify job\'s scripts, run (task-081)', () => {
   });
 
   const others: [number, string[]][] = [
-    [2, ['test', 'scrum-exit', 'kanban-exit', 'bindings-exit']], [3, ['test', 'runs']]];
+    [2, ['test', 'scrum-exit', 'kanban-exit']], [3, ['test', 'bindings-exit', 'runs']]];
   for (const [shard, ids] of others) it(`records shard ${String(shard)}'s tests and checks, its `
     + 'job passing on green (task-138)', () => {
     const [write, , fail] = job('verify').steps.slice(-3);

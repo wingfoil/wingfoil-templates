@@ -29,7 +29,8 @@ const steps = job['steps'] as Step[];
 
 /**
  * Every check but the shard's tests runs once per Node.js version (task-089), in shard 1 but
- * three overlays, in shard 2, and `check:runs`, in shard 3, both off tags (task-138).
+ * two overlays, in shard 2, and bindings-exit and `check:runs`, in shard 3, all off tags
+ * (task-138).
  */
 const SHARD_ONE = 'matrix.shard == 1';
 /** The checks of shards 2 and 3: on branches only, on a tag the two run their tests. */
@@ -39,9 +40,9 @@ const SHARD_THREE = `matrix.shard == 3 && github.ref_type != 'tag'`;
 const RESTORE = `matrix.shard != 1 && github.ref_type != 'tag'`;
 /** The checks shards 2 and 3 run besides their tests, in the steps' order (task-138). */
 const ON_SHARD_TWO = ['npm run validate -- --overlay tests/fixtures/scrum-exit',
-  'npm run validate -- --overlay tests/fixtures/kanban-exit',
-  'npm run validate -- --overlay tests/fixtures/bindings-exit'];
-const ON_SHARD_THREE = ['npm run check:runs'];
+  'npm run validate -- --overlay tests/fixtures/kanban-exit'];
+const ON_SHARD_THREE = ['npm run validate -- --overlay tests/fixtures/bindings-exit',
+  'npm run check:runs'];
 
 function stepRunning(command: string): Step | undefined {
   return steps.find((step) => step.run?.split('\n').some((line) => line.trim() === command));
@@ -173,8 +174,8 @@ describe('the CI workflow (task-013)', () => {
       assert.ok(step.if === SHARD_ONE || step.if?.startsWith(`${SHARD_ONE} && `),
         `${what} in shard 1 only, or in shard 2 or 3 off tags`);
     }
-    assert.deepEqual(onTwo, ON_SHARD_TWO, 'shard 2 runs three overlays, nothing else');
-    assert.deepEqual(onThree, ON_SHARD_THREE, 'shard 3 runs check:runs, nothing else');
+    assert.deepEqual(onTwo, ON_SHARD_TWO, 'shard 2 runs two overlays, nothing else');
+    assert.deepEqual(onThree, ON_SHARD_THREE, 'shard 3 runs bindings-exit and the runs only');
     assert.deepEqual(restores, ['actions/cache/restore'], 'shards 2 and 3 restore the cache');
     assert.ok(steps.every((step) => !Object.hasOwn(step, 'continue-on-error')));
   });
