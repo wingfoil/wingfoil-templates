@@ -130,6 +130,12 @@ of this section are committed with it, so that the red tests fail on behaviour.
   (task-138)`; the header's comment.
 - `intake.yml` › verify: the matrix, each step's `if` after `CHECK_SHARDS`, the comment.
 
+**The releases each shard's checks select** (criterion 2), measured on Node.js 22.21.0 from an empty
+`.cache/wingfoil-matrix` in three worktrees: shard 1's install 0.3.0 and 0.3.2 (`validate`), then
+0.2.2 (the golden tree), and nothing more with `software-exit` and `feedback-exit`; shard 2's
+(`scrum-exit`, `kanban-exit`, `bindings-exit`) and shard 3's (`check:runs`) 0.3.0 and 0.3.2. Shard
+1's hold all the others', so the cache it saves serves the three.
+
 **The red steps**, the tester's, before the code:
 1. `tests/test-shard.test.ts`, new: `dealTests`'s rules and `runTestShard`'s, over small trees in a
    temporary directory, each run a process of its own (criterion 4); the list's own check, its
@@ -154,3 +160,14 @@ of this section are committed with it, so that the red tests fail on behaviour.
 - 2027-01-01: `pending → backlog` by the approver (`488c2f48`); the one tooling task in progress,
   task-136 being a pack's, on its branch; `backlog → in-progress` (`90b89106`). The Design and the
   stubs committed with this note.
+- 2027-01-01: red (dl-018, dl-058), by the tester: `7d40a8c1` (`test-shard.test.ts`, 25 of 25
+  failing), `d3572e64` (`ci-workflow.test.ts` 6 of 23, `intake-workflow.test.ts` 5 of 23) and
+  `3d13a93c` (`intake-report.test.ts` 13 of 39), all on missing behaviour, run as `node --test
+  dist/tests/<name>.test.js` after the build. The tester found one more way to skip a file in
+  silence: `node --test` reads its arguments as globs, so a name such as `odd[1].test.js` matches
+  nothing and the run exits 0. The command refuses a test file whose name holds anything but
+  letters, digits, `.`, `_`, `-` and `/`, as an error. Assumed by the tester and kept: the notices
+  on stdout before the header; `SHARD=01` refused, `SHARDS`' own digits alone accepted.
+- 2027-01-01: green, `78873fb7`: the four files 25, 23, 23 and 39 passing, 0 failing; `lint` exit 0.
+  The deal over the built files: on this branch 91 files, every one once, 826, 827 and 828 s by the
+  list; on task-136's branch 102, 1233, 1231 and 1232 s.
