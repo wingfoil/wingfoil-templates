@@ -156,3 +156,14 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
 - 2026-12-31: step 2: task-137 added (`8669cf30`), before the commit of the rulings (`9c594744`) and
   this plan's `submit` (`6fc27859`): the hook had refused the commit of the rulings for a line over
   100 characters. Nothing else changed by it.
+- 2027-01-01: step 2: task-137 `backlog` (`d2d7c33c`) with bug-022 `in-progress` (`8042655d`); the
+  fix `0ee85047` frozen, its build review approve after amendments to a note; branch CI 52965290380
+  `success` and dl-039's local list exit 0; `approved` (`5e562586`), bug-022 `resolved`
+  (`5a747ea3`); merged `bff72b41`, pushed by the approver. `main`'s CI on the merge, run
+  53117458850, `success`: `validate (22.12.0, 1)` 20 min 27 s, `validate (22.12.0, 2)` 11 min 32 s,
+  `validate (22.21.0, 1)` 17 min 35 s, `validate (22.21.0, 2)` 12 min 19 s, each under 22 minutes;
+  the three audit steps `success` on both shard-1 jobs, no annotation on any job; Pages 53117458875
+  `success`. The shards' times (`repository-practice` rule 3): 2243 s and 1401 s, 37.5% apart, which
+  gates nothing; the last ten runs' sums 17524 s and 16388 s, 6.5% apart, within 20%. task-137
+  `approved → done`; bug-022 `→ closed` waits for the approver. The task's `submit` (`5ddcafef`)
+  carried its delivery note, the notes' commit refused by the hook for a line over 100 characters.
