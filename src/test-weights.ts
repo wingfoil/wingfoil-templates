@@ -4,4 +4,36 @@
 // by its path under `dist/tests`. A file not listed still runs, at the default weight; an entry
 // with no file is ignored. Refreshed by the plan that answers a miss of the shards' balance or of
 // the 22 minutes (`repository-practice` rule 3), not by each new test.
-export const TEST_WEIGHTS: Readonly<Record<string, number>> = {};
+export const TEST_WEIGHTS: Readonly<Record<string, number>> = {
+  'check-composition.test.js': 16,
+  'check-packs.test.js': 18,
+  'compose-cli.test.js': 13,
+  'fake-agent.test.js': 26,
+  'fake-forge-conversation.test.js': 33,
+  'feedback-note.test.js': 14,
+  'publish.test.js': 453,
+  'pull-request-conversation-check-ledger.test.js': 141,
+  'pull-request-conversation-check.test.js': 196,
+  'pull-request-conversation-commands.test.js': 148,
+  'pull-request-conversation-filter.test.js': 36,
+  'pull-request-conversation-projection-fails.test.js': 43,
+  'pull-request-conversation-projection-when.test.js': 108,
+  'pull-request-conversation-projection.test.js': 119,
+  'pull-request-conversation-publish.test.js': 63,
+  'pull-request-conversation-receive-ledger.test.js': 60,
+  'pull-request-conversation-receive.test.js': 154,
+  'pull-request-conversation-run.test.js': 147,
+  'pull-request-gate.test.js': 94,
+  'pull-request-merge-e2e.test.js': 128,
+  'validate-1-run.test.js': 222,
+  'validate-10-presets.test.js': 81,
+  'validate-11-channels.test.js': 22,
+  'validate-2-run.test.js': 303,
+  'validate-3-run.test.js': 289,
+  'validate-4-overlay.test.js': 193,
+  'validate-5-overlay.test.js': 149,
+  'validate-6-legs.test.js': 71,
+  'validate-7-entries.test.js': 86,
+  'validate-8-tensions.test.js': 18,
+  'validate-9-waiver.test.js': 39,
+};
