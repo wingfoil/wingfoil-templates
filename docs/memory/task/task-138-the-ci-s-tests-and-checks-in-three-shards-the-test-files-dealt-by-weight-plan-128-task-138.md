@@ -241,3 +241,12 @@ the three.
   would read 1392 s, 1590 s and 1238 s, 22.1%. Its runners were faster than the first trial's, so
   the shorter jobs are not the move's effect alone. The branch and its worktree deleted, local and
   remote (ruling E).
+- 2027-01-01: delivered (criterion 9). Approved by the approver (`3978f819`); the privacy check of
+  the diff, no hit; merged to `main` on the approver's OK (`99d3412e`, no conflict, code identical
+  to the branch's), after `npm ci` and `npm run build` in the main checkout: `workflow list`, `lint`
+  and `check:composition` exit 0, the four test files 30, 23, 23 and 39 passing. Pushed by the
+  approver, read on origin. `main`'s CI, run 53209685582, `success`: `validate (22.12.0, 1)` 11 min
+  9 s, `(22.12.0, 2)` 10 min 0 s, `(22.12.0, 3)` 12 min 7 s, `(22.21.0, 1)` 9 min 35 s, `(22.21.0,
+  2)` 12 min 11 s, `(22.21.0, 3)` 8 min 51 s; the 91 files each once and 2334 tests on each version,
+  none skipped or cancelled. The first run of ruling B's count: the shards 1208 s, 1294 s and 1226
+  s, 6.6% apart.
