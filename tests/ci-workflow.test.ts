@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { describe, it } from 'node:test';
 
+import { SHARDS } from '../src/intake-report';
 import { loadYamlFile } from '../src/yaml-load';
 import { REPO_ROOT } from './support/paths';
 
@@ -28,14 +29,19 @@ const steps = job['steps'] as Step[];
 
 /**
  * Every check but the shard's tests runs once per Node.js version (task-089), in shard 1 but
- * `check:runs` and the kanban-exit overlay, which run in shard 2 off tags (task-124, task-132).
+ * three overlays, in shard 2, and `check:runs`, in shard 3, both off tags (task-138).
  */
 const SHARD_ONE = 'matrix.shard == 1';
-/** Shard 2's checks and its cache restore: on branches only, a tag's shard 2 runs the tests. */
+/** The checks of shards 2 and 3: on branches only, on a tag the two run their tests. */
 const SHARD_TWO = `matrix.shard == 2 && github.ref_type != 'tag'`;
-/** The checks shard 2 runs besides its tests (task-124, then plan-117's ruling A). */
-const ON_SHARD_TWO = ['npm run validate -- --overlay tests/fixtures/kanban-exit',
-  'npm run check:runs'];
+const SHARD_THREE = `matrix.shard == 3 && github.ref_type != 'tag'`;
+/** The cache's restore: every shard but the one that saves it, off tags (task-138). */
+const RESTORE = `matrix.shard != 1 && github.ref_type != 'tag'`;
+/** The checks shards 2 and 3 run besides their tests, in the steps' order (task-138). */
+const ON_SHARD_TWO = ['npm run validate -- --overlay tests/fixtures/scrum-exit',
+  'npm run validate -- --overlay tests/fixtures/kanban-exit',
+  'npm run validate -- --overlay tests/fixtures/bindings-exit'];
+const ON_SHARD_THREE = ['npm run check:runs'];
 
 function stepRunning(command: string): Step | undefined {
   return steps.find((step) => step.run?.split('\n').some((line) => line.trim() === command));
@@ -65,8 +71,10 @@ describe('the CI workflow (task-013)', () => {
 
   it('runs on a pinned runner, on the Node.js floor and the newest 22.x, with a timeout', () => {
     assert.equal(job['runs-on'], 'ubuntu-24.04');
-    assert.deepEqual((job['strategy'] as Doc)['matrix'],
-      { node: ['22.12.0', '22.21.0'], shard: [1, 2] }, 'two shards per version (task-089)');
+    const matrix = (job['strategy'] as Doc)['matrix'] as Doc;
+    assert.deepEqual(matrix, { node: ['22.12.0', '22.21.0'], shard: [1, 2, 3] },
+      'three shards per version (task-138)');
+    assert.deepEqual(matrix['shard'], [...SHARDS], 'the shards of src/intake-report.ts');
     assert.equal(typeof job['timeout-minutes'], 'number');
   });
 
@@ -100,7 +108,7 @@ describe('the CI workflow (task-013)', () => {
     }
   });
 
-  it('restores the same cache on shard 2 off tags, never saving it, before Install (task-124)',
+  it('restores the same cache on shards 2 and 3 off tags, never saving it (task-124, task-138)',
     () => {
       const cache = steps.find((step) => step.uses?.startsWith('actions/cache@'));
       const restores = steps.filter((step) => step.uses?.startsWith('actions/cache/restore@'));
@@ -108,7 +116,7 @@ describe('the CI workflow (task-013)', () => {
       assert.equal(restores.length, 1, 'one restore step');
       const [restore] = restores;
       assert.ok(restore !== undefined);
-      assert.equal(restore.if, SHARD_TWO, 'shard 2, not on a tag');
+      assert.equal(restore.if, RESTORE, 'shards 2 and 3, not on a tag');
       assert.equal(restore.uses?.split('@')[1], cache.uses?.split('@')[1],
         'the same commit SHA as actions/cache');
       assert.deepEqual(restore.with, cache.with, 'the same path and key');
@@ -131,10 +139,11 @@ describe('the CI workflow (task-013)', () => {
     assert.ok(test !== undefined, 'the shard\'s tests');
     assert.equal(test.if, undefined, 'the shard\'s tests run in every job');
     assert.deepEqual(test.env, { SHARD: '${{ matrix.shard }}' });
+    assert.equal(test.name, 'Test, shard ${{ matrix.shard }} of 3 (task-138)');
     assert.equal(stepRunning('npm test'), undefined, 'the whole suite runs in no job');
   });
 
-  it('runs every other check in one shard only, shard 2 two of them off tags (task-132)', () => {
+  it('runs every other check in one shard only, four of them off shard 1 (task-138)', () => {
     for (const command of ['npm run lint', 'npm run check:pins', 'npm run check:schemas',
       'npm run check:packs', 'npm audit --omit=dev',
       'npm run site -- --out "$RUNNER_TEMP/site"']) {
@@ -149,19 +158,24 @@ describe('the CI workflow (task-013)', () => {
     assert.equal(matrixAudit?.if, SHARD_ONE);
     const everyJob = new Set(['npm ci', 'npm run build', 'npm run test:shard']);
     const onTwo: string[] = [];
+    const onThree: string[] = [];
+    const restores: string[] = [];
     for (const step of steps) {
       if (step.uses !== undefined && !step.uses.startsWith('actions/cache')) continue;
       if (step.run !== undefined && everyJob.has(step.run.trim())) continue;
       const what = step.name ?? step.run ?? step.uses;
-      if (step.if === SHARD_TWO) {
-        onTwo.push(step.run?.trim() ?? step.uses?.split('@')[0] ?? '');
+      const others = step.if === SHARD_TWO ? onTwo : step.if === SHARD_THREE ? onThree
+        : step.if === RESTORE ? restores : undefined;
+      if (others !== undefined) {
+        others.push(step.run?.trim() ?? step.uses?.split('@')[0] ?? '');
         continue;
       }
       assert.ok(step.if === SHARD_ONE || step.if?.startsWith(`${SHARD_ONE} && `),
-        `${what} in shard 1 only, or in shard 2 off tags`);
+        `${what} in shard 1 only, or in shard 2 or 3 off tags`);
     }
-    assert.deepEqual(onTwo, ['actions/cache/restore', ...ON_SHARD_TWO],
-      'shard 2 restores the cache and runs check:runs and one overlay, nothing else');
+    assert.deepEqual(onTwo, ON_SHARD_TWO, 'shard 2 runs three overlays, nothing else');
+    assert.deepEqual(onThree, ON_SHARD_THREE, 'shard 3 runs check:runs, nothing else');
+    assert.deepEqual(restores, ['actions/cache/restore'], 'shards 2 and 3 restore the cache');
     assert.ok(steps.every((step) => !Object.hasOwn(step, 'continue-on-error')));
   });
 
@@ -171,13 +185,14 @@ describe('the CI workflow (task-013)', () => {
     for (const command of ['npm run validate',
       'npm run validate -- --tree tests/fixtures/compose/tree --param project_name=Golden',
       'npm run validate -- --overlay tests/fixtures/software-exit',
-      'npm run validate -- --overlay tests/fixtures/scrum-exit',
-      'npm run validate -- --overlay tests/fixtures/feedback-exit',
-      'npm run validate -- --overlay tests/fixtures/bindings-exit']) {
+      'npm run validate -- --overlay tests/fixtures/feedback-exit']) {
       assert.equal(stepRunning(command)?.if, branch, `${command} in shard 1`);
     }
     for (const command of ON_SHARD_TWO) {
-      assert.equal(stepRunning(command)?.if, SHARD_TWO, `${command} in shard 2 (task-124)`);
+      assert.equal(stepRunning(command)?.if, SHARD_TWO, `${command} in shard 2 (task-138)`);
+    }
+    for (const command of ON_SHARD_THREE) {
+      assert.equal(stepRunning(command)?.if, SHARD_THREE, `${command} in shard 3 (task-138)`);
     }
     assert.equal(stepRunning('npm run validate:publication')?.if, tag);
     const onTag = steps.filter((step) => step.if === tag);
@@ -326,11 +341,12 @@ describe('the whole root tree\'s audit step (dl-035 A1, plan-062 ruling 3)', () 
   });
 });
 
-describe('the shard script (task-089)', () => {
+describe('the shard script (task-089, task-138)', () => {
   const scripts = (JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as
     { scripts: Record<string, string> }).scripts;
   const GLOB = '"dist/tests/**/*.test.js"';
 
+  // Already green before task-138: the whole suite does not change.
   it('keeps npm test the whole suite, built first', () => {
     assert.equal(scripts['test'], `npm run build && node --test ${GLOB}`);
   });
@@ -339,8 +355,7 @@ describe('the shard script (task-089)', () => {
     assert.equal(scripts['check:texts'], 'node dist/src/check-texts-cli.js');
   });
 
-  it('runs one shard of the same files, the option before the glob, without a build', () => {
-    assert.equal(scripts['test:shard'], `node --test --test-shard=$SHARD/2 ${GLOB}`,
-      'node --test ignores an option after the glob');
+  it('runs one shard by the command of src/, without a build (task-138)', () => {
+    assert.equal(scripts['test:shard'], 'node dist/src/test-shard-cli.js');
   });
 });
