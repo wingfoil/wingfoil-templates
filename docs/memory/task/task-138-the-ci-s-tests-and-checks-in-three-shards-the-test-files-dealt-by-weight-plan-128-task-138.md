@@ -2,7 +2,7 @@
 id: task-138-the-ci-s-tests-and-checks-in-three-shards-the-test-files-dealt-by-weight-plan-128-task-138
 type: task
 title: "The CI's tests and checks in three shards, the test files dealt by weight (plan-128 task-138)"
-status: backlog
+status: in-progress
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery), plan-128 task-138
 depends_on: []
