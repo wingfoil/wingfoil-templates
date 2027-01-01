@@ -95,7 +95,11 @@ set-up included. Two ways to deal the test files:
      default weight, an entry with no file is ignored with a notice (task-136's files are listed
      from the start);
    - the same files and list give the same deal on every machine;
-   - a shard with no file, or a list that cannot be read, is an error, never a green job.
+   - a shard with no file, or a list that cannot be read, is an error, never a green job;
+   - the number of shards is written once, in `SHARDS`, and a test holds both workflows' matrices to
+     it; a `SHARD` missing or outside it is an error;
+   - the command's exit is `node --test`'s: a failed test, or a run ended by a signal, is a failure;
+   - each shard prints the files it runs, one per line, before it runs them.
 
    The list is refreshed by the plan that answers a miss of the balance or of the 22 minutes, never
    by each new test. `npm test`, the whole suite, is unchanged.
@@ -105,10 +109,13 @@ set-up included. Two ways to deal the test files:
 3. **Rulings asked:**
    - **A. The split.** Recommended: **three shards, the files dealt by weight**, the one row of the
      table under 22 minutes in every case, with plan-125's next task and more test files. Its cost:
-     a command, its tests and a list to refresh now and then. Alternatives: three shards by order,
-     the checks as the third row, a smaller change (no new code) that the next task, with one or two
-     files more, can bring over 22 minutes; four shards by order, the shortest jobs today, eight per
-     run, their balance lost at almost any new file.
+     a command, its tests and a list to refresh now and then. Alternatives:
+     - four shards by weight, the checks' seconds counted in the deal too: about 14 minutes with
+       task-136 and 15 with the next task, the most room of all, for eight jobs per run instead of
+       six;
+     - three shards by order, the checks as the third row, a smaller change (no new code) that the
+       next task, with one or two files more, can bring over 22 minutes;
+     - four shards by order, no new code either, their balance lost at almost any new file.
    - **B. The balance with three shards, amending `repository-practice` rule 3**, which speaks of
      two. Recommended: **the largest of the three sums less the smallest, at most 20% of the
      largest**, the rest of the rule as it is: the sums over the last ten runs counted, the count
@@ -142,10 +149,12 @@ set-up included. Two ways to deal the test files:
    in publication mode and `workflow list`. No clean clone: R1's trigger, a change to
    `src/matrix.ts`, is not met. Before `in-review` too:
    - **the tests are all there:** the test files the three shards run, read from the CI's logs, are
-     the built ones, each once, and the three shards' counts sum to the whole suite's;
+     the built ones, each once, and on each Node.js version the three shards' test counts sum to
+     2302 (`main`'s run 53117458850) plus the tests this task adds, less those it removes;
    - **the rehearsal of `intake.yml`** on the branch, dispatched by claude (`gh workflow run
      intake.yml --ref <branch> -f rehearsal=true`), as task-089's: its six verify jobs `success`,
-     the report holding every leg;
+     the report holding every leg; a check red there is run again by a rehearsal on `main`: red on
+     both, it is a finding of its own, told to the approver, and does not hold this task;
    - **the trial** of ruling E: each job under 22 minutes, or the split goes back to the approver.
 7. **After the merge:** `npm run build` in every clone that commits; `main`'s CI read, its six
    durations and the three shards' times recorded, the first of the count; rulings C's and D's rows
@@ -178,8 +187,8 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   the pushes of `main`.
 - **claude (facilitator; developer of the task):** the bodies, the Design, the build, the checks and
   the notes, the rehearsal's dispatch, the trial branch (ruling E); the tester and the reviewers are
-  separate agents (dl-058, dl-017). It never runs
-  `memory approve` or `memory reject`: it gives the approver the commands. No pull request.
+  separate agents (dl-058, dl-017). It never runs `memory approve` or `memory reject`: it gives the
+  approver the commands. No pull request.
 - **Gates:** the outline's OK (open); the task's gates (open).
 - **Done when:** both workflows run three shards, each check once per Node.js version; `main`'s CI
   is green with every job under 22 minutes; task-136's branch, with `main` merged, has every job
@@ -200,3 +209,8 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   applied in the commit that records this note. The estimate made again with the new cases: ruling
   A's recommendation changes from the deal by order to the deal by weight, and ruling E is new.
   Re-review (`engine-practice` rule 6).
+- 2027-01-01: re-review of `30302c1e`, the table rebuilt from the logs: approve after amendments; no
+  blocker or major, two medium (two more ways to skip tests silently, closed by the deal's rules;
+  point 6's evidence, which the logs do not give today) and three minor (four shards by weight, the
+  rehearsal's own failures, a line break), all applied with the review's texts in the commit that
+  records this note. No further re-review, as the review says. Next: the approver's rulings A … E.
