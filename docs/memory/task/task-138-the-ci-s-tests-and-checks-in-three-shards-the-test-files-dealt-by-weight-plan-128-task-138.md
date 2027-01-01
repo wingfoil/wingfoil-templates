@@ -213,7 +213,7 @@ the three.
 - 2027-01-01: red by the tester, `d4951bb8` (`ci-workflow` 2 of 23, `intake-workflow` 3 of 23,
   `intake-report` 9 of 39, all on `bindings-exit` still on shard 2); green `d6e44deb`, the four
   files 30, 23, 23 and 39 passing. Its review next, the checks and the second trial run beside it.
-- 2027-01-01: the branch was first pushed at the red `d4951bb8`, the green commit refused by the
+- 2027-01-01: the move was first pushed at the red `d4951bb8`, the green commit refused by the
   hook for a line over 100 characters: its three runs (CI 53180286534, trial 53180292605, rehearsal
   53180291863) failed on the red and are no evidence; they were made again on the green.
 - 2027-01-01: independent review of the move (dl-017), on the green's content before its commit: the
@@ -223,3 +223,21 @@ the three.
   not at any speed; in the trial's 22.21.0 jobs it is the shortest (865 s, against 987 s and 902 s).
   On this branch's own run, without task-136, the move takes the shards from 29.5% to 37.2% apart
   (1316 s, 826 s and 1252 s). To be told to the approver with the second trial's figures.
+- 2027-01-01: re-review at `49f343cd`: approve, no re-review needed; the build is frozen at
+  `d6e44deb`.
+- 2027-01-01: checks on the frozen build (criterion 7), at `043ff590` (documentation only since
+  `d6e44deb`). The branch CI, run 53184922082, `success`: `validate (22.12.0, 1)` 10 min 17 s,
+  `(22.12.0, 2)` 10 min 9 s, `(22.12.0, 3)` 9 min 33 s, `(22.21.0, 1)` 9 min 54 s, `(22.21.0, 2)` 6
+  min 54 s, `(22.21.0, 3)` 9 min 28 s, no annotation; on each version the 91 built files each once
+  and 2334 tests (812, 949 and 573), none skipped or cancelled; the shards 1174 s, 990 s and 1113 s,
+  15.7% apart. dl-039's local list again, at `49f343cd` on Node.js 22.21.0: 42 runs and 26 runs, 0
+  failed, `workflow list`, each exit 0. The rehearsal, run 53184926875, `success`: its six verify
+  jobs 8 min 34 s … 11 min 34 s, the six legs read, the 17 checks `success` on both versions.
+- 2027-01-01: the second trial (criterion 8), `trial/task-138-with-task-136-2` at `4a378ccd`, run
+  53184926840, `success`: `validate (22.12.0, 1)` 10 min 24 s, `(22.12.0, 2)` 12 min 21 s,
+  `(22.12.0, 3)` 11 min 49 s, `(22.21.0, 1)` 13 min 25 s, `(22.21.0, 2)` 12 min 37 s, `(22.21.0, 3)`
+  11 min 34 s, each under 22 minutes; the 103 built files each once and 3422 tests on each version.
+  The shards 1392 s, 1464 s and 1364 s, 6.8% apart; with `bindings-exit` on shard 2 the same run
+  would read 1392 s, 1590 s and 1238 s, 22.1%. Its runners were faster than the first trial's, so
+  the shorter jobs are not the move's effect alone. The branch and its worktree deleted, local and
+  remote (ruling E).
