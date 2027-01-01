@@ -109,3 +109,5 @@ Red first (dl-018), by the tester (dl-058): criteria 1 … 4, on interfaces comm
   0) and three minor (an unreadable list, how the seconds are read, the hooks and the trial's
   counts), all applied in the commit that records this note. Re-review of criterion 4
   (`engine-practice` rule 6).
+- 2027-01-01: re-review of criterion 4 and of the changed texts of 5, 7 and 8 at `af962867`:
+  approve, no finding.
