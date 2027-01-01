@@ -210,3 +210,9 @@ others, `scrum-exit`, `kanban-exit` and `bindings-exit` in one worktree and `che
   shard 3 with `check:runs`, in place of shard 2, in criterion 1 and in plan-128 point 1's table;
   the trial is made again on a new disposable branch, pushed and deleted as ruling E says. The
   Acceptance text stays as approved.
+- 2027-01-01: red by the tester, `d4951bb8` (`ci-workflow` 2 of 23, `intake-workflow` 3 of 23,
+  `intake-report` 9 of 39, all on `bindings-exit` still on shard 2); green `d6e44deb`, the four
+  files 30, 23, 23 and 39 passing. Its review next, the checks and the second trial run beside it.
+- 2027-01-01: the branch was first pushed at the red `d4951bb8`, the green commit refused by the
+  hook for a line over 100 characters: its three runs (CI, trial, rehearsal) were cancelled and made
+  again.
