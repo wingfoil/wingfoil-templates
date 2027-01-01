@@ -125,15 +125,16 @@ of this section are committed with it, so that the red tests fail on behaviour.
 - `src/test-shard-cli.ts`: calls it with the process's directory and environment; `package.json`'s
   `test:shard` is `node dist/src/test-shard-cli.js`.
 - `ci.yml`: the matrix; the restore step on `matrix.shard != 1 && github.ref_type != 'tag'`, one
-  step for shards 2 and 3; `scrum-exit` and `bindings-exit` on shard 2 and `check:runs` on shard 3,
-  each off tags, in today's order; the test step's name `Test, shard ${{ matrix.shard }} of 3
-  (task-138)`; the header's comment.
+  step for shards 2 and 3; `scrum-exit` on shard 2, `bindings-exit` and `check:runs` on shard 3 (the
+  approver's ruling after the trial, Execution Notes), each off tags, in today's order; the test
+  step's name `Test, shard ${{ matrix.shard }} of 3 (task-138)`; the header's comment.
 - `intake.yml` › verify: the matrix, each step's `if` after `CHECK_SHARDS`, the comment.
 
 **The releases each shard's checks select** (criterion 2), measured on Node.js 22.21.0 from an empty
 `.cache/wingfoil-matrix` in three worktrees: shard 1's install 0.3.0 and 0.3.2 (`validate`), then
-0.2.2 (the golden tree), and nothing more with `software-exit` and `feedback-exit`; shard 2's
-(`scrum-exit`, `kanban-exit`, `bindings-exit`) and shard 3's (`check:runs`) 0.3.0 and 0.3.2. Shard
+0.2.2 (the golden tree), and nothing more with `software-exit` and `feedback-exit`; the
+others, `scrum-exit`, `kanban-exit` and `bindings-exit` in one worktree and `check:runs` in another,
+0.3.0 and 0.3.2, whichever shard runs them. Shard
 1's hold all the others', so the cache it saves serves the three.
 
 **The red steps**, the tester's, before the code:
@@ -205,3 +206,7 @@ of this section are committed with it, so that the red tests fail on behaviour.
   of criterion 1 and of plan-128 point 1's table, dl-019). On the trial's figures: 1938 s, 1971 s
   and 1840 s, 6.6% apart, and the slow job about 20 min 7 s. Then red, green, a short review, the
   checks and the trial again.
+- 2027-01-01: the approver's ruling, in chat ("Come raccomandi", dl-019): `bindings-exit` runs on
+  shard 3 with `check:runs`, in place of shard 2, in criterion 1 and in plan-128 point 1's table;
+  the trial is made again on a new disposable branch, pushed and deleted as ruling E says. The
+  Acceptance text stays as approved.
