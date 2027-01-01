@@ -232,3 +232,8 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 - 2027-01-01: active (`5bc38e15`), its rulings and last notes reviewed (dl-017, `c20f85b9`):
   approve, no finding. WIP read: no tooling task `in-progress` or `in-review`. The task added as
   task-138 (`7eea0fc8`), its body's review in its own notes.
+- 2027-01-01: task-138 `backlog` by the approver (`488c2f48`), started on its branch (`90b89106`),
+  built and reviewed; its checks and its first trial green (task-138 › Execution Notes, on its
+  branch). In the trial one job took 21 min 49 s, shard 2 the heaviest. The approver's ruling, in
+  chat ("Come raccomandi", dl-019): `bindings-exit` on shard 3 with `check:runs`, in place of shard
+  2 (point 1's table), and a second trial under ruling E.
