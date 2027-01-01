@@ -21,6 +21,7 @@ export const CHANGELOG_MAX_BYTES = 1 << 20;
 
 /** The shards of each Node.js version, each running the checks `CHECK_SHARDS` gives it. */
 export const SHARDS = [1, 2] as const;
+export type Shard = typeof SHARDS[number];
 /**
  * The shards that run each check (task-089, task-124, task-132): the tests on both, `runs` and
  * `kanban-exit` on shard 2, every other check on shard 1, so that each runs once per Node.js

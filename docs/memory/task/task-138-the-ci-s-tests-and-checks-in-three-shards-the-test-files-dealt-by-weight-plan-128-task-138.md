@@ -99,7 +99,47 @@ Red first (dl-018), by the tester (dl-058): criteria 1 … 4, on interfaces comm
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-138-ci-three-shards`, from `main` at `5b8fc322`, in a worktree of its own. The stubs
+of this section are committed with it, so that the red tests fail on behaviour.
+
+**The interfaces:**
+- `src/intake-report.ts`: `SHARDS` becomes `[1, 2, 3]`, the one place that writes the number, and
+  `Shard` its type, in place of every `1 | 2`; `CHECK_SHARDS` as criterion 1; `parseChecks` accepts
+  a shard by `SHARDS`; `nodeLines` already loops on `SHARDS`.
+- `src/test-weights.ts`: `TEST_WEIGHTS`, each listed file's path under `dist/tests`, with `/`, and
+  its seconds.
+- `src/test-shard.ts`:
+  - `dealTests(files, weights, shards)`, pure: the files of each shard, each list sorted by name,
+    and `absent`, the listed files that do not exist. It throws an `Error` that says what is wrong
+    when there is no file, when a shard gets none, when a file is given twice, or when a weight, its
+    file present or not, is not a positive whole number. Names compare by code unit, never by
+    locale.
+  - `runTestShard({ cwd, env, weights })`: reads `SHARD` from `env`, one of `SHARDS` written in
+    digits alone; finds every `*.test.js` under `<cwd>/dist/tests`, at any depth, `npm test`'s glob;
+    deals them; prints the notices, then `test-shard: shard <n> of <total>, <count> files` and each
+    file, one per line, as `dist/tests/<name>`; runs `process.execPath --test <files>` in `cwd`, its
+    output inherited, its environment `env` less `NODE_TEST_CONTEXT`. It resolves to 0 only when
+    the child ends with 0; to the child's code when that is not 0; to 1 for a signal, a child that
+    cannot start, or an error, whose message goes to stderr as `test-shard: <message>`. On an error
+    of its own it starts no test.
+- `src/test-shard-cli.ts`: calls it with the process's directory and environment; `package.json`'s
+  `test:shard` is `node dist/src/test-shard-cli.js`.
+- `ci.yml`: the matrix; the restore step on `matrix.shard != 1 && github.ref_type != 'tag'`, one
+  step for shards 2 and 3; `scrum-exit` and `bindings-exit` on shard 2 and `check:runs` on shard 3,
+  each off tags, in today's order; the test step's name `Test, shard ${{ matrix.shard }} of 3
+  (task-138)`; the header's comment.
+- `intake.yml` › verify: the matrix, each step's `if` after `CHECK_SHARDS`, the comment.
+
+**The red steps**, the tester's, before the code:
+1. `tests/test-shard.test.ts`, new: `dealTests`'s rules and `runTestShard`'s, over small trees in a
+   temporary directory, each run a process of its own (criterion 4); the list's own check, its
+   weights and its 31 files, `tests/<name>.ts` existing for those of `main` (criterion 5).
+2. `tests/ci-workflow.test.ts`: three shards held to `SHARDS`, the restore, the moved steps, the
+   script (criteria 1, 2).
+3. `tests/intake-workflow.test.ts`: the matrix held to `SHARDS`, each step's `if`, the outcome step
+   run for each shard (criterion 1).
+4. `tests/intake-report.test.ts`: the map, `checksOf`, `parseChecks` and the lines with three
+   shards, an absent one among them (criteria 1, 3).
 
 ## Execution Notes
 
@@ -111,3 +151,6 @@ Red first (dl-018), by the tester (dl-058): criteria 1 … 4, on interfaces comm
   (`engine-practice` rule 6).
 - 2027-01-01: re-review of criterion 4 and of the changed texts of 5, 7 and 8 at `af962867`:
   approve, no finding.
+- 2027-01-01: `pending → backlog` by the approver (`488c2f48`); the one tooling task in progress,
+  task-136 being a pack's, on its branch; `backlog → in-progress` (`90b89106`). The Design and the
+  stubs committed with this note.
