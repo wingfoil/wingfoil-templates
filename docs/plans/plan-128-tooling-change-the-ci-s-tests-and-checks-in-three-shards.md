@@ -229,3 +229,6 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   records this note. No further re-review, as the review says. Next: the approver's rulings A … E.
 - 2027-01-01: step 1 done: the outline ruled ("Come raccomandi", The approver's rulings); `draft →
   active`.
+- 2027-01-01: active (`5bc38e15`), its rulings and last notes reviewed (dl-017, `c20f85b9`):
+  approve, no finding. WIP read: no tooling task `in-progress` or `in-review`. The task added as
+  task-138 (`7eea0fc8`), its body's review in its own notes.
