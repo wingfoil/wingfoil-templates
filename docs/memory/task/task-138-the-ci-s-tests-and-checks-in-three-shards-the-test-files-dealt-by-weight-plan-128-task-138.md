@@ -171,3 +171,11 @@ of this section are committed with it, so that the red tests fail on behaviour.
 - 2027-01-01: green, `78873fb7`: the four files 25, 23, 23 and 39 passing, 0 failing; `lint` exit 0.
   The deal over the built files: on this branch 91 files, every one once, 826, 827 and 828 s by the
   list; on task-136's branch 102, 1233, 1231 and 1232 s.
+- 2027-01-01: independent build review (dl-017) of `78873fb7`, at `045bbe97`: approve; no blocker,
+  major or medium, three minor, all optional and all applied: options of the test runner in
+  `NODE_OPTIONS`, which could leave tests out of a green run (the glob of `npm test` has the same
+  gap); a `spawn` that throws, with a raw stack for a message; two behaviours with no test. Names,
+  folders, links, signals, `SHARD`, the weights and the deal on both Node.js versions tried by the
+  reviewer: no test skipped in silence. Red by the tester, `5f6f66b0` (2 of 30 failing, three cases
+  already green named so); green `a4082d0d`, 30 of 30. A short re-review of `src/test-shard.ts` and
+  its test (`engine-practice` rule 6).
