@@ -26,7 +26,7 @@ in task-136.
 | `validate (22.21.0, 2)` | 12 min 19 s | 14 min 41 s |
 
 **Two shards cannot hold it.** On the branch's Node.js 22.12.0 runners the tests take 1081 s and 962
-s and the other checks 1116 s: 3159 s in all, 26 min 20 s per job if split evenly, before the
+s and the other checks 1100 s: 3143 s in all, 26 min 12 s per job if split evenly, before the
 set-up. `main` alone is at 20 min 27 s.
 
 `tooling-change` and `tooling-delivery` are hand-run (`engine-practice` rules 1 and 3): this plan
@@ -40,31 +40,44 @@ CI run above `success`, its shards' times recorded in plan-127.
 ### The split, estimated
 
 From the branch run's four job logs: each test file's seconds, the sum of its top-level suites; the
-deal of `--test-shard` (the files in turn, by name) replayed on three parallel processes, as
-`node --test` runs them on the CI's runners. Replayed on the two shards of today it gives 1076 s and
-961 s (22.12.0), 740 s and 574 s (22.21.0), against the measured 1081, 962, 742 and 572. The other
-checks' seconds are the steps' own. "Apart" is the largest shard's time less the smallest's, over
-the largest, both Node.js versions summed; "longest" the slowest job, set-up included.
+files dealt to the shards and replayed on three parallel processes, as `node --test` runs them on
+the CI's runners. Replayed on today's two shards it gives 1076 s and 961 s (22.12.0), 740 s and 574
+s (22.21.0), against the measured 1081, 962, 742 and 572; the plan's reviewer, with a replay of its
+own, confirmed it. The other checks' seconds are the steps' own. "Apart" is the largest shard's time
+less the smallest's, over the largest, both Node.js versions summed; "longest" the slowest job,
+set-up included. Two ways to deal the test files:
+- **by order**, as `--test-shard` does: in turn, by name, so a new file moves every later one;
+- **by weight**: the files over ten seconds listed with their seconds (31 of 102), every other at
+  three; each file, the heaviest first, to the shard with the least so far.
 
-| Split | With task-136 (102 files): apart, longest | `main` today (90 files): apart, longest |
-|---|---|---|
-| Two shards, as today | 20.0%, 28.7 min | 28.2%, 23.3 min |
-| **Three, point 1's** | 3.9%, 18.8 min | 27.2%, 18.8 min |
-| Three, `check:runs` alone moved | 35.6%, 22.3 min | 51.2%, 22.3 min |
-| Four, the best of two tried | 23.5%, 16.4 min | 33.5%, 14.9 min |
+| Split | `main` today (90 files) | With task-136 (102) | One or two files more | plan-125's next task, assumed |
+|---|---|---|---|---|
+| Two shards, by order (today) | 28.2%, 23.3 min | 20.0%, 28.7 min | — | — |
+| Three, the checks as point 1, by order | 27.2%, 18.8 min | 3.9%, 18.8 min | up to 23.3 min | 31.6%, 22.4 min |
+| Three, the checks otherwise, by order | 13.0%, 17.1 min | 13.8%, 19.8 min | up to 21.6 min | 18.4%, 21.2 min |
+| **Three, the checks as point 1, by weight** | 23.1%, 18.9 min | 9.6%, 19.5 min | up to 19.5 min | 5.2%, 20.1 min |
+| Four, the best for task-136, by order | 25.1%, 14.3 min | 4.8%, 14.8 min | up to 20.6 min | 51.4%, 18.3 min |
 
-- **The estimates are on a slow pair of runners:** the same checks took about 1.2 times `main`'s
+- **One or two files more:** the longest job over every place where one or two files can be added
+  (206 cases), the files themselves counted as nothing. Past 20% apart: 60 cases with the second
+  row, 38 with the third, none by weight, 187 with four shards.
+- **plan-125's next task** adds an end-to-end test and a `check:runs` scenario under the same 22
+  minutes (plan-125 point 6). Assumed: a test as heavy as the merge pack's end-to-end one, not yet
+  in the list of weights, and `check:runs` a quarter longer. With one or two files more on top, the
+  rows by order reach 23.9, 23.1 and 22.8 minutes, the row by weight 20.1.
+- **The third row's checks:** shard 1 the golden tree, `scrum-exit` and `feedback-exit`; 2
+  `check:runs`; 3 `validate`, `software-exit`, `bindings-exit` and `kanban-exit`. **The fifth's:** 1
+  `scrum-exit`; 2 `validate`, the golden tree, `bindings-exit` and `kanban-exit`; 3 `check:runs` and
+  `feedback-exit`; 4 `software-exit`.
+- **The estimates rest on one run, on slow runners:** its checks took about 1.3 times `main`'s
   seconds on 22.12.0, so today's split shows 23.3 minutes for `main` where its run had 20.5.
-- **The deal moves with each new test file.** One or two files added at any place, with task-136:
-  point 1's longest job is 20.0 min in the median case and 23.3 in the worst; the three shards are
-  past 20% apart in 60 cases of 206. With four shards the worst is 19.2 min.
 
 ## Proposed outline (to be ruled by the approver before `submit`)
 
 1. **One tooling task, expected task-138** (`tooling-delivery`, `pack: ""`), on its own branch in a
    worktree of its own, merged `--no-ff` on the approver's OK. The matrix's `shard` becomes `[1, 2,
-   3]` in `ci.yml` and in `intake.yml`'s verify job, six jobs for four; the test files dealt by
-   `--test-shard=$SHARD/3` (`package.json`); the other checks, each still once per Node.js version:
+   3]` in `ci.yml` and in `intake.yml`'s verify job, six jobs for four. The other checks, each still
+   once per Node.js version:
 
    | Shard | Checks besides its tests |
    |---|---|
@@ -74,21 +87,36 @@ the largest, both Node.js versions summed; "longest" the slowest job, set-up inc
 
    `CHECK_SHARDS`, `SHARDS` and the types of `src/intake-report.ts` follow, and the comments that
    describe the layout. On a tag, shards 2 and 3 run their tests only.
+
+   **The test files dealt by weight** (ruling A): `npm run test:shard` runs a small command of
+   `src/` that reads the built test files and the list of weights, kept in the repository, deals the
+   files and runs `node --test` on its shard's. Its rules, each tested:
+   - every test file runs in exactly one shard, whatever the list says: a file not listed takes the
+     default weight, an entry with no file is ignored with a notice (task-136's files are listed
+     from the start);
+   - the same files and list give the same deal on every machine;
+   - a shard with no file, or a list that cannot be read, is an error, never a green job.
+
+   The list is refreshed by the plan that answers a miss of the balance or of the 22 minutes, never
+   by each new test. `npm test`, the whole suite, is unchanged.
 2. **The cache:** shard 1 alone saves it, shards 2 and 3 restore it off tags. The task's Design
-   checks, from an empty cache, that the releases the moved checks select are among those shard 1
-   still installs (today 0.2.2, 0.3.0 and 0.3.2); if not, the check that brings the missing one
-   stays on shard 1 and the split comes back to the approver with its times.
+   confirms from an empty cache what the run's logs show: the golden tree alone selects 0.2.2, every
+   other check 0.3.0 and 0.3.2 or one of them, so what shard 1 keeps still installs all three.
 3. **Rulings asked:**
-   - **A. The split.** Recommended: **point 1's**. Alternatives: four shards, with more margin as
-     test files are added, but eight jobs per run and no assignment tried within 20%; three shards
-     with the test files dealt by a list of weights, which does not move with new files but must be
-     maintained.
+   - **A. The split.** Recommended: **three shards, the files dealt by weight**, the one row of the
+     table under 22 minutes in every case, with plan-125's next task and more test files. Its cost:
+     a command, its tests and a list to refresh now and then. Alternatives: three shards by order,
+     the checks as the third row, a smaller change (no new code) that the next task, with one or two
+     files more, can bring over 22 minutes; four shards by order, the shortest jobs today, eight per
+     run, their balance lost at almost any new file.
    - **B. The balance with three shards, amending `repository-practice` rule 3**, which speaks of
      two. Recommended: **the largest of the three sums less the smallest, at most 20% of the
      largest**, the rest of the rule as it is: the sums over the last ten runs counted, the count
      restarted at this task's merge, no judgement before the tenth, the minutes per job on every
-     run. task-136's merge only adds test files and does not restart it. Alternative: the minutes
-     alone, with no balance.
+     run. task-136's merge only adds test files and does not restart it; nor does a refresh of the
+     list, while another way of dealing the files does. Until task-136 merges, `main` is estimated
+     about 23% apart, and those runs are among the ten: the first judgement may be a miss, which
+     opens a row and holds no merge. Alternative: the minutes alone, with no balance.
    - **C. The rule's text.** A directive changes only through `governance-evolution`. Recommended:
      **a short `governance-evolution` plan after task-136's merge**, held by a register row until
      then; in between, ruling B is the authority. Alternative: that plan first, with task-136
@@ -97,25 +125,34 @@ the largest, both Node.js versions summed; "longest" the slowest job, set-up inc
      `tooling-change` plan", left by plan-127 to this one). Recommended: **after ruling C's plan**,
      its trigger rewritten so, since the command computes what the directive defines. Alternative: a
      second task here, on ruling B's text.
+   - **E. A trial before the merge.** Recommended: **a disposable branch** that merges the task's
+     with task-136's, pushed to read its CI and then deleted, local and remote, this ruling being
+     the approver's OK to both. Alternative: task-136's times read only after the merge, a miss then
+     costing a second tooling task.
 4. **Red, the tester's** (dl-018, dl-058), before the code: `tests/ci-workflow.test.ts`,
    `tests/intake-workflow.test.ts` and `tests/intake-report.test.ts`, with three shards, each check
    on the shard of point 1 and refused on the others, the cache saved by shard 1 only, a report with
-   a leg of shard 3 missing. No new test file: the deal stays as estimated.
+   a leg of shard 3 missing; and a new test file for the deal's rules (point 1).
 5. **Green, the developer's:** `.github/workflows/ci.yml`, `.github/workflows/intake.yml`,
-   `src/intake-report.ts` and `package.json`'s `test:shard`; nothing in `packs/`, `schema/`,
-   `.wingfoil/` or `src/matrix.ts`.
+   `src/intake-report.ts`, the deal's command in `src/` with its list, and `package.json`'s
+   `test:shard`; nothing in `packs/`, `schema/`, `.wingfoil/` or `src/matrix.ts`.
 6. **Checks** (dl-039): the build review; then, on the frozen commit, the branch CI `success`, its
    six jobs' durations recorded, each under 22 minutes; on Node.js 22.21.0 from a clean worktree
    after `npm ci` and `npm run build`, one after the other, `validate:publication`, the golden tree
    in publication mode and `workflow list`. No clean clone: R1's trigger, a change to
-   `src/matrix.ts`, is not met. `intake.yml`'s verify runs only on a WingFoil release: until the
-   next one, its tests are the evidence.
+   `src/matrix.ts`, is not met. Before `in-review` too:
+   - **the tests are all there:** the test files the three shards run, read from the CI's logs, are
+     the built ones, each once, and the three shards' counts sum to the whole suite's;
+   - **the rehearsal of `intake.yml`** on the branch, dispatched by claude (`gh workflow run
+     intake.yml --ref <branch> -f rehearsal=true`), as task-089's: its six verify jobs `success`,
+     the report holding every leg;
+   - **the trial** of ruling E: each job under 22 minutes, or the split goes back to the approver.
 7. **After the merge:** `npm run build` in every clone that commits; `main`'s CI read, its six
    durations and the three shards' times recorded, the first of the count; rulings C's and D's rows
    written. Then, under plan-125: `main` merged into task-136's branch, its CI read against
    criterion 12's 22 minutes. A job still over goes back to the approver.
 
-Not in this plan: a change to a test of task-136; `publish.test.ts` or another slow test file split;
+Not in this plan: a change to a test of task-136; a slow test file split, such as `publish.test.ts`;
 `timeout-minutes`; the directive.
 
 ## Steps
@@ -137,15 +174,17 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 
 ## Handoff
 
-- **The approver:** the rulings A … D; the task's `backlog`, approval and merge OK; dl-020's ruling;
+- **The approver:** the rulings A … E; the task's `backlog`, approval and merge OK; dl-020's ruling;
   the pushes of `main`.
 - **claude (facilitator; developer of the task):** the bodies, the Design, the build, the checks and
-  the notes; the tester and the reviewers are separate agents (dl-058, dl-017). It never runs
+  the notes, the rehearsal's dispatch, the trial branch (ruling E); the tester and the reviewers are
+  separate agents (dl-058, dl-017). It never runs
   `memory approve` or `memory reject`: it gives the approver the commands. No pull request.
 - **Gates:** the outline's OK (open); the task's gates (open).
 - **Done when:** both workflows run three shards, each check once per Node.js version; `main`'s CI
-  is green with every job under 22 minutes; rulings C and D have their rows; the task and this plan
-  are `done`.
+  is green with every job under 22 minutes; task-136's branch, with `main` merged, has every job
+  under 22 minutes, or the miss is with the approver; rulings C and D have their rows; the task and
+  this plan are `done`.
 
 ## Execution Notes
 
@@ -153,3 +192,11 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 - 2027-01-01: added (`a08440bc`); `workflow` and `phase` set by hand to `tooling-change` and
   `deliver` (F-038, `engine-practice` rule 1). The estimate made from the logs of run 53117557498
   (Context).
+- 2027-01-01: independent review of the outline (dl-017, `503bd941`), the estimate replayed from the
+  logs: approve after amendments; no blocker, two major (the estimate stopped at task-136, leaving
+  out plan-125's next task; ruling A's alternatives put unfairly, the deal by weight without
+  figures), four medium (ruling B's likely first miss, `intake.yml`'s rehearsal, a trial with
+  task-136 before the merge, "Done when"), one minor (the checks' sum) and one nit (the cache), all
+  applied in the commit that records this note. The estimate made again with the new cases: ruling
+  A's recommendation changes from the deal by order to the deal by weight, and ruling E is new.
+  Re-review (`engine-practice` rule 6).
