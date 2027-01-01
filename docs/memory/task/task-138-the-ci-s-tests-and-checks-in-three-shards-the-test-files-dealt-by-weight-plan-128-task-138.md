@@ -50,12 +50,18 @@ What exists (`main` at `7eea0fc8`):
      that is not a positive whole number is an error, with a message and a non-zero exit;
    - the shard's files are printed, one per line, before `node --test` starts;
    - the exit is non-zero when a test fails, when `node --test` cannot start and when a signal ends
-     it, and 0 only when `node --test` ends with 0.
+     it, and 0 only when `node --test` ends with 0;
+   - `node --test` starts without `NODE_TEST_CONTEXT`, which the command removes from its
+     environment: with it set, `node --test` runs no file and exits 0. A failing test file gives a
+     non-zero exit also when the command is started with the variable set.
 
    `npm test`, the whole suite, is unchanged.
-5. **The list of weights**, a file of `src/`: every test file of 10 seconds or more in run
-   53117557498's two Node.js 22.21.0 jobs, with its seconds rounded, task-136's included (31 files);
-   its comment says where the seconds come from and when the list is refreshed (plan-128 point 1).
+5. **The list of weights**, a TypeScript file of `src/`, so that one that cannot be read fails the
+   build: every test file of 10 seconds or more in run 53117557498's two Node.js 22.21.0 jobs, with
+   its seconds rounded (the sum of its top-level suites in the job's log, each suite matched to its
+   file by title and by the deal's order, as the plan's estimate did), task-136's included (31
+   files); its comment says where the seconds come from and when the list is refreshed (plan-128
+   point 1).
 6. **The scope:** the diff touches `.github/workflows/ci.yml`, `.github/workflows/intake.yml`,
    `src/intake-report.ts`, the command's and the list's files in `src/`, `package.json`'s
    `test:shard`, the three test files above and one new test file, and this element. Nothing in
@@ -74,10 +80,13 @@ What exists (`main` at `7eea0fc8`):
    - the rehearsal of `intake.yml` on the branch (`gh workflow run intake.yml --ref <branch> -f
      rehearsal=true`): six verify jobs `success`, the report holding every leg; a check red there is
      run again by a rehearsal on `main`, and red on both it is a finding of its own, told to the
-     approver, which does not hold this task.
+     approver, which does not hold this task;
+   - the hooks passed on every commit, never bypassed (dl-061).
 8. **The trial** (ruling E), before `in-review`: a disposable branch that merges this one with
-   task-136's, pushed; its CI `success`, its six durations recorded, each under 22 minutes, or the
-   split goes back to the approver; the branch then deleted, local and remote.
+   task-136's, pushed; its CI `success`, its six durations recorded, each under 22 minutes, and its
+   files and test counts read as criterion 7 reads them, against the trial's own built files and,
+   per Node.js version, 3390 tests (run 53117557498) plus and less the same; a job over goes back to
+   the approver with the split; the branch then deleted, local and remote.
 9. **Delivery and after the merge** (point 7): the branch `task/task-138-ci-three-shards` from
    `main`, in a worktree of its own; the privacy check of the diff (`repository-practice` rule 2);
    on the approver's OK, `git merge --no-ff --no-commit`, `npm ci` and `npm run build` in the main
@@ -95,3 +104,8 @@ Red first (dl-018), by the tester (dl-058): criteria 1 … 4, on interfaces comm
 ## Execution Notes
 
 <!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+- 2027-01-01: independent review of the body (dl-017, `c20f85b9`): approve after amendments; no
+  blocker or major, one medium (`NODE_TEST_CONTEXT`, with which `node --test` runs nothing and exits
+  0) and three minor (an unreadable list, how the seconds are read, the hooks and the trial's
+  counts), all applied in the commit that records this note. Re-review of criterion 4
+  (`engine-practice` rule 6).
