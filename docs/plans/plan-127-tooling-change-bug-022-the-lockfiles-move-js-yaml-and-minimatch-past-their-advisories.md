@@ -2,7 +2,7 @@
 id: plan-127-tooling-change-bug-022-the-lockfiles-move-js-yaml-and-minimatch-past-their-advisories
 type: plan
 title: "tooling-change: bug-022, the lockfiles move js-yaml and minimatch past their advisories"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci","dependencies"]
@@ -133,9 +133,9 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   checks and notes; bug-022's `submit` to `in-review`; the reviews by an independent reviewer (a
   subagent with no part in the text). It never runs `memory approve` or `memory reject`: it gives
   the approver the commands, with `cd`, `--reason` and the full id. No pull request.
-- **Gates:** the outline's OK and bug-022's `planned` (done, 2026-12-31); open, the task's
-  `backlog`, approval and merge OK, bug-022's `in-progress`, `resolved` and `closed`, dl-020's
-  ruling.
+- **Gates:** the outline's OK, bug-022's `planned`, `in-progress`, `resolved` and `closed`,
+  task-137's `backlog`, approval and merge OK, dl-020's ruling and the `minimatch` row (done,
+  2026-12-31 and 2027-01-01).
 - **Done when:** `npm audit` exits 0 in every matrix folder and in the root, `main`'s CI green with
   its jobs' durations recorded, bug-022 `closed`, this plan `done`.
 
@@ -156,3 +156,39 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
 - 2026-12-31: step 2: task-137 added (`8669cf30`), before the commit of the rulings (`9c594744`) and
   this plan's `submit` (`6fc27859`): the hook had refused the commit of the rulings for a line over
   100 characters. Nothing else changed by it.
+- 2027-01-01: step 2: task-137 `backlog` (`d2d7c33c`) with bug-022 `in-progress` (`8042655d`); the
+  fix `0ee85047` frozen, its build review approve after amendments to a note; branch CI 52965290380
+  `success` and dl-039's local list exit 0; `approved` (`5e562586`), bug-022 `resolved`
+  (`5a747ea3`); merged `bff72b41`, pushed by the approver. `main`'s CI on the merge, run
+  53117458850, `success`: `validate (22.12.0, 1)` 20 min 27 s, `validate (22.12.0, 2)` 11 min 32 s,
+  `validate (22.21.0, 1)` 17 min 35 s, `validate (22.21.0, 2)` 12 min 19 s, each under 22 minutes;
+  the three audit steps `success` on both shard-1 jobs, no annotation on any job; Pages 53117458875
+  `success`. The shards' times (`repository-practice` rule 3): 2243 s and 1401 s, 37.5% apart, which
+  gates nothing; the last ten runs' sums 17524 s and 16388 s, 6.5% apart, within 20%. task-137
+  `approved → done`; bug-022 `→ closed` waits for the approver. The task's `submit` (`5ddcafef`)
+  carried its delivery note, the notes' commit refused by the hook for a line over 100 characters.
+- 2027-01-01: step 3, the close. bug-022 `→ closed` by the approver (`a0c6eeaa`). The register's
+  ungated-bug row, its Source extended with this plan, kept Open. `workflow status` read against
+  `engine-practice` rule 9: plan-010's run and dl-007, its standing entries; this plan's and
+  plan-128's open runs, the `tooling-change` row; bug-022, listed as ungated at `planned` and at
+  `resolved`, gone at `closed`, its reads at `in-progress` and `in-review` not recorded. The privacy
+  check (`repository-practice` rule 2) of the branch's diff (`bff72b41^1..bff72b41^2`) and of this
+  plan's commits on `main`, lines and messages: no local path, session or private name. dl-020: no
+  tech-spec erratum or ruling in this plan (a lockfile-only move of transitive dependencies), for
+  the approver's ruling at this close. The branch and the worktree of task-137 removed, local and
+  remote, after the merge. The register's row on the shards' command stays Open, as the outline
+  says: plan-128's ruling D gives it its next trigger. Stage-close log: gates done, the outline,
+  bug-022's four, task-137's `backlog`, approval and merge OK; open, the two rulings of this close.
+- 2027-01-01: for the approver's ruling at this close, found by task-137's build review:
+  `minimatch` 11.0.31 runs as a bundle holding its own copies of `brace-expansion`,
+  `@isaacs/nonrecursive-glob-match` and `balanced-match`, which `npm audit` does not check.
+  Development only, through ESLint. Proposed: a register row, owner claude, trigger an advisory on
+  one of the three packages: read which version the installed `minimatch` bundles, and move
+  `minimatch`, not the package alone.
+- 2027-01-01: independent review of the close (dl-017, `c20f85b9`): approve after amendments; one
+  minor (the gates' two dates), applied in the commit that records this note. No re-review: a fact
+  (`engine-practice` rule 6). Next: the approver's two rulings.
+- 2027-01-01: the approver's rulings at the close, in chat ("Come raccomandi"): dl-020, nothing to
+  fold back into a tech-spec; the `minimatch` row added to the register as proposed, in the commit
+  that records this note. The commits on `main` since `bff72b41` are not pushed: their push and its
+  CI are read by plan-128 (dl-038 C3). `active → done`.

@@ -112,7 +112,7 @@ jobs:
       fail-fast: false
       matrix:
         node: ['22.12.0', '22.21.0']
-        shard: [1, 2]
+        shard: [1, 2, 3]
     env:
       VERSION: ${{ needs.detect.outputs.version }}
     steps:
@@ -138,9 +138,9 @@ jobs:
           path: ${{ runner.temp }}/intake
       - name: Apply it, its sha256s and its base checked
         run: npm run -s intake:apply -- "$RUNNER_TEMP/intake" --version "$VERSION"
-      # The checks of ci.yml's self-test, each run whatever the one before gave: the tests in two
-      # shards, the others on the shard intake-report's CHECK_SHARDS gives (task-089, task-124), so
-      # each runs once per Node.js version. No cache: both shards install the releases they select.
+      # The checks of ci.yml's self-test, each run whatever the one before gave: the tests in three
+      # shards, the others on the shard intake-report's CHECK_SHARDS gives (task-124, task-138), so
+      # each runs once per Node.js version. No cache: every shard installs the releases it selects.
       - id: test
         continue-on-error: true
         env:
@@ -190,7 +190,7 @@ jobs:
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/software-exit
       - id: scrum-exit
-        if: matrix.shard == 1
+        if: matrix.shard == 2
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/scrum-exit
       - id: kanban-exit
@@ -202,11 +202,11 @@ jobs:
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/feedback-exit
       - id: bindings-exit
-        if: matrix.shard == 1
+        if: matrix.shard == 3
         continue-on-error: true
         run: npm run validate -- --overlay tests/fixtures/bindings-exit
       - id: runs
-        if: matrix.shard == 2
+        if: matrix.shard == 3
         continue-on-error: true
         run: npm run check:runs
       - id: publication

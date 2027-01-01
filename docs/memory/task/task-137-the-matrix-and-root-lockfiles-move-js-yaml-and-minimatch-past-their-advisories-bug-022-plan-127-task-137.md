@@ -2,7 +2,7 @@
 id: task-137-the-matrix-and-root-lockfiles-move-js-yaml-and-minimatch-past-their-advisories-bug-022-plan-127-task-137
 type: task
 title: "The matrix and root lockfiles move js-yaml and minimatch past their advisories (bug-022, plan-127 task-137)"
-status: approved
+status: done
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: ""            # tooling task (tooling-delivery), plan-127 task-137
 depends_on: []
@@ -164,3 +164,12 @@ A lockfile-only change (Acceptance's preamble): the red is `npm audit`'s runs, n
   the other, they pass. The pre-commit hook passed on every commit. Criteria 1 … 4 hold; 5 is the
   delivery. SA-1 (`engine-practice` rule 8) may be cited: the evidence is green and the build
   review has no open finding.
+- 2027-01-01: delivery (criterion 5): `in-review → approved` by the approver on SA-1 (`5e562586`),
+  with bug-022 `→ resolved` (`5a747ea3`); merged `--no-ff` at `bff72b41` on the approver's OK, after
+  `npm ci` and `npm run build`; `check:texts`, `lint`, `check:composition`, `check:pins` and
+  `workflow list` exit 0, `npm audit` exit 0 in the five folders; pushed by the approver, read on
+  origin with `git ls-remote`. `main`'s CI on the merge,
+  run 53117458850, `success`: `validate (22.12.0, 1)` 20 min 27 s,
+  `validate (22.12.0, 2)` 11 min 32 s, `validate (22.21.0, 1)` 17 min 35 s, `validate (22.21.0, 2)`
+  12 min 19 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job; Pages 53117458875 `success`. `approved → done`.

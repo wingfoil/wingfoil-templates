@@ -2,7 +2,7 @@
 id: bug-022-npm-audit-fails-on-js-yaml-4.3.2-ghsa-2xrw-5p2q-h55j-high-in-the-matrix-and-root-lockfiles-and-warns-on-minimatch-11.0.12-in-the-root
 type: bug
 title: "npm audit fails on js-yaml 4.3.2 (GHSA-2xrw-5p2q-h55j, high) in the matrix and root lockfiles, and warns on minimatch 11.0.12 in the root"
-status: resolved
+status: closed
 severity: "major"        # critical | major | minor
 pack: ""            # the pack element id, or empty for tooling
 tags: ["tooling","ci","dependencies"]
@@ -80,3 +80,13 @@ lockfiles change the CI's matrix cache key, so the next run installs the release
   finding.
 - 2026-12-31: triaged by the approver as `major` (`10332aa0`), then `triaged → planned`
   (`314c0599`), its fix in plan-127 (`tooling-change`).
+- 2027-01-01: fixed by task-137 (plan-127): `planned → in-progress` by the approver (`8042655d`),
+  `in-progress → in-review` by claude's `submit` (`d3c0f564`), `in-review → resolved` by the
+  approver (`5a747ea3`); the fix `0ee85047`, merged at `bff72b41`. Branch CI 52965290380 `success`;
+  `main`'s CI on the merge, run 53117458850, `success`: `validate (22.12.0, 1)` 20 min 27 s,
+  `validate (22.12.0, 2)` 11 min 32 s, `validate (22.21.0, 1)` 17 min 35 s, `validate (22.21.0, 2)`
+  12 min 19 s, each under 22 minutes; the three audit steps `success` on both shard-1 jobs, no
+  annotation on any job; Pages 53117458875 `success`. The Expected holds. `resolved → closed` is the
+  approver's.
+- 2027-01-01: `resolved → closed` by the approver (`a0c6eeaa`); `workflow status` lists this bug no
+  more.
