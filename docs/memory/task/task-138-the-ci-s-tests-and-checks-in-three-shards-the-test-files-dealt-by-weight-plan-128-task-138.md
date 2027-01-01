@@ -4,18 +4,89 @@ type: task
 title: "The CI's tests and checks in three shards, the test files dealt by weight (plan-128 task-138)"
 status: draft
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
-pack: ""            # the pack element id this task works on; empty for tooling tasks
+pack: ""            # tooling task (tooling-delivery), plan-128 task-138
 depends_on: []
 tags: ["tooling","ci"]
 ---
 
 ## Context
 
-<!-- Why this task exists, and the element it comes from (pack charter, spec, DL, bug). -->
+plan-128's only task (outline points 1 … 7 and rulings A … E, the approver's OK of 2027-01-01). The
+branch CI of task-136 (plan-125), run 53117557498, has two jobs over its 22 minutes, 28 min 49 s and
+24 min 17 s, and two shards cannot hold its tests (plan-128 › Context). task-136 waits for this
+task, and is merged after it.
+
+What exists (`main` at `7eea0fc8`):
+- `ci.yml` and `intake.yml`'s verify job run each Node.js version in two shards; `npm run
+  test:shard` is `node --test --test-shard=$SHARD/2` on `dist/tests/**/*.test.js`, which deals the
+  files in turn, by name.
+- `src/intake-report.ts`: `SHARDS`, `CHECK_SHARDS` (the shards of each check), `checksOf(shard)`,
+  `parseChecks` and `nodeLines`, which the intake's report reads; the types say `1 | 2`.
+- Shard 1 saves the matrix's cache, shard 2 restores it off tags (task-124).
+- `tests/ci-workflow.test.ts`, `tests/intake-workflow.test.ts` and `tests/intake-report.test.ts` pin
+  all of this.
 
 ## Acceptance
 
-<!-- Verifiable criteria: the command to run and the expected result. -->
+1. **Three shards, each check once** (plan-128 point 1, ruling A): the matrix's `shard` is `[1, 2,
+   3]` in `ci.yml` and in `intake.yml`'s verify job; the number is written once in `src/`, in
+   `SHARDS`, and a test holds both matrices to it. `CHECK_SHARDS`: `test` on the three;
+   `kanban-exit`, `scrum-exit` and `bindings-exit` on shard 2; `runs` on shard 3; every other check
+   on shard 1. Both workflows' steps follow it, in the order they have today; on a tag, shards 2 and
+   3 run their tests only. The comments that describe the layout follow.
+2. **The cache** (point 2): shard 1 alone saves it; shards 2 and 3 restore it, off tags, with the
+   same action SHA, `path` and `key`, before `Install`. The Design records, from an empty cache, the
+   releases each shard's checks select: shard 1's hold all the others'.
+3. **The report** (point 1): a leg of shard 3 is read, a check is refused from a shard that does not
+   run it, `test` is `missing` when one of the three legs is absent, and each absent shard has its
+   `no checks` line.
+4. **The test files dealt by weight** (ruling A): `npm run test:shard` runs a command of `src/`, on
+   the shard `SHARD` names, over the built test files of `npm test`'s glob. Each rule has its test:
+   - every file is in exactly one shard, whatever the list says: a file not listed takes the default
+     weight, 3; an entry with no file is ignored, with a notice;
+   - the heaviest file first, to the shard with the least so far, ties settled by name and by the
+     lower shard: the same files and list give the same deal on every machine;
+   - a `SHARD` missing or outside `SHARDS`, a shard with no file, no test file at all, or a weight
+     that is not a positive whole number is an error, with a message and a non-zero exit;
+   - the shard's files are printed, one per line, before `node --test` starts;
+   - the exit is non-zero when a test fails, when `node --test` cannot start and when a signal ends
+     it, and 0 only when `node --test` ends with 0.
+
+   `npm test`, the whole suite, is unchanged.
+5. **The list of weights**, a file of `src/`: every test file of 10 seconds or more in run
+   53117557498's two Node.js 22.21.0 jobs, with its seconds rounded, task-136's included (31 files);
+   its comment says where the seconds come from and when the list is refreshed (plan-128 point 1).
+6. **The scope:** the diff touches `.github/workflows/ci.yml`, `.github/workflows/intake.yml`,
+   `src/intake-report.ts`, the command's and the list's files in `src/`, `package.json`'s
+   `test:shard`, the three test files above and one new test file, and this element. Nothing in
+   `packs/`, `schema/`, `.wingfoil/`, `src/matrix.ts`, no dependency, no lockfile. Another file goes
+   to the approver (dl-019).
+7. **Checks on the frozen commit**, after the build review (point 6, dl-039):
+   - the branch CI `success`, its six jobs' durations recorded, each under 22 minutes, one over 25
+     to the approver;
+   - **the tests are all there:** the files the three shards print are the built ones, each once,
+     and on each Node.js version the three test counts sum to 2302 (`main`'s run 53117458850) plus
+     the tests this task adds, less those it removes;
+   - on Node.js 22.21.0 from a clean worktree, after `npm ci` and `npm run build`, one after the
+     other: `npm run validate:publication`, the golden tree in publication mode (`npm run
+     validate:publication -- --tree tests/fixtures/compose/tree --param project_name=Golden`) and
+     `npm run -s wingfoil -- workflow list`, each exit 0;
+   - the rehearsal of `intake.yml` on the branch (`gh workflow run intake.yml --ref <branch> -f
+     rehearsal=true`): six verify jobs `success`, the report holding every leg; a check red there is
+     run again by a rehearsal on `main`, and red on both it is a finding of its own, told to the
+     approver, which does not hold this task.
+8. **The trial** (ruling E), before `in-review`: a disposable branch that merges this one with
+   task-136's, pushed; its CI `success`, its six durations recorded, each under 22 minutes, or the
+   split goes back to the approver; the branch then deleted, local and remote.
+9. **Delivery and after the merge** (point 7): the branch `task/task-138-ci-three-shards` from
+   `main`, in a worktree of its own; the privacy check of the diff (`repository-practice` rule 2);
+   on the approver's OK, `git merge --no-ff --no-commit`, `npm ci` and `npm run build` in the main
+   checkout, then `git commit`; `workflow list`, `lint` and `check:composition` exit 0; the approver
+   pushes `main`, read on origin with `git ls-remote`; `main`'s CI green, its six durations and the
+   three shards' times recorded, the first run of the count (ruling B); `approved → done`. The
+   register's rows are plan-128's, the merge into task-136's branch plan-125's.
+
+Red first (dl-018), by the tester (dl-058): criteria 1 … 4, on interfaces committed as stubs.
 
 ## Design
 
@@ -23,9 +94,4 @@ tags: ["tooling","ci"]
 
 ## Execution Notes
 
-<!-- Deviations, blockers, decisions taken, WingFoil friction. In a tooling task, or a pack task
-     that changes tests/, each red run: the command and its failing count (dl-018), each red
-     commit's subject test(<scope>): … red (task-<nnn>) and "Role: tester" trailer (dl-058 T3).
-     An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
-     ruling with its date; the Acceptance text stays as approved (dl-019).
-     An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+<!-- An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
