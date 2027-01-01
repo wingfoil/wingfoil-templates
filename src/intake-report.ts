@@ -19,24 +19,28 @@ const OUTCOMES = ['success', 'failure', 'cancelled', 'skipped'];
 export const CHANGELOG_TIMEOUT_MS = 30_000;
 export const CHANGELOG_MAX_BYTES = 1 << 20;
 
-/** The shards of each Node.js version, each running the checks `CHECK_SHARDS` gives it. */
-export const SHARDS = [1, 2] as const;
 /**
- * The shards that run each check (task-089, task-124, task-132): the tests on both, `runs` and
- * `kanban-exit` on shard 2, every other check on shard 1, so that each runs once per Node.js
- * version.
+ * The shards of each Node.js version, each running the checks `CHECK_SHARDS` gives it: the one
+ * place that writes their number (task-138).
  */
-export const CHECK_SHARDS: Readonly<Record<CheckId, readonly (1 | 2)[]>> = {
-  test: [1, 2], lint: [1], pins: [1], schemas: [1], packs: [1], site: [1], 'audit-root': [1],
-  'audit-pins': [1], validate: [1], golden: [1], 'software-exit': [1], 'scrum-exit': [1],
-  'kanban-exit': [2], 'feedback-exit': [1], 'bindings-exit': [1], runs: [2], publication: [1],
+export const SHARDS = [1, 2, 3] as const;
+export type Shard = typeof SHARDS[number];
+/**
+ * The shards that run each check (task-089, task-124, task-138): the tests on all, `scrum-exit`
+ * and `kanban-exit` on shard 2, `bindings-exit` and `runs` on shard 3, every other check on shard
+ * 1, so that each runs once per Node.js version.
+ */
+export const CHECK_SHARDS: Readonly<Record<CheckId, readonly Shard[]>> = {
+  test: SHARDS, lint: [1], pins: [1], schemas: [1], packs: [1], site: [1], 'audit-root': [1],
+  'audit-pins': [1], validate: [1], golden: [1], 'software-exit': [1], 'scrum-exit': [2],
+  'kanban-exit': [2], 'feedback-exit': [1], 'bindings-exit': [3], runs: [3], publication: [1],
 };
 
 /** The checks a shard runs, in `CHECK_IDS`'s order (task-124). */
-export function checksOf(shard: 1 | 2): CheckId[] {
+export function checksOf(shard: Shard): CheckId[] {
   return CHECK_IDS.filter((id) => CHECK_SHARDS[id].includes(shard));
 }
-export interface CheckLeg { node: string; shard: 1 | 2; checks: Record<string, string> }
+export interface CheckLeg { node: string; shard: Shard; checks: Record<string, string> }
 export type Fetched = { ok: true; text: string } | { ok: false; why: string };
 export interface ReportInput {
   version: string; class: string; prepare: string; verify: string; rehearsal: boolean;
@@ -60,9 +64,11 @@ export function parseChecks(text: string): CheckLeg | undefined {
     return undefined;
   }
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return undefined;
-  const { node, shard, checks } = data as { node?: unknown; shard?: unknown; checks?: unknown };
+  const { node, shard: read, checks } =
+    data as { node?: unknown; shard?: unknown; checks?: unknown };
   if (typeof node !== 'string' || !(NODES as readonly string[]).includes(node)) return undefined;
-  if (shard !== 1 && shard !== 2) return undefined;
+  const shard = SHARDS.find((one) => one === read);
+  if (shard === undefined) return undefined;
   if (typeof checks !== 'object' || checks === null || Array.isArray(checks)) return undefined;
   const entries = Object.entries(checks as Record<string, unknown>);
   for (const [id, outcome] of entries) {
@@ -75,7 +81,7 @@ export function parseChecks(text: string): CheckLeg | undefined {
 
 /**
  * The report's lines for a Node.js version (task-089, task-124): one line of every check, `test`
- * from both shards (`failure` when one is not green, `missing` when one is absent), the others
+ * from every shard (`failure` when one is not green, `missing` when one is absent), the others
  * from the shard that runs it; then a `no checks` line per absent shard. Two legs of one node and
  * shard are both dropped.
  */
