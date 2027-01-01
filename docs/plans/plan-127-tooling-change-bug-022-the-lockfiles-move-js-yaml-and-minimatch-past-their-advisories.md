@@ -169,11 +169,11 @@ On `main` for the plan and the bug, on the task's branch for the fix. Before eve
   carried its delivery note, the notes' commit refused by the hook for a line over 100 characters.
 - 2027-01-01: step 3, the close. bug-022 `→ closed` by the approver (`a0c6eeaa`). The register's
   ungated-bug row, its Source extended with this plan, kept Open. `workflow status` read against
-  `engine-practice` rule 9: plan-010's run and dl-007, its standing entries; this plan's open run,
-  the `tooling-change` row; bug-022, listed as ungated at `planned` and at `resolved`, gone at
-  `closed`, its reads at `in-progress` and `in-review` not recorded. The privacy check
-  (`repository-practice` rule 2) of the branch's diff (`bff72b41^1..bff72b41^2`) and of this plan's
-  commits on `main`, lines and messages: no local path, session or private name. dl-020: no
+  `engine-practice` rule 9: plan-010's run and dl-007, its standing entries; this plan's and
+  plan-128's open runs, the `tooling-change` row; bug-022, listed as ungated at `planned` and at
+  `resolved`, gone at `closed`, its reads at `in-progress` and `in-review` not recorded. The privacy
+  check (`repository-practice` rule 2) of the branch's diff (`bff72b41^1..bff72b41^2`) and of this
+  plan's commits on `main`, lines and messages: no local path, session or private name. dl-020: no
   tech-spec erratum or ruling in this plan (a lockfile-only move of transitive dependencies), for
   the approver's ruling at this close. The branch and the worktree of task-137 removed, local and
   remote, after the merge. The register's row on the shards' command stays Open, as the outline
