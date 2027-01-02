@@ -1763,9 +1763,17 @@ describe('tests/fixtures/runs/adoption-wingfoil-dogfood.yaml (task-105)', () => 
 // the tree's packs with no overlay, each example's items driven through the subs' `open`, `gate`
 // and `merge` to `done` (a bug's `closed`), one of each run's items rejected; and the adoption
 // run prepared for the pack's first release (dl-032 E3).
-describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)', () => {
-  const EXAMPLES = join(FIXTURES, 'examples', 'pull-request-merge');
-  const scenario = (): FeedbackScenario => feedbackScenario('pull-request-merge.yaml');
+// task-139 (plan-125, criteria 3 and 4): governance/pull-request-conversation's two files are held
+// to the same guards, its scenario with one item in each run, rejected once.
+
+/**
+ * The guards of the scenario `<pack>.yaml`, which drives `items` items in each run on that pack's
+ * examples.
+ */
+const loopGuards = (pack: string, items: 1 | 2) => (): void => {
+  const EXAMPLES = join(FIXTURES, 'examples', pack);
+  const scenario = (): FeedbackScenario => feedbackScenario(`${pack}.yaml`);
+  const counted = (type: string): string => (items === 1 ? `one ${type}` : `two ${type}s`);
   interface ItemKind {
     type: 'task' | 'bug'; loop: string; sub: string; approved: string; closed: string;
     /** The step that moves an item from its approved state to its closed one. */
@@ -1881,7 +1889,7 @@ describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)', 
   it('drives the examples\' items from the tree\'s packs with no overlay, five runs', () => {
     const { overlay, compositions, runs } = scenario();
     assert.equal(overlay, undefined, 'no overlay');
-    assert.equal(compositions, 'tests/fixtures/examples/pull-request-merge', 'the compositions');
+    assert.equal(compositions, `tests/fixtures/examples/${pack}`, 'the compositions');
     assert.deepEqual(runs.map((run) => [run.name, run.only]),
       RUNS.map((row) => [row.name, [row.only]]), 'the runs and their only');
     const examples = readdirSync(EXAMPLES).sort();
@@ -1916,12 +1924,12 @@ describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)', 
         assert.equal(steps.filter((name) => name === 'end').length, 1, 'one end');
       });
 
-      it(`adds two ${row.kind.type}s and moves each legally to ${row.kind.closed}`, () => {
+      it(`adds ${counted(row.kind.type)} and moves each legally to ${row.kind.closed}`, () => {
         const found = run();
         const adds = stepsOf({ chain: [{ main: '', steps: flatSteps(found).map(([name, value]) =>
           ({ [name]: value }) as ScenarioStep) }] }, 'add');
-        assert.deepEqual(adds.map((add) => add['type']), [row.kind.type, row.kind.type],
-          `two adds, each a ${row.kind.type}`);
+        assert.deepEqual(adds.map((add) => add['type']),
+          Array.from({ length: items }, () => row.kind.type), `adds ${counted(row.kind.type)}`);
         assert.ok(adds.every((add) => typeof add['label'] === 'string'), 'each add labelled');
         const { labels, before, illegal } = trace(found, row.kind);
         assert.deepEqual(illegal, [], 'every submit, approve and reject a legal move');
@@ -1952,7 +1960,7 @@ describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)', 
         const found = run();
         const steps = flatSteps(found);
         const { labels, before } = trace(found, row.kind);
-        assert.equal(labels.length, 2, 'two items');
+        assert.equal(labels.length, items, counted('item'));
         for (const label of labels) {
           const next = indexOf(found, 'next', key(row.kind, 'open', label));
           const open = indexOf(found, 'finalize', key(row.kind, 'open', label));
@@ -1994,14 +2002,14 @@ describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)', 
       }
     });
   }
-});
+};
 
-describe('tests/fixtures/runs/adoption-pull-request-merge.yaml (task-128, criterion 3)', () => {
+/** The guards of the adoption run `adoption-<pack>.yaml`, on that pack's `with-kanban`. */
+const adoptionGuards = (pack: string) => (): void => {
   it('adopts with-kanban once per init template, the dogfood adoption\'s removal list', () => {
-    const data = feedbackScenario('adoption-pull-request-merge.yaml');
+    const data = feedbackScenario(`adoption-${pack}.yaml`);
     assert.equal(data.overlay, undefined, 'no overlay');
-    assert.equal(data.compositions, 'tests/fixtures/examples/pull-request-merge',
-      'the compositions');
+    assert.equal(data.compositions, `tests/fixtures/examples/${pack}`, 'the compositions');
     assert.deepEqual(data.runs.map((run) => [run.only, (run.adopt as { template?: string })
       .template]), [[['with-kanban'], 'Scrum'], [['with-kanban'], 'Kanban']],
     'one run per init template, on with-kanban');
@@ -2011,4 +2019,29 @@ describe('tests/fixtures/runs/adoption-pull-request-merge.yaml (task-128, criter
         'adoption-wingfoil-dogfood.yaml\'s removal list, exactly');
     }
   });
+};
+
+describe('tests/fixtures/runs/pull-request-merge.yaml (task-128, criterion 2)',
+  loopGuards('pull-request-merge', 2));
+describe('tests/fixtures/runs/adoption-pull-request-merge.yaml (task-128, criterion 3)',
+  adoptionGuards('pull-request-merge'));
+
+describe('tests/fixtures/runs/pull-request-conversation.yaml (task-139, criterion 3)', () => {
+  loopGuards('pull-request-conversation', 1)();
+
+  it('drives each run as the merge pack\'s scenario drives its first item', () => {
+    // The steps that name its second item, labelled `b`, left out.
+    const isSecond = (step: unknown): boolean => typeof step === 'object' && step !== null
+      && Object.values(step).some((value: unknown) => value === 'b' || (typeof value === 'string'
+        ? value.includes('$b.id') : typeof value === 'object' && value !== null
+          && Object.values(value).includes('b')));
+    const merge = feedbackScenario('pull-request-merge.yaml').runs.map((run) => {
+      const kept = (run.steps ?? []).filter((step) => !isSecond(step));
+      assert.ok(kept.length > 0 && kept.length < (run.steps ?? []).length, run.name);
+      return { ...run, steps: kept };
+    });
+    assert.deepEqual(feedbackScenario('pull-request-conversation.yaml').runs, merge);
+  });
 });
+describe('tests/fixtures/runs/adoption-pull-request-conversation.yaml (task-139, criterion 4)',
+  adoptionGuards('pull-request-conversation'));
