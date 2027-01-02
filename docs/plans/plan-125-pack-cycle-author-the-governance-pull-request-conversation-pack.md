@@ -271,6 +271,13 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
 - 2026-12-29: `main` pushed by the approver at `b0bb986f`; CI 52530981542 `success`, the longest job
   19 min 52 s, the shards' step times 2075 s and 1752 s, 15.6% apart; the last ten runs' sums
   16882 s and 16544 s, 2.0% apart, within the 20%. Pages 52530981507 `success`.
+- 2027-01-02: task-136 approved (`9b30c695`) and merged with `--no-ff` (`a62426b3`), pushed by the
+  approver. Before it, its branch's CI had passed criterion 12's 22 minutes (28 min 49 s, run
+  53117557498): told to the approver, who ruled the CI in three shards first (plan-128, task-138,
+  both `done`). `main`'s CI, run 53265930943, `success`: the longest job 17 min 15 s, 103 test files
+  and 3422 tests on each Node.js version; the second run of the three shards' count (plan-128 ruling
+  B): 1256 s, 1923 s and 1663 s, 34.7% apart, judged on the ten runs' sums and not alone. Pages
+  53265930919 `success`. Step 4 closes with the task's `approved → done`.
 - **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
-  (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29); task-136 `pending →
-  backlog` (2026-12-29); open, its other two, then the same three for the evidence's task.
+  (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29), task-136's two
+  approvals and its merge (2026-12-29, 2027-01-02); open, the same three for the evidence's task.

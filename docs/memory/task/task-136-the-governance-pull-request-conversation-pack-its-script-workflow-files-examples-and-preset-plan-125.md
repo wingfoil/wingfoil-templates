@@ -727,6 +727,11 @@ fictional projects, with this pack added.
   and `check:texts -- --base origin/main`: each exit 0. The diff against `main` touches the pack,
   its preset, `tests/` and this element only; its privacy check, no hit; the hooks passed on every
   commit.
+- 2027-01-02: delivered (criterion 13). Approved by the approver (`9b30c695`); merged to `main` on
+  the approver's OK (`a62426b3`, no conflict, code identical to the branch's), after `npm ci` and
+  `npm run build` in the main checkout: `lint`, `check:composition`, `check:packs`, `workflow list`
+  and the pack's own test file exit 0; the privacy check, no hit. Pushed by the approver, read on
+  origin; `main`'s CI, run 53265930943, `success` (plan-125's notes).
 - 2026-12-30: the two tables of criteria 6 and 7, written by the tester, each cited name checked by
   a script, follow.
 
