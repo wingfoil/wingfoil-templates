@@ -202,7 +202,8 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   the notes, the rehearsal's dispatch, the trial branch (ruling E); the tester and the reviewers are
   separate agents (dl-058, dl-017). It never runs `memory approve` or `memory reject`: it gives the
   approver the commands. No pull request.
-- **Gates:** the outline's OK, with the rulings A … E (done, 2027-01-01); the task's gates (open).
+- **Gates:** the outline's OK, with the rulings A … E, and the task's gates (done, 2027-01-01);
+  dl-020's ruling (open).
 - **Done when:** both workflows run three shards, each check once per Node.js version; `main`'s CI
   is green with every job under 22 minutes; task-136's branch, with `main` merged, has every job
   under 22 minutes, or the miss is with the approver; rulings C and D have their rows; the task and
@@ -247,3 +248,13 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 - 2027-01-02: step 3, the register (`docs/owed-items.md`, Open): ruling C's row added, its trigger
   task-136's merge; the row of dl-065 R3 keeps its item, for three shards, its trigger rewritten as
   ruling D says. This plan is the `tooling-change` plan that row waited for, and ruling D defers it.
+- 2027-01-02: step 3, the close review (dl-017) at `24dd5819`: it can close after dl-020's ruling;
+  no blocker or major, two minor and two nits, applied in the commit that records this note: ruling
+  C's row says what does not restart the count; the vision's row (F4.13) gains the sequencer's "two
+  jobs per Node.js version"; the gates above; this note's next line. No re-review, by the reviewer's
+  own word. The privacy check of this plan's and the task's commits, by claude and by the reviewer:
+  no hit. For dl-020: no tech-spec or ADR describes the CI's shards (searched by the reviewer), so
+  nothing to fold back is proposed to the approver.
+- 2027-01-02: task-136 merged after this review (`a62426b3`) and pushed by the approver: that merge
+  and its CI on `main`, the count's second run if it ends in `success`, are plan-125's to read.
+  Ruling C's trigger is met.
