@@ -283,3 +283,18 @@ branch's CI decides, against the 22 minutes. The two files are dealt at the defa
   each caught by the case that reads them, 11 in all. 139 s and 142 s side by side on a loaded
   machine: D6's "the longer one" does not hold, the flows being parallel. No defect found in the
   packs or in WingFoil.
+- 2027-01-02: the branch's CI at `ad1f8440`, run 53341117612, `success`: 13 min 27 s, 13 min 34 s
+  and 16 min 18 s on Node.js 22.21.0, 13 min 19 s, 19 min 11 s and 20 min 17 s on 22.12.0 (shards 1,
+  2, 3); 105 test files, each once, and 3512 tests on each version; `check:runs` 126 runs, 0 failed.
+  The shards 1572 s, 1929 s and 2157 s, 27.1% apart: a branch's run, outside the count of ten.
+- 2027-01-02: independent build review at `ad1f8440`: approve after amendments; no blocker, major or
+  medium; three minor (the script's own `git` not read for the credential, the projection at the
+  launch not read, two titles that promised an author), three nits; all applied, the helper's in
+  `f7e48f74`, the cases' by the tester in `fb8bc8fc`. Over twenty faults of the reviewer's own were
+  caught but two, which task-136's tests catch; the cases now catch those too. What the projection
+  says at the launch is not read here: `tests/pull-request-conversation-projection-when.test.ts`,
+  "after the line is pushed: the run under way", holds it.
+- 2027-01-02: the README's one stale claim, in "When to use it". Proposed to the approver, for
+  `first-release`: "The pack's checks run offline, against a fake forge and a fake agent, and follow
+  a whole conversation from the first comment to the merge. They do not yet cover GitHub itself: its
+  environments, its queue and its events."
