@@ -2,7 +2,7 @@
 id: task-139-the-evidence-the-conversation-end-to-end-its-check-runs-scenario-and-the-adoption-run-plan-125
 type: task
 title: "The evidence: the conversation end to end, its check:runs scenario and the adoption run (plan-125)"
-status: pending
+status: backlog
 release: not-applicable   # releases here are pack-release elements, not `release` (task-115 D5)
 pack: "pack-governance-pull-request-conversation"
 depends_on: ["task-136-the-governance-pull-request-conversation-pack-its-script-workflow-files-examples-and-preset-plan-125"]
