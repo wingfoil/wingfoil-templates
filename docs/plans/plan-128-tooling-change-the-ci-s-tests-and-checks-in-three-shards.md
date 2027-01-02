@@ -2,7 +2,7 @@
 id: plan-128-tooling-change-the-ci-s-tests-and-checks-in-three-shards
 type: plan
 title: "Tooling-change: the CI's tests and checks in three shards"
-status: active
+status: done
 workflow: "tooling-change"
 phase: "deliver"
 tags: ["tooling","ci"]
