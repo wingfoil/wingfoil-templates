@@ -713,6 +713,20 @@ fictional projects, with this pack added.
   privacy of the diff and of the messages read: clean.
 - 2026-12-31: on `5f36d946`, in a clean clone: the whole suite, 3389 of 3389 pass; `npm run
   validate`, 50 runs, 0 failed, no warning.
+- 2026-12-31: `main` merged in (`3e23e7d2`): the branch's CI, run 53117557498, `success`, but two of
+  its four jobs over criterion 12's 22 minutes, 28 min 49 s and 24 min 17 s; told to the approver,
+  who ruled a tooling task first (plan-128, task-138: the CI in three shards).
+- 2027-01-02: criteria 10 and 12, on `61c81d6d` (`main` merged in again, with task-138, no conflict;
+  nothing of this task changed since `3883b220`). The branch's CI, run 53209959178, `success`:
+  `validate (22.12.0, 1)` 13 min 47 s, `(22.12.0, 2)` 16 min 7 s, `(22.12.0, 3)` 11 min 52 s,
+  `(22.21.0, 1)` 13 min 4 s, `(22.21.0, 2)` 11 min 45 s, `(22.21.0, 3)` 11 min 37 s, each under 22
+  minutes; on each version the 103 built test files each once and 3422 tests, none failed, skipped
+  or cancelled. On Node.js 22.21.0, after `npm ci` and `npm run build`, one after the other: `npm
+  run validate:publication`, 50 runs, 0 failed; the golden tree in publication mode, 26 runs, 0
+  failed; `workflow list`; then `check:packs` (134 files, 0 problems), `check:pins`, `check:schemas`
+  and `check:texts -- --base origin/main`: each exit 0. The diff against `main` touches the pack,
+  its preset, `tests/` and this element only; its privacy check, no hit; the hooks passed on every
+  commit.
 - 2026-12-30: the two tables of criteria 6 and 7, written by the tester, each cited name checked by
   a script, follow.
 
