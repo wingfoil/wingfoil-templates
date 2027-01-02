@@ -83,21 +83,16 @@ class Talk {
       '--format=%H', `refs/heads/${this.item.branch}`)).reverse();
   }
 
-  private own(): FakeComment[] {
-    return (this.project.pullOf(this.item).comments ?? [])
-      .filter(({ author }) => author?.id === LISTENER.id);
-  }
-
   private async hear(source: string, handle: () => Promise<Handled>): Promise<Told> {
     const { project, item } = this;
     const from = await project.tip(item.branch);
     const moves = await this.moves();
-    const known = new Set(this.own().map(({ id }) => id));
+    const known = new Set(project.own(item).map(({ id }) => id));
     const start = Math.floor(Date.now() / 1000) * 1000;
     const handled = await handle();
     const told: Told = { source, handled, start, from, to: await project.tip(item.branch),
       pushes: (await this.moves()).slice(moves.length), ledger: await project.ledger(item),
-      written: this.own().filter(({ id }) => !known.has(id)),
+      written: project.own(item).filter(({ id }) => !known.has(id)),
       projections: project.projections(item), labels: project.pullOf(item).labels ?? [] };
     this.told.push(told);
     return told;
@@ -192,6 +187,15 @@ function commandIn(told: Told): string {
   return block.text;
 }
 
+/** The comments a job wrote or changed on the forge: each call's method and path. */
+const writesOf = (job: Job | undefined): string[] => (job?.calls ?? [])
+  .filter(({ program, args }) => program === 'gh' && args.includes('--method')
+    && args.some((each) => /\/comments(\/\d+)?$/.test(each)))
+  .map(({ args }) => `${args[args.indexOf('--method') + 1] ?? ''} ${
+    args.find((each) => each.startsWith('repos/')) ?? ''}`);
+const updateOf = ({ id }: FakeComment): string =>
+  `PATCH repos/{owner}/{repo}/issues/comments/${id}`;
+
 /** The nth run of the item's agent; a file it wrote, in its answer's commit or in a later one. */
 interface Launch { role: string; run: number; beside?: string; work?: string }
 
@@ -222,6 +226,13 @@ async function launched(talk: Talk, told: Told, kind: 'comment' | 'review',
   assert.deepEqual(told.pushes, [commits[0]?.id, told.to],
     `${told.source}: two pushes, its line before the run and the run's commits after it`);
   assert.equal(receive?.outputs['commit'], told.pushes[0], 'the run starts from its line');
+  // `receive` answers nothing when it launches, so the projection is its one comment: written at
+  // the conversation's first event, updated after. A call keeps no body: what it says is not read.
+  const [projection] = told.projections;
+  assert.ok(projection !== undefined, `${told.source}: a projection`);
+  assert.deepEqual(writesOf(receive), [told === talk.told[0]
+    ? `POST repos/{owner}/{repo}/issues/${item.pull}/comments` : updateOf(projection)],
+  `${told.source}: the projection written before the run`);
 }
 
 /** Answered by `receive` with this text, and no run; `line` when one is added to the ledger. */
@@ -268,14 +279,13 @@ Shows): void {
 /** One comment for the whole conversation, which each event that was answered wrote again. */
 function oneProjection(told: Told[]): void {
   const heard = told.filter((each) => jobsOf(each).length > 1);
-  const ids = new Set(heard.flatMap(({ projections }) => projections.map(({ id }) => id)));
-  assert.equal(ids.size, 1, `the projections' ids: ${[...ids].join(', ')}`);
-  const [id] = ids;
-  assert.ok(heard.length > 1, 'events were answered');
+  const [projection] = heard[0]?.projections ?? [];
+  assert.ok(projection !== undefined && heard.length > 1, 'events were answered');
+  assert.deepEqual(heard.map(({ projections }) => projections.map(({ id }) => id)),
+    heard.map(() => [projection.id]), 'the same comment after each event');
   for (const { source, handled } of heard.slice(1)) {
-    const last = handled.publish ?? handled.receive;
-    assert.ok(last?.calls.some(({ program, args }) => program === 'gh' && args.includes('PATCH')
-      && args.includes(`repos/{owner}/{repo}/issues/comments/${id}`)), `${source}: updated`);
+    assert.ok(writesOf(handled.publish ?? handled.receive).includes(updateOf(projection)),
+      `${source}: updated`);
   }
 }
 
@@ -307,7 +317,7 @@ async function recorded(talk: Talk): Promise<{ commit: string; gate: Run }> {
 }
 
 interface Move { operation: string | null; from: string | null; to: string;
-  approver: string | null; reason: string | null }
+  author: string; approver: string | null; reason: string | null }
 
 /** The merge on the forge, the same by hand, what WingFoil reads of both, and the item closed. */
 async function merging(talk: Talk) {
@@ -400,6 +410,20 @@ function mergeCases(get: () => { talk: Talk; merge: Merging }): void {
 const moved = ({ entries }: Merging): string[] => entries
   .filter(({ operation }) => operation !== null)
   .map(({ operation, from, to }) => `${operation}: ${from ?? 'none'}, ${to}`);
+
+/** Every entry of the history is a person's, none the agent's, and each approval the approver's. */
+function byPeople({ talk: { project: { lead, dev, agent } }, merge: { entries } }:
+{ talk: Talk; merge: Merging }): void {
+  const named = ({ name, email }: { name: string; email: string }): string => `${name} <${email}>`;
+  for (const { operation, to, author, approver } of entries) {
+    const what = `${operation ?? 'a commit'} to ${to}`;
+    assert.ok(author !== named(agent) && !author.includes(agent.email), `${what}: the agent's`);
+    assert.ok([named(lead), named(dev)].includes(author), `${what}: by ${author}`);
+    if (operation !== 'approve') continue;
+    assert.deepEqual([author, approver], [named(lead), `${named(lead)} (approver)`], what);
+  }
+  assert.ok(entries.some(({ operation }) => operation === 'approve'), 'approvals are read');
+}
 
 /** A flow's project, driven before its cases and removed after them. */
 function flow<T>(title: string, example: string, drive: (project: Project) => Promise<T>,
@@ -560,10 +584,17 @@ function taskCases(example: string): void {
         const isLaunch = ({ program, args }: Call): boolean => program === 'wingfoil'
           && args[0] === 'agent' && args[1] === 'execute';
         const own = [calls.filter(isLaunch),
-          calls.filter(({ program, args }) => program === 'wingfoil' && args[0] === 'dna'),
-          calls.filter(({ program, args }) => program === 'git' && args.includes('bundle'))];
+          calls.filter(({ program, args }) => program === 'wingfoil' && args[0] === 'dna')];
         assert.deepEqual(own.map((each) => each.map((call) => holding(call, CREDENTIAL))),
-          [[[CREDENTIAL_NAME]], [[]], [[]]], 'the agent\'s launch, and not what the script reads');
+          [[[CREDENTIAL_NAME]], [[]]], 'the agent\'s launch, and not what the script reads');
+        // The script's own git: it alone gives `core.hooksPath` as an argument.
+        const gits = calls.filter(({ program, args }) => program === 'git'
+          && args.includes('core.hooksPath=/dev/null'));
+        assert.ok(gits.some(({ args }) => args.includes('user.name'))
+          && gits.some(({ args }) => args.includes('bundle')), 'the script calls git');
+        for (const call of gits) {
+          assert.deepEqual(holding(call, CREDENTIAL), [], `git ${call.args.join(' ')}`);
+        }
         assert.ok(calls.some((call) => call.program === 'git'
           && holding(call, CREDENTIAL).length > 0), 'what the launch starts has it');
       }
@@ -737,6 +768,7 @@ function taskCases(example: string): void {
         'submit: in-progress, in-review', 'reject: in-review, in-progress',
         'submit: in-progress, in-review', 'approve: in-review, approved',
         'submit: approved, done']);
+      byPeople(left());
       assert.equal(mainNow, main, 'nothing reached the default branch before the merge');
     });
   });
@@ -821,6 +853,7 @@ function bugCases(example: string): void {
         'approve: open, triaged', 'approve: triaged, planned', 'approve: planned, in-progress',
         'submit: in-progress, in-review', 'approve: in-review, resolved',
         'approve: resolved, closed']);
+      byPeople(left());
     });
   });
 }
