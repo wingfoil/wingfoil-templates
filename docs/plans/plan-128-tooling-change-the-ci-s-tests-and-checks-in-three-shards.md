@@ -203,7 +203,7 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   separate agents (dl-058, dl-017). It never runs `memory approve` or `memory reject`: it gives the
   approver the commands. No pull request.
 - **Gates:** the outline's OK, with the rulings A … E, and the task's gates (done, 2027-01-01);
-  dl-020's ruling (open).
+  dl-020's ruling (done, 2027-01-02).
 - **Done when:** both workflows run three shards, each check once per Node.js version; `main`'s CI
   is green with every job under 22 minutes; task-136's branch, with `main` merged, has every job
   under 22 minutes, or the miss is with the approver; rulings C and D have their rows; the task and
@@ -258,3 +258,5 @@ On `main` for the plan, on the task's branch for the change. Before every commit
 - 2027-01-02: task-136 merged after this review (`a62426b3`) and pushed by the approver: that merge
   and its CI on `main`, the count's second run if it ends in `success`, are plan-125's to read.
   Ruling C's trigger is met.
+- 2027-01-02: the approver's ruling on dl-020, in chat ("Confermo"): nothing to fold back into a
+  tech-spec. Everything of "Done when" holds; `active → done`.
