@@ -237,3 +237,13 @@ On `main` for the plan, on the task's branch for the change. Before every commit
   branch). In the trial one job took 21 min 49 s, shard 2 the heaviest. The approver's ruling, in
   chat ("Come raccomandi", dl-019): `bindings-exit` on shard 3 with `check:runs`, in place of shard
   2 (point 1's table), and a second trial under ruling E.
+- 2027-01-02: step 2 done: task-138 `done` (`1066d529`), merged at `99d3412e`, pushed by the
+  approver and read on origin; `main`'s CI, run 53209685582, `success`, its jobs 8 min 51 s … 12 min
+  11 s and its shards 1208 s, 1294 s and 1226 s (6.6% apart), the first run of ruling B's count
+  (task-138 › Execution Notes, with the second trial). The task's branch deleted, local and remote,
+  and both trial branches (ruling E). `main` merged into task-136's branch (`61c81d6d`): its CI, run
+  53209959178, `success`, its jobs 11 min 37 s … 16 min 7 s, each under 22 minutes, the shards 1573
+  s, 1635 s and 1368 s (16.3% apart).
+- 2027-01-02: step 3, the register (`docs/owed-items.md`, Open): ruling C's row added, its trigger
+  task-136's merge; the row of dl-065 R3 keeps its item, for three shards, its trigger rewritten as
+  ruling D says. This plan is the `tooling-change` plan that row waited for, and ruling D defers it.
