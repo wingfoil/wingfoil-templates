@@ -17,9 +17,9 @@ A change under `tests/` inside a pack task, as task-128's for the merge pack; no
 
 What exists on `main`:
 - **The pack** (task-136, merged at `a62426b3`): the script's four subcommands (`filter`, `receive`,
-  `run`, `publish`), the two workflow files and the one they call, the trust file, the directive,
-  the preset, and its tests, `tests/pull-request-conversation-*.test.ts`, each on one subcommand or
-  one part of it.
+  `run`, `publish`), the first workflow, the listener and the file it calls, the trust file, the
+  directive, the preset, and its tests, `tests/pull-request-conversation-*.test.ts`, each on one
+  subcommand or one part of it.
 - **The examples** `tests/fixtures/examples/pull-request-conversation/`: `base-only`, `with-kanban`
   and `with-scrum`.
 - **The fake forge** with conversations, **the fake remote** that asks for a credential and **the
@@ -41,42 +41,53 @@ conversation on GitHub, and the catalog's entries: both `first-release`'s (plan-
 
 ## Acceptance
 
-1. **The end-to-end script**, one test file or more under `tests/` (the names in the Design), run by
-   `npm test` with no network on the pinned WingFoil 0.3.2, on `base-only` and `with-kanban`. Each
-   variant is a fixture project with the merge pack's and this pack's files at the targets their
-   READMEs give, on an integration branch of its own and on the default branch where they differ.
-   The jobs are run by the commands read from the workflow files, in the order and with the
-   environment those files give, each secret only in the job that holds it. The approver is the
-   fixture's identity. On each variant:
+1. **The end-to-end script**, one test file per variant under `tests/` (the names in the Design),
+   run by `npm test` with no network on the pinned WingFoil 0.3.2, on `base-only` and `with-kanban`.
+   Each variant is a fixture project with the merge pack's and this pack's files at the targets
+   their READMEs give, on the example's integration branch (`main`, or `trunk` on `with-kanban`)
+   and, on `with-kanban`, on the default branch `main` too. The jobs are run by the commands read
+   from the workflow files, in the order and with the environment those files give, each secret only
+   in the job that holds it. The approver is the fixture's identity. On each variant:
    - **one conversation, from the comment to the merge,** for a task, and with `software` for a bug:
      the item's pull request open; a member's mention heard, recorded in the ledger and pushed
-     before the run; the agent's commit checked and pushed, its answer posted; the projection one
-     comment, following the item's state to the end; the item reviewed, approved, its gate recorded,
-     merged and moved to `done` (`closed`);
+     before the run; the agent's commit checked and pushed, its answer posted; the item reviewed,
+     approved, its gate recorded, merged and moved to `done` (`closed`); the projection one comment,
+     updated at each event the listener answers and at the merge gate's completion after the
+     approve, and left as it is after the merge;
    - **two comments in sequence:** both in the ledger, one run each, neither lost;
    - **a reject and its return:** a review that requests changes at `in-review` answered with the
      reject command; the command run as the approver runs it; the item back at `in-progress`, the
-     next comment heard by the role of that state, then resubmitted;
+     next mention answered by the role of that state, its change of the work pushed, then the item
+     resubmitted;
    - **a run refused by the push check:** nothing of it on the branch, its comment still in the
      ledger, the refusal said on the pull request, and the next comment handled;
-   - **the pause:** `/wf park`, a mention that launches nothing, the approve made as the README's
-     "To approve" says, `/wf resume`;
+   - **the pause:** `/wf park`, a mention that launches nothing and is not recorded, `/wf resume`, a
+     mention heard again; then `/wf park` once more and the approve made as the README's "To
+     approve" says; a `/wf resume` after the approve gets its fixed reply and writes nothing;
    - **the merge gate:** it fails before the approve and passes after it and the gate's finalize; it
-     fails on a ledger's line and on a run log committed after the approve; an approve merged by
-     hand with the listener's commits is read by it as the merge pack's README says;
-   - **the merge:** at the merge commit, `memory history`, the item's state, `workflow status` and
-     `workflow next` equal those of the same branch merged with `git merge --no-ff` in a second
-     clone; a squash is refused.
+     fails on a ledger's line and on a run log committed after the approve; it fails on an approve
+     merged by hand with the listener's commits, and passes once the approve is given again on the
+     new head and its gate recorded;
+   - **the merge:** the merge gate passes on its push; at the merge commit, its own SHA aside and
+     before any later record, `memory history`, the item's state, `workflow status` and `workflow
+     next` equal those of the same branch merged with `git merge --no-ff` in a second clone; `gh pr
+     merge --squash` is refused, and a one-parent commit in its place fails the gate.
 
    What a test of task-136 already holds in full is not repeated: the script shows the parts
-   together.
+   together. One file per variant, so that the CI can deal them to two shards: both run at the
+   default weight, and `check:runs`, which grows too, is on shard 3. The Design gives the estimated
+   seconds of each file and of the new runs, and the shard each file falls on; the build review
+   reads the measured ones.
 2. **The script on 0.3.0 and 0.3.1** (plan-125 point 5, dl-037 E2), run once by hand on each on the
-   frozen build, the commands and results in the Execution Notes. A difference goes to the approver.
+   frozen build, the commands and results in the Execution Notes. The script takes the CLI's path
+   from an environment variable of the tests, the pinned one when it is not set; each release is
+   installed outside the repository. A difference goes to the approver.
 3. **The `check:runs` scenario** `tests/fixtures/runs/pull-request-conversation.yaml`, on the three
-   examples, on 0.3.0 and 0.3.2: the merge pack's mains driven with this pack composed, one task to
-   `done` on each example and one bug to `closed` on those with `software`, one of them rejected and
-   resubmitted. The pack ships no workflow of its own: the cases `pull-request-merge.yaml` already
-   holds are not repeated beyond these. Its guards in `tests/runs.test.ts`, as that scenario's.
+   examples, on 0.3.0 and 0.3.2: the merge pack's mains driven with this pack composed, five runs of
+   one item each: a task to `done` on each example, a bug to `closed` on those with `software`; each
+   item rejected once before its gate, resubmitted and approved. The pack ships no workflow of its
+   own: the cases `pull-request-merge.yaml` already holds are not repeated beyond these. Its guards
+   in `tests/runs.test.ts`, as that scenario's.
 4. **The adoption run, prepared** (dl-032 E3):
    `tests/fixtures/runs/adoption-pull-request-conversation.yaml`, once per `init` template (`Scrum`
    and `Kanban`) on `with-kanban`, its removal list that of `adoption-pull-request-merge.yaml`
@@ -84,9 +95,14 @@ conversation on GitHub, and the catalog's entries: both `first-release`'s (plan-
    result.
 5. **The claims** (Support claims [A]): the rows of task-136's two tables that name this task are
    listed here, each with the case that holds it or, for what only GitHub can show, `first-release`.
-   The README's claims are read against them at the build review, and the approver rules them at
-   `in-review → approved`. A claim the evidence makes stale goes to the approver with the wording
-   proposed; its change under `packs/` is not this task's.
+   README step 2 is the adoption run's; step 10 is the end-to-end script's, whose fixture has the
+   files on both branches; step 11 is an instruction to the reader, which no check holds. Listed
+   too, the agent's process without the forge's token (plan-125 point 9), with the tests of task-136
+   that hold it. The README's claims are read against them at the build review, and the approver
+   rules them at `in-review → approved`. A claim the evidence makes stale goes to the approver with
+   the wording proposed; its change under `packs/` is not this task's. Known already: "These checks
+   do not yet cover a whole conversation up to the merge". What is left to change gets its row in
+   `docs/owed-items.md`, on `main` after the merge, its trigger `first-release`.
 6. **Who writes what** (dl-058, dl-018): the tester writes the end-to-end script and the guards; the
    developer the scenarios and any helper, whose interface is committed with the Design. The code
    under test is merged already: a case that passes at its first run is recorded as such, with no
@@ -107,9 +123,10 @@ conversation on GitHub, and the catalog's entries: both `first-release`'s (plan-
    workflow list`; `npm run check:runs`, with the new runs counted; `npm run lint`, `npm run
    check:packs`, `npm run check:pins` and `npm run check:texts -- --base origin/main`: each exit 0.
 10. **Delivery:** the work on `task/task-139-<slug>` from `main`, in a worktree of its own; the
-    hooks never bypassed; the privacy check of the branch's diff recorded, only `.example` and
-    `.invalid` addresses; merged with `--no-ff` on the approver's OK; `main` pushed by the approver,
-    its CI read in plan-125's notes; then `approved → done`, and plan-125's close.
+    hooks never bypassed; the privacy check of the branch's diff recorded, only addresses on
+    `.example`, `.invalid` and `example.com` (WingFoil refuses an agent's on `.example`); merged
+    with `--no-ff` on the approver's OK; `main` pushed by the approver, its CI read in plan-125's
+    notes; then `approved → done`, and plan-125's close.
 
 ## Design
 
@@ -123,3 +140,11 @@ conversation on GitHub, and the catalog's entries: both `first-release`'s (plan-
      An Acceptance criterion that cannot hold: why, the proposed reading and the approver's
      ruling with its date; the Acceptance text stays as approved (dl-019).
      An owed item gets its row in docs/owed-items.md (repository-practice rule 4). -->
+
+- 2027-01-02: independent review of this body (dl-017) at `a8ed14ef`: approve after amendments; no
+  blocker, three major (`/wf resume` after the approve, the projection after the merge, the
+  addresses: criteria that could not hold as written), five medium, five minor and one nit, all
+  applied in the commit that records this note. Its estimate of the cost: 120 … 200 s of tests per
+  variant, 20 … 40 s of `check:runs`; shard 3's slowest job from 14 min 21 s to about 16 … 18 min,
+  21 … 23 min on a runner 1.3 times slower. A short re-review of criteria 1, 2, 3, 5 and 10
+  (`engine-practice` rule 6).
