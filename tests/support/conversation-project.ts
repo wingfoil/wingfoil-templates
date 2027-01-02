@@ -151,7 +151,7 @@ export interface Call {
 const quoted = (path: string): string => `'${path.replaceAll('\'', '\'\\\'\'')}'`;
 
 /** `name` on PATH: what it is started with goes to a file of its own, then `command` runs. */
-function wrapper(bin: string, log: string, name: string, command: string): void {
+export function wrapper(bin: string, log: string, name: string, command: string): void {
   const file = join(bin, name);
   writeFileSync(file, ['#!/bin/sh',
     `{ printf '%s\\0' ${name} "$PWD" "$#" "$@"; env -0; printf '\\0'; } >> ${quoted(log)}/$$`,
@@ -172,7 +172,7 @@ function shellAlone(): string {
   return dir;
 }
 
-function callsIn(log: string): Call[] {
+export function callsIn(log: string): Call[] {
   return readdirSync(log).flatMap((name) => {
     const parts = readFileSync(join(log, name), 'utf8').split('\0');
     const calls: Call[] = [];

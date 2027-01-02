@@ -130,7 +130,99 @@ conversation on GitHub, and the catalog's entries: both `first-release`'s (plan-
 
 ## Design
 
-<!-- Filled at the start of the work. -->
+On `task/task-139-conversation-evidence`, from `main` at `ec4b6cf1`, in a worktree of its own. The
+helper below is committed with this section: it is the interface the tester writes against.
+
+**D1, the probes**, before this section, their files outside the repository:
+- the scenario and the adoption run of criteria 3 and 4, as D5 gives them, with `npm run
+  check:runs`: five runs and two adoptions, each `pass` on 0.3.0 and on 0.3.2. The removal list is
+  `adoption-pull-request-merge.yaml`'s, unchanged;
+- the whole flow of criterion 1, driven by a script through the helper on both variants, on 0.3.2:
+  every bullet came out as the criterion says. Nothing found for the approver. On 0.3.0 and 0.3.1:
+  the same flow, with the same outcome at each step (ids, commits and times aside).
+
+**D2, the layout:**
+
+| File | Whose | What |
+|---|---|---|
+| `tests/support/conversation-e2e.ts` | the developer's | the helper (D3) |
+| `tests/support/conversation-project.ts` | the developer's | `wrapper` and `callsIn` exported, nothing else |
+| `tests/support/conversation-e2e-cases.ts` | the tester's | the cases, `cases(example)`, which the two files below call |
+| `tests/pull-request-conversation-e2e-base-only.test.ts` | the tester's | the variant `base-only` |
+| `tests/pull-request-conversation-e2e-with-kanban.test.ts` | the tester's | the variant `with-kanban` |
+| `tests/runs.test.ts` | the tester's | the two scenarios' guards |
+| `tests/fixtures/runs/pull-request-conversation.yaml` | the developer's | criterion 3 |
+| `tests/fixtures/runs/adoption-pull-request-conversation.yaml` | the developer's | criterion 4 |
+
+**D3, the helper.** `Project.make(example)` gives a whole project, `dispose()` removes it:
+- **its content:** the example composed; the eight extras of the two packs at their READMEs'
+  targets, with the edits those steps ask (the branch filters, `GATE_BRANCH`, the listener's three
+  values, the trust file's two members); in `dna.yaml` a second member, and the agent's email and
+  the fake agent's adapter. Committed on the integration branch and, on `with-kanban`, on `main`
+  too, which is the forge's default branch; then each main started once on the integration branch;
+- **its people:** the approver (`lead`) and a member (`dev`), each with a clone (`leads`, `devs`),
+  and a third clone, `local`, for the merge made by hand. A `Clone` has `git`, `wingfoil`, `commit`,
+  `push`, `take` (the branch as the forge has it, what the clone had of it dropped), `attempt` for
+  what may refuse, and `shell`, which runs a command a comment gives as its reader runs it;
+- **an item:** `item(kind, title, state)`, added and moved by WingFoil's own commands, each approve
+  in the approver's clone; `open`, `finalize`, `approve`; `bound`, a command of the composed
+  bindings, `--merge` replaced for a squash;
+- **the gate:** `gateOnPull`, `gateOnPush`: the step of the copied file, in a checkout of its own,
+  with the environment that file gives;
+- **the listener:** `onComment`, `onReview`, `onGate`. Each reads the files as they are on the
+  default branch and runs `filter`, `receive`, `run` and `publish` when the job's own `if` holds,
+  each on checkouts, a home and a temporary folder of its own; a job's outputs, the inputs of the
+  called file and the step's environment are filled in from the files' own expressions, and an
+  expression or a condition the helper does not know fails the test. A secret has its value only in
+  a job that names its environment. What comes back is each job's exit code, text, outputs and
+  calls, with the environment of each program started; a job that did not start is absent. Events
+  are given one at a time, as the queue gives them;
+- **what it does not run:** the steps that install Node.js, WingFoil and the agent, and the
+  artifact's two steps, whose file is copied when `run` succeeds. Only GitHub has them.
+- `E2E_WINGFOIL_CLI`, the path of a release's `dist/cli.js`, replaces the pinned one everywhere: the
+  people's, the jobs' and the gate's (criterion 2).
+
+**D4, the cases.** Each file makes its projects in parallel, one for each flow, three at most at a
+time; the steps of a flow are in order, and each `it` reads what they left.
+
+| Flow | Variant | What it holds of criterion 1 |
+|---|---|---|
+| a task's conversation | both | two members' comments written together, then handled one after the other; a review that requests changes, its reject command run in the approver's clone, the mention at `in-progress` and its change of the work, a run refused (a protected file touched) and the next comment handled, the task resubmitted; the pause, a mention not heard, the resume, a mention heard, the pause again; the approve, the gate before it, after it and after the finalize; the projection after each; `/wf resume` after the approve; a squash refused, the merge, its push's gate, the readings against `local`'s, `done`, and a comment after the merge that changes nothing |
+| a bug's conversation | `with-kanban` | one mention at `in-review`, its answer, the pause, the approve, the gate, the merge, the readings, `closed` |
+| the gate's refusals | both | an approve whose push is refused, merged by hand with the listener's commits: the gate fails; the branch taken back to the listener's head, approved and recorded again: it passes; a ledger's line, then a run log, committed after the approve: it fails on each, naming the file; a one-parent commit in the merge's place fails the gate of its push |
+
+Of the secrets, one case: in the first conversation the agent's job has the credential and no
+program of it has the forge's token; `filter` has neither.
+
+**D5, the scenarios.** `pull-request-conversation.yaml`: `tasks-base-only`, `tasks-with-kanban`,
+`tasks-with-scrum`, `bugs-with-kanban`, `bugs-with-scrum`, each that of `pull-request-merge.yaml`
+with its first item alone, on this pack's examples. `adoption-pull-request-conversation.yaml`: as
+`adoption-pull-request-merge.yaml`, on this pack's `with-kanban`. The guards of `tests/runs.test.ts`
+hold for both scenarios: those of the merge pack's become a function of the file, the examples and
+the number of items, with no case of its own lost; red until the two files exist.
+
+**D6, the cost**, measured on the probe, which did more than D4 asks: on this machine, two to four
+processes at once, 123 … 139 s for `base-only` and 213 … 247 s for `with-kanban`, one event of the
+listener that launches the agent taking 7 … 8 s. Without the steps D4 leaves out (the bug's whole
+second conversation, mostly): about 105 s and 130 s of work, less on the clock since the flows are
+parallel. `check:runs` grows by 87 s alone on this machine (80 s the scenario's ten runs, 6 s the
+adoption's four), over the body review's estimate of 20 … 40 s; it is on shard 3. The CI's times
+decide, read at the build review against the 22 minutes. The two files are
+dealt at the default weight: `base-only` to shard 3, `with-kanban`, the longer one, to shard 1.
+
+**D7, the claims** (criterion 5). The rows of task-136's tables that name this task:
+
+| Claim | Held by |
+|---|---|
+| one conversation from the comment to the merge (spec-005 §13) | D4, a task's and a bug's conversation; on GitHub: `first-release` |
+| the pack's checks do not cover the merge (README, "When to use it") | made stale by this task, in part: GitHub itself stays uncovered. The wording goes to the approver at the build review |
+| README 2, the composed files copied | the adoption run (D5) |
+| README 10, the files on both branches | the fixture of `with-kanban`: the listener's files are read from `main`, the trust file from `trunk` |
+| README 11, the version recorded | an instruction to the reader: no check |
+| to approve: park, wait, take in, approve, push | D4, a task's conversation |
+| an approve merged by hand with the listener's commits | D4, the gate's refusals |
+| the merge gate fails on a ledger's line after the approve | D4, the gate's refusals |
+| the agent's process has no token of the forge's (plan-125 point 9) | task-136's `tests/pull-request-conversation-run.test.ts`, "run: what each process is given (§4, D4)"; the whole chain: D4's case on the secrets |
 
 ## Execution Notes
 
