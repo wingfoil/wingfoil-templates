@@ -180,16 +180,39 @@ function holds(condition: string, values: Values): boolean {
 }
 
 interface JobRead {
-  if?: string; environment?: string; outputs?: Record<string, string>;
+  if?: string; needs?: string | string[]; environment?: string; outputs?: Record<string, string>;
   with?: Record<string, string>; secrets?: Record<string, string>; steps: Doc[];
 }
 
 const prefixed = (prefix: string, values: Record<string, string>): Values =>
   Object.fromEntries(Object.entries(values).map(([key, value]) => [`${prefix}${key}`, value]));
 
+/** How a job ended, for those that need it. */
+interface Ended { result: 'success' | 'failure' | 'skipped'; outputs: Record<string, string> }
+
+/** What a job reads of those it needs, and of no other. */
+function needed(read: JobRead, ended: Record<string, Ended>): Values {
+  const values: Values = {};
+  for (const name of [read.needs ?? []].flat()) {
+    const job = ended[name];
+    assert.ok(job !== undefined, `a job it needs, ended: ${name}`);
+    values[`needs.${name}.result`] = job.result;
+    Object.assign(values, prefixed(`needs.${name}.outputs.`, job.outputs));
+  }
+  return values;
+}
+
+/** Whether a job starts: without `always()`, only when each job it needs succeeded. */
+function starts(read: JobRead, ended: Record<string, Ended>, values: Values): boolean {
+  const condition = read.if ?? 'always()';
+  return (/\balways\(\)/.test(read.if ?? '')
+    || [read.needs ?? []].flat().every((name) => ended[name]?.result === 'success'))
+    && holds(condition, { ...values, ...needed(read, ended) });
+}
+
 export class Project {
-  readonly dir = mkdtempSync(join(tmpdir(), 'conversation-e2e-'));
-  readonly origin = join(this.dir, 'origin.git');
+  readonly dir: string;
+  readonly origin: string;
   readonly integration: string;
   readonly software: boolean;
   readonly agent: { name: string; email: string };
@@ -202,7 +225,7 @@ export class Project {
   readonly local!: Clone;
   forge!: FakeForge;
   private remote!: FakeRemote;
-  private readonly bin = join(this.dir, 'bin');
+  private readonly bin: string;
   private readonly instances = new Map<string, string>();
   private readonly packs: string[];
   private readonly parameters: Record<string, string | number | boolean>;
@@ -222,6 +245,9 @@ export class Project {
       account: { login: 'fixture-lead', id: 501, type: 'User' } };
     this.dev = { name: 'Fixture Member', email: `member@${email.split('@')[1] ?? ''}`,
       account: { login: 'fixture-member', id: 502, type: 'User' } };
+    this.dir = mkdtempSync(join(tmpdir(), 'conversation-e2e-'));
+    this.origin = join(this.dir, 'origin.git');
+    this.bin = join(this.dir, 'bin');
   }
 
   static async make(example: string): Promise<Project> {
@@ -254,8 +280,14 @@ export class Project {
     await devs.git('init', '--quiet', `--initial-branch=${this.integration}`);
     await devs.git('add', '-A');
     await devs.git('commit', '--quiet', '-m', 'the composed project and the packs\' files');
-    // The same files on the default branch (the conversation's README, step 10).
-    if (this.integration !== DEFAULT_BRANCH) await devs.git('branch', DEFAULT_BRANCH);
+    // The same files on the default branch (the conversation's README, step 10), but for the trust
+    // file, as shipped: the listener reads the integration branch's, and this one names nobody.
+    if (this.integration !== DEFAULT_BRANCH) {
+      await devs.git('switch', '--quiet', '--create', DEFAULT_BRANCH);
+      await devs.commit({ [TRUST_FILE]: readFileSync(join(TALK, 'github/wingfoil-members.json'),
+        'utf8') }, 'the trust file as shipped');
+      await devs.git('switch', '--quiet', this.integration);
+    }
     for (const { loop } of this.software ? [TASKS, BUGS] : [TASKS]) {
       const { instance } = JSON.parse(await devs.wingfoil('workflow', 'start', loop, '--format',
         'json')) as { instance: { id: string } };
@@ -383,8 +415,8 @@ export class Project {
 
   private forgeEnv(): NodeJS.ProcessEnv {
     const env = this.forge.env({});
-    return { ...env, GH_TOKEN: FORGE_TOKEN,
-      PATH: [this.forge.bin, this.bin, process.env['PATH'] ?? ''].join(delimiter) };
+    return { ...env, GH_TOKEN: FORGE_TOKEN, PATH: [this.forge.bin, this.bin,
+      dirname(process.execPath), process.env['PATH'] ?? ''].join(delimiter) };
   }
 
   // --- the merge gate
@@ -404,9 +436,11 @@ export class Project {
     const env = Object.fromEntries(Object.entries(step['env'] as Values).map(([key, text]) =>
       [key, filled(text, { 'github.token': DEFAULT_TOKEN, 'github.repository': REPOSITORY,
         ...none, ...github })]));
+    // The forge's token and the repository come from the file alone.
+    const base = Object.fromEntries(Object.entries({ ...isolatedGitEnv('/dev/null'),
+      ...this.forgeEnv() }).filter(([key]) => !/^(GH_|GITHUB_)/.test(key)));
     return run('bash', ['-e', '-c', String(step['run'])], { cwd: dir,
-      env: { ...isolatedGitEnv('/dev/null'), ...this.forgeEnv(), ...file.env, ...env,
-        GATE_WINGFOIL_CLI: E2E_CLI } });
+      env: { ...base, ...file.env, ...env, GATE_WINGFOIL_CLI: E2E_CLI } });
   }
 
   /** The gate on the pull request, at the head the forge has. */
@@ -446,50 +480,64 @@ export class Project {
       parse(await this.devs.git('show', `origin/${DEFAULT_BRANCH}:${file}`)) as Doc;
     const caller = await text(LISTENER_FILE) as { env: Values; jobs: Record<string, JobRead> };
     const called = await text(RUN_FILE) as { jobs: Record<string, JobRead> };
-    const event = (): NodeJS.ProcessEnv => writeEvent(this.fresh('event'), name, payload);
+    // One run of GitHub's: the same id for each of its jobs.
+    this.count += 1;
+    const id = String(1000 + this.count);
+    const event = (): NodeJS.ProcessEnv =>
+      ({ ...writeEvent(this.fresh('event'), name, payload), GITHUB_RUN_ID: id });
     const github = { 'github.run_attempt': '1', 'github.token': DEFAULT_TOKEN };
     const job = (jobs: Record<string, JobRead>, key: string): JobRead => {
       const found = jobs[key];
       assert.ok(found !== undefined, `the job ${key}`);
       return found;
     };
+    const ended: Record<string, Ended> = {};
+    const end = (key: string, done: Job | undefined, whole = true): void => {
+      ended[key] = { result: done === undefined ? 'skipped'
+        : done.status === 0 && whole ? 'success' : 'failure', outputs: done?.outputs ?? {} };
+    };
 
     const filter = job(caller.jobs, 'filter');
-    assert.ok(holds(filter.if ?? '', github), 'filter starts');
+    assert.ok(starts(filter, ended, github), 'filter starts');
     const handled: Handled = { filter: await this.job(filter, 'filter',
       { ...github, ...prefixed('env.', caller.env) }, { ...caller.env, ...event() }) };
-    const heard = { ...github, ...prefixed('needs.filter.outputs.', handled.filter.outputs) };
+    end('filter', handled.filter);
     const handle = job(caller.jobs, 'handle');
-    if (handled.filter.status !== 0 || !holds(handle.if ?? '', heard)) return handled;
+    if (!starts(handle, ended, github)) return handled;
 
-    const inputs = prefixed('inputs.', Object.fromEntries(Object.entries(handle.with ?? {})
-      .map(([key, value]) => [key, filled(value, heard)])));
-    // An environment gives its secret to the jobs that name it alone.
+    const heard = { ...github, ...needed(handle, ended) };
+    const given: Values = { ...github, ...prefixed('inputs.', Object.fromEntries(
+      Object.entries(handle.with ?? {}).map(([key, value]) => [key, filled(value, heard)]))) };
+    // An environment gives its secret to the jobs that name it alone, and only one passed on.
     const secrets = (each: JobRead): Values => Object.fromEntries(Object.entries(handle.secrets
-      ?? {}).map(([key]) => [`secrets.${key}`, each.environment === 'wingfoil-forge'
-      && key === 'WINGFOIL_FORGE_TOKEN' ? FORGE_TOKEN : each.environment === 'wingfoil-agent'
-      && key === 'WINGFOIL_AGENT_CREDENTIAL' ? CREDENTIAL : '']));
-    const given: Values = { ...github, ...inputs };
+      ?? {}).map(([key, value]) => {
+      assert.equal(value, `\${{ secrets.${key} }}`, 'each secret passed on under its own name');
+      return [`secrets.${key}`, each.environment === 'wingfoil-forge'
+        && key === 'WINGFOIL_FORGE_TOKEN' ? FORGE_TOKEN : each.environment === 'wingfoil-agent'
+        && key === 'WINGFOIL_AGENT_CREDENTIAL' ? CREDENTIAL : ''];
+    }));
+    const contexts = (each: JobRead): Values =>
+      ({ ...given, ...secrets(each), ...needed(each, ended) });
 
     const receive = job(called.jobs, 'receive');
-    assert.ok(holds(receive.if ?? '', given), 'receive starts');
-    handled.receive = await this.job(receive, 'receive', { ...given, ...secrets(receive) },
-      event());
-    Object.assign(given, prefixed('needs.receive.outputs.', handled.receive.outputs));
+    assert.ok(starts(receive, {}, given), 'receive starts');
+    handled.receive = await this.job(receive, 'receive', contexts(receive), event());
+    end('receive', handled.receive);
     const launching = job(called.jobs, 'run');
     let bundle: string | undefined;
-    if (handled.receive.status === 0 && holds(launching.if ?? '', given)) {
-      const done = await this.job(launching, 'run', { ...given, ...secrets(launching) },
-        { ...event(), ...fakeAgentEnv(agent) }, { ref: given['needs.receive.outputs.commit'] });
+    if (starts(launching, ended, given)) {
+      const done = await this.job(launching, 'run', contexts(launching),
+        { ...event(), ...fakeAgentEnv(agent), FAKE_AGENT_WINGFOIL: E2E_CLI },
+        { ref: handled.receive.outputs['commit'] });
       handled.run = done;
       bundle = join(done.temp, 'conversation-run', 'run.bundle');
     }
-    given['needs.run.result'] = handled.run === undefined ? 'skipped'
-      : handled.run.status === 0 ? 'success' : 'failure';
+    // Handing the commits over is a step of the job: with no file it fails.
+    end('run', handled.run, bundle !== undefined && existsSync(bundle));
     const publish = job(called.jobs, 'publish');
-    if (holds(publish.if ?? '', given)) {
-      handled.publish = await this.job(publish, 'publish', { ...given, ...secrets(publish) },
-        event(), given['needs.run.result'] === 'success' ? { bundle } : {});
+    if (starts(publish, ended, given)) {
+      handled.publish = await this.job(publish, 'publish', contexts(publish), event(),
+        ended['run']?.result === 'success' ? { bundle } : {});
     }
     return handled;
   }
@@ -524,12 +572,14 @@ export class Project {
       copyFileSync(bundle, join(temp, 'conversation-run', 'run.bundle'));
     }
     const real = process.env['PATH'] ?? '';
-    const git = real.split(delimiter).map((each) => join(each, 'git')).find(existsSync) ?? '';
+    const git = real.split(delimiter).map((each) => join(each, 'git')).find(existsSync);
+    assert.ok(git !== undefined, 'git is on PATH');
     wrapper(bin, log, 'git', `exec '${git}' "$@"`);
     wrapper(bin, log, 'wingfoil', `exec '${process.execPath}' '${E2E_CLI}' "$@"`);
     wrapper(bin, log, 'gh', `PATH='${real}' exec '${join(this.forge.bin, 'gh')}' "$@"`);
+    const notGiven = /^(GIT_|GH_|GITHUB_|CONVERSATION_|WINGFOIL_|HOME$|XDG_CONFIG_HOME$)/;
     const base = Object.fromEntries(Object.entries(this.forge.env())
-      .filter(([key]) => !/^(GIT_|GH_|GITHUB_|CONVERSATION_|WINGFOIL_|HOME$)/.test(key)));
+      .filter(([key]) => !notGiven.test(key)));
     const output = join(temp, 'output');
     writeFileSync(output, '');
     const own = Object.fromEntries(Object.entries({ ...step['env'] as Values })
@@ -537,15 +587,19 @@ export class Project {
     const result = await run('bash', ['-e', '-c', String(step['run'])], { cwd: workspace,
       env: { ...base, HOME: home, GIT_CONFIG_NOSYSTEM: '1',
         PATH: [bin, dirname(process.execPath), real].join(delimiter), GITHUB_ACTIONS: 'true',
-        GITHUB_OUTPUT: output, GITHUB_SERVER_URL: SERVER, GITHUB_RUN_ID: String(1000 + this.count),
-        RUNNER_TEMP: temp, ...event, ...own } });
+        GITHUB_OUTPUT: output, GITHUB_SERVER_URL: SERVER, RUNNER_TEMP: temp, ...event, ...own } });
     const written = Object.fromEntries(readFileSync(output, 'utf8').split('\n').filter(Boolean)
-      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
-    // The job's outputs as its file declares them: one the script did not write is empty.
-    const outputs = Object.fromEntries(Object.entries(read.outputs ?? {}).map(([key, text]) =>
-      [key, text.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, from: string) =>
-        /^steps\.\w+\.outputs\.(\w+)$/.test(from) ? written[from.split('.').at(-1) ?? ''] ?? ''
-          : filled(`\${{ ${from} }}`, values))]));
+      .map((line) => {
+        const at = line.indexOf('=');
+        assert.ok(at > 0, `an output of one line: ${line.slice(0, 80)}`);
+        return [line.slice(0, at), line.slice(at + 1)];
+      }));
+    // The job's outputs as its file declares them: one this step did not write is empty.
+    const outputs = Object.fromEntries(Object.entries(read.outputs ?? {}).map(([key, text]) => {
+      const [, id, from = ''] = /^\$\{\{ steps\.(\w+)\.outputs\.(\w+) \}\}$/.exec(text) ?? [];
+      return [key, id === undefined ? filled(text, values)
+        : id === step['id'] ? written[from] ?? '' : ''];
+    }));
     return { ...result, outputs, calls: callsIn(log), temp };
   }
 
@@ -599,8 +653,9 @@ export class Project {
         .replaceAll(merge, '<merge>')) as unknown;
     const { matches } = await read('memory', 'search', '--type', item.kind.type) as
       { matches: { id: string }[] };
-    return { history: await read('memory', 'history', item.id),
-      state: matches.find(({ id }) => id === item.id),
+    const state = matches.find(({ id }) => id === item.id);
+    assert.ok(state !== undefined, `${item.id} is found`);
+    return { history: await read('memory', 'history', item.id), state,
       status: await read('workflow', 'status', this.instance(item.kind)),
       next: await read('workflow', 'next', this.instance(item.kind)) };
   }

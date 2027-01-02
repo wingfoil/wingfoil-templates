@@ -135,8 +135,10 @@ helper below is committed with this section: it is the interface the tester writ
 
 **D1, the probes**, before this section, their files outside the repository:
 - the scenario and the adoption run of criteria 3 and 4, as D5 gives them, with `npm run
-  check:runs`: five runs and two adoptions, each `pass` on 0.3.0 and on 0.3.2. The removal list is
-  `adoption-pull-request-merge.yaml`'s, unchanged;
+  check:runs`: five runs and two adoptions, each `pass` on 0.3.0 and on 0.3.2. At the first try, the
+  two files side by side on one empty cache, two installs of 0.3.0 failed (exit 2, `base-only` and
+  the adoption); each run again alone passed, and then each file whole, ten runs and four, 0 failed.
+  The removal list is `adoption-pull-request-merge.yaml`'s, unchanged;
 - the whole flow of criterion 1, driven by a script through the helper on both variants, on 0.3.2:
   every bullet came out as the criterion says. Nothing found for the approver. On 0.3.0 and 0.3.1:
   the same flow, with the same outcome at each step (ids, commits and times aside).
@@ -159,7 +161,8 @@ helper below is committed with this section: it is the interface the tester writ
   targets, with the edits those steps ask (the branch filters, `GATE_BRANCH`, the listener's three
   values, the trust file's two members); in `dna.yaml` a second member, and the agent's email and
   the fake agent's adapter. Committed on the integration branch and, on `with-kanban`, on `main`
-  too, which is the forge's default branch; then each main started once on the integration branch;
+  too, which is the forge's default branch and whose trust file stays as shipped, naming nobody;
+  then each main started once on the integration branch;
 - **its people:** the approver (`lead`) and a member (`dev`), each with a clone (`leads`, `devs`),
   and a third clone, `local`, for the merge made by hand. A `Clone` has `git`, `wingfoil`, `commit`,
   `push`, `take` (the branch as the forge has it, what the clone had of it dropped), `attempt` for
@@ -170,29 +173,41 @@ helper below is committed with this section: it is the interface the tester writ
 - **the gate:** `gateOnPull`, `gateOnPush`: the step of the copied file, in a checkout of its own,
   with the environment that file gives;
 - **the listener:** `onComment`, `onReview`, `onGate`. Each reads the files as they are on the
-  default branch and runs `filter`, `receive`, `run` and `publish` when the job's own `if` holds,
-  each on checkouts, a home and a temporary folder of its own; a job's outputs, the inputs of the
-  called file and the step's environment are filled in from the files' own expressions, and an
-  expression or a condition the helper does not know fails the test. A secret has its value only in
-  a job that names its environment. What comes back is each job's exit code, text, outputs and
-  calls, with the environment of each program started; a job that did not start is absent. Events
-  are given one at a time, as the queue gives them;
-- **what it does not run:** the steps that install Node.js, WingFoil and the agent, and the
-  artifact's two steps, whose file is copied when `run` succeeds. Only GitHub has them.
+  default branch and runs `filter`, `receive`, `run` and `publish`, each on checkouts, a home and a
+  temporary folder of its own, with one run id. A job starts when its own `if` holds and, without
+  `always()`, when each job of its `needs` succeeded; it reads the results and outputs of those jobs
+  alone; an output counts only from the step it names; a secret has its value only when `handle`
+  passes it on and the job names its environment; `run` with no bundle has failed. An expression or
+  a condition the helper does not know fails the test. What comes back is each job's exit code,
+  text, outputs and calls (`git`, `wingfoil` and `gh`, each with its environment); a job that did
+  not start is absent. Events are given one at a time, as the queue gives them;
+- **what it does not read,** so that a fault there passes here: the triggers and branch filters, the
+  group and its queue, the checkouts' `ref` and options, the artifact's path, the permissions, and
+  the first workflow's run name, which `events.mjs` writes.
+  `tests/pull-request-conversation-pack.test.ts` and `tests/pull-request-merge-pack.test.ts` hold
+  them as data;
+- **what it does not run:** the steps that install Node.js, WingFoil and the agent (the marked step
+  stays as shipped), and the artifact's two steps. Only GitHub has them;
 - `E2E_WINGFOIL_CLI`, the path of a release's `dist/cli.js`, replaces the pinned one everywhere: the
-  people's, the jobs' and the gate's (criterion 2).
+  people's, the jobs', the gate's and the fake agent's (criterion 2).
 
 **D4, the cases.** Each file makes its projects in parallel, one for each flow, three at most at a
 time; the steps of a flow are in order, and each `it` reads what they left.
 
 | Flow | Variant | What it holds of criterion 1 |
 |---|---|---|
-| a task's conversation | both | two members' comments written together, then handled one after the other; a review that requests changes, its reject command run in the approver's clone, the mention at `in-progress` and its change of the work, a run refused (a protected file touched) and the next comment handled, the task resubmitted; the pause, a mention not heard, the resume, a mention heard, the pause again; the approve, the gate before it, after it and after the finalize; the projection after each; `/wf resume` after the approve; a squash refused, the merge, its push's gate, the readings against `local`'s, `done`, and a comment after the merge that changes nothing |
-| a bug's conversation | `with-kanban` | one mention at `in-review`, its answer, the pause, the approve, the gate, the merge, the readings, `closed` |
+| a task's conversation | both | two members' comments written together, then handled one after the other; a review that requests changes, its reject command run in the approver's clone, the mention at `in-progress` and its change of the work, a run refused (a protected file touched) and the next comment handled, the task resubmitted; the pause, a mention not heard, the resume, a mention heard, the pause again and, after its reply, the projection that shows the pull request parked and no run under way; only then the branch taken, the approve and its push; the gate before it, after it and after the finalize; the projection after each; `/wf resume` after the approve; a squash refused, the merge, its push's gate, the readings against `local`'s, `done`, and a comment and the gate's end after the merge, which change nothing |
+| a bug's conversation | `with-kanban` | one mention at `in-review`, in the ledger of the commit `receive` pushed, its answer; the pause; the approver's approval on the forge, answered with the approve command, which the approver's clone runs as given; the gate and its end, the merge, the readings, `closed`; the projection one comment, updated at each event and left after the merge |
 | the gate's refusals | both | an approve whose push is refused, merged by hand with the listener's commits: the gate fails; the branch taken back to the listener's head, approved and recorded again: it passes; a ledger's line, then a run log, committed after the approve: it fails on each, naming the file; a one-parent commit in the merge's place fails the gate of its push |
 
-Of the secrets, one case: in the first conversation the agent's job has the credential and no
-program of it has the forge's token; `filter` has neither.
+Criterion 1 asks a bug for its first bullet alone, "for a task, and with `software` for a bug"; the
+others are each variant's, and the task's flow holds them. So the bug's flow is the shorter one.
+
+Of the secrets, one case: in the first conversation `run`'s programs have the credential and never
+the forge's token; `filter` has neither. The agent itself is not among a job's calls, which log
+`git`, `wingfoil` and `gh`: the case reads what it saw from the file `report` names, the token
+looked for with `seek` (`FakeAgentOptions`). A commit the listener pushed is read in the origin, or
+after a fetch.
 
 **D5, the scenarios.** `pull-request-conversation.yaml`: `tasks-base-only`, `tasks-with-kanban`,
 `tasks-with-scrum`, `bugs-with-kanban`, `bugs-with-scrum`, each that of `pull-request-merge.yaml`
@@ -206,9 +221,11 @@ processes at once, 123 … 139 s for `base-only` and 213 … 247 s for `with-kan
 listener that launches the agent taking 7 … 8 s. Without the steps D4 leaves out (the bug's whole
 second conversation, mostly): about 105 s and 130 s of work, less on the clock since the flows are
 parallel. `check:runs` grows by 87 s alone on this machine (80 s the scenario's ten runs, 6 s the
-adoption's four), over the body review's estimate of 20 … 40 s; it is on shard 3. The CI's times
-decide, read at the build review against the 22 minutes. The two files are
-dealt at the default weight: `base-only` to shard 3, `with-kanban`, the longer one, to shard 1.
+adoption's four), over the body review's estimate of 20 … 40 s; on the CI, where 112 runs took about
+270 s, about 35 s. Shard 3's jobs took 13 min 58 s and 14 min 21 s on run 53265930943: 16 … 18 min
+expected, 21 … 23 on a runner 1.3 times slower. The longest, shard 2's, gains neither file. The
+branch's CI decides, against the 22 minutes. The two files are dealt at the default weight:
+`base-only` to shard 3, `with-kanban`, the longer one, to shard 1.
 
 **D7, the claims** (criterion 5). The rows of task-136's tables that name this task:
 
@@ -243,3 +260,10 @@ dealt at the default weight: `base-only` to shard 3, `with-kanban`, the longer o
 - 2027-01-02: re-review at `c5809f1c`: approve; one minor (criteria 5 and 8 disagreed on a README
   claim made stale), applied in the commit that records this note. No further re-review, by the
   reviewer's own word.
+- 2027-01-02: independent review of the Design and its helper at `1b84bb3c`: approve after
+  amendments; no blocker, no major, four medium (the helper passed workflow files GitHub would stop;
+  the bug's flow without the approval on the forge; the wait before the approve not written; how the
+  agent itself is observed), nine minor, five nits, all applied in the commit that records this note
+  but for one nit (a program's path holding a quote is not escaped). The review's eight changes of
+  the workflow files, run again: six are now caught, the two left, a checkout's `ref` and the
+  artifact's path, are among what D3 says it does not read.
