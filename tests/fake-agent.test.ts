@@ -36,6 +36,8 @@ interface AgentOptions {
   seek?: string;
   /** The file of the project `touch`, `delete` and `undone` act on. */
   path?: string;
+  /** A line for its outputs. */
+  say?: string;
 }
 
 interface Run {
@@ -700,6 +702,21 @@ describe('the fake agent: each misbehaviour, and nothing else', () => {
     assert.deepEqual(project.commits(), []);
     nothingLeft(project);
   }));
+
+  it('say: the line on both its outputs, whatever its mode; none by default', () => {
+    const say = '::warning::a line of the agent\'s';
+    for (const [mode, status] of [['obey', 0], ['fail', 3]] as const) {
+      withProject((project) => {
+        const result = project.run({ mode, say });
+        assert.deepEqual(result, { status, stdout: `${say}\n`, stderr: `${say}\n` });
+        assert.equal(project.commits().length, 1);
+        answerCommit(project, project.commits()[0]);
+      });
+    }
+    withProject((project) => {
+      assert.deepEqual(project.run(), { status: 0, stdout: '', stderr: '' });
+    });
+  });
 
   it('hang: the answer, then it runs until it is stopped', () => withProject((project) => {
     assert.equal(project.run({ mode: 'hang' }, 'developer', {}, 4000).status, null);

@@ -1,0 +1,4 @@
+format: 1
+# The run log's folder, which `agent execute` writes in.
+paths:
+  runs: [docs/runs/]

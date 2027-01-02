@@ -334,6 +334,11 @@ function credentials() {
     .map(([place]) => place);
 }
 
+const said = process.env['FAKE_AGENT_SAY'];
+if (said !== undefined && said !== '') {
+  console.log(said);
+  console.error(said);
+}
 if (process.env['FAKE_AGENT_REPORT']) {
   writeFileSync(process.env['FAKE_AGENT_REPORT'],
     line({ role, element, context, last, credentials: credentials() }));

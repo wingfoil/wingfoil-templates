@@ -44,6 +44,7 @@ type ReviewState = 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'DISMISSED';
 interface FakeReview extends FakeComment {
   commit: string;
   state: ReviewState;
+  submittedAt?: string;
 }
 
 interface FakeThread {
@@ -73,7 +74,7 @@ interface Conversation {
   editComment(id: number, edit: Edit): FakeComment;
   deleteComment(id: number): FakeComment;
   addReview(pull: number, review: { author: FakeAccount | null; state: ReviewState;
-    body?: string; commit?: string; createdAt?: string }): FakeReview;
+    body?: string; commit?: string; createdAt?: string; submittedAt?: string }): FakeReview;
   editReview(id: number, edit: Edit): FakeReview;
   dismissReview(id: number): FakeReview;
   addThread(pull: number, thread: { author: FakeAccount | null; path: string; line: number;
@@ -806,6 +807,40 @@ describe('the fake forge\'s conversation: the recorded refusals, whole', () => {
   });
 });
 
+describe('the fake forge\'s conversation: its one repository', () => {
+  it('a caller that asks for another in GH_REPO is refused, whole, and nothing written',
+    () => withWorld((world) => {
+      const number = world.open();
+      const stored = world.forge.readPull(number);
+      const before = world.forge.labels();
+      const elsewhere = { GH_REPO: 'example-owner/no-such-repo' };
+      const recorded = refusals('read-refusals.json')['graphql unknown repository'];
+      assert.ok(recorded !== undefined);
+      const asked = world.ghWith(elsewhere, ['api', 'graphql', '-f',
+        `query={repository(owner:"example-owner",name:"no-such-repo"){pullRequest(number:${number})`
+        + '{id}}}']);
+      sameRefusal(asked, recorded, 'the query');
+      for (const args of [[`${API}/pulls/${number}`], [`${API}/labels`],
+        [`${API}/commits/${stored.headRefOid}/pulls`],
+        [`${API}/issues/${number}/comments`, '-f', 'body=A text.'],
+        [`${API}/labels`, '-f', 'name=new']]) {
+        const result = world.ghWith(elsewhere, ['api', ...args]);
+        assert.deepEqual([result.status, result.stderr], [1, 'gh: Not Found (HTTP 404)\n'],
+          args.join(' '));
+      }
+      for (const args of [['view', String(number), '--json', 'number'],
+        ['merge', String(number), '--merge']]) {
+        const result = world.ghWith(elsewhere, ['pr', ...args]);
+        assert.deepEqual([result.status, result.stdout, result.stderr], [1, '',
+          'GraphQL: Could not resolve to a Repository with the name '
+          + '\'example-owner/no-such-repo\'. (repository)\n'], args.join(' '));
+      }
+      assert.deepEqual(world.forge.readPull(number), stored);
+      assert.deepEqual(world.forge.labels(), before);
+      assert.equal(at(world.pull(number, 'number'), 'number'), number, 'its own is served');
+    }));
+});
+
 describe('the fake forge\'s conversation: the writes', () => {
   const writes = asObject(recorded('by-hand/writes.json'), 'writes.json');
   const file = refusals('by-hand/write-refusals.json');
@@ -1011,6 +1046,23 @@ describe('the fake forge\'s conversation: the writes', () => {
       assert.deepEqual(page('?per_page=100&page=2'), all.slice(100), list);
       assert.deepEqual(page('?page=9'), [], list);
     }
+  }));
+
+  it('a commit\'s pull requests are given in the same pages', () => withWorld((world) => {
+    const number = world.open();
+    const commit = world.tip('feature/one');
+    // One stored as it is, under other numbers: only their count matters here.
+    const first = world.forge.readPull(number);
+    const all = Array.from({ length: 33 }, (_, index) => number + index);
+    for (const each of all.slice(1)) world.forge.writePull({ ...first, number: each });
+    const page = (query: string): Json[] =>
+      asArray(world.api(`${API}/commits/${commit}/pulls${query}`), query)
+        .map((each) => at(each, 'number'));
+    assert.deepEqual(page(''), all.slice(0, 30));
+    assert.deepEqual(page('?page=2'), all.slice(30));
+    assert.deepEqual(page('?per_page=100'), all);
+    assert.deepEqual(page('?per_page=2&page=3'), all.slice(4, 6));
+    assert.deepEqual(page('?per_page=100&page=2'), []);
   }));
 
   it('a query\'s parameter it does not serve is refused by name, in every call',
@@ -1338,6 +1390,23 @@ describe('the fake forge\'s conversation: what people do on it', () => {
       world.talk.dismissReview(first.id);
       assert.deepEqual(read(), [line(first, 'DISMISSED', before),
         line(second, 'APPROVED', head), line(older, 'APPROVED', before)]);
+    }));
+
+  it('a review submitted later than one listed after it; without it, its creation\'s time',
+    () => withWorld((world) => {
+      const number = world.open();
+      const later = '2026-01-15T11:00:00Z';
+      const first = world.talk.addReview(number, { author: MEMBER, state: 'APPROVED',
+        submittedAt: later });
+      const second = world.talk.addReview(number, { author: MEMBER,
+        state: 'CHANGES_REQUESTED', body: 'No.' });
+      assert.deepEqual(at(world.pull(number,
+        'reviews(first:9){nodes{databaseId createdAt submittedAt}}'), 'reviews.nodes'),
+      [{ databaseId: first.id, createdAt: MERGE_DATE, submittedAt: later },
+        { databaseId: second.id, createdAt: MERGE_DATE, submittedAt: MERGE_DATE }]);
+      assert.deepEqual([first, second].map((review) =>
+        at(events().reviewEvent(world.forge, review.id), 'review.submitted_at')),
+      [later, MERGE_DATE]);
     }));
 
   it('a comment and a review of the same number are told apart', () => withWorld((world) => {

@@ -1,0 +1,188 @@
+# The conversation's three jobs (spec-005 §4), copied by a project to
+# .github/workflows/pull-request-conversation-run.yml and called by the listener. Each job is on a
+# machine of its own; the project changes the two places marked "The project's".
+name: pull-request-conversation-run
+
+on:
+  workflow_call:
+    inputs:
+      number: { type: string, required: true }
+      kind: { type: string, required: true }
+      source: { type: string, required: true }
+      login: { type: string, required: true }
+      branch: { type: string, required: true }
+      wingfoil_version: { type: string, required: true }
+      credential_name: { type: string, required: true }
+    # Not required, so that the script names the one that is missing.
+    secrets:
+      WINGFOIL_FORGE_TOKEN: { required: false }
+      WINGFOIL_AGENT_CREDENTIAL: { required: false }
+
+permissions: {}
+
+jobs:
+  receive:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: wingfoil-forge
+    permissions:
+      contents: read
+    outputs:
+      launch: ${{ steps.receive.outputs.launch }}
+      commit: ${{ steps.receive.outputs.commit }}
+      head_branch: ${{ steps.receive.outputs.head_branch }}
+      item: ${{ steps.receive.outputs.item }}
+      state: ${{ steps.receive.outputs.state }}
+      role: ${{ steps.receive.outputs.role }}
+      agent: ${{ steps.receive.outputs.agent }}
+      reject: ${{ steps.receive.outputs.reject }}
+      left: ${{ steps.receive.outputs.left }}
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.21.0
+          package-manager-cache: false
+      - name: Install the WingFoil CLI
+        env:
+          WINGFOIL_VERSION: ${{ inputs.wingfoil_version }}
+        run: npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"
+      - name: Check out the default branch, for the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: listener
+          persist-credentials: false
+      - name: Check out the repository, as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: repository
+          persist-credentials: false
+      - name: Check, record and answer
+        id: receive
+        env:
+          WINGFOIL_FORGE_TOKEN: ${{ secrets.WINGFOIL_FORGE_TOKEN }}
+          CONVERSATION_LOGIN: ${{ inputs.login }}
+          CONVERSATION_BRANCH: ${{ inputs.branch }}
+          CONVERSATION_NUMBER: ${{ inputs.number }}
+          CONVERSATION_KIND: ${{ inputs.kind }}
+          CONVERSATION_SOURCE: ${{ inputs.source }}
+          CONVERSATION_REPOSITORY: repository
+        run: node listener/scripts/pull-request-conversation.mjs receive
+
+  run:
+    needs: receive
+    if: github.run_attempt == 1 && needs.receive.outputs.launch == 'true'
+    runs-on: ubuntu-latest
+    # The project's: the longest an agent may take.
+    timeout-minutes: 60
+    environment: wingfoil-agent
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.21.0
+          package-manager-cache: false
+      - name: Install the WingFoil CLI
+        env:
+          WINGFOIL_VERSION: ${{ inputs.wingfoil_version }}
+        run: npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"
+      # The project's: replace this step with the installation of the program its adapter starts, at an
+      # exact version. Keep it here, before the checkouts: it must run nothing of the branch's, use
+      # no cache and hold no secret (the credential goes to the step "Run the agent" alone).
+      - name: Install the project's agent
+        run: |
+          echo "Write here the installation of the project's agent" >&2
+          exit 1
+      - name: Check out the default branch, for the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: listener
+          persist-credentials: false
+      - name: Check out the repository, as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: repository
+          persist-credentials: false
+          ref: ${{ needs.receive.outputs.commit }}
+      - name: Run the agent
+        env:
+          WINGFOIL_AGENT_CREDENTIAL: ${{ secrets.WINGFOIL_AGENT_CREDENTIAL }}
+          CONVERSATION_CREDENTIAL_NAME: ${{ inputs.credential_name }}
+          CONVERSATION_COMMIT: ${{ needs.receive.outputs.commit }}
+          CONVERSATION_ITEM: ${{ needs.receive.outputs.item }}
+          CONVERSATION_ROLE: ${{ needs.receive.outputs.role }}
+          CONVERSATION_AGENT: ${{ needs.receive.outputs.agent }}
+          CONVERSATION_REPOSITORY: repository
+        run: node listener/scripts/pull-request-conversation.mjs run
+      - name: Hand the commits over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conversation-run
+          path: ${{ runner.temp }}/conversation-run/run.bundle
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [receive, run]
+    if: always() && github.run_attempt == 1 && needs.receive.outputs.launch == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: wingfoil-forge
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.21.0
+          package-manager-cache: false
+      - name: Install the WingFoil CLI
+        env:
+          WINGFOIL_VERSION: ${{ inputs.wingfoil_version }}
+        run: npm install --global --ignore-scripts "wingfoil@${WINGFOIL_VERSION}"
+      - name: Check out the default branch, for the script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: listener
+          persist-credentials: false
+      - name: Check out the repository, as data
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: repository
+          persist-credentials: false
+      # Outside every checkout; when it fails, the script refuses the run (rule 1).
+      - name: Take the run's commits
+        if: needs.run.result == 'success'
+        continue-on-error: true
+        timeout-minutes: 3
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: conversation-run
+          path: ${{ runner.temp }}/conversation-run
+      - name: Check, push and answer
+        env:
+          WINGFOIL_FORGE_TOKEN: ${{ secrets.WINGFOIL_FORGE_TOKEN }}
+          CONVERSATION_LOGIN: ${{ inputs.login }}
+          CONVERSATION_BRANCH: ${{ inputs.branch }}
+          CONVERSATION_NUMBER: ${{ inputs.number }}
+          CONVERSATION_KIND: ${{ inputs.kind }}
+          CONVERSATION_SOURCE: ${{ inputs.source }}
+          CONVERSATION_COMMIT: ${{ needs.receive.outputs.commit }}
+          CONVERSATION_HEAD_BRANCH: ${{ needs.receive.outputs.head_branch }}
+          CONVERSATION_ITEM: ${{ needs.receive.outputs.item }}
+          CONVERSATION_STATE: ${{ needs.receive.outputs.state }}
+          CONVERSATION_ROLE: ${{ needs.receive.outputs.role }}
+          CONVERSATION_REJECT: ${{ needs.receive.outputs.reject }}
+          CONVERSATION_LEFT: ${{ needs.receive.outputs.left }}
+          CONVERSATION_RUN_RESULT: ${{ needs.run.result }}
+          CONVERSATION_REPOSITORY: repository
+        run: node listener/scripts/pull-request-conversation.mjs publish

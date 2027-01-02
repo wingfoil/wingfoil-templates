@@ -145,14 +145,23 @@ export function refreshed() {
   });
 }
 
-/** `GH_REPO`'s owner and name. */
-export function repository() {
-  const value = required('GH_REPO');
+/** The owner and name the variable `from` holds. */
+function named(from) {
+  const value = required(from);
   const [owner, name, ...rest] = value.split('/');
   if (!owner || !name || rest.length > 0) {
-    throw new Refusal(`GH_REPO: not <owner>/<repo>: ${value}`);
+    throw new Refusal(`${from}: not <owner>/<repo>: ${value}`);
   }
   return { owner, name, fullName: `${owner}/${name}` };
+}
+
+/** The repository the caller asks for: `GH_REPO`'s owner and name. */
+export const asked = () => named('GH_REPO');
+
+/** The forge's one repository: FAKE_FORGE_NAME's, or the caller's when the fake is given none. */
+export function repository() {
+  const caller = asked();
+  return process.env['FAKE_FORGE_NAME'] ? named('FAKE_FORGE_NAME') : caller;
 }
 
 /** The repository's labels. */

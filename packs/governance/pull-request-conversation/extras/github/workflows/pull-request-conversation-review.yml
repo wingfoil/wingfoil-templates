@@ -1,0 +1,20 @@
+# The conversation's first workflow (spec-005 §3.1), copied by a project to
+# .github/workflows/pull-request-conversation-review.yml. GitHub runs it from the pull request's own
+# content, so it has no permission, no secret and no step that matters: its end starts the listener,
+# which takes the two numbers of its run name as a hint and checks them on the forge.
+name: pull-request-conversation-review
+run-name: "review pr=${{ github.event.pull_request.number }} id=${{ github.event.review.id }}"
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+jobs:
+  end:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: End
+        run: "true"

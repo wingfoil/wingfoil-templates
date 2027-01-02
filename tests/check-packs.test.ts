@@ -79,12 +79,13 @@ describe('npm run check:packs', () => {
   });
 
   it('passes this repository: catalog.yaml, compat.yaml, base, software, methodology/scrum, '
-    + 'methodology/kanban, governance/feedback, governance/wingfoil-dogfood and '
-    + 'governance/pull-request-merge, their seventeen examples and the four presets (acceptance '
-    + '13, task-047, task-055, task-067, task-090, task-096, task-104, task-125)',
+    + 'methodology/kanban, governance/feedback, governance/wingfoil-dogfood, '
+    + 'governance/pull-request-merge and governance/pull-request-conversation, their twenty '
+    + 'examples and the five presets (acceptance 13, task-047, task-055, task-067, task-090, '
+    + 'task-096, task-104, task-125, task-136)',
   () => {
     const result = runCheckPacks(REPO_ROOT);
-    assert.deepEqual(result.lines, ['lint: checked 119 files, 0 problems']);
+    assert.deepEqual(result.lines, ['lint: checked 134 files, 0 problems']);
     assert.equal(result.code, 0);
   });
 

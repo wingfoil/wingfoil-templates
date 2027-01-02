@@ -44,10 +44,11 @@ describe('npm run index (acceptance 3)', () => {
       const result = runIndex(['--tree', tree, '--check']);
       assert.equal(result.code, 0, result.lines.join('\n'));
     }
-    // Ten: CATALOG.md, catalog-index.json, llms.txt and seven READMEs (task-067: kanban's;
-    // task-096: feedback's; task-104: wingfoil-dogfood's; task-125: pull-request-merge's).
+    // Eleven: CATALOG.md, catalog-index.json, llms.txt and eight READMEs (task-067: kanban's;
+    // task-096: feedback's; task-104: wingfoil-dogfood's; task-125: pull-request-merge's;
+    // task-136: pull-request-conversation's).
     assert.deepEqual(runIndex(['--tree', REPO_ROOT, '--check']).lines,
-      ['index: checked 10 files, 0 not up to date']);
+      ['index: checked 11 files, 0 not up to date']);
   });
 
   it('writes the outputs, then reports them unchanged; two runs are byte-identical', () => {

@@ -1,0 +1,83 @@
+# The conversation's listener (spec-005 §3.2), copied by a project to
+# .github/workflows/pull-request-conversation.yml on its default branch, from which GitHub runs it.
+# The project sets the four values under `env`.
+name: pull-request-conversation
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: [pull-request-conversation-review, pull-request-gate]
+    types: [completed]
+
+permissions: {}
+
+env:
+  # The login of the machine account the listener writes with, and that a mention names.
+  CONVERSATION_LOGIN: set-the-listener-login
+  # The integration branch, as in the merge gate's file.
+  CONVERSATION_BRANCH: main
+  # The WingFoil release the project pins.
+  WINGFOIL_VERSION: 0.3.2
+  # The environment variable the project's agent reads its credential from.
+  AGENT_CREDENTIAL_NAME: SET_THE_AGENT_CREDENTIAL_NAME
+
+jobs:
+  filter:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      number: ${{ steps.filter.outputs.number }}
+      kind: ${{ steps.filter.outputs.kind }}
+      source: ${{ steps.filter.outputs.source }}
+      login: ${{ env.CONVERSATION_LOGIN }}
+      branch: ${{ env.CONVERSATION_BRANCH }}
+      wingfoil_version: ${{ env.WINGFOIL_VERSION }}
+      credential_name: ${{ env.AGENT_CREDENTIAL_NAME }}
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.21.0
+          package-manager-cache: false
+      - name: Check out the default branch with its full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          path: listener
+          persist-credentials: false
+      - name: Drop what is not to be handled
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONVERSATION_REPOSITORY: listener
+        run: node listener/scripts/pull-request-conversation.mjs filter
+
+  # One pull request's events, one after the other: the group holds the three jobs of the file it
+  # calls until the last one ends.
+  handle:
+    needs: filter
+    if: github.run_attempt == 1 && needs.filter.outputs.number != ''
+    concurrency:
+      group: pull-request-conversation-${{ needs.filter.outputs.number }}
+      queue: max
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pull-request-conversation-run.yml
+    with:
+      number: ${{ needs.filter.outputs.number }}
+      kind: ${{ needs.filter.outputs.kind }}
+      source: ${{ needs.filter.outputs.source }}
+      login: ${{ needs.filter.outputs.login }}
+      branch: ${{ needs.filter.outputs.branch }}
+      wingfoil_version: ${{ needs.filter.outputs.wingfoil_version }}
+      credential_name: ${{ needs.filter.outputs.credential_name }}
+    # Each environment's secret, by name: one not passed on reaches its job empty.
+    secrets:
+      WINGFOIL_FORGE_TOKEN: ${{ secrets.WINGFOIL_FORGE_TOKEN }}
+      WINGFOIL_AGENT_CREDENTIAL: ${{ secrets.WINGFOIL_AGENT_CREDENTIAL }}
