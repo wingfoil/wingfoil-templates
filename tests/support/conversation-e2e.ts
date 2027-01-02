@@ -204,10 +204,10 @@ function needed(read: JobRead, ended: Record<string, Ended>): Values {
 
 /** Whether a job starts: without `always()`, only when each job it needs succeeded. */
 function starts(read: JobRead, ended: Record<string, Ended>, values: Values): boolean {
-  const condition = read.if ?? 'always()';
-  return (/\balways\(\)/.test(read.if ?? '')
-    || [read.needs ?? []].flat().every((name) => ended[name]?.result === 'success'))
-    && holds(condition, { ...values, ...needed(read, ended) });
+  // The condition first, so that one the helper does not know is never passed over.
+  const met = holds(read.if ?? 'always()', { ...values, ...needed(read, ended) });
+  return met && (/\balways\(\)/.test(read.if ?? '')
+    || [read.needs ?? []].flat().every((name) => ended[name]?.result === 'success'));
 }
 
 export class Project {

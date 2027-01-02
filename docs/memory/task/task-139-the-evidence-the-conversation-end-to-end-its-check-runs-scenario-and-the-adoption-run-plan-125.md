@@ -203,11 +203,13 @@ time; the steps of a flow are in order, and each `it` reads what they left.
 Criterion 1 asks a bug for its first bullet alone, "for a task, and with `software` for a bug"; the
 others are each variant's, and the task's flow holds them. So the bug's flow is the shorter one.
 
-Of the secrets, one case: in the first conversation `run`'s programs have the credential and never
-the forge's token; `filter` has neither. The agent itself is not among a job's calls, which log
-`git`, `wingfoil` and `gh`: the case reads what it saw from the file `report` names, the token
-looked for with `seek` (`FakeAgentOptions`). A commit the listener pushed is read in the origin, or
-after a fetch.
+Of the secrets, one case, on the flow's first two comments: of `run`'s programs, `wingfoil agent
+execute` and what it starts have the credential, the script's own `git` and `wingfoil dna` do not,
+and none has the forge's token; `filter`'s have neither. The agent itself is not among a job's
+calls, which log `git`, `wingfoil` and `gh`: the case reads what it saw from the file `report`
+names. `seek` (`FakeAgentOptions`) looks for one value, so the first comment's agent seeks the
+credential and finds it in its environment, and the second's seeks the forge's token and finds it
+nowhere. A commit the listener pushed is read in the origin, or after a fetch.
 
 **D5, the scenarios.** `pull-request-conversation.yaml`: `tasks-base-only`, `tasks-with-kanban`,
 `tasks-with-scrum`, `bugs-with-kanban`, `bugs-with-scrum`, each that of `pull-request-merge.yaml`
@@ -267,3 +269,7 @@ branch's CI decides, against the 22 minutes. The two files are dealt at the defa
   but for one nit (a program's path holding a quote is not escaped). The review's eight changes of
   the workflow files, run again: six are now caught, the two left, a checkout's `ref` and the
   artifact's path, are among what D3 says it does not read.
+- 2027-01-02: re-review at `ceda38d6`: approve once D4's sentence on the secrets is corrected (only
+  the agent's launch has the credential); two nits. The sentence and one nit (`starts` reads the
+  condition first) applied in the commit that records this note; the other asked for the saved
+  output of D1's second try, which was read and not kept: criterion 9 runs the scenarios again.
