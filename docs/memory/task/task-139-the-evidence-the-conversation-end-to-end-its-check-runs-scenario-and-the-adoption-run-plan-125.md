@@ -114,7 +114,7 @@ conversation on GitHub, and the catalog's entries: both `first-release`'s (plan-
 8. **What stops the task** and goes to the approver when found (plan-125 point 7, dl-019): a defect
    of the pack, of the merge pack or of WingFoil that the evidence shows; a change needed in
    spec-005, in the charter's rules, under `packs/` or under `src/`; a criterion that cannot hold as
-   written.
+   written. A README claim made stale does not stop it: criterion 5 says what is done.
 9. **Checks** (`kanban-delivery` › `review`, dl-039), after the build review, on the frozen commit:
    the branch's CI `success`, every job's duration recorded, none over 22 minutes (a miss goes to
    the approver before the merge), each built test file run once on each Node.js version and the
@@ -148,3 +148,6 @@ conversation on GitHub, and the catalog's entries: both `first-release`'s (plan-
   variant, 20 … 40 s of `check:runs`; shard 3's slowest job from 14 min 21 s to about 16 … 18 min,
   21 … 23 min on a runner 1.3 times slower. A short re-review of criteria 1, 2, 3, 5 and 10
   (`engine-practice` rule 6).
+- 2027-01-02: re-review at `c5809f1c`: approve; one minor (criteria 5 and 8 disagreed on a README
+  claim made stale), applied in the commit that records this note. No further re-review, by the
+  reviewer's own word.

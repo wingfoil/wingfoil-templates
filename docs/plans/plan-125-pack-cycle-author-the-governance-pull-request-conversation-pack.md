@@ -278,6 +278,9 @@ Before every commit, `repository-practice` rules 2 and 5; after every commit und
   and 3422 tests on each Node.js version; the second run of the three shards' count (plan-128 ruling
   B): 1256 s, 1923 s and 1663 s, 34.7% apart, judged on the ten runs' sums and not alone. Pages
   53265930919 `success`. Step 4 closes with the task's `approved → done`.
+- 2027-01-02: step 4 closed (`dd7d6fa6`, task-136 `done`; its branch removed). Step 5: task-139, the
+  evidence, added (`eb50efd4`), its body reviewed and re-reviewed (its Execution Notes), submitted
+  (`draft → pending`). No pack task `in-progress` or `in-review`.
 - **Stage-close log** (`engine-practice` rule 3): phase `author`; done, the outline and this text
   (2026-12-28), task-135's two approvals and its merge (2026-12-28, 2026-12-29), task-136's two
   approvals and its merge (2026-12-29, 2027-01-02); open, the same three for the evidence's task.
