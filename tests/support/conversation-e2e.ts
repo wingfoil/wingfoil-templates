@@ -103,7 +103,7 @@ export class Clone {
   private readonly env: NodeJS.ProcessEnv;
 
   constructor(readonly dir: string, readonly who: Person, bin: string) {
-    this.env = { ...isolatedGitEnv('/dev/null'),
+    this.env = { ...isolatedGitEnv('/dev/null'), LC_ALL: 'C',
       PATH: [bin, dirname(process.execPath), process.env['PATH'] ?? ''].join(delimiter),
       GIT_AUTHOR_NAME: who.name, GIT_AUTHOR_EMAIL: who.email,
       GIT_COMMITTER_NAME: who.name, GIT_COMMITTER_EMAIL: who.email };
@@ -628,7 +628,8 @@ export class Project {
       .map((line) => JSON.parse(line) as Doc);
   }
 
-  private own(item: Item): FakeComment[] {
+  /** The listener's comments on the pull request, as they are now. */
+  own(item: Item): FakeComment[] {
     return (this.pullOf(item).comments ?? []).filter((comment) =>
       comment.author?.id === LISTENER.id && !comment.deleted);
   }
@@ -637,12 +638,6 @@ export class Project {
   projections(item: Item): FakeComment[] {
     return this.own(item).filter(({ body }) =>
       body.startsWith(mark('projection', `pull-request:${item.pull}`)));
-  }
-
-  /** The listener's comments that answer `source` (`comment:<id>`, `review:<id>`). */
-  repliesTo(item: Item, source: string): FakeComment[] {
-    return this.own(item).filter(({ body }) => ['reply', 'answer'].some((kind) =>
-      body.startsWith(mark(kind, source))));
   }
 
   /** What WingFoil reads of an item and its main in `clone`, at its HEAD. */
