@@ -273,3 +273,13 @@ branch's CI decides, against the 22 minutes. The two files are dealt at the defa
   the agent's launch has the credential); two nits. The sentence and one nit (`starts` reads the
   condition first) applied in the commit that records this note; the other asked for the saved
   output of D1's second try, which was read and not kept: criterion 9 runs the scenarios again.
+- 2027-01-02: started (`568333bb`), no other task `in-progress` or `in-review`. The tester's red:
+  `f3cf2641`, `node --test dist/tests/runs.test.js`, 142 cases, 25 failing, each on a scenario file
+  that does not exist; the 117 cases of before all kept. Green with the two scenarios (`5f2bd8d2`):
+  142 pass; `check:runs` on them, 14 runs, 0 failed.
+- 2027-01-02: the end-to-end script, the tester's (`bb26e1a3`): `base-only` 28 cases, `with-kanban`
+  37, all passing at the first right run, the code under test being merged already: no red is
+  claimed. Faults put on purpose in copies of the scripts, the gate and the hand-merged clone were
+  each caught by the case that reads them, 11 in all. 139 s and 142 s side by side on a loaded
+  machine: D6's "the longer one" does not hold, the flows being parallel. No defect found in the
+  packs or in WingFoil.
